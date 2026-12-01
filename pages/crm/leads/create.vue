@@ -83,6 +83,14 @@
               early-stage
             />
           </div>
+          <!-- Fit facts used by lead scoring. -->
+          <div class="grid grid-cols-1 gap-3 rounded-lg border border-(--color-light-gray-2) p-3 md:col-span-2 md:grid-cols-2" data-cy="lead-scoring-fields">
+            <p class="text-xs text-(--color-gray) md:col-span-2">{{ t('crm.leads.detail.scoringFieldsHelp') }}</p>
+            <InputText v-model="form.job_title" :label="t('crm.leads.detail.jobTitle')" :placeholder="t('crm.leads.detail.jobTitlePlaceholder')" name="job_title" />
+            <InputText v-model="form.location" :label="t('crm.leads.detail.location')" :placeholder="t('crm.leads.detail.locationPlaceholder')" name="location" />
+            <UCheckbox v-model="form.is_decision_maker" :label="t('crm.leads.detail.isDecisionMaker')" />
+            <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" />
+          </div>
           <div class="md:col-span-2">
             <InputTextarea v-model="form.notes" :label="t('crm.leads.create.notes')" :placeholder="t('crm.leads.create.notesPlaceholder')" name="notes" />
           </div>
@@ -131,6 +139,10 @@ const form = reactive({
   notes: '',
   referred_by_type: '',
   referred_by_id: '',
+  job_title: '',
+  location: '',
+  is_decision_maker: false,
+  budget_identified: false,
 })
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
@@ -159,6 +171,10 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     business_unit: form.business_unit || null,
     business_unit_item: form.business_unit_item || null,
     ...toReferredByPayload(form),
+    job_title: form.job_title,
+    location: form.location,
+    is_decision_maker: form.is_decision_maker,
+    budget_identified: form.budget_identified,
     converted_deal_id: null,
     created_at: new Date(),
   }, { allowDuplicate }),

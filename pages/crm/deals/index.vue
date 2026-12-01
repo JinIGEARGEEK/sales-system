@@ -99,11 +99,9 @@
               <UBadge size="xs" color="neutral" variant="subtle">
                 {{ item.status === 'Disqualified' ? t('crm.deals.index.disqualifiedLeadBadge') : item.status }}
               </UBadge>
-              <UBadge v-if="item.classification === 'mql'" size="xs" color="info" variant="subtle">
-                {{ t('crm.leads.index.mqlBadge') }}
-              </UBadge>
-              <UBadge v-else-if="item.classification === 'sql'" size="xs" color="success" variant="subtle">
-                {{ t('crm.leads.index.sqlBadge') }}
+              <!-- Score band (Cold…Hot / A–D); a Lead that never scored shows none. -->
+              <UBadge v-if="item.score_band || item.classification !== 'none'" size="xs" :color="leadScoreBadge(item).color" variant="subtle">
+                {{ leadScoreBadge(item).label }}
               </UBadge>
             </div>
             <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
@@ -153,6 +151,7 @@ import {
 import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
+const leadScoreBadge = useLeadScoreBadge()
 
 useHead({ title: t('crm.deals.index.pageTitle') })
 
