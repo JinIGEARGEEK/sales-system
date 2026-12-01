@@ -6,9 +6,30 @@ type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Disqualified'
 // lead_scoring_mql_threshold (AppSettings.lead_scoring_mql_threshold), 'sql' is
 // reserved for a Lead that has already converted to a Deal.
 type LeadClassification = 'none' | 'mql' | 'sql'
-// The closed set of Lead fields a scoring criterion can match against —
-// mirrors the backend's LeadScoringCriterion.Field validation.
-type LeadScoringCriterionField = 'source' | 'has_company_name' | 'has_phone'
+// The closed set of things a scoring criterion can check — mirrors the
+// backend's models.LeadScoringFields (see LEAD_SCORING_FIELDS in
+// composables/utils/useLeadScoring.ts for each field's part/match/threshold).
+type LeadScoringCriterionField =
+  | 'source' | 'has_company_name' | 'has_phone' | 'has_email' | 'personal_email'
+  | 'company_industry' | 'company_size' | 'company_revenue' | 'business_unit'
+  | 'job_title' | 'decision_maker' | 'location' | 'budget_identified'
+  | 'activity_call' | 'activity_email' | 'activity_meeting' | 'event' | 'no_activity_days'
+  | 'status' | 'has_interest_item' | 'company_lead_count' | 'has_tag'
+// The four parts of a Lead's score (sales-system-api internal/scoring), each
+// 0–100 and weighted into the total. Criteria belong to the first three.
+type LeadScoreCategory = 'fit' | 'behavior' | 'intent' | 'recency'
+type LeadScoreCriteriaCategory = Exclude<LeadScoreCategory, 'recency'>
+// Marketing Score (content/email engagement) vs Sales Score (buying actions).
+type LeadScoreTrack = '' | 'marketing' | 'sales'
+// Score bands: Cold…Hot (band_style 'stages') or A–D ('grades').
+type LeadScoreBand = 'cold' | 'warm' | 'mql' | 'sql' | 'hot' | 'a' | 'b' | 'c' | 'd'
+type LeadScoreBandStyle = 'stages' | 'grades'
+// Signals recorded against a Lead (models.LeadEventTypes).
+type LeadEventType =
+  | 'email_open' | 'email_click' | 'website_visit' | 'case_study_download' | 'whitepaper_download' | 'webinar_attended'
+  | 'pricing_page_visit' | 'demo_request' | 'contact_sales' | 'trial_signup' | 'enterprise_plan_view'
+  | 'competitor_comparison_view' | 'integration_docs_view' | 'product_category_search'
+  | 'unsubscribe' | 'email_bounced'
 // Workflow Notification Rules (FR-CRM-100/101/102) — the closed set of record
 // types a rule can watch, and who gets notified when it fires. Mirrors the
 // backend's NotificationRule.EntityType/RecipientRole validation.
@@ -231,10 +252,28 @@ interface Lead {
   tags?: string[] | null
   // Set once this Lead has been converted into a Deal (see Deal.lead_id) — null until then.
   converted_deal_id: number | null
-  // Server-computed Lead Scoring (FR-CRM-006/007) — sum of matching
-  // LeadScoringCriterion weights, and the resulting MQL/SQL bucket against
-  // AppSettings.lead_scoring_mql_threshold.
+  // Server-computed Lead Scoring (FR-CRM-006/007): score (0–100) = the four
+  // 0–100 part scores weighted; score_band is its band (cold…hot or a–d);
+  // marketing_score/sales_score split engagement by track; last_engaged_at
+  // is what Recency counts from. classification is the older 3-way bucket
+  // ('sql' = sales_ready or an sql/hot band). Optional only because older
+  // API builds didn't send them.
   score: number
+  score_fit?: number
+  score_behavior?: number
+  score_intent?: number
+  score_recency?: number
+  score_band?: LeadScoreBand | ''
+  marketing_score?: number
+  sales_score?: number
+  last_engaged_at?: string | null
+  // A rep's manual "Mark Sales Ready" — classification stays 'sql' while set.
+  sales_ready?: boolean
+  // Fit inputs for scoring.
+  job_title?: string
+  is_decision_maker?: boolean
+  location?: string
+  budget_identified?: boolean
   classification: LeadClassification
   // Set when this Lead originated from a Marketing Prospect via
   // POST /prospects/:id/convert — null for a Lead created directly. Mirrors
@@ -274,7 +313,11 @@ interface Lead {
 // `classification` is the one deliberate exception: the backend explicitly
 // treats an omitted classification as "leave the current value alone", so
 // it's optional here to match.
-type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'notes' | 'referred_by_type' | 'referred_by_id'>> & { classification?: LeadClassification }
+// The scoring fields and sales_ready are optional: the API keeps their stored
+// values when omitted (sales_ready: false clears a Sales Ready mark).
+type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'notes' | 'referred_by_type' | 'referred_by_id'>>
+  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready'>>
+  & { classification?: LeadClassification }
 
 // The pre-Lead marketing funnel entity (§3.1a) — Marketing works a Prospect,
 // with an optional linked Company (same nullable-FK shape as Lead.company_id),
@@ -498,10 +541,18 @@ interface LeadScoringCriterion {
   id: number
   name: string
   field: LeadScoringCriterionField
-  // Only meaningful when field === 'source' (matched against Lead.source);
-  // ignored server-side for the boolean-shaped fields (has_company_name/has_phone).
+  // The part its points go to (fixed by the field, except `event` and `has_tag`).
+  category: LeadScoreCriteriaCategory
+  // Compared against the Lead for fields that need one (source, status, tag,
+  // event type, industry, …); the API clears it for the rest.
   match_value: string
+  // Points (negative = a penalty). Per occurrence when threshold is 0 on an
+  // occurrences field.
   weight: number
+  // Occurrences fields: 0 = every time (decayed), N = once at N+ times;
+  // no_activity_days: days; company_lead_count: people.
+  threshold: number
+  track: LeadScoreTrack
   is_active: boolean
   created_at: Date
 }
@@ -515,19 +566,64 @@ interface LeadScoringCriterion {
 type OptionUpdatePayload = Pick<IndustryOption, 'name'> & Partial<Pick<IndustryOption, 'is_active'>>
 type PipelineStageUpdatePayload = Pick<PipelineStage, 'name' | 'sort_order' | 'is_won_stage' | 'is_lost_stage'> & Partial<Pick<PipelineStage, 'is_active' | 'stale_days'>>
 type ProspectStageUpdatePayload = Pick<ProspectStage, 'name' | 'sort_order' | 'is_disqualified_stage'> & Partial<Pick<ProspectStage, 'is_active' | 'stale_days'>>
-type LeadScoringCriterionUpdatePayload = Pick<LeadScoringCriterion, 'name' | 'field' | 'match_value' | 'weight'> & Partial<Pick<LeadScoringCriterion, 'is_active'>>
+type LeadScoringCriterionUpdatePayload = Pick<LeadScoringCriterion, 'name' | 'field' | 'match_value' | 'weight' | 'threshold' | 'category' | 'track'> & Partial<Pick<LeadScoringCriterion, 'is_active'>>
 
-// GET /leads/:id/score-breakdown (FR-CRM-007) — same total as Lead.score,
-// plus which active LeadScoringCriterion rows matched and contributed, so a
-// rep can see why a Lead scored what it did without needing Admin access to
-// /admin/lead-scoring-criteria (Admin-only). Recomputed live server-side,
-// always consistent with Lead.score even if criteria changed since the Lead
-// was last saved.
+// GET /leads/scoring-model (every sales pipeline role) / PUT
+// /admin/lead-scoring-model (Admin, full replace — every field required).
+interface LeadScoreWeights { fit: number, behavior: number, intent: number, recency: number }
+interface LeadRecencyTier { within_days: number, score: number }
+interface LeadScoringModel {
+  weights: LeadScoreWeights // percent, sum 100
+  full_points: { fit: number, behavior: number, intent: number } // points that make a part 100
+  recency_tiers: LeadRecencyTier[]
+  decay_percent: number
+  decay_period_days: number
+  band_style: LeadScoreBandStyle
+  stage_thresholds: { warm: number, mql: number, sql: number, hot: number }
+  grade_thresholds: { c: number, b: number, a: number }
+  criteria: LeadScoringCriterion[] // active only
+  event_types: { type: LeadEventType, track: LeadScoreTrack, negative: boolean }[]
+}
+type LeadScoringModelUpdatePayload = Omit<LeadScoringModel, 'criteria' | 'event_types'>
+
+// One part of a score breakdown: `points` (raw, after decay) normalized
+// against `full_points` into `score` (0–100), then × `weight`% = `weighted`.
+interface LeadScorePart {
+  category: LeadScoreCategory
+  points: number
+  full_points: number
+  score: number
+  weight: number
+  weighted: number
+  items: { id: number, name: string, field: LeadScoringCriterionField, match_value: string, weight: number, track: LeadScoreTrack, count: number, points: number }[]
+}
+
+// GET /leads/:id/score-breakdown (FR-CRM-007) — recomputed live.
 interface LeadScoreBreakdown {
   score: number
-  threshold: number
+  score_exact: number
+  band: LeadScoreBand
+  band_style: LeadScoreBandStyle
   classification: LeadClassification
-  matched: { id: number, name: string, field: LeadScoringCriterionField, weight: number }[]
+  sales_ready: boolean
+  parts: LeadScorePart[] // fit, behavior, intent, recency
+  marketing_score: number
+  sales_score: number
+  last_engaged_at: string
+  days_since_engaged: number
+}
+
+// A signal recorded against a Lead — GET/POST /leads/:id/events,
+// DELETE /leads/:id/events/:eventId (source 'api' = sent via the Open API).
+interface LeadEvent {
+  id: number
+  lead_id: number
+  type: LeadEventType
+  note: string
+  occurred_at: string
+  source: 'manual' | 'api'
+  created_by_id: number | null
+  created_at: string
 }
 
 // An Admin-configurable workflow notification rule — GET/POST/PATCH/DELETE

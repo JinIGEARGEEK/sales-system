@@ -3,6 +3,15 @@
     <div class="mb-4 flex items-center justify-between">
       <h2 class="text-xl font-medium">{{ t('crm.leads.index.heading') }}</h2>
       <div class="flex items-center gap-2">
+        <UButton
+          to="/crm/lead-scoring"
+          icon="material-symbols:menu-book-outline"
+          variant="ghost"
+          color="neutral"
+          :label="t('crm.leads.index.scoringGuide')"
+          class="hidden sm:inline-flex"
+          data-cy="leads-scoring-guide-link"
+        />
         <ButtonPrimary
           v-if="canBulkManage || canCreateCampaign"
           outline
@@ -205,11 +214,11 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
 })
 
 // Maps a TableData column field to the `sort` query param the backend
-// understands (see GET /leads: created_at/name plain columns, company_name
+// understands (see GET /leads: created_at/name/score plain columns, company_name
 // a join-based special case since Lead.company_id replaced the free-text
 // column it used to be — same join pattern as Deal/Contact's own
 // company_name sort).
-const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at', companyName: 'company_name' }
+const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at', companyName: 'company_name', classificationBadge: 'score' }
 
 // In the URL (`?sort=`), so a refresh or a back-button return keeps it.
 const { sortField, sortDir, onSort } = useQuerySyncedSort(() => refetchFromStart())
@@ -345,10 +354,12 @@ const displayRows = computed(() => {
 // lives up to its name; a 'none' Lead shows the bare score (neutral badge)
 // instead of "-", since there's always a real number to show, just one that
 // hasn't crossed the MQL threshold yet.
+// "72 · SQL" in the band's colour (useLeadScoreBadge), ★ for a manual Sales
+// Ready mark.
+const scoreBadge = useLeadScoreBadge()
 const classificationBadge = (lead: Lead) => {
-  if (lead.classification === 'mql') return toBadge(`${lead.score} · ${t('crm.leads.index.mqlBadge')}`, 'info')
-  if (lead.classification === 'sql') return toBadge(`${lead.score} · ${t('crm.leads.index.sqlBadge')}`, 'success')
-  return toBadge(String(lead.score), 'neutral')
+  const badge = scoreBadge(lead)
+  return toBadge(lead.sales_ready ? `${badge.label} ★` : badge.label, badge.color)
 }
 
 const { leadStatusColor } = useLeadStatusColor()
@@ -384,6 +395,7 @@ const columns = computed<TableDataColumn[]>(() => [
         align: 'left' as const,
         field: 'classificationBadge',
         type: TABLE_CARD_TYPE.STATUS,
+        isSort: true,
         tooltip: t('crm.leads.index.columns.classificationTooltip'),
         width: 160,
       }]

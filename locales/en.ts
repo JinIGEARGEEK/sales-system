@@ -23,6 +23,7 @@ import crmReports from './crm/reports/en'
 import crmContracts from './crm/contracts/en'
 import crmQuotes from './crm/quotes/en'
 import crmActivities from './crm/activities/en'
+import leadScoring from './leadScoring/en'
 
 const components = {
 }
@@ -31,6 +32,7 @@ export default {
   global,
   components,
   layout,
+  leadScoring,
   admin: {
     activityLog: adminActivityLog,
     users: adminUsers,

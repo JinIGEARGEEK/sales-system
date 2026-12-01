@@ -4,61 +4,16 @@
       <PageHeader :title="lead.name" @back="goBack()">
         <UBadge size="sm" :color="leadStatusColor(lead.status)" variant="subtle">{{ lead.status }}</UBadge>
 
-        <!-- Score badge + its "how is this calculated" trigger grouped
-          tightly (own small gap, nested inside the row's wider gap-3) so
-          the info icon reads as an affordance on the score, not a fourth
-          unrelated header item — same size as the status badge above so
-          neither reads as more/less important than the other. -->
-          <div v-if="showScore" class="flex items-center gap-1">
-            <UBadge v-if="lead.classification === 'mql'" size="sm" color="info" variant="subtle">{{ lead.score }} · {{ t('crm.leads.index.mqlBadge') }}</UBadge>
-            <UBadge v-else-if="lead.classification === 'sql'" size="sm" color="success" variant="subtle">{{ lead.score }} · {{ t('crm.leads.index.sqlBadge') }}</UBadge>
-            <UBadge v-else size="sm" color="neutral" variant="subtle">{{ lead.score }}</UBadge>
-
-            <UPopover v-model:open="scoreBreakdownOpen" @update:open="onScoreBreakdownToggle">
-              <UButton
-                icon="material-symbols:info-outline"
-                variant="soft"
-                color="neutral"
-                size="xs"
-                class="cursor-pointer rounded-full"
-                :aria-label="t('crm.leads.detail.scoreBreakdownTitle')"
-              />
-              <template #content>
-                <div class="w-72 p-3">
-                  <p class="mb-2 text-sm font-medium">{{ t('crm.leads.detail.scoreBreakdownTitle') }}</p>
-                  <div v-if="scoreBreakdownLoading" class="py-2 text-center text-sm text-(--color-gray)">{{ t('global.loading') }}</div>
-                  <div v-else-if="scoreBreakdownError" class="flex flex-col items-start gap-2 py-1 text-sm text-(--color-gray)">
-                    <span>{{ t('crm.leads.detail.scoreBreakdownError') }}</span>
-                    <UButton size="xs" variant="outline" color="neutral" :label="t('crm.leads.detail.scoreBreakdownRetry')" @click="fetchScoreBreakdown" />
-                  </div>
-                  <template v-else-if="scoreBreakdown">
-                    <div v-if="scoreBreakdown.matched.length === 0" class="text-sm text-(--color-gray)">
-                      {{ t('crm.leads.detail.scoreBreakdownNoMatches') }}
-                    </div>
-                    <ul v-else class="flex flex-col gap-1.5">
-                      <li v-for="criterion in scoreBreakdown.matched" :key="criterion.id" class="flex items-center justify-between gap-3 text-sm">
-                        <span class="truncate">{{ criterion.name }}</span>
-                        <!-- Weight is validated >= 1 only client-side (the Admin
-                        config form) — the backend accepts any int, so a signed
-                        format (rather than always assuming/prefixing "+")
-                        still reads correctly for a 0 or negative weight, should
-                        one ever exist. -->
-                        <span class="shrink-0 font-medium text-(--color-success-text)">{{ formatSignedWeight(criterion.weight) }}</span>
-                      </li>
-                    </ul>
-                    <div class="mt-2 flex items-center justify-between border-t border-(--color-light-gray-2) pt-2 text-sm font-medium">
-                      <span>{{ t('crm.leads.detail.scoreBreakdownTotal') }}</span>
-                      <span>{{ scoreBreakdown.score }}</span>
-                    </div>
-                    <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.leads.detail.scoreBreakdownThreshold', { threshold: scoreBreakdown.threshold }) }}</p>
-                    <p v-if="scoreBreakdown.classification === 'sql'" class="mt-2 text-xs text-(--color-gray)">
-                      {{ t('crm.leads.detail.scoreBreakdownManualSql') }}
-                    </p>
-                  </template>
-                </div>
-              </template>
-            </UPopover>
-          </div>
+        <!-- Score badge (score · band, in the band's colour) + its "how is
+          this calculated" trigger, grouped tightly so the icon reads as an
+          affordance on the score. A manual Sales Ready mark shows beside it. -->
+        <div v-if="showScore" class="flex items-center gap-1" data-cy="lead-score-header">
+          <UBadge size="sm" :color="scoreBadge(lead).color" variant="subtle" data-cy="lead-score-badge">{{ scoreBadge(lead).label }}</UBadge>
+          <CrmLeadScorePopover :lead="lead" />
+        </div>
+        <UBadge v-if="lead.sales_ready" size="sm" color="success" variant="outline" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
+          {{ t('crm.leads.detail.salesReadyBadge') }}
+        </UBadge>
 
         <template #actions>
           <div class="flex flex-wrap gap-2">
@@ -69,11 +24,20 @@
             has had them too since 2026-09-23; Production can still reach this
             page read-only via a direct link, without these buttons. -->
             <ButtonPrimary
-              v-if="canManageLead && lead.classification !== 'sql'"
+              v-if="canManageLead && !lead.sales_ready"
               :label="t('crm.leads.detail.markSql')"
               icon="material-symbols:star-outline"
               outline
-              @click="onMarkSql"
+              data-cy="lead-mark-sales-ready"
+              @click="onSetSalesReady(true)"
+            />
+            <ButtonPrimary
+              v-else-if="canManageLead"
+              :label="t('crm.leads.detail.unmarkSql')"
+              icon="material-symbols:star"
+              outline
+              data-cy="lead-unmark-sales-ready"
+              @click="onSetSalesReady(false)"
             />
             <ButtonPrimary
               v-if="lead.converted_deal_id"
@@ -152,6 +116,15 @@
                 early-stage
               />
             </div>
+            <!-- Fit facts used by lead scoring (job title, decision maker,
+            location, budget). -->
+            <div class="grid grid-cols-1 gap-3 rounded-lg border border-(--color-light-gray-2) p-3 md:col-span-2 md:grid-cols-2" data-cy="lead-scoring-fields">
+              <p class="text-xs text-(--color-gray) md:col-span-2">{{ t('crm.leads.detail.scoringFieldsHelp') }}</p>
+              <InputText v-model="form.job_title" :label="t('crm.leads.detail.jobTitle')" :placeholder="t('crm.leads.detail.jobTitlePlaceholder')" name="job_title" />
+              <InputText v-model="form.location" :label="t('crm.leads.detail.location')" :placeholder="t('crm.leads.detail.locationPlaceholder')" name="location" />
+              <UCheckbox v-model="form.is_decision_maker" :label="t('crm.leads.detail.isDecisionMaker')" data-cy="lead-decision-maker" />
+              <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" data-cy="lead-budget-identified" />
+            </div>
             <div class="md:col-span-2">
               <InputTextarea v-model="form.notes" :label="t('crm.leads.detail.notes')" name="notes" />
             </div>
@@ -213,6 +186,10 @@
           </template>
           <CrmTaskList :tasks="leadTasks" @edit="openEditTask" />
         </UCard>
+      </div>
+
+      <div class="mt-4">
+        <CrmLeadEventsCard :lead-id="leadId" :can-manage="canManageLead" @changed="refreshLead" />
       </div>
 
       <CrmAddActivityModal
@@ -290,54 +267,11 @@ const lead = computed(() => leadsStore.items.find(l => l.id === leadId))
 // Lead Scoring is unused.
 const { showScore } = useLeadScoreVisibility(() => (lead.value ? [lead.value] : []))
 
-// FR-CRM-007's "how is this calculated" breakdown — fetched lazily on first
-// open (not on page mount) since it's an extra request most visits never
-// need, and cached for the rest of this page visit rather than re-fetched
-// every time the popover re-opens.
-const scoreBreakdownOpen = ref(false)
-const scoreBreakdown = ref<LeadScoreBreakdown | null>(null)
-const scoreBreakdownLoading = ref(false)
-const scoreBreakdownError = ref(false)
+const scoreBadge = useLeadScoreBadge()
 
-const fetchScoreBreakdown = () => {
-  scoreBreakdownError.value = false
-  scoreBreakdownLoading.value = true
-  leadsStore.fetchScoreBreakdown(leadId)
-    .then((result) => { scoreBreakdown.value = result })
-    .catch((err) => {
-      notifyApiError(err)
-      scoreBreakdownError.value = true
-    })
-    .finally(() => { scoreBreakdownLoading.value = false })
-}
-
-const onScoreBreakdownToggle = (isOpen: boolean) => {
-  if (!isOpen || scoreBreakdown.value || scoreBreakdownLoading.value) return
-  fetchScoreBreakdown()
-}
-
-// A signed weight: components/Crm/LeadScoringCriterionModal.vue's
-// `min_value:1` rule is a client-side-only guard (the backend accepts any
-// int, no validation) — format the sign explicitly rather than always
-// prefixing "+", so a 0 or negative weight (if one ever exists) still
-// renders correctly instead of "+0"/"+-5".
-const formatSignedWeight = (weight: number) => (weight >= 0 ? `+${weight}` : `${weight}`)
-
-// This page's `leadId`/`lead` (and now scoreBreakdown) are only ever
-// computed once from the route params at setup — like every other detail
-// page in this app (Contacts/Companies use the same const-at-setup
-// pattern), it doesn't react to an in-place navigation to a different
-// record of the same route (e.g. GlobalSearch linking Lead A's page
-// straight to Lead B, reusing the component since <NuxtPage> has no
-// per-route :key). That's a pre-existing, app-wide gap beyond this
-// feature's scope to fix — but at minimum, reset this popover's own state
-// so a stale breakdown for the previous Lead can't be shown as if it were
-// the new one's.
-watch(() => route.params.id, () => {
-  scoreBreakdown.value = null
-  scoreBreakdownError.value = false
-  scoreBreakdownOpen.value = false
-})
+// A logged activity/event or a Sales Ready toggle rescored the Lead
+// server-side — reload it (the score popover refetches on the change).
+const refreshLead = () => { leadsStore.fetchOne(leadId).catch(() => {}) }
 
 onMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Lead, and
@@ -364,7 +298,15 @@ const sourceOptions = computed<Select[]>(() => {
 const leadAttachments = computed(() => attachmentsStore.forRelated('lead', leadId))
 
 const leadActivity = computed(() => activitiesStore.forRelated('lead', leadId))
-const { addActivityOpen, openAddActivity, onSubmitActivity } = useActivityList('lead', leadId, 'crm.leads.detail.addActivitySuccess')
+const { addActivityOpen, openAddActivity, onSubmitActivity: logLeadActivity } = useActivityList('lead', leadId, 'crm.leads.detail.addActivitySuccess')
+// A logged call/email/meeting changes the score server-side (Behavior and
+// Recency), so reload the Lead afterwards — also after a failed follow-up
+// task, when the activity itself was saved.
+const onSubmitActivity = async (payload: ActivityFormSubmit) => {
+  const result = await logLeadActivity(payload)
+  refreshLead()
+  return result
+}
 const { tasks: leadTasks, overdueCount: leadOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('lead', leadId, 'crm.leads.detail.addTaskSuccess', 'crm.leads.detail.editTaskSuccess')
 const addAttachmentOpen = ref(false)
 const { open: confirmConvertOpen, request: requestConvert, close: closeConvertConfirm } = useConfirmGate()
@@ -419,6 +361,10 @@ const form = reactive({
   notes: lead.value?.notes || '',
   referred_by_type: lead.value?.referred_by_type || '',
   referred_by_id: lead.value?.referred_by_id ? String(lead.value.referred_by_id) : '',
+  job_title: lead.value?.job_title || '',
+  location: lead.value?.location || '',
+  is_decision_maker: lead.value?.is_decision_maker ?? false,
+  budget_identified: lead.value?.budget_identified ?? false,
 })
 
 // Re-baselined (markClean) once each loaded Lead has been hydrated into the
@@ -448,6 +394,10 @@ watch(lead, (value) => {
   form.notes = value.notes
   form.referred_by_type = value.referred_by_type || ''
   form.referred_by_id = value.referred_by_id ? String(value.referred_by_id) : ''
+  form.job_title = value.job_title || ''
+  form.location = value.location || ''
+  form.is_decision_maker = value.is_decision_maker ?? false
+  form.budget_identified = value.budget_identified ?? false
   nextTick(() => {
     hydrating.value = false
     markClean()
@@ -478,6 +428,10 @@ const formPayload = (): LeadUpdatePayload => ({
   business_unit_item: form.business_unit_item || null,
   notes: form.notes,
   ...toReferredByPayload(form),
+  job_title: form.job_title,
+  location: form.location,
+  is_decision_maker: form.is_decision_maker,
+  budget_identified: form.budget_identified,
 })
 
 const onSave = guard(async (values: Record<string, unknown>, { setErrors }: SubmissionContext) => {
@@ -491,12 +445,14 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
   }
 })
 
-const onMarkSql = async () => {
+// FR-CRM-007's manual Sales Ready mark (classification stays "sql" while it's
+// set, whatever the score). Sends the whole form like Save — PUT overwrites.
+const onSetSalesReady = async (salesReady: boolean) => {
   if (!lead.value) return
   try {
-    await leadsStore.update(lead.value.id, { ...formPayload(), classification: 'sql' })
+    await leadsStore.update(lead.value.id, { ...formPayload(), sales_ready: salesReady })
     markClean()
-    success(t('crm.leads.detail.markSqlSuccess'))
+    success(t(salesReady ? 'crm.leads.detail.markSqlSuccess' : 'crm.leads.detail.unmarkSqlSuccess'))
   } catch (err) {
     error(getApiErrorMessage(err, t('global.genericError')))
   }

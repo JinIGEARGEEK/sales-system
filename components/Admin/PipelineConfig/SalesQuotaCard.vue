@@ -22,36 +22,6 @@
           rules="required"
           class="flex-1"
         />
-        <InputText
-          v-model.number="salesQuotaForm.lead_scoring_mql_threshold"
-          type="number"
-          :label="t('admin.pipelineConfig.salesQuota.mqlThresholdLabel')"
-          name="lead_scoring_mql_threshold"
-          rules="required"
-          class="flex-1"
-        >
-          <template #label-suffix>
-            <UTooltip
-              :text="t('admin.pipelineConfig.salesQuota.mqlThresholdHelp')"
-              :content="{ side: 'top' }"
-              :open="mqlThresholdTooltipOpen"
-              @update:open="mqlThresholdTooltipOpen = $event"
-            >
-              <!-- A real button (not a clickable icon) so keyboard/touch users
-              can toggle the help text too; the tooltip itself still opens on
-              hover/focus. -->
-              <button
-                type="button"
-                class="ml-1 inline-flex cursor-pointer align-middle rounded-full text-(--color-gray) focus-visible:outline-2 focus-visible:outline-(--color-primary)"
-                :aria-label="t('admin.pipelineConfig.salesQuota.mqlThresholdHelpLabel')"
-                :aria-expanded="mqlThresholdTooltipOpen"
-                @click="mqlThresholdTooltipOpen = !mqlThresholdTooltipOpen"
-              >
-                <UIcon name="material-symbols:info-outline" class="size-3 shrink-0" aria-hidden="true" />
-              </button>
-            </UTooltip>
-          </template>
-        </InputText>
         <ButtonPrimary :label="t('admin.pipelineConfig.salesQuota.save')" fit-content :loading="salesQuotaLoading" @click="onSaveSalesQuota" />
       </div>
 
@@ -68,7 +38,6 @@
     </Form>
     <p class="mt-1 text-xs text-(--color-gray)">{{ t('admin.pipelineConfig.salesQuota.help') }}</p>
     <p class="mt-1 text-xs text-(--color-gray)">{{ t('admin.pipelineConfig.salesQuota.annualGoalHelp') }}</p>
-    <p class="mt-1 text-xs text-(--color-gray)">{{ t('admin.pipelineConfig.salesQuota.mqlThresholdHelp') }}</p>
     <p v-if="salesQuotaUpdatedAt" class="mt-2 text-xs text-(--color-gray)">
       {{ t('admin.pipelineConfig.salesQuota.lastUpdated', { date: dateTimeFormat(salesQuotaUpdatedAt) }) }}
     </p>
@@ -91,11 +60,6 @@ const { settings: appSettings } = storeToRefs(appSettingsStore)
 // instant a save succeeds, not just on the next page load.
 const salesQuotaUpdatedAt = computed(() => appSettings.value?.updated_at ?? null)
 
-// UTooltip is hover/focus-only by default (reka-ui TooltipRoot) — controlling
-// `open` ourselves lets a click toggle it too, on top of the normal hover
-// behavior (hovering still fires update:open the same way).
-const mqlThresholdTooltipOpen = ref(false)
-
 // ── Sales quota ──────────────────────────────────────────────────
 
 // Not a modal (no "reset on reopen" behavior needed here), but reuses
@@ -105,7 +69,7 @@ const mqlThresholdTooltipOpen = ref(false)
 // below (populated once the page's guardMounted fetch resolves).
 const { form: salesQuotaForm, formRef: salesQuotaFormRef, validateThenSubmit, loading: salesQuotaLoading, guard: guardSalesQuota } = useModalForm(
   () => false,
-  () => ({ quarterly_sales_target: 0, annual_revenue_goal: 0, lead_scoring_mql_threshold: 0, require_signed_contract_before_won: false }),
+  () => ({ quarterly_sales_target: 0, annual_revenue_goal: 0, require_signed_contract_before_won: false }),
 )
 
 // The page (thin orchestrator) triggers appSettingsStore.fetchAll() as part
@@ -116,7 +80,6 @@ watch(appSettings, (settings) => {
   if (!settings) return
   salesQuotaForm.quarterly_sales_target = settings.quarterly_sales_target
   salesQuotaForm.annual_revenue_goal = settings.annual_revenue_goal
-  salesQuotaForm.lead_scoring_mql_threshold = settings.lead_scoring_mql_threshold
   salesQuotaForm.require_signed_contract_before_won = settings.require_signed_contract_before_won
 }, { immediate: true })
 
@@ -125,7 +88,6 @@ const onSubmitSalesQuota = guardSalesQuota(async () => {
     await appSettingsStore.update({
       quarterly_sales_target: salesQuotaForm.quarterly_sales_target,
       annual_revenue_goal: salesQuotaForm.annual_revenue_goal,
-      lead_scoring_mql_threshold: salesQuotaForm.lead_scoring_mql_threshold,
       require_signed_contract_before_won: salesQuotaForm.require_signed_contract_before_won,
     })
     success(t('admin.pipelineConfig.salesQuota.saveSuccess'))
