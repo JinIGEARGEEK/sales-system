@@ -79,6 +79,9 @@
     <div v-else-if="activeTab === 'customFields'">
       <AdminPipelineConfigCustomFieldsPanel :loading="customFieldsLoading" />
     </div>
+    <div v-else-if="activeTab === 'documents'">
+      <AdminPipelineConfigCompanyProfileCard />
+    </div>
     </AccessGate>
   </div>
 </template>
@@ -131,7 +134,7 @@ const customFieldsStore = useCustomFieldsStore()
 // error). `typeof … === 'string'` (not an `as string` cast) matches the
 // narrowing useQueryFilter/other query-param reads use elsewhere in this
 // codebase, since route.query.tab is string | string[] | undefined.
-const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'customFields', 'notifications'] as const
+const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'customFields', 'notifications', 'documents'] as const
 const activeTab = ref<string>(
   typeof route.query.tab === 'string' && TAB_VALUES.includes(route.query.tab as typeof TAB_VALUES[number])
     ? route.query.tab
