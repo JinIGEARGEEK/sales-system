@@ -12,6 +12,9 @@ const parseDates = (deal: Deal): Deal => ({
 // and Deal has no narrow "edit these fields" endpoint, so every update()
 // resends the whole current record with just `changes` swapped in. The one
 // list of those fields — DealUpdatePayload makes a missing one a compile error.
+// custom_fields is deliberately left out: the API keeps every stored custom
+// value when the key is omitted (a Kanban drag or a one-field edit must never
+// wipe them); only a form rendering CrmCustomFieldInputs passes it in `changes`.
 export const fullDealUpdatePayload = (deal: Deal, changes: Partial<DealUpdatePayload> = {}): DealUpdatePayload => ({
   company_id: deal.company_id,
   contact_id: deal.contact_id,

@@ -515,4 +515,11 @@ export default {
       invalidSelection: 'These records can\'t be merged. Check the selection and try again.',
     },
   },
+  customFields: {
+    heading: 'Additional Information',
+    selectPlaceholder: 'Select an option',
+    retiredHint: 'Retired fields (read-only)',
+    yes: 'Yes',
+    no: 'No',
+  },
 }

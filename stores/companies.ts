@@ -14,7 +14,8 @@ const parseDates = (company: Company): Company => ({
 // §8), so an update() built from an existing record resends all of them with
 // just `changes` swapped in — same as fullDealUpdatePayload() in stores/deals.ts.
 // legal_name/address/tax_id are optional on Company but always sent by the API
-// (null when unset), hence the `?? null`.
+// (null when unset), hence the `?? null`. custom_fields is left out on purpose
+// (omitted = kept, see fullDealUpdatePayload).
 export const fullCompanyUpdatePayload = (company: Company, changes: Partial<CompanyUpdatePayload> = {}): CompanyUpdatePayload => ({
   name: company.name,
   industry: company.industry,

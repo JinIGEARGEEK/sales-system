@@ -55,6 +55,12 @@ describe('stores/companies', () => {
     })
   })
 
+  // Omitted custom_fields = kept by the API (FR-CRM-081).
+  it('fullCompanyUpdatePayload never carries custom_fields from the record', () => {
+    const payload = fullCompanyUpdatePayload(makeCompany({ custom_fields: { region: 'North' } }), { name: 'Acme Co' })
+    expect(payload).not.toHaveProperty('custom_fields')
+  })
+
   it('update PUTs /companies/:id and replaces the item in place with dates parsed', async () => {
     const store = useCompaniesStore()
     store.items = [makeCompany({ id: 1 })]
