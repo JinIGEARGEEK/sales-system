@@ -14,7 +14,7 @@
           />
           <InputSelect v-model="form.type" :options="activityTypeOptions" :label="t('crm.components.addActivityModal.type')" name="type" rules="required" />
           <InputText v-model="form.subject" :label="t('crm.components.addActivityModal.subject')" name="subject" rules="required" />
-          <InputTextarea v-model="form.notes" :label="t('crm.components.addActivityModal.notes')" name="notes" />
+          <CrmMentionTextarea v-model="form.notes" :label="t('crm.components.addActivityModal.notes')" name="notes" data-cy="activity-notes" />
           <InputDatePicker v-model="form.date" :label="t('crm.components.addActivityModal.date')" name="date" rules="required" />
           <template v-if="canCreateFollowUp">
             <UCheckbox v-model="form.follow_up" :label="t('crm.components.addActivityModal.createFollowUp')" data-cy="activity-follow-up-toggle" />
@@ -109,11 +109,15 @@ const toCreatedAt = (value: string) =>
 // resolves `false`/submitFailure() or throws. The API validates the date as
 // `created_at` (not in the future), shown on this form's Date input.
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', (err: unknown) => showApiFieldErrors(err, { created_at: 'date' }))
+// @mentions are read from the note text at save time (useMentions): a
+// mention typed and then deleted notifies nobody.
+const teamMembersStore = useTeamMembersStore()
 const onSubmit = guard(async () => {
   await submitAndClose({
     type: form.type,
     subject: form.subject,
     notes: form.notes,
+    mentioned_user_ids: mentionedIdsIn(form.notes, teamMembersStore.items),
     created_at: toCreatedAt(form.date),
     ...(props.showRelatedPicker
       ? { related_type: form.related_type as ActivityRelatedType, related_id: Number(form.related_id) }

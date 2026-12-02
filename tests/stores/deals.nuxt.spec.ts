@@ -141,6 +141,23 @@ describe('stores/deals', () => {
     })
   })
 
+  // FR-CRM-081: the API keeps every stored custom value when custom_fields is
+  // omitted, so a payload built from the record (Kanban drag, one-field edit)
+  // must never carry them — resending a stale copy could overwrite a
+  // concurrent edit, and an empty object would trip required fields.
+  it('fullDealUpdatePayload leaves custom_fields out unless a form passes them', async () => {
+    const deal = makeDeal({ id: 7, custom_fields: { budget_code: 'BC-1', seats: 3 } })
+    expect(fullDealUpdatePayload(deal, { title: 'Renamed' })).not.toHaveProperty('custom_fields')
+    expect(fullDealUpdatePayload(deal, { custom_fields: { seats: null } }).custom_fields).toEqual({ seats: null })
+
+    const store = useDealsStore()
+    store.items = [deal]
+    mockApi.put.mockResolvedValueOnce(apiResponse({ ...deal, title: 'Renamed' }))
+    await store.update(7, fullDealUpdatePayload(deal, { title: 'Renamed' }))
+    expect(mockApi.put.mock.calls[0]?.[1]).not.toHaveProperty('custom_fields')
+    expect(store.items[0]?.custom_fields).toEqual({ budget_code: 'BC-1', seats: 3 })
+  })
+
   it('updateStage PATCHes /deals/:id/stage with the new stage and replaces the item in place', async () => {
     const store = useDealsStore()
     store.items = [makeDeal({ id: 1, stage: 'Lead' })]

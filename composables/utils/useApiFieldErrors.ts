@@ -26,11 +26,23 @@ export type ShowApiFieldErrors = (
   options?: ApiFieldErrorOptions,
 ) => boolean
 
+// A Form's values nest a dotted Field name (`custom_fields.tier` →
+// { custom_fields: { tier } }); the API reports it flat, so a values object
+// counts each nested plain-object key as `parent.child` too.
+const fieldPaths = (values: Record<string, unknown>, prefix = ''): string[] =>
+  Object.entries(values).flatMap(([key, value]) => {
+    const path = prefix + key
+    const nested = value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)
+      ? fieldPaths(value as Record<string, unknown>, `${path}.`)
+      : []
+    return [path, ...nested]
+  })
+
 export const useApiFieldErrors = (): ShowApiFieldErrors => {
   const i18n = useNuxtApp().$i18n as { t: (key: string) => string, te: (key: string) => boolean }
 
   return (err, setErrors, fieldNames, { fieldMap = {}, messages = {} } = {}) => {
-    const known = new Set<string>(Array.isArray(fieldNames) ? fieldNames : Object.keys(fieldNames))
+    const known = new Set<string>(Array.isArray(fieldNames) ? fieldNames : fieldPaths(fieldNames as Record<string, unknown>))
     let allShown = false
     applyApiFieldErrors(err, (errors) => {
       const shown: Record<string, string> = {}

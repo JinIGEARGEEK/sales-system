@@ -201,6 +201,7 @@
               {{ currentPageTitle }}
             </p>
           </Transition>
+          <NotificationBell />
           <AdminRoleFocusSwitcher v-if="isAdmin" />
         </div>
       </div>

@@ -86,6 +86,7 @@
               name="notes"
             />
           </div>
+          <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" />
         </div>
 
         <div class="mt-4">
@@ -193,7 +194,9 @@ const form = reactive({
   branch_code: '',
   postal_code: '',
   notes: '',
+  custom_fields: {} as CustomFieldFormValues,
 })
+const { definitions: customFieldDefs } = useCustomFields('company')
 
 let nextContactKey = 0
 const contacts = ref<{ key: number, name: string, role_title: string, email: string, phone: string }[]>([])
@@ -227,6 +230,7 @@ const onSubmit = guard(async (values: Record<string, unknown>, { setErrors }: Su
       tax_id: normalizeTaxId(form.tax_id) || null,
       branch_code: form.branch_code || null,
       postal_code: form.postal_code || null,
+      custom_fields: customFieldCreateValues(customFieldDefs.value, form.custom_fields),
       created_at: new Date(),
       updated_at: new Date(),
       last_activity_at: null,

@@ -13,7 +13,9 @@
             <p class="text-sm font-medium">{{ item.subject }}</p>
             <span class="shrink-0 text-xs text-(--color-gray)">{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
           </div>
-          <p v-if="item.notes" class="mt-1 text-xs text-(--color-gray)">{{ item.notes }}</p>
+          <p v-if="item.notes" class="mt-1 text-xs text-(--color-gray)">
+            <CrmMentionText :text="item.notes" :mentioned-user-ids="item.mentioned_user_ids" />
+          </p>
           <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.components.activityTimeline.by') }} {{ item.created_by }}</p>
         </div>
       </div>

@@ -7,7 +7,9 @@
        lanes; their cards scroll inside them. Like the Overview Pipeline, the
        board gets edge cues while lanes sit off-screen and rounds its
        clipping edges to the lanes' rounded-lg (useScrollCues). -->
-  <div class="relative hidden md:block">
+  <div class="relative hidden md:block" @dragover.capture="onEdgeDragOver">
+  <!-- Read out on every card (aria-describedby): the keyboard moves. -->
+  <span :id="keyboardHintId" class="sr-only">{{ t('crm.components.pipelineBoard.keyboardHint') }}</span>
   <CrmKanbanScrollCues :can-scroll="canScroll" data-cy="pipeline" @scroll="scrollBy" />
   <div ref="boardRef" class="scrollbar-thin scroll-edge-rounded flex items-stretch gap-4 overflow-x-auto scroll-smooth pb-1.5 [--scroll-edge-radius:0.5rem] motion-reduce:scroll-auto" :style="{ '--lane-h': laneHeight, ...edgeStyle }" @scroll.passive="update">
     <div
@@ -80,12 +82,15 @@
               role="button"
               tabindex="0"
               :data-cy="`pipeline-card-${item._type}-${item.id}`"
+              :aria-describedby="keyboardHintId"
+              aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight"
               class="flex min-h-[104px] cursor-grab flex-col justify-between rounded-lg border border-(--color-card-border) bg-white p-3 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)"
               @dragstart="onDragStart(item)"
               @dragend="onDragEnd"
               @dragover.prevent.stop="onCardDragOver($event, String(column.value), idx)"
               @click="emit('select', item)"
               @keydown.enter.space.prevent="emit('select', item)"
+              @keydown="onCardKeydown($event, item, String(column.value), idx)"
             >
               <slot name="card" :item="item" />
             </div>
@@ -403,6 +408,68 @@ const moveMenuItems = (item: PipelineCard) => props.columns
     onSelect: () => emit('move', item, String(column.value)),
   }))
 
+// Keyboard on a focused desktop card: arrows go to the card above/below or
+// the nearest card in the next non-empty stage left/right; Shift + arrows
+// move the card itself (up/down within its lane, left/right one stage over,
+// keeping its row where possible) through the same `move` as a drop. Focus
+// follows the moved card: the caller re-renders it in its new lane when the
+// API answers (often via a refetch), so for a few seconds every re-render
+// puts focus back on it — but only if focus fell to the page, never away
+// from a dialog the move opened (Lost reason, reopen confirm) or a card the
+// user has since moved to.
+const cardSelector = (item: PipelineCard) => `[data-cy="pipeline-card-${item._type}-${item.id}"]`
+const focusCard = (item: PipelineCard | undefined) => {
+  if (!item) return
+  boardRef.value?.querySelector<HTMLElement>(cardSelector(item))?.focus()
+}
+const REFOCUS_WINDOW_MS = 5000
+let pendingFocus: { item: PipelineCard, until: number } | null = null
+const restorePendingFocus = () => {
+  if (!pendingFocus) return
+  if (Date.now() > pendingFocus.until) {
+    pendingFocus = null
+    return
+  }
+  const active = document.activeElement
+  if (!active || active === document.body) focusCard(pendingFocus.item)
+}
+watch(grouped, restorePendingFocus, { flush: 'post' })
+const refocusAfterMove = (item: PipelineCard) => {
+  pendingFocus = { item, until: Date.now() + REFOCUS_WINDOW_MS }
+}
+
+const onCardKeydown = (event: KeyboardEvent, item: PipelineCard, lane: string, idx: number) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const vertical = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0
+  const horizontal = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
+  if (!vertical && !horizontal) return
+  event.preventDefault()
+  const laneItems = grouped.value[lane] || []
+  const laneIndex = props.columns.findIndex(column => String(column.value) === lane)
+
+  if (!event.shiftKey) {
+    if (vertical) return focusCard(laneItems[idx + vertical])
+    for (let i = laneIndex + horizontal; i >= 0 && i < props.columns.length; i += horizontal) {
+      const target = grouped.value[String(props.columns[i]!.value)] || []
+      if (target.length) return focusCard(target[Math.min(idx, target.length - 1)])
+    }
+    return
+  }
+
+  if (vertical) {
+    const to = idx + vertical
+    if (to < 0 || to >= laneItems.length) return
+    // Insert before the card above, or after the card below.
+    emit('move', item, lane, computeDropPosition(lane, vertical < 0 ? to : to + 1, item))
+  } else {
+    const column = props.columns[laneIndex + horizontal]
+    if (!column) return
+    const target = String(column.value)
+    emit('move', item, target, computeDropPosition(target, Math.min(idx, grouped.value[target]?.length || 0), item))
+  }
+  refocusAfterMove(item)
+}
+
 const onMobileMove = (item: PipelineCard, value: string | number) => {
   if (String(value) !== item._lane) emit('move', item, String(value))
 }
@@ -412,5 +479,8 @@ const onMobileMove = (item: PipelineCard, value: string | number) => {
 const boardRef = useTemplateRef<HTMLElement>('boardRef')
 const laneHeight = useLaneHeight(boardRef, { bottomGap: 34 })
 const { canScroll, edgeStyle, update, refresh, scrollBy } = useScrollCues(boardRef)
+// Dragging a card near the board's left/right edge scrolls it along.
+const { onDragOver: onEdgeDragOver } = useDragEdgeScroll(boardRef, () => !!draggingItem.value)
+const keyboardHintId = useId()
 watch(() => props.columns.length, refresh)
 </script>

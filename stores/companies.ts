@@ -14,7 +14,8 @@ const parseDates = (company: Company): Company => ({
 // §8), so an update() built from an existing record resends all of them with
 // just `changes` swapped in — same as fullDealUpdatePayload() in stores/deals.ts.
 // legal_name/address/tax_id are optional on Company but always sent by the API
-// (null when unset), hence the `?? null`.
+// (null when unset), hence the `?? null`. custom_fields is left out on purpose
+// (omitted = kept, see fullDealUpdatePayload).
 export const fullCompanyUpdatePayload = (company: Company, changes: Partial<CompanyUpdatePayload> = {}): CompanyUpdatePayload => ({
   name: company.name,
   industry: company.industry,
@@ -127,6 +128,14 @@ export const useCompaniesStore = defineStore('companies', {
       const { $api } = useNuxtApp()
       await $api.delete(`/companies/${id}`)
       this.items = this.items.filter(c => c.id !== id)
+    },
+    // The generic import (CrmImportMappedModal): rows already mapped onto
+    // Company/Contact fields. The API dedupes them like its CSV imports
+    // (website domain/name, email within the Company) and reports per row.
+    async importRows (rows: MappedImportRowPayload[]): Promise<MappedImportResult> {
+      const { $api } = useNuxtApp()
+      const response = await $api.post<ApiResponse<MappedImportResult>>('/companies/import/rows', { rows })
+      return response.data.data
     },
     ...createFetchOneAction<Company>('/companies', parseDates),
     ...createMergeAction<Company>('/companies', parseDates),

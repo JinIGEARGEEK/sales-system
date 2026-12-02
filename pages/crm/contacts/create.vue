@@ -60,6 +60,7 @@
             name="tags"
           />
           <UCheckbox v-model="form.is_primary" :label="t('crm.contacts.create.isPrimary')" />
+          <CrmCustomFieldInputs v-model="form.custom_fields" entity="contact" />
         </div>
 
         <div class="mt-4 flex gap-3">
@@ -102,7 +103,9 @@ const form = reactive({
   phone: '',
   tags: '',
   is_primary: false,
+  custom_fields: {} as CustomFieldFormValues,
 })
+const { definitions: customFieldDefs } = useCustomFields('contact')
 
 const { markClean } = useUnsavedChangesGuard(() => form)
 
@@ -118,6 +121,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     tags: parseTags(form.tags),
     status: 'active',
     is_primary: form.is_primary,
+    custom_fields: customFieldCreateValues(customFieldDefs.value, form.custom_fields),
     created_at: new Date(),
   }, { allowDuplicate }),
   onCreated: (created) => {

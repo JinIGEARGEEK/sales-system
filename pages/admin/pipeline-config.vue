@@ -75,6 +75,13 @@
       />
       <AdminPipelineConfigNotificationRulesPanel :loading="rulesLoading" />
     </div>
+
+    <div v-else-if="activeTab === 'customFields'">
+      <AdminPipelineConfigCustomFieldsPanel :loading="customFieldsLoading" />
+    </div>
+    <div v-else-if="activeTab === 'documents'">
+      <AdminPipelineConfigCompanyProfileCard />
+    </div>
     </AccessGate>
   </div>
 </template>
@@ -110,6 +117,7 @@ const companySizeOptionsStore = useCompanySizeOptionsStore()
 const revenueSizeOptionsStore = useRevenueSizeOptionsStore()
 const jobTitleOptionsStore = useJobTitleOptionsStore()
 const productCategoryOptionsStore = useProductCategoryOptionsStore()
+const customFieldsStore = useCustomFieldsStore()
 
 // Local-state tabs (no child routes, resets to the default on reload) —
 // same convention as pages/crm/companies/[id].vue/pages/admin/trash.vue,
@@ -126,7 +134,7 @@ const productCategoryOptionsStore = useProductCategoryOptionsStore()
 // error). `typeof … === 'string'` (not an `as string` cast) matches the
 // narrowing useQueryFilter/other query-param reads use elsewhere in this
 // codebase, since route.query.tab is string | string[] | undefined.
-const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'notifications'] as const
+const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'customFields', 'notifications', 'documents'] as const
 const activeTab = ref<string>(
   typeof route.query.tab === 'string' && TAB_VALUES.includes(route.query.tab as typeof TAB_VALUES[number])
     ? route.query.tab
@@ -147,6 +155,7 @@ const companySizesLoading = ref(false)
 const revenueSizesLoading = ref(false)
 const jobTitlesLoading = ref(false)
 const productCategoriesLoading = ref(false)
+const customFieldsLoading = ref(false)
 
 guardMounted(async () => {
   stagesLoading.value = true
@@ -173,6 +182,8 @@ guardMounted(async () => {
   jobTitleOptionsStore.fetchAll().catch(notifyApiError).finally(() => { jobTitlesLoading.value = false })
   productCategoriesLoading.value = true
   productCategoryOptionsStore.fetchAll().catch(notifyApiError).finally(() => { productCategoriesLoading.value = false })
+  customFieldsLoading.value = true
+  customFieldsStore.fetchAll().catch(notifyApiError).finally(() => { customFieldsLoading.value = false })
   try {
     await appSettingsStore.fetchAll()
   } catch (err) {

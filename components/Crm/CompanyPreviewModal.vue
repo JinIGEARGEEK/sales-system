@@ -33,6 +33,7 @@
             <p class="text-(--color-gray)">{{ t('crm.companies.detail.notes') }}</p>
             <p class="whitespace-pre-wrap">{{ company.notes || '-' }}</p>
           </div>
+          <CrmCustomFieldValues entity="company" :values="company.custom_fields" />
         </div>
       </div>
       <div v-else class="py-8 text-center text-sm text-(--color-gray)">
