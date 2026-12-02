@@ -4,7 +4,7 @@ export default {
     emptyDescription: 'Potential Customers are early contacts from marketing channels, before they become Leads. Add one to get started.',
     pageTitle: 'Potential Customers',
     heading: 'Potential Customers',
-    description: 'Potential Customers are new customers or contacts we still need to engage: they need more communication to become interested in us, don\'t have clear enough project details yet, or don\'t yet know what we do. Once they have a real need and clear details, convert them to a Lead for Sales to work.',
+    description: 'New contacts who still need nurturing, with no clear need or project details yet. Once they\'re ready, convert them to a Lead for Sales.',
     addProspect: 'Add Potential Customer',
     viewReport: 'View Report',
     manageStages: 'Manage Potential Customer Stages',
