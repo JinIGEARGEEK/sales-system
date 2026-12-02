@@ -4,8 +4,12 @@
        with a stacked, tap-driven layout instead of being offered unusably. -->
   <!-- Lanes are as tall as fits on screen below the board's top (at most
        575px, at least 360px; useLaneHeight), same as the Overview Pipeline's
-       lanes; their cards scroll inside them. -->
-  <div ref="boardRef" class="scrollbar-thin hidden items-stretch gap-4 overflow-x-auto pb-2 md:flex" :style="{ '--lane-h': laneHeight }">
+       lanes; their cards scroll inside them. Like the Overview Pipeline, the
+       board gets edge cues while lanes sit off-screen and rounds its
+       clipping edges to the lanes' rounded-lg (useScrollCues). -->
+  <div class="relative hidden md:block">
+  <CrmKanbanScrollCues :can-scroll="canScroll" data-cy="pipeline" @scroll="scrollBy" />
+  <div ref="boardRef" class="scrollbar-thin scroll-edge-rounded flex items-stretch gap-4 overflow-x-auto scroll-smooth pb-1.5 [--scroll-edge-radius:0.5rem] motion-reduce:scroll-auto" :style="{ '--lane-h': laneHeight, ...edgeStyle }" @scroll.passive="update">
     <div
       v-for="column in columns"
       :key="column.value"
@@ -130,6 +134,7 @@
         <slot name="column-footer" :column="column" />
       </div>
     </div>
+  </div>
   </div>
 
   <!-- Mobile: each stage is a collapsible section instead of a side-scrolling
@@ -402,8 +407,10 @@ const onMobileMove = (item: PipelineCard, value: string | number) => {
   if (String(value) !== item._lane) emit('move', item, String(value))
 }
 
-// pb-2 under the lanes + the board's 8px scrollbar (scrollbar-thin) + the
+// pb-1.5 under the lanes + the board's 8px scrollbar (scrollbar-thin) + the
 // page's p-5.
 const boardRef = useTemplateRef<HTMLElement>('boardRef')
-const laneHeight = useLaneHeight(boardRef, { bottomGap: 36 })
+const laneHeight = useLaneHeight(boardRef, { bottomGap: 34 })
+const { canScroll, edgeStyle, update, refresh, scrollBy } = useScrollCues(boardRef)
+watch(() => props.columns.length, refresh)
 </script>

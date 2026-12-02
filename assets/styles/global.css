@@ -54,6 +54,56 @@
 }
 
 /*
+ * `scroll-edge-rounded` — for a sideways-scrolling Kanban board's scroller
+ * (with useScrollCues' `edgeStyle` on its :style). Overflow clips lanes/zones
+ * square where they run past the left/right edge mid-scroll; this masks the
+ * scroller to a rounded rect instead, radius `--scroll-edge-radius` (default
+ * 0.75rem, a zone's rounded-xl; PipelineBoard's lanes set 0.5rem, rounded-lg),
+ * so a cut-off lane keeps rounded corners. Below the rect:
+ * - the bottom padding (`--scroll-edge-pad`), where lane shadows show, fades
+ *   out over the radius at each side, so a clipped lane's shadow tapers off
+ *   instead of ending in a square edge;
+ * - the scrollbar (`--scroll-edge-bar`) stays fully visible.
+ * Built from gradients (four corner dots, two crossing bands, the padding
+ * fade, the scrollbar strip) so the radius can be a variable.
+ */
+@utility scroll-edge-rounded {
+  --edge-r: var(--scroll-edge-radius, 0.75rem);
+  --edge-bar: var(--scroll-edge-bar, 0px);
+  --edge-pad: var(--scroll-edge-pad, 0px);
+  --edge-s: calc(var(--edge-bar) + var(--edge-pad));
+
+  mask-image:
+    radial-gradient(circle at 100% 100%, #000 calc(var(--edge-r) - 0.5px), transparent var(--edge-r)),
+    radial-gradient(circle at 0 100%, #000 calc(var(--edge-r) - 0.5px), transparent var(--edge-r)),
+    radial-gradient(circle at 100% 0, #000 calc(var(--edge-r) - 0.5px), transparent var(--edge-r)),
+    radial-gradient(circle at 0 0, #000 calc(var(--edge-r) - 0.5px), transparent var(--edge-r)),
+    linear-gradient(#000, #000),
+    linear-gradient(#000, #000),
+    linear-gradient(to right, transparent, #000 var(--edge-r), #000 calc(100% - var(--edge-r)), transparent),
+    linear-gradient(#000, #000);
+  mask-position:
+    left 0 top 0,
+    right 0 top 0,
+    left 0 bottom var(--edge-s),
+    right 0 bottom var(--edge-s),
+    left 0 top var(--edge-r),
+    left var(--edge-r) top 0,
+    left 0 bottom var(--edge-bar),
+    left 0 bottom 0;
+  mask-size:
+    var(--edge-r) var(--edge-r),
+    var(--edge-r) var(--edge-r),
+    var(--edge-r) var(--edge-r),
+    var(--edge-r) var(--edge-r),
+    100% calc(100% - var(--edge-s) - 2 * var(--edge-r)),
+    calc(100% - 2 * var(--edge-r)) calc(100% - var(--edge-s)),
+    100% var(--edge-pad),
+    100% var(--edge-bar);
+  mask-repeat: no-repeat;
+}
+
+/*
  * 400 (Regular), not 300 (Light): Light Prompt at the app's 12–14px sizes
  * renders thin enough to hurt legibility, on the gray secondary text most of
  * all. Set on body (inherited) rather than `*`, so it no longer overrides

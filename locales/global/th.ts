@@ -18,6 +18,8 @@ export default {
   back: 'ย้อนกลับ',
   infoAbout: 'เกี่ยวกับ{name}',
   retry: 'ลองอีกครั้ง',
+  scrollLeftLanes: 'เลื่อนไปทางซ้ายเพื่อดูคอลัมน์เพิ่มเติม',
+  scrollRightLanes: 'เลื่อนไปทางขวาเพื่อดูคอลัมน์เพิ่มเติม',
   goToStageSetting: 'ไปที่การตั้งค่าขั้นตอน',
   noAccessTitle: 'จำกัดการเข้าถึง',
   noAccess: 'คุณไม่มีสิทธิ์เข้าถึงหน้านี้',
