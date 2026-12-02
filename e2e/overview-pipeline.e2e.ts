@@ -56,6 +56,20 @@ test.describe('Overview Pipeline', () => {
     await expect(page.getByTestId('overview-stale-alert')).toHaveCount(0)
   })
 
+  test('the zone rail jumps between zones and the title collapses its zone', async ({ page }) => {
+    await page.getByTestId('overview-zone-tab-deal').click()
+    await expect(page.getByTestId('overview-zone-tab-deal')).toHaveAttribute('aria-current', 'true')
+
+    const toggle = page.getByTestId('overview-zone-toggle-lead')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('[data-cy="overview-lane-lead-Converted"]')).toHaveCount(0)
+    // The rail expands a collapsed zone before scrolling to it.
+    await page.getByTestId('overview-zone-tab-lead').click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
   test('moving a Deal to Lost asks for the reason and sends it', async ({ page }) => {
     await page.locator('[data-cy="overview-card-deal-21"]').click()
     // InputSelect puts data-cy on both its field wrapper and the combobox itself.
