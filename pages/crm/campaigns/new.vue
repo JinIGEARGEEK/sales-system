@@ -40,8 +40,18 @@
 
           <div>
             <p class="mb-2 text-sm font-medium" data-cy="campaign-match-count">
-              {{ loadingMatches ? t('crm.campaigns.new.step1.matchCountLoading') : t('crm.campaigns.new.step1.matchCount', { count: matchedTargets.length }) }}
+              {{ loadingMatches ? t('crm.campaigns.new.step1.matchCountLoading') : t('crm.campaigns.new.step1.matchCount', { count: matchedTotal }) }}
             </p>
+            <UAlert
+              v-if="!loadingMatches && matchesCapped"
+              class="mb-2"
+              color="warning"
+              variant="subtle"
+              icon="material-symbols:warning-outline"
+              :title="t('crm.campaigns.new.step1.matchCappedTitle', { shown: matchedTargets.length, total: matchedTotal })"
+              :description="t('crm.campaigns.new.step1.matchCappedBody', { shown: matchedTargets.length })"
+              data-cy="campaign-match-capped"
+            />
             <p v-if="!loadingMatches && matchedTargets.length === 0" class="text-sm text-(--color-gray)">
               {{ t('crm.campaigns.new.step1.noMatches') }}
             </p>
@@ -131,6 +141,10 @@ const hasWonDealOnly = ref(false)
 const entitySearch = ref('')
 
 const matchedTargets = ref<CampaignTarget[]>([])
+// The API's total for the current filters. When it's above the 200 loaded,
+// the rest would silently get no task, so the page says so.
+const matchedTotal = ref(0)
+const matchesCapped = computed(() => matchedTotal.value > matchedTargets.value.length)
 const loadingMatches = ref(false)
 
 // Capped at the same 200-row per_page ceiling documented on
@@ -148,6 +162,7 @@ const fetchMatches = async () => {
   loadingMatches.value = true
   try {
     let targets: CampaignTarget[]
+    let total: number
     if (entityType.value === 'company') {
       const result = await companiesStore.fetchList({
         stale_days: staleDays.value,
@@ -155,14 +170,21 @@ const fetchMatches = async () => {
         per_page: 200,
       })
       targets = result.items.map(company => ({ type: 'company' as const, id: company.id, name: company.name }))
+      total = result.total
     } else if (entityType.value === 'lead') {
       const result = await leadsStore.fetchList({ search: entitySearch.value || undefined, per_page: 200 })
       targets = result.items.map(lead => ({ type: 'lead' as const, id: lead.id, name: lead.name }))
+      total = result.total
     } else {
       const result = await contactsStore.fetchList({ search: entitySearch.value || undefined, per_page: 200 })
       targets = result.items.map(contact => ({ type: 'contact' as const, id: contact.id, name: contact.name }))
+      total = result.total
     }
-    if (requestId === matchesRequestId) matchedTargets.value = targets
+    if (requestId === matchesRequestId) {
+      matchedTargets.value = targets
+      // ?? for a response without a total: then nothing is known to be cut off.
+      matchedTotal.value = total ?? targets.length
+    }
   } catch (err) {
     if (requestId === matchesRequestId) notifyApiError(err)
   } finally {

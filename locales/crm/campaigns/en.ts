@@ -47,6 +47,8 @@ export default {
       matchCount: '{count} match',
       matchCountLoading: 'Finding matches...',
       noMatches: 'No matches yet — try different filters.',
+      matchCappedTitle: 'Only the first {shown} of {total} will get a follow-up task',
+      matchCappedBody: 'A campaign takes up to {shown} at a time. Narrow the filters or search, then run another campaign for the rest.',
     },
     cancel: 'Cancel',
     createSuccess: '"{name}" campaign created with {count} follow-up tasks',
