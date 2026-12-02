@@ -2,6 +2,8 @@ export default {
   pipelineBoard: {
     noItems: 'No items',
     addInColumn: 'Add here',
+    // Screen-reader hint on every desktop card (aria-describedby).
+    keyboardHint: 'Arrow keys go to the next card or stage. Shift + arrow keys move this card.',
     moveMenu: 'Move to another stage',
     moveTo: 'Move to {stage}',
     stageSelect: 'Stage',

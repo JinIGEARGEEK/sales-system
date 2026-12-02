@@ -8,7 +8,8 @@ import { ADMIN, json, mockApi, signIn } from './support'
 // dropped into Won opens the Deal create form (a Won Deal needs a real value)
 // and converts on save, with the same hand-off. Dragging a Won deal back to an
 // open stage asks to reopen it first, and a protected Won deal (money
-// attached) asks a manager for a reason, then retries with ?reason=.
+// attached) asks a manager for a reason, then retries with ?reason=. Arrow
+// keys walk the cards and Shift + arrows move the focused one.
 const STAGES = ['Discovery', 'Qualified', 'Negotiation', 'Won', 'Lost'].map((name, i) => ({
   id: i + 1, name, sort_order: i, is_active: true, is_won_stage: name === 'Won', is_lost_stage: name === 'Lost', stale_days: null, created_at: null,
 }))
@@ -29,9 +30,13 @@ test.describe('Deals Kanban', () => {
   let tasks: Array<Record<string, unknown>>
   let converts: Array<Record<string, unknown>>
   let wonMoves: Array<{ body: Record<string, unknown>, reason: string | null }>
+  // Deal 31's stage as the mock API has it, so a refetch after a move
+  // returns it in its new lane.
+  let dealStage: string
 
   test.beforeEach(async ({ page }) => {
     wonMoves = []
+    dealStage = DEAL.stage
     moves = []
     tasks = []
     converts = []
@@ -41,7 +46,7 @@ test.describe('Deals Kanban', () => {
       'GET /admin/pipeline-stages': route => json(route, STAGES),
       'GET /deals': (route, url) => {
         const stage = url.searchParams.get('stage')
-        return json(route, stage === 'Negotiation' ? [DEAL] : stage === 'Won' ? [WON_DEAL] : [])
+        return json(route, [...(stage === dealStage ? [{ ...DEAL, stage: dealStage }] : []), ...(stage === 'Won' ? [WON_DEAL] : [])])
       },
       'PATCH /deals/33/stage': async (route, url) => {
         const body = route.request().postDataJSON()
@@ -59,6 +64,7 @@ test.describe('Deals Kanban', () => {
       'PATCH /deals/31/stage': async (route) => {
         const body = route.request().postDataJSON()
         moves.push(body)
+        dealStage = body.stage
         await json(route, { ...DEAL, stage: body.stage, status: body.stage === 'Won' ? 'won' : body.stage === 'Lost' ? 'lost' : 'open' })
       },
       'POST /leads/41/convert': async (route) => {
@@ -80,6 +86,25 @@ test.describe('Deals Kanban', () => {
 
   test('unconverted Leads sit in the first open stage, whatever it is called', async ({ page }) => {
     await expect(page.getByTestId('pipeline-column-Discovery').getByTestId('pipeline-card-lead-41')).toBeVisible()
+  })
+
+  test('arrow keys walk the cards, skipping empty stages', async ({ page }) => {
+    await page.getByTestId('pipeline-card-deal-31').focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(page.getByTestId('pipeline-card-lead-41')).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByTestId('pipeline-card-deal-31')).toBeFocused()
+    expect(moves).toHaveLength(0)
+  })
+
+  test('Shift + arrow moves the focused card one stage over and keeps focus on it', async ({ page }) => {
+    await page.getByTestId('pipeline-card-deal-31').focus()
+    await page.keyboard.press('Shift+ArrowLeft')
+    await expect.poll(() => moves.length).toBe(1)
+    expect(moves[0]).toMatchObject({ stage: 'Qualified' })
+    const moved = page.getByTestId('pipeline-column-Qualified').getByTestId('pipeline-card-deal-31')
+    await expect(moved).toBeVisible()
+    await expect(moved).toBeFocused()
   })
 
   test('dragging into Lost asks for a reason and sends it', async ({ page }) => {
