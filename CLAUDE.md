@@ -127,7 +127,8 @@ e2e/                         # Playwright smoke tests (*.e2e.ts), API mocked via
 - Use `useNotify()` composable: `.success()`, `.error()`, `.info()`, `.warning()`
 - Built on Nuxt UI's `useToast()`
 - Wording: English is the record + past tense with no "successfully" and no trailing period ("Task added", "Deal deleted"); Thai ends in "สำเร็จ". Show a success toast only after the API call resolves
-- The company doesn't use SMTP: anything alert-like must reach people in-app (the API's notification rules create Tasks and show in Recent Alerts). Treat email as an optional extra, never the only channel
+- The company doesn't use SMTP: anything alert-like must reach people in-app (the API's notification rules create Tasks and show in Recent Alerts; per-user alerts — task due/overdue, @mentions — go to the top-bar `NotificationBell` via `stores/notifications.ts` / `GET /notifications`). Treat email as an optional extra, never the only channel
+- @mentions in notes: `CrmMentionTextarea` to write (plain `@First Last` text + `mentioned_user_ids` from `useMentions.mentionedIdsIn`), `CrmMentionText` to display
 
 ## Commands
 

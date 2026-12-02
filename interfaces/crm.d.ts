@@ -713,6 +713,10 @@ interface Activity {
   related_id: number
   created_by: string
   created_at: Date
+  // Teammates the notes @mention (FR-CRM-034), each notified in-app — the
+  // notes keep the readable "@First Last" (useMentions). null on activities
+  // logged before mentions existed.
+  mentioned_user_ids?: number[] | null
 }
 
 // What CrmAddActivityModal emits on submit. related_type/related_id are set
@@ -726,7 +730,34 @@ interface ActivityFormSubmit {
   created_at?: string
   related_type?: ActivityRelatedType
   related_id?: number
+  // Ids of the teammates the notes @mention (useMentions.mentionedIdsIn).
+  mentioned_user_ids?: number[]
   followUp?: { title: string, due_date: Date }
+}
+
+// One in-app notification (GET /notifications, api-system-spec.md §7.8) —
+// the top-bar bell. Named InAppNotification so it doesn't shadow the DOM's
+// own Notification type.
+type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention'
+
+interface InAppNotification {
+  id: number
+  kind: InAppNotificationKind
+  task_id: number | null
+  activity_id: number | null
+  actor_id: number | null
+  title: string
+  body: string
+  read_at: Date | null
+  created_at: Date
+  // The CRM record to open, resolved server-side from the Task/Activity;
+  // related_id 0 when the source has none.
+  related_type: ActivityRelatedType | ''
+  related_id: number
+  related_name: string
+  actor_name: string
+  task_status?: TaskStatus
+  due_date?: Date
 }
 
 // Frontend-only shape composables/utils/useDealStageHistory.ts maps a raw
