@@ -178,7 +178,9 @@
           :aria-label="t('layout.openMenu')"
           @click="() => { drawer = true }"
         />
-        <div class="relative w-full max-w-md">
+        <!-- Wider from lg/xl so the search reads as the bar's main control;
+        it still shrinks first when the bar is crowded (min-w-0). -->
+        <div class="relative w-full min-w-0 max-w-md lg:max-w-xl xl:max-w-2xl">
           <CrmGlobalSearch />
         </div>
         <div class="relative shrink-0">
