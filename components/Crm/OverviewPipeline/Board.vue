@@ -117,6 +117,7 @@
           <div v-if="!isCollapsed(zone.key)" class="flex flex-1 flex-col gap-4 px-3 pb-3 md:flex-row md:items-stretch">
             <div
               v-for="lane in zone.lanes"
+              ref="laneEls"
               :key="`${lane.kind}:${lane.name}`"
               class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-(--lane-h) md:w-56"
               :style="{ borderColor: laneBorder(zone.key, lane) }"
@@ -323,7 +324,8 @@ const scrollBy = (side: 'left' | 'right') => {
 }
 // Lanes fit the screen: measured from the first lane's top; below it sit
 // the zone's pb-3 + border, the scroller's pb-1.5 and the page's p-5.
-const laneHeight = useLaneHeight(() => scroller.value?.querySelector<HTMLElement>('[data-cy^="overview-lane-"]'), { bottomGap: 40 })
+const laneEls = useTemplateRef<HTMLElement[]>('laneEls')
+const laneHeight = useLaneHeight(() => laneEls.value?.[0], { bottomGap: 40 })
 let resizeObserver: ResizeObserver | undefined
 onMounted(() => {
   updateScrollCues()
