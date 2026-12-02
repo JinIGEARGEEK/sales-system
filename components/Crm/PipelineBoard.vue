@@ -2,11 +2,13 @@
   <!-- Desktop/tablet: drag-and-drop columns side by side. Native HTML5 drag
        has no touch equivalent, so this view is hidden below md and replaced
        with a stacked, tap-driven layout instead of being offered unusably. -->
+  <!-- Every lane is a fixed 575px tall (same as the Overview Pipeline's
+       lanes); its cards scroll inside it. -->
   <div class="hidden items-stretch gap-4 overflow-x-auto pb-2 scrollbar-hide md:flex">
     <div
       v-for="column in columns"
       :key="column.value"
-      class="flex w-64 shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl"
+      class="flex h-[575px] w-64 shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl"
       :style="{ borderColor: getColumnBorderTint(String(column.value), entity) }"
       :data-cy="`pipeline-column-${column.value}`"
       @dragover.prevent="onColumnDragOver(column.value)"
@@ -26,7 +28,7 @@
       </div>
 
       <div
-        class="flex flex-1 flex-col gap-2 p-3 backdrop-blur-xl"
+        class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
         :class="{ 'cursor-pointer': allowQuickAdd }"
         :style="{ backgroundColor: getColumnTint(String(column.value), entity) }"
         @click.self="onEmptyAreaClick(column.value)"
