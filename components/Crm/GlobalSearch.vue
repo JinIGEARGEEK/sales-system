@@ -100,7 +100,10 @@ const rootRef = ref<HTMLElement | null>(null)
 // "outside," closes the panel, and the NuxtLink's click (which fires after
 // mousedown) never lands since the panel's already gone from the DOM.
 const panelRef = ref<HTMLElement | null>(null)
-const inputRef = useTemplateRef<{ inputRef: Ref<HTMLInputElement | null> }>('inputRef')
+// UInput exposes its <input> as `inputRef`; Vue unwraps exposed refs on
+// the component instance, so this is the element itself, not a Ref (reading
+// `.value` off it was undefined, which silently broke ⌘K / Ctrl+K).
+const inputRef = useTemplateRef<{ inputRef: HTMLInputElement | null }>('inputRef')
 
 // Tracks rootRef's viewport position so the teleported (see template)
 // results panel can be pinned under the input via `position: fixed` — it's
@@ -133,7 +136,9 @@ const onGlobalKeydown = (event: KeyboardEvent) => {
   if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     open.value = true
-    inputRef.value?.inputRef.value?.focus()
+    const input = inputRef.value?.inputRef
+    input?.focus()
+    input?.select()
   }
 }
 

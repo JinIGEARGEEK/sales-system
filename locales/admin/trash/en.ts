@@ -6,7 +6,7 @@ export default {
   searchPlaceholder: 'Search by name across all tabs...',
   tabs: {
     deals: 'Deals',
-    prospects: 'Prospects',
+    prospects: 'Potential Customers',
     leads: 'Leads',
     companies: 'Companies',
     contacts: 'Contacts',

@@ -104,7 +104,7 @@
         </template>
         <div v-else class="flex flex-col gap-4">
           <div class="flex gap-3 overflow-hidden">
-            <USkeleton v-for="n in 5" :key="n" class="h-[calc(100dvh-14rem)] min-h-80 w-60 shrink-0 rounded-lg" />
+            <USkeleton v-for="n in 5" :key="n" class="h-[575px] w-56 shrink-0 rounded-lg" />
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 <template>
   <div class="p-5">
     <AccessGate :can-access="canAccess">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.prospects.index.heading') }}</h2>
       <div class="flex flex-wrap items-center gap-3">
         <!-- View switcher — shared component; see CrmViewModeToggle. -->
@@ -29,6 +29,9 @@
         </div>
       </div>
     </div>
+    <!-- What a Potential Customer is, and how it differs from a Lead — the two
+    are easy to mix up. -->
+    <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="prospects-description">{{ t('crm.prospects.index.description') }}</p>
 
     <UCard class="mb-4" :ui="GLASS_PANEL_UI">
       <div class="flex flex-col gap-3">

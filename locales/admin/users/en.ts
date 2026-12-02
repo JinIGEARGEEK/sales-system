@@ -79,16 +79,16 @@ export default {
   reassign: {
     label: 'Reassign open records to',
     keep: 'Don\'t reassign (keep with this user)',
-    hint: 'Their open deals, leads, prospects and pending tasks move to this person. Closed records keep their owner.',
+    hint: 'Their open deals, leads, potential customers and pending tasks move to this person. Closed records keep their owner.',
     counts: {
       deals: '{n} open deal | {n} open deals',
       leads: '{n} lead | {n} leads',
-      prospects: '{n} prospect | {n} prospects',
+      prospects: '{n} potential customer | {n} potential customers',
       tasks: '{n} pending task | {n} pending tasks',
     },
     moved: 'Moved {records} to {to}',
-    remaining: '{name} still owns {records}. Hand them over with bulk reassign on the Deals, Leads, Prospects and Tasks lists',
-    remainingBulk: '{names} still own {records}. Hand them over with bulk reassign on the Deals, Leads, Prospects and Tasks lists',
+    remaining: '{name} still owns {records}. Hand them over with bulk reassign on the Deals, Leads, Potential Customers and Tasks lists',
+    remainingBulk: '{names} still own {records}. Hand them over with bulk reassign on the Deals, Leads, Potential Customers and Tasks lists',
   },
   errors: {
     selfChange: 'You can\'t change your own role, or deactivate or delete your own account. Ask another Admin.',

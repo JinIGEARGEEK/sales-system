@@ -359,14 +359,14 @@ export default {
     createQuote: 'Create Quote',
   },
   globalSearch: {
-    placeholder: 'Search deals, companies, contacts, leads, prospects, quotes...',
+    placeholder: 'Search deals, companies, contacts, leads, potential customers, quotes...',
     ariaLabel: 'Search all records',
     noResults: 'No matches found.',
     deals: 'Deals',
     companies: 'Companies',
     contacts: 'Contacts',
     leads: 'Leads',
-    prospects: 'Prospects',
+    prospects: 'Potential Customers',
     quotes: 'Quotes',
   },
   // Shared by the Deals table and Leads list's "toggle bulk-select mode"
@@ -413,7 +413,7 @@ export default {
     and: ' and ',
     entities: {
       lead: 'lead',
-      prospect: 'prospect',
+      prospect: 'potential customer',
       contact: 'contact',
     },
     recordFallback: '{entity} #{id}',
@@ -454,7 +454,7 @@ export default {
     whatHappens: 'What happens',
     effects: {
       move: {
-        company: 'Their contacts, deals, leads, prospects, projects, products, activities, tasks and attachments move to {name}.',
+        company: 'Their contacts, deals, leads, potential customers, projects, products, activities, tasks and attachments move to {name}.',
         contact: 'Their deals, activities, tasks and referrals move to {name}.',
       },
       fill: 'Fields that are empty on {name} are filled from them.',
@@ -491,7 +491,7 @@ export default {
       contacts: 'Contacts: {count}',
       deals: 'Deals: {count}',
       leads: 'Leads: {count}',
-      prospects: 'Prospects: {count}',
+      prospects: 'Potential Customers: {count}',
       projects: 'Projects: {count}',
       customer_products: 'Products: {count}',
       activities: 'Activities: {count}',

@@ -7,6 +7,6 @@ export const RELATED_TYPE_OPTIONS: Select[] = [
   { label: 'Deal', value: 'deal' },
   { label: 'Contact', value: 'contact' },
   { label: 'Company', value: 'company' },
-  { label: 'Prospect', value: 'prospect' },
+  { label: 'Potential Customer', value: 'prospect' },
   { label: 'Lead', value: 'lead' },
 ]

@@ -1,7 +1,7 @@
 export default {
   index: {
     emptyTitle: 'No active leads',
-    emptyDescription: 'Leads are potential customers you are qualifying. Add one, or convert a Prospect.',
+    emptyDescription: 'Leads are potential customers you are qualifying. Add one, or convert a Potential Customer.',
     emptyConvertedTitle: 'No converted leads yet',
     emptyConvertedDescription: 'Leads you convert into Deals will show up here.',
     pageTitle: 'Leads',

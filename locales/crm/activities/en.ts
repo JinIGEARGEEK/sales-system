@@ -20,7 +20,7 @@ export default {
     relatedTypeCompany: 'Company',
     relatedTypeContact: 'Contact',
     relatedTypeDeal: 'Deal',
-    relatedTypeProspect: 'Prospect',
+    relatedTypeProspect: 'Potential Customer',
     relatedTypeLead: 'Lead',
     columns: {
       type: 'Type',

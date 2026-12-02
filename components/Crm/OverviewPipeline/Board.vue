@@ -112,14 +112,13 @@
           <!-- Lanes use the Kanban boards' exact column look (colored header
           with white text + description, stage-tinted glass body), via the
           same usePipelineStageColors(), so a stage reads identically here
-          and on its own board. Terminal lanes add an "In period" tag. From md
-          up each lane is as tall as the viewport allows (the page header is a
-          single row) and its cards scroll inside it. -->
+          and on its own board. Terminal lanes add an "In period" tag. From md up every lane is a fixed 575px tall (same as the Deals/Prospects
+          boards) and its cards scroll inside it. -->
           <div v-if="!isCollapsed(zone.key)" class="flex flex-1 flex-col gap-4 px-3 pb-3 md:flex-row md:items-stretch">
             <div
               v-for="lane in zone.lanes"
               :key="`${lane.kind}:${lane.name}`"
-              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-[calc(100dvh-14rem)] md:min-h-80 md:w-56"
+              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-[575px] md:w-56"
               :style="{ borderColor: laneBorder(zone.key, lane) }"
               :data-cy="`overview-lane-${zone.key}-${isOtherLane(lane) ? 'other' : lane.name}`"
             >

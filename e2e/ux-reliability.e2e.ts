@@ -110,3 +110,18 @@ test.describe('Log Activity modal', () => {
     expect(taskPosts).toHaveLength(0)
   })
 })
+
+// The header's ⌘K / Ctrl+K hint has to actually focus global search
+// (it silently did nothing while the exposed input ref was read wrongly).
+test('⌘K / Ctrl+K focuses the global search', async ({ page }) => {
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+  })
+  await page.goto('/crm/tasks')
+  const search = page.getByRole('textbox', { name: 'Search all records' })
+  await expect(search).toBeVisible()
+  await expect(search).not.toBeFocused()
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(search).toBeFocused()
+})

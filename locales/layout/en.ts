@@ -11,7 +11,7 @@ export default {
     contacts: 'Contacts',
     tags: 'Tags',
     overviewPipeline: 'Overview Pipeline',
-    prospects: 'Prospects',
+    prospects: 'Potential Customers',
     leads: 'Leads',
     deals: 'Deals',
     projects: 'Projects/Products',
