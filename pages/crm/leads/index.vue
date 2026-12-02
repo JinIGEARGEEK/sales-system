@@ -218,7 +218,7 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
 // a join-based special case since Lead.company_id replaced the free-text
 // column it used to be — same join pattern as Deal/Contact's own
 // company_name sort).
-const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at', companyName: 'company_name', classificationBadge: 'score' }
+const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at', companyName: 'company_name', classificationBadge: 'score', statusBadge: 'status' }
 
 // In the URL (`?sort=`), so a refresh or a back-button return keeps it.
 const { sortField, sortDir, onSort } = useQuerySyncedSort(() => refetchFromStart())
@@ -233,7 +233,9 @@ const buildParams = () => ({
   assigned_to: assigneeFilter.value !== 'all' ? assigneeFilter.value : undefined,
   exclude_converted: scopeFilter.value === 'active' ? true : undefined,
   only_converted: scopeFilter.value === 'converted' ? true : undefined,
-  sort: sortField.value ? `${sortDir.value === 'desc' ? '-' : ''}${SORT_FIELD_MAP[sortField.value] || sortField.value}` : undefined,
+  // No column picked: group by status (New → Contacted → Qualified →
+  // Disqualified, newest first within each) — the list's default order.
+  sort: sortField.value ? `${sortDir.value === 'desc' ? '-' : ''}${SORT_FIELD_MAP[sortField.value] || sortField.value}` : 'status',
 })
 
 const {
@@ -388,7 +390,7 @@ const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.leads.index.columns.name'), align: 'left', field: 'name', isSort: true },
   { label: t('crm.leads.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180 },
   { label: t('crm.leads.index.columns.source'), align: 'left', field: 'source', width: 140 },
-  { label: t('crm.leads.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
+  { label: t('crm.leads.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, isSort: true, width: 140 },
   ...(showScoreColumn.value
     ? [{
         label: t('crm.leads.index.columns.classification'),
