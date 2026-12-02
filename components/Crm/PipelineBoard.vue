@@ -5,7 +5,7 @@
   <!-- Lanes are as tall as fits on screen below the board's top (at most
        575px, at least 360px; useLaneHeight), same as the Overview Pipeline's
        lanes; their cards scroll inside them. -->
-  <div ref="boardRef" class="hidden items-stretch gap-4 overflow-x-auto pb-2 scrollbar-hide md:flex" :style="{ '--lane-h': laneHeight }">
+  <div ref="boardRef" class="scrollbar-thin hidden items-stretch gap-4 overflow-x-auto pb-2 md:flex" :style="{ '--lane-h': laneHeight }">
     <div
       v-for="column in columns"
       :key="column.value"
@@ -29,7 +29,7 @@
       </div>
 
       <div
-        class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
+        class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
         :class="{ 'cursor-pointer': allowQuickAdd }"
         :style="{ backgroundColor: getColumnTint(String(column.value), entity) }"
         @click.self="onEmptyAreaClick(column.value)"
@@ -402,7 +402,8 @@ const onMobileMove = (item: PipelineCard, value: string | number) => {
   if (String(value) !== item._lane) emit('move', item, String(value))
 }
 
-// pb-2 under the lanes + the page's p-5.
+// pb-2 under the lanes + the board's 8px scrollbar (scrollbar-thin) + the
+// page's p-5.
 const boardRef = useTemplateRef<HTMLElement>('boardRef')
-const laneHeight = useLaneHeight(boardRef, { bottomGap: 28 })
+const laneHeight = useLaneHeight(boardRef, { bottomGap: 36 })
 </script>

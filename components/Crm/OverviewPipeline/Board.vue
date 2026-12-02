@@ -37,7 +37,10 @@
         />
       </div>
 
-    <div ref="scroller" class="scrollbar-thin overflow-x-auto scroll-smooth pb-1.5 motion-reduce:scroll-auto" :style="{ '--lane-h': laneHeight }" @scroll.passive="updateScrollCues">
+    <!-- overview-scroller rounds the scroller's clipping edge (md+), so a
+    zone cut off at the left/right edge mid-scroll keeps rounded corners
+    instead of a square cut — see the style block. -->
+    <div ref="scroller" class="overview-scroller scrollbar-thin overflow-x-auto scroll-smooth pb-1.5 motion-reduce:scroll-auto" :style="{ '--lane-h': laneHeight, '--scrollbar-h': `${scrollbarHeight}px` }" @scroll.passive="updateScrollCues">
       <div class="flex flex-col gap-4 md:w-max md:flex-row md:items-stretch">
         <section
           v-for="zone in zones"
@@ -280,9 +283,13 @@ const zoneMeta = (zone: PipelineOverviewZone) => {
 // or collapse.
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const canScroll = reactive({ left: false, right: false })
+// The horizontal scrollbar's height (0 with overlay scrollbars, or when
+// nothing overflows), so the corner mask leaves the scrollbar strip alone.
+const scrollbarHeight = ref(0)
 const updateScrollCues = () => {
   const el = scroller.value
   if (!el) return
+  scrollbarHeight.value = el.offsetHeight - el.clientHeight
   canScroll.left = el.scrollLeft > 1
   canScroll.right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
   updateActiveZone()
@@ -344,3 +351,27 @@ const onTitleClick = (key: PipelineOverviewZoneKey) => {
   if (window.matchMedia('(min-width: 768px)').matches) emit('toggleCollapse', key)
 }
 </script>
+
+<style scoped>
+/*
+ * The scroller clips zones square where they run past its left/right edge.
+ * Mask it to a rounded rect (12px = the zones' rounded-xl) that stops above
+ * the pb-1.5 gap + horizontal scrollbar, and keep that bottom strip fully
+ * visible with a second layer, so the scrollbar itself isn't clipped. An SVG
+ * with no viewBox draws in CSS px, so rx stays 12px at any mask size.
+ */
+@media (min-width: 768px) {
+  .overview-scroller {
+    --edge-strip: calc(var(--scrollbar-h, 0px) + 0.375rem);
+
+    mask-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='12'/%3E%3C/svg%3E"),
+      linear-gradient(#000, #000);
+    mask-position: top, bottom;
+    mask-repeat: no-repeat;
+    mask-size:
+      100% calc(100% - var(--edge-strip)),
+      100% var(--edge-strip);
+  }
+}
+</style>
