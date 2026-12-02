@@ -79,16 +79,16 @@ export default {
   reassign: {
     label: 'โอนข้อมูลที่ยังเปิดอยู่ให้',
     keep: 'ไม่โอน (เก็บไว้กับผู้ใช้นี้)',
-    hint: 'ดีล Lead Prospect ที่ยังเปิดอยู่ และงานที่ยังไม่เสร็จ จะย้ายไปให้คนนี้ ข้อมูลที่ปิดแล้วยังเป็นของเจ้าของเดิม',
+    hint: 'ดีล Lead Potential Customer ที่ยังเปิดอยู่ และงานที่ยังไม่เสร็จ จะย้ายไปให้คนนี้ ข้อมูลที่ปิดแล้วยังเป็นของเจ้าของเดิม',
     counts: {
       deals: 'ดีลที่เปิดอยู่ {n} รายการ',
       leads: 'Lead {n} รายการ',
-      prospects: 'Prospect {n} รายการ',
+      prospects: 'Potential Customer {n} รายการ',
       tasks: 'งานที่ยังไม่เสร็จ {n} รายการ',
     },
     moved: 'โอน {records} ให้ {to} สำเร็จ',
-    remaining: '{name} ยังเป็นเจ้าของ {records} โอนต่อได้ด้วยการโอนแบบกลุ่มในหน้ารายการดีล Lead Prospect และงาน',
-    remainingBulk: '{names} ยังเป็นเจ้าของ {records} โอนต่อได้ด้วยการโอนแบบกลุ่มในหน้ารายการดีล Lead Prospect และงาน',
+    remaining: '{name} ยังเป็นเจ้าของ {records} โอนต่อได้ด้วยการโอนแบบกลุ่มในหน้ารายการดีล Lead Potential Customer และงาน',
+    remainingBulk: '{names} ยังเป็นเจ้าของ {records} โอนต่อได้ด้วยการโอนแบบกลุ่มในหน้ารายการดีล Lead Potential Customer และงาน',
   },
   errors: {
     selfChange: 'คุณเปลี่ยนบทบาทของตัวเอง หรือปิดใช้งาน/ลบบัญชีของตัวเองไม่ได้ กรุณาให้ Admin คนอื่นดำเนินการ',

@@ -134,12 +134,12 @@ const isStepBlockedForActiveTab = (step: GuidelineStep) =>
 // so the regex alternation matches the full phrase first.
 const KEY_TERMS = [
   'Lead Score', 'Sales Rep', 'Sales Manager', 'Pipeline Stage', 'Reminder Task',
-  'Payment Milestone', 'Upsell Deal', 'Company History', 'Prospect Source', 'Convert to Lead',
+  'Payment Milestone', 'Upsell Deal', 'Company History', 'Potential Customer Source', 'Convert to Lead',
   'Leads', 'Lead', 'Deals', 'Deal', 'Tasks', 'Task', 'Projects', 'Project',
   'Contracts', 'Contract', 'Quotes', 'Quote', 'Payments', 'Payment',
   'Activities', 'Activity', 'Tags', 'Tag', 'Milestones', 'Milestone',
   'Subscriptions', 'Subscription', 'Companies', 'Company', 'Contacts', 'Contact',
-  'Prospects', 'Prospect',
+  'Potential Customers', 'Potential Customer',
   'Pipeline', 'Won', 'Renewed', 'Touchpoint',
 ]
 const KEY_TERMS_REGEX = new RegExp(`\\b(${KEY_TERMS.join('|')})\\b`, 'g')

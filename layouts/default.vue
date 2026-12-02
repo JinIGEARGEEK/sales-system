@@ -126,7 +126,9 @@
               :class="{ 'is-active font-medium': isActive(menuItem.path) }"
             >
               <UIcon :name="menuItem.icon" class="size-5 shrink-0" />
-              <span class="truncate">{{ menuItem.label }}</span>
+              <!-- Wraps to a second line rather than cutting off a longer
+              label ("Potential Customers"). -->
+              <span class="line-clamp-2 leading-tight">{{ menuItem.label }}</span>
             </NuxtLink>
             <USeparator v-if="menuItem.separator" class="my-0.5 opacity-10" />
           </template>

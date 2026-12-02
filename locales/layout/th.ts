@@ -11,7 +11,7 @@ export default {
     contacts: 'ผู้ติดต่อ',
     tags: 'Tag',
     overviewPipeline: 'ภาพรวมไปป์ไลน์',
-    prospects: 'Prospects',
+    prospects: 'Potential Customers',
     leads: 'Leads',
     deals: 'Deals',
     projects: 'Projects/Products',

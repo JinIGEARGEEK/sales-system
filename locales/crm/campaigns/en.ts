@@ -4,7 +4,7 @@ export default {
     emptyDescription: 'A campaign creates follow-up tasks for a group of companies, contacts, or leads in one go, and tracks their progress here.',
     pageTitle: 'Campaigns',
     heading: 'Campaigns',
-    subheading: 'Reach out to past customers and new prospects to find sales opportunities.',
+    subheading: 'Reach out to past customers and new potential customers to find sales opportunities.',
     startCampaign: 'Start a campaign',
     noCampaigns: 'No campaigns yet. Click "Start a campaign" above to get started.',
     convertedHint: 'Converted = targets that became new customers (won a Deal) since this campaign started.',

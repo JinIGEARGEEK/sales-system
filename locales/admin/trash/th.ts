@@ -6,7 +6,7 @@ export default {
   searchPlaceholder: 'ค้นหาด้วยชื่อ (ทุกแท็บ)...',
   tabs: {
     deals: 'Deal',
-    prospects: 'Prospect',
+    prospects: 'Potential Customer',
     leads: 'Lead',
     companies: 'บริษัท',
     contacts: 'ผู้ติดต่อ',

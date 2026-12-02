@@ -353,14 +353,14 @@ export default {
     createQuote: 'สร้างใบเสนอราคา',
   },
   globalSearch: {
-    placeholder: 'ค้นหา Deal บริษัท ผู้ติดต่อ Lead Prospect หรือใบเสนอราคา...',
+    placeholder: 'ค้นหา Deal บริษัท ผู้ติดต่อ Lead Potential Customer หรือใบเสนอราคา...',
     ariaLabel: 'ค้นหาข้อมูลทั้งหมด',
     noResults: 'ไม่พบผลลัพธ์ที่ตรงกัน',
     deals: 'Deal',
     companies: 'บริษัท',
     contacts: 'ผู้ติดต่อ',
     leads: 'Lead',
-    prospects: 'Prospect',
+    prospects: 'Potential Customer',
     quotes: 'ใบเสนอราคา',
   },
   tableSelect: {
@@ -405,7 +405,7 @@ export default {
     and: 'และ',
     entities: {
       lead: 'Lead',
-      prospect: 'Prospect',
+      prospect: 'Potential Customer',
       contact: 'ผู้ติดต่อ',
     },
     recordFallback: '{entity} #{id}',
@@ -446,7 +446,7 @@ export default {
     whatHappens: 'สิ่งที่จะเกิดขึ้น',
     effects: {
       move: {
-        company: 'ผู้ติดต่อ Deal Lead Prospect โปรเจกต์ สินค้า กิจกรรม งาน และไฟล์แนบของรายการเหล่านี้จะย้ายมาที่ {name}',
+        company: 'ผู้ติดต่อ Deal Lead Potential Customer โปรเจกต์ สินค้า กิจกรรม งาน และไฟล์แนบของรายการเหล่านี้จะย้ายมาที่ {name}',
         contact: 'Deal กิจกรรม งาน และการแนะนำของรายการเหล่านี้จะย้ายมาที่ {name}',
       },
       fill: 'ช่องที่ว่างอยู่ของ {name} จะถูกเติมจากรายการเหล่านี้',
@@ -483,7 +483,7 @@ export default {
       contacts: 'ผู้ติดต่อ: {count}',
       deals: 'Deal: {count}',
       leads: 'Lead: {count}',
-      prospects: 'Prospect: {count}',
+      prospects: 'Potential Customer: {count}',
       projects: 'โปรเจกต์: {count}',
       customer_products: 'สินค้า: {count}',
       activities: 'กิจกรรม: {count}',

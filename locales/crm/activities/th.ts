@@ -20,7 +20,7 @@ export default {
     relatedTypeCompany: 'บริษัท',
     relatedTypeContact: 'ผู้ติดต่อ',
     relatedTypeDeal: 'ดีล',
-    relatedTypeProspect: 'Prospect',
+    relatedTypeProspect: 'Potential Customer',
     relatedTypeLead: 'Lead',
     columns: {
       type: 'ประเภท',
