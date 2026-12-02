@@ -128,6 +128,14 @@ export const useCompaniesStore = defineStore('companies', {
       await $api.delete(`/companies/${id}`)
       this.items = this.items.filter(c => c.id !== id)
     },
+    // The generic import (CrmImportMappedModal): rows already mapped onto
+    // Company/Contact fields. The API dedupes them like its CSV imports
+    // (website domain/name, email within the Company) and reports per row.
+    async importRows (rows: MappedImportRowPayload[]): Promise<MappedImportResult> {
+      const { $api } = useNuxtApp()
+      const response = await $api.post<ApiResponse<MappedImportResult>>('/companies/import/rows', { rows })
+      return response.data.data
+    },
     ...createFetchOneAction<Company>('/companies', parseDates),
     ...createMergeAction<Company>('/companies', parseDates),
     ...createTrashActions<Company>('/companies', parseDates),
