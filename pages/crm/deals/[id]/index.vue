@@ -74,6 +74,7 @@
               name="lost_reason"
               rules="required"
             />
+            <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" :stored="deal.custom_fields" />
           </div>
           <div class="mt-4 flex gap-3">
             <ButtonPrimary :label="t('crm.deals.detail.saveChanges')" type="submit" :loading="loading" />
@@ -177,6 +178,7 @@ const contactsStore = useContactsStore()
 const projectsStore = useProjectsStore()
 const productsStore = useProductsStore()
 const pipelineStagesStore = usePipelineStagesStore()
+const { definitions: customFieldDefs, fieldNames: customFieldNames } = useCustomFields('deal')
 const teamMembersStore = useTeamMembersStore()
 const usersStore = useUsersStore()
 const auditLogStore = useAuditLogStore()
@@ -295,6 +297,7 @@ const form = reactive({
   assigned_to: deal.value?.assigned_to ? String(deal.value.assigned_to) : '',
   business_unit: (deal.value?.business_unit || '') as BusinessUnit | '',
   business_unit_item: deal.value?.business_unit_item || '',
+  custom_fields: customFieldFormValues(deal.value?.custom_fields),
 })
 
 // Re-baselined (markClean) once each loaded Deal has been hydrated into the
@@ -311,8 +314,9 @@ const nonStageFields = (value: Deal) => JSON.stringify([
   value.assigned_to ? String(value.assigned_to) : '',
   value.business_unit || '',
   value.business_unit_item || '',
+  customFieldFormValues(value.custom_fields),
 ])
-const formNonStageFields = () => JSON.stringify([form.title, form.value, form.expected_close_date, form.assigned_to, form.business_unit, form.business_unit_item])
+const formNonStageFields = () => JSON.stringify([form.title, form.value, form.expected_close_date, form.assigned_to, form.business_unit, form.business_unit_item, form.custom_fields])
 
 // Deal loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time. `hydrating` suppresses
@@ -353,6 +357,7 @@ watch(deal, (value) => {
   form.assigned_to = value.assigned_to ? String(value.assigned_to) : ''
   form.business_unit = value.business_unit || ''
   form.business_unit_item = value.business_unit_item || ''
+  form.custom_fields = customFieldFormValues(value.custom_fields)
   nextTick(() => {
     hydrating = false
     markClean()
@@ -406,6 +411,9 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
       assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
       business_unit: form.business_unit || null,
       business_unit_item: form.business_unit_item || null,
+      // The one place a Deal's custom values are written: every active
+      // field, null when empty (omitting it would keep them all).
+      custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),
     })
     const updated = await wonDealGuard.update(id, payload)
     if (!updated) return
@@ -416,7 +424,7 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
     // A 422's fields (assigned_to no longer an active sales user, a missing
     // lost_reason, …) go onto their inputs; the Won gate keeps its own toast.
     if (!apiErrorHasFieldCode(err, 'stage', 'requires_signed_contract')
-      && actions && showFieldErrors(err, actions.setErrors, DEAL_FORM_FIELDS, {
+      && actions && showFieldErrors(err, actions.setErrors, [...DEAL_FORM_FIELDS, ...customFieldNames.value], {
       messages: { assigned_to: t('crm.deals.create.assigneeInvalid') },
     })) return
     notifyStageChangeError(err)

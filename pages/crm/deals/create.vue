@@ -81,6 +81,7 @@
             rules="required"
             data-cy="deal-create-lost-reason"
           />
+          <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" />
         </div>
 
         <div class="mt-4 flex gap-3">
@@ -113,6 +114,7 @@ const leadsStore = useLeadsStore()
 const dealsStore = useDealsStore()
 const productsStore = useProductsStore()
 const pipelineStagesStore = usePipelineStagesStore()
+const { definitions: customFieldDefs, fieldNames: customFieldNames } = useCustomFields('deal')
 
 // Always back to the Deals list — see the matching note in
 // pages/crm/deals/[id].vue for why this doesn't use useBackNavigation here.
@@ -166,6 +168,7 @@ const form = reactive({
   business_unit: '' as BusinessUnit | '',
   business_unit_item: '',
   lost_reason: '' as LostReason | '',
+  custom_fields: {} as CustomFieldFormValues,
 })
 
 // The stage list may still be loading at setup; once it lands, swap an
@@ -340,6 +343,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
       probability: pipelineStagesStore.defaultProbability(form.stage),
       lost_reason: pipelineStagesStore.isLostStage(form.stage) && form.lost_reason ? form.lost_reason : null,
       forecast_category: form.forecast_category || stageDefaultForecastCategory(form.stage),
+      custom_fields: customFieldCreateValues(customFieldDefs.value, form.custom_fields),
     }
 
     let created: Deal
@@ -387,7 +391,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
     // A 422's fields (assigned_to no longer an active sales user, a missing
     // lost_reason, …) go onto their inputs; the Won gate keeps its own toast.
     if (!apiErrorHasFieldCode(err, 'stage', 'requires_signed_contract')
-      && actions && showFieldErrors(err, actions.setErrors, DEAL_FORM_FIELDS, {
+      && actions && showFieldErrors(err, actions.setErrors, [...DEAL_FORM_FIELDS, ...customFieldNames.value], {
       messages: { assigned_to: t('crm.deals.create.assigneeInvalid') },
     })) return
     notifyStageChangeError(err)

@@ -56,6 +56,7 @@
                 <div class="md:col-span-2">
                   <InputTextarea v-model="form.notes" :label="t('crm.companies.detail.notes')" name="notes" />
                 </div>
+                <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" :stored="company.custom_fields" />
               </div>
               <!-- Bottom-of-form submit, same as every other detail page
                    (contacts/leads/prospects/tags/users/deals) — it used to sit
@@ -585,7 +586,9 @@ const form = reactive({
   branch_code: company.value?.branch_code || '',
   postal_code: company.value?.postal_code || '',
   notes: company.value?.notes || '',
+  custom_fields: customFieldFormValues(company.value?.custom_fields),
 })
+const { definitions: customFieldDefs } = useCustomFields('company')
 
 const { markClean } = useUnsavedChangesGuard(() => form)
 
@@ -606,6 +609,7 @@ watch(company, (value) => {
   form.branch_code = value.branch_code || ''
   form.postal_code = value.postal_code || ''
   form.notes = value.notes
+  form.custom_fields = customFieldFormValues(value.custom_fields)
   // Re-baseline the unsaved-changes guard on every (re)load/save, so a
   // freshly loaded or just-saved record doesn't read as dirty.
   nextTick(markClean)
@@ -631,6 +635,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       branch_code: form.branch_code || null,
       postal_code: form.postal_code || null,
       notes: form.notes,
+      custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),
     })
     markClean()
     success(t('crm.companies.detail.updateSuccess'))

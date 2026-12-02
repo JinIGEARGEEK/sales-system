@@ -163,6 +163,10 @@ interface Company {
   // anyway, like every other field.
   branch_code?: string | null
   postal_code?: string | null
+  // Admin-defined custom field values (FR-CRM-081), keyed by
+  // CustomFieldDefinition.key — always an object from the API. Optional only
+  // so create payloads and test builders needn't carry it.
+  custom_fields?: CustomFieldValues
   // Present only on trash-listing responses (GET /companies/trash) — absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
@@ -189,6 +193,10 @@ interface Contact {
   // Server-enforced at most one per company_id — setting this true on one
   // Contact clears it on every other Contact in the same Company.
   is_primary: boolean
+  // Admin-defined custom field values (FR-CRM-081), keyed by
+  // CustomFieldDefinition.key — always an object from the API. Optional only
+  // so create payloads and test builders needn't carry it.
+  custom_fields?: CustomFieldValues
   // Present only on trash-listing responses (GET /contacts/trash) — absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
@@ -219,9 +227,59 @@ interface MergeResult<T> {
 // PUT /contacts/:id overwrite these fields unconditionally, so they're
 // required rather than Partial<...>. Optional ones are those the backend keeps
 // when omitted: a Company's status/branch_code/postal_code, and a Contact's
-// status and company_id (0 also means "keep").
-type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code'>>
-type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id'>>
+// status and company_id (0 also means "keep"). custom_fields is optional on
+// all three (Company, Contact, Deal): omitted keeps every stored value, sent
+// merges by key — see CustomFieldChanges.
+type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code'>> & CustomFieldsUpdate
+type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id'>> & CustomFieldsUpdate
+
+// ── Custom fields (FR-CRM-081) ───────────────────────────────────
+// Admin-defined extra fields on Deals, Companies and Contacts —
+// GET (every role) / POST / PATCH / DELETE (Admin) /admin/custom-fields.
+// entity, key and type are fixed once created (API 422 "immutable");
+// DELETE deactivates: stored values stay on records, forms stop showing it.
+type CustomFieldEntity = 'deal' | 'company' | 'contact'
+type CustomFieldType = 'text' | 'long_text' | 'number' | 'date' | 'select' | 'checkbox'
+
+interface CustomFieldDefinition {
+  id: number
+  entity: CustomFieldEntity
+  // ^[a-z][a-z0-9_]{0,49}$, unique per entity — the custom_fields map key.
+  key: string
+  label: string
+  type: CustomFieldType
+  // select only, in display order; null/empty for every other type.
+  options: string[] | null
+  // Never true on a checkbox (the API rejects it).
+  required: boolean
+  sort_order: number
+  is_active: boolean
+  created_at: Date
+}
+
+// POST body; PATCH takes the same minus entity/key/type (fixed). is_active
+// is kept when omitted.
+type CustomFieldDefinitionCreatePayload = Pick<CustomFieldDefinition, 'entity' | 'key' | 'label' | 'type' | 'options' | 'required' | 'sort_order'> & Partial<Pick<CustomFieldDefinition, 'is_active'>>
+type CustomFieldDefinitionUpdatePayload = Pick<CustomFieldDefinition, 'label' | 'options' | 'required' | 'sort_order'> & Partial<Pick<CustomFieldDefinition, 'is_active'>>
+
+// A stored value: text/long_text/select as a string, date as 'YYYY-MM-DD'
+// (date-only, never through new Date()), number as a number, checkbox a boolean.
+type CustomFieldValue = string | number | boolean
+type CustomFieldValues = Record<string, CustomFieldValue>
+// What a write sends: each key replaces that value, null clears it, keys not
+// sent keep their stored values (the API merges by key).
+type CustomFieldChanges = Record<string, CustomFieldValue | null>
+// The one exception to the full-record PUT rule (design-system.md §8): an
+// omitted custom_fields keeps every stored value, so fullDealUpdatePayload()/
+// fullCompanyUpdatePayload() leave it out and a Kanban drag or a one-field
+// edit can never wipe them. Only a form that renders the custom fields sends it.
+interface CustomFieldsUpdate {
+  custom_fields?: CustomFieldChanges
+}
+// A form's custom field inputs (CrmCustomFieldInputs), keyed like the stored
+// values: a checkbox is a boolean, everything else the input's string ('' =
+// empty). useCustomFields.ts converts to and from CustomFieldValues.
+type CustomFieldFormValues = Record<string, string | boolean>
 
 interface TeamMember {
   id: number
@@ -376,7 +434,8 @@ type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'em
 // LeadUpdatePayload: PUT /deals/:id overwrites every field of the API's
 // dealForm, so all 14 are required. Build one with fullDealUpdatePayload()
 // (stores/deals.ts) from the current record rather than by hand.
-type DealUpdatePayload = Required<Pick<Deal, 'company_id' | 'contact_id' | 'title' | 'value' | 'stage' | 'status' | 'expected_close_date' | 'assigned_to' | 'channel' | 'business_unit' | 'business_unit_item' | 'probability' | 'lost_reason' | 'forecast_category'>>
+// custom_fields is the optional exception (CustomFieldsUpdate).
+type DealUpdatePayload = Required<Pick<Deal, 'company_id' | 'contact_id' | 'title' | 'value' | 'stage' | 'status' | 'expected_close_date' | 'assigned_to' | 'channel' | 'business_unit' | 'business_unit_item' | 'probability' | 'lost_reason' | 'forecast_category'>> & CustomFieldsUpdate
 
 interface Deal {
   id: number
@@ -420,6 +479,10 @@ interface Deal {
   // create payloads (Omit<Deal, ...>) needn't carry them.
   value_quote_id?: number | null
   value_quote_number?: string | null
+  // Admin-defined custom field values (FR-CRM-081), keyed by
+  // CustomFieldDefinition.key — always an object from the API. Optional only
+  // so create payloads and test builders needn't carry it.
+  custom_fields?: CustomFieldValues
   // Present only on trash-listing responses (GET /deals/trash) — absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date

@@ -37,6 +37,7 @@
                 <InputText v-model="form.phone" :label="t('crm.contacts.detail.phone')" name="phone" />
                 <InputText v-model="form.tags" :label="t('crm.contacts.detail.tags')" :placeholder="t('crm.contacts.detail.tagsPlaceholder')" name="tags" />
                 <UCheckbox v-model="form.is_primary" :label="t('crm.contacts.detail.isPrimary')" />
+                <CrmCustomFieldInputs v-model="form.custom_fields" entity="contact" :stored="contact.custom_fields" />
               </div>
               <div class="mt-4 flex gap-3">
                 <ButtonPrimary :label="t('crm.contacts.detail.saveChanges')" type="submit" :loading="loading" data-cy="contact-save" />
@@ -328,7 +329,9 @@ const form = reactive({
   phone: contact.value?.phone || '',
   tags: contact.value?.tags?.join(', ') || '',
   is_primary: contact.value?.is_primary ?? false,
+  custom_fields: customFieldFormValues(contact.value?.custom_fields),
 })
+const { definitions: customFieldDefs } = useCustomFields('contact')
 
 const { markClean } = useUnsavedChangesGuard(() => form)
 
@@ -343,6 +346,7 @@ watch(contact, (value) => {
   form.phone = value.phone
   form.tags = value.tags?.join(', ') || ''
   form.is_primary = value.is_primary
+  form.custom_fields = customFieldFormValues(value.custom_fields)
   // Re-baseline the unsaved-changes guard on every (re)load/save, so a
   // freshly loaded or just-saved record doesn't read as dirty.
   nextTick(markClean)
@@ -362,6 +366,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       phone: form.phone,
       tags: parseTags(form.tags),
       is_primary: form.is_primary,
+      custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),
     })
     markClean()
     success(t('crm.contacts.detail.updateSuccess'))
