@@ -55,4 +55,20 @@ describe('NotificationBell', () => {
     expect(useNotificationsStore().unreadCount).toBe(0)
     wrapper.unmount()
   })
+
+  it('says just "mentioned you" when the activity has no subject', async () => {
+    vi.spyOn(useNuxtApp().$api, 'get').mockImplementation(async (url: string) => (url === '/notifications/unread-count'
+      ? { data: { data: { count: 1 } } }
+      : { data: { data: [row(2, { title: '' })], page: 1, per_page: 20, total: 1, total_page: 1 } }))
+    const wrapper = await mountSuspended(NotificationBell, { attachTo: document.body })
+    await flushPromises()
+
+    await wrapper.find('[data-cy="notification-bell"]').trigger('click')
+    await flushPromises()
+
+    const item = document.querySelector('[data-cy="notification-item"]')
+    expect(item!.textContent).toContain('layout.notifications.mentionNoTitle {"actor":"Ann Lee"}')
+    expect(item!.textContent).not.toContain('"title":""')
+    wrapper.unmount()
+  })
 })

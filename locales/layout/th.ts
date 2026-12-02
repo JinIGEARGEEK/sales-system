@@ -50,6 +50,7 @@ export default {
     taskDue: 'งานถึงกำหนด: {title}',
     taskOverdue: 'งานเลยกำหนด: {title}',
     mention: '{actor} กล่าวถึงคุณใน "{title}"',
+    mentionNoTitle: '{actor} กล่าวถึงคุณ',
     someone: 'มีผู้ใช้',
     done: 'เสร็จแล้ว',
   },

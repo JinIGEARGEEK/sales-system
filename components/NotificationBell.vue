@@ -119,8 +119,14 @@ const headline = (item: InAppNotification) => {
       return t('layout.notifications.taskDue', { title: item.title })
     case 'task_overdue':
       return t('layout.notifications.taskOverdue', { title: item.title })
-    case 'mention':
-      return t('layout.notifications.mention', { actor: item.actor_name || t('layout.notifications.someone'), title: item.title })
+    case 'mention': {
+      // Most activities have no subject: then just "Ann mentioned you" — the
+      // record's name is already the row's second line.
+      const actor = item.actor_name || t('layout.notifications.someone')
+      return item.title?.trim()
+        ? t('layout.notifications.mention', { actor, title: item.title })
+        : t('layout.notifications.mentionNoTitle', { actor })
+    }
   }
 }
 
