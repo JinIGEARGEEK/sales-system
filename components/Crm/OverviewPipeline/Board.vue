@@ -6,7 +6,38 @@
       <CrmStatusPill v-model="mobileZone" :options="zoneTabOptions" class="flex-wrap" />
     </div>
 
-    <div ref="scroller" class="overflow-x-auto scroll-smooth pb-2 motion-reduce:scroll-auto">
+    <!-- Edge cues (md+): while more lanes sit off-screen on a side, that edge
+    gets a soft primary-tinted fade and a round arrow button that scrolls a
+    screen's width along, so the board reads as "there's more this way". -->
+    <div class="flex items-stretch gap-2">
+    <div class="relative min-w-0 flex-1">
+      <div
+        v-for="side in (['left', 'right'] as const)"
+        :key="side"
+        class="pointer-events-none absolute inset-y-0 z-10 hidden w-20 items-center transition-opacity duration-200 md:flex"
+        :class="[
+          side === 'left' ? 'left-0 justify-start rounded-l-xl bg-linear-to-r pl-1' : 'right-0 justify-end rounded-r-xl bg-linear-to-l pr-1',
+          'from-(--color-primary)/15 via-(--color-primary)/5 to-transparent',
+          canScroll[side] ? 'opacity-100' : 'opacity-0',
+        ]"
+        :data-cy="`overview-scroll-cue-${side}`"
+        :aria-hidden="!canScroll[side]"
+      >
+        <UButton
+          :icon="side === 'left' ? 'material-symbols:chevron-left' : 'material-symbols:chevron-right'"
+          color="neutral"
+          variant="solid"
+          size="lg"
+          class="pointer-events-auto rounded-full bg-white text-(--color-primary) shadow-lg ring-1 ring-(--color-primary)/20 hover:bg-white"
+          :class="canScroll[side] ? '' : 'invisible'"
+          :aria-label="t(side === 'left' ? 'crm.overviewPipeline.scrollLeft' : 'crm.overviewPipeline.scrollRight')"
+          :tabindex="canScroll[side] ? 0 : -1"
+          :data-cy="`overview-scroll-${side}`"
+          @click="scrollBy(side)"
+        />
+      </div>
+
+    <div ref="scroller" class="overflow-x-auto scroll-smooth pb-2 motion-reduce:scroll-auto" @scroll.passive="updateScrollCues">
       <div class="flex flex-col gap-4 md:w-max md:flex-row md:items-stretch">
         <section
           v-for="zone in zones"
@@ -32,6 +63,17 @@
               :class="isCollapsed(zone.key) ? 'contents' : 'flex min-w-0 items-center gap-2 md:sticky md:left-3'"
               :data-cy="`overview-zone-title-${zone.key}`"
             >
+              <!-- Clicking the title does what the collapse button does (md+;
+              on phones the zone tabs above pick the zone instead). -->
+              <button
+                type="button"
+                class="flex min-w-0 items-center gap-2 rounded-lg text-left md:cursor-pointer md:transition-colors md:hover:bg-(--color-primary)/5 md:focus-visible:outline-2 md:focus-visible:outline-(--color-primary)"
+                :class="isCollapsed(zone.key) ? 'md:flex-col md:py-1' : 'md:-mx-1 md:px-1 md:py-0.5'"
+                :aria-expanded="!isCollapsed(zone.key)"
+                :aria-label="t(isCollapsed(zone.key) ? 'crm.overviewPipeline.expand' : 'crm.overviewPipeline.collapse', { zone: zoneLabel(zone.key) })"
+                :data-cy="`overview-zone-toggle-${zone.key}`"
+                @click="onTitleClick(zone.key)"
+              >
               <span class="grid size-7 shrink-0 place-items-center rounded-lg text-white" :style="{ background: OVERVIEW_ZONES[zone.key].color }">
                 <UIcon :name="OVERVIEW_ZONES[zone.key].icon" class="size-4" />
               </span>
@@ -40,6 +82,7 @@
                 <span class="text-xs whitespace-nowrap text-(--color-gray) tabular-nums">{{ zoneMeta(zone) }}</span>
               </div>
               <UBadge v-if="!isCollapsed(zone.key)" size="sm" variant="subtle" color="neutral" :label="t(`crm.overviewPipeline.zoneOwner.${zone.key}`)" />
+              </button>
               <UTooltip :text="t(isCollapsed(zone.key) ? 'crm.overviewPipeline.expand' : 'crm.overviewPipeline.collapse', { zone: zoneLabel(zone.key) })">
                 <UButton
                   class="hidden md:inline-flex"
@@ -76,7 +119,7 @@
             <div
               v-for="lane in zone.lanes"
               :key="`${lane.kind}:${lane.name}`"
-              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-[calc(100dvh-14rem)] md:min-h-80 md:w-64"
+              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-[calc(100dvh-14rem)] md:min-h-80 md:w-56"
               :style="{ borderColor: laneBorder(zone.key, lane) }"
               :data-cy="`overview-lane-${zone.key}-${isOtherLane(lane) ? 'other' : lane.name}`"
             >
@@ -139,6 +182,40 @@
         </section>
       </div>
     </div>
+    </div>
+
+    <!-- Zone shortcuts (md+): a vertical tab per zone, sticky beside the
+    board while it scrolls sideways. The zone filling the left of the view
+    is the active (coloured) tab; a click scrolls to that zone, expanding it
+    first if it's collapsed. -->
+    <nav class="hidden shrink-0 flex-col gap-2 md:flex" :aria-label="t('crm.overviewPipeline.zoneShortcuts')" data-cy="overview-zone-rail">
+      <button
+        v-for="zone in zones"
+        :key="zone.key"
+        type="button"
+        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border px-1.5 py-3 shadow-sm backdrop-blur-xl transition-colors focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+        :class="activeZone === zone.key ? 'text-white shadow-md' : 'bg-white/60 text-(--color-black) hover:bg-white'"
+        :style="activeZone === zone.key
+          ? { background: OVERVIEW_ZONES[zone.key].color, borderColor: OVERVIEW_ZONES[zone.key].color }
+          : { borderColor: `color-mix(in srgb, ${OVERVIEW_ZONES[zone.key].color} 35%, transparent)` }"
+        :aria-current="activeZone === zone.key ? 'true' : undefined"
+        :aria-label="t('crm.overviewPipeline.goToZone', { zone: zoneLabel(zone.key) })"
+        :data-cy="`overview-zone-tab-${zone.key}`"
+        @click="goToZone(zone.key)"
+      >
+        <UIcon
+          :name="OVERVIEW_ZONES[zone.key].icon"
+          class="size-4 shrink-0"
+          :style="activeZone === zone.key ? undefined : { color: OVERVIEW_ZONES[zone.key].color }"
+        />
+        <span class="rotate-180 text-sm whitespace-nowrap [writing-mode:vertical-rl]">{{ zoneLabel(zone.key) }}</span>
+        <span
+          class="rounded-full px-1.5 text-[11px] tabular-nums"
+          :class="activeZone === zone.key ? 'bg-white/25' : 'bg-(--color-light-gray-1) text-(--color-gray)'"
+        >{{ numberFormat(zoneOpenTotals(zone).count) }}</span>
+      </button>
+    </nav>
+    </div>
   </div>
 </template>
 
@@ -198,15 +275,68 @@ const zoneMeta = (zone: PipelineOverviewZone) => {
   return zone.key === 'deal' ? `${label} · ${currencyCompact(value)}` : label
 }
 
-// Jump-to from the page's toolbar: on phones switch the visible zone, on
-// wider screens scroll the board sideways to it.
+// Scroll cues: which edges still have lanes beyond them (1px slack for
+// sub-pixel widths). Recomputed on scroll, on resize, and when zones change
+// or collapse.
 const scroller = useTemplateRef<HTMLElement>('scroller')
-const jumpTo = (key: PipelineOverviewZoneKey) => {
-  mobileZone.value = key
-  const target = document.getElementById(`overview-zone-${key}`)
-  if (!scroller.value || !target) return
-  const offset = target.getBoundingClientRect().left - scroller.value.getBoundingClientRect().left
-  scroller.value.scrollTo({ left: scroller.value.scrollLeft + offset - 4 })
+const canScroll = reactive({ left: false, right: false })
+const updateScrollCues = () => {
+  const el = scroller.value
+  if (!el) return
+  canScroll.left = el.scrollLeft > 1
+  canScroll.right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+  updateActiveZone()
 }
-defineExpose({ jumpTo })
+
+// The rail's active tab: the zone under a point a third of the way into
+// the visible board (so a zone that's only peeking in at the left edge
+// doesn't win).
+const activeZone = ref<PipelineOverviewZoneKey | null>(null)
+const updateActiveZone = () => {
+  const el = scroller.value
+  if (!el) return
+  const probe = el.getBoundingClientRect().left + el.clientWidth / 3
+  let match: PipelineOverviewZoneKey | null = null
+  for (const zone of props.zones) {
+    const rect = document.getElementById(`overview-zone-${zone.key}`)?.getBoundingClientRect()
+    if (!rect) continue
+    if (rect.left <= probe) match = zone.key
+  }
+  activeZone.value = match ?? props.zones[0]?.key ?? null
+}
+
+// A rail tab: expand the zone if collapsed, then scroll its left edge to
+// the left of the view.
+const goToZone = (key: PipelineOverviewZoneKey) => {
+  if (props.collapsed[key]) emit('toggleCollapse', key)
+  nextTick(() => {
+    const el = scroller.value
+    const target = document.getElementById(`overview-zone-${key}`)
+    if (!el || !target) return
+    const offset = target.getBoundingClientRect().left - el.getBoundingClientRect().left
+    el.scrollTo({ left: el.scrollLeft + offset })
+  })
+}
+const scrollBy = (side: 'left' | 'right') => {
+  const el = scroller.value
+  if (!el) return
+  el.scrollBy({ left: (side === 'left' ? -1 : 1) * Math.max(240, el.clientWidth * 0.8) })
+}
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => {
+  updateScrollCues()
+  if (typeof ResizeObserver !== 'undefined' && scroller.value) {
+    resizeObserver = new ResizeObserver(updateScrollCues)
+    resizeObserver.observe(scroller.value)
+    if (scroller.value.firstElementChild) resizeObserver.observe(scroller.value.firstElementChild)
+  }
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
+watch(() => [props.zones, props.collapsed], () => nextTick(updateScrollCues), { deep: true })
+
+// The title toggles collapse from md up; below md the zone tabs pick the
+// zone and there's nothing to collapse.
+const onTitleClick = (key: PipelineOverviewZoneKey) => {
+  if (window.matchMedia('(min-width: 768px)').matches) emit('toggleCollapse', key)
+}
 </script>
