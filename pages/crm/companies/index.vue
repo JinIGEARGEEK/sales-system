@@ -17,11 +17,10 @@
           outline
           @click="onExport"
         />
-        <ButtonPrimary
+        <CrmImportMenu
           :label="t('crm.companies.index.import')"
-          icon="material-symbols:upload-file-outline"
-          outline
-          @click="showImport = true"
+          @imported="onImported"
+          @mapped-imported="fetch()"
         />
         <ButtonPrimary
           :label="t('crm.companies.index.addCompany')"
@@ -145,11 +144,6 @@
       @confirm="confirmDelete"
     />
 
-    <LazyCrmImportContactsModal
-      v-model:open="showImport"
-      @imported="onImported"
-    />
-
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
@@ -207,7 +201,6 @@ const HAS_WON_DEAL_OPTIONS: Select[] = [
   { label: t('crm.companies.index.hasWonDealYes'), value: 'true' },
 ]
 const hasWonDealFilter = useQuerySyncedRef('has_won_deal')
-const showImport = ref(false)
 
 // Everything but the status pill and search collapses behind "More filters"
 // below md (CrmMoreFilters) — this badge count keeps an active hidden filter

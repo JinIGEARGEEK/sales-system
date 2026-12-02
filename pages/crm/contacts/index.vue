@@ -17,11 +17,10 @@
           outline
           @click="onExport"
         />
-        <ButtonPrimary
+        <CrmImportMenu
           :label="t('crm.contacts.index.import')"
-          icon="material-symbols:upload-file-outline"
-          outline
-          @click="showImport = true"
+          @imported="onImported"
+          @mapped-imported="fetch()"
         />
         <ButtonPrimary
           :label="t('crm.contacts.index.addContact')"
@@ -134,11 +133,6 @@
       @confirm="confirmDelete"
     />
 
-    <LazyCrmImportContactsModal
-      v-model:open="showImport"
-      @imported="onImported"
-    />
-
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
@@ -189,7 +183,6 @@ const search = useQuerySyncedRef('search', '', 400)
 const companyFilter = useQuerySyncedRef('company_id')
 const statusFilter = useQuerySyncedRef('status')
 const tagFilter = useQuerySyncedRef('tag')
-const showImport = ref(false)
 
 // Company/tag collapse behind "More filters" below md (CrmMoreFilters) —
 // this badge count keeps an active hidden filter visible while collapsed.
