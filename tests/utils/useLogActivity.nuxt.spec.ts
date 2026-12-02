@@ -36,6 +36,17 @@ describe('useLogActivity', () => {
     expect(post).toHaveBeenCalledWith('/activities', expect.objectContaining({ related_type: 'deal', related_id: 7, subject: 'Intro call' }))
   })
 
+  it('sends the @mentioned teammates\' ids with the activity, and none when there are none', async () => {
+    const post = mockPost().mockResolvedValue({ data: { data: activityRow } })
+    const { logActivity } = useLogActivity()
+
+    await logActivity('deal', 7, { type: 'note', subject: 'Intro call', notes: 'ask @Ann Lee', mentioned_user_ids: [3] }, 'Activity logged')
+    await logActivity('deal', 7, { type: 'note', subject: 'Intro call', notes: 'plain', mentioned_user_ids: [] }, 'Activity logged')
+
+    expect(post).toHaveBeenNthCalledWith(1, '/activities', expect.objectContaining({ notes: 'ask @Ann Lee', mentioned_user_ids: [3] }))
+    expect(post.mock.calls[1]![1]).not.toHaveProperty('mentioned_user_ids')
+  })
+
   it('creates the follow-up task on the same record, assigned to the current user', async () => {
     const post = mockPost()
       .mockResolvedValueOnce({ data: { data: activityRow } })

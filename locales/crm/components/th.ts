@@ -324,6 +324,12 @@ export default {
     loggedWithFollowUp: 'บันทึกกิจกรรมและเพิ่มงานติดตามสำเร็จ',
     followUpFailed: 'บันทึกกิจกรรมแล้ว แต่เพิ่มงานติดตามไม่สำเร็จ',
   },
+  // components/Crm/MentionTextarea.vue — @mention a teammate in a note.
+  mentionTextarea: {
+    hint: 'พิมพ์ @ เพื่อกล่าวถึงเพื่อนร่วมทีม ระบบจะแจ้งเตือนผู้นั้น',
+    suggestions: 'เพื่อนร่วมทีมที่จะกล่าวถึง',
+    mentioned: 'จะแจ้งเตือน: {names}',
+  },
   createCampaignModal: {
     title: 'ตั้งค่าการติดตาม',
     description: 'สร้างงานติดตาม 1 งานสำหรับแต่ละรายการที่เลือกไว้ {count} รายการ โดยจัดกลุ่มไว้ภายใต้แคมเปญ',

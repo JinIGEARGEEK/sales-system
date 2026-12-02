@@ -324,6 +324,12 @@ export default {
     loggedWithFollowUp: 'Activity logged and follow-up task added',
     followUpFailed: "Activity logged, but the follow-up task couldn't be added",
   },
+  // components/Crm/MentionTextarea.vue — @mention a teammate in a note.
+  mentionTextarea: {
+    hint: 'Type @ to mention a teammate. They get a notification.',
+    suggestions: 'Teammates to mention',
+    mentioned: 'Will notify: {names}',
+  },
   // Shared by components/Crm/CampaignTaskSetupForm.vue — used both inside
   // this modal (Companies-list bulk-select path) and inline on
   // pages/crm/campaigns/new.vue's guided page (crm.campaigns.new.* owns

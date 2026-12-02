@@ -30,6 +30,8 @@ export const useLogActivity = () => {
         type: payload.type,
         subject: payload.subject,
         notes: payload.notes,
+        // Each gets an in-app "mentioned you" notification (FR-CRM-034).
+        ...(payload.mentioned_user_ids?.length ? { mentioned_user_ids: payload.mentioned_user_ids } : {}),
         created_at: payload.created_at,
         related_type: relatedType,
         related_id: relatedId,

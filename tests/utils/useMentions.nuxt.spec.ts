@@ -1,0 +1,91 @@
+import { describe, it, expect } from 'vitest'
+
+const ann = { id: 1, name: 'Ann Lee' }
+const annLeeson = { id: 2, name: 'Ann Leeson' }
+const somchai = { id: 3, name: 'สมชาย ใจดี' }
+const bob = { id: 4, name: 'Bob Stone' }
+const members = [ann, annLeeson, somchai, bob]
+
+describe('findMentionQuery', () => {
+  it('finds the "@query" right before the caret, spaces included', () => {
+    expect(findMentionQuery('hi @Ann L', 9)).toEqual({ start: 3, query: 'Ann L' })
+    expect(findMentionQuery('@', 1)).toEqual({ start: 0, query: '' })
+    expect(findMentionQuery('(@bo', 4)).toEqual({ start: 1, query: 'bo' })
+  })
+
+  it('ignores an email address, a finished line, or no "@" at all', () => {
+    expect(findMentionQuery('mail a@b.co', 11)).toBeNull()
+    expect(findMentionQuery('@Ann\nnext', 9)).toBeNull()
+    expect(findMentionQuery('no mention', 10)).toBeNull()
+  })
+
+  it('reads only up to the caret', () => {
+    expect(findMentionQuery('@Ann and more', 4)).toEqual({ start: 0, query: 'Ann' })
+  })
+})
+
+describe('filterMentionCandidates', () => {
+  it('puts names starting with the query first, then ones containing it', () => {
+    expect(filterMentionCandidates(members, 'lee').map(m => m.id)).toEqual([1, 2])
+    expect(filterMentionCandidates(members, 'st').map(m => m.id)).toEqual([4])
+    expect(filterMentionCandidates([{ id: 9, name: 'Ostin' }, bob], 'st').map(m => m.id)).toEqual([9, 4])
+  })
+
+  it('offers everyone for an empty query (up to the limit) and nobody for a miss', () => {
+    expect(filterMentionCandidates(members, '', 3)).toHaveLength(3)
+    expect(filterMentionCandidates(members, 'zzz')).toEqual([])
+  })
+})
+
+describe('insertMention', () => {
+  it('replaces the typed query with "@Name " and puts the caret after it', () => {
+    const result = insertMention('hi @an thanks', 3, 6, 'Ann Lee')
+    expect(result.text).toBe('hi @Ann Lee  thanks')
+    expect(result.caret).toBe('hi @Ann Lee '.length)
+  })
+})
+
+describe('mentionedIdsIn', () => {
+  it('takes the longest name at each "@", once each, in order', () => {
+    expect(mentionedIdsIn('@Ann Leeson and @ann lee, again @Ann Lee', members)).toEqual([2, 1])
+  })
+
+  it('matches Thai names with text running straight on', () => {
+    expect(mentionedIdsIn('ฝาก@สมชาย ใจดีครับ', members)).toEqual([3])
+  })
+
+  it('finds nothing in plain text or an email address', () => {
+    expect(mentionedIdsIn('call Ann Lee at ann@x.co', members)).toEqual([])
+  })
+})
+
+describe('splitMentions', () => {
+  it('marks only the given members\' mentions', () => {
+    expect(splitMentions('Hi @Ann Lee and @Bob Stone!', [ann])).toEqual([
+      { text: 'Hi ', mention: false },
+      { text: '@Ann Lee', mention: true },
+      { text: ' and @Bob Stone!', mention: false },
+    ])
+  })
+
+  it('returns the text as one plain segment when nothing matches', () => {
+    expect(splitMentions('plain', members)).toEqual([{ text: 'plain', mention: false }])
+  })
+})
+
+describe('inAppNotificationPath', () => {
+  it('opens the record\'s Tasks for a reminder and its Activity for a mention', () => {
+    expect(inAppNotificationPath({ kind: 'task_due', related_type: 'deal', related_id: 7 })).toBe('/crm/deals/7/tasks')
+    expect(inAppNotificationPath({ kind: 'mention', related_type: 'deal', related_id: 7 })).toBe('/crm/deals/7/activity')
+    expect(inAppNotificationPath({ kind: 'task_overdue', related_type: 'company', related_id: 3 })).toBe('/crm/companies/3?tab=tasks')
+    expect(inAppNotificationPath({ kind: 'mention', related_type: 'company', related_id: 3 })).toBe('/crm/companies/3?tab=activity')
+    expect(inAppNotificationPath({ kind: 'mention', related_type: 'lead', related_id: 5 })).toBe('/crm/leads/5')
+    expect(inAppNotificationPath({ kind: 'task_due', related_type: 'prospect', related_id: 5 })).toBe('/crm/prospects/5')
+    expect(inAppNotificationPath({ kind: 'task_due', related_type: 'contact', related_id: 5 })).toBe('/crm/contacts/5')
+  })
+
+  it('falls back to the lists when the source has no record', () => {
+    expect(inAppNotificationPath({ kind: 'task_due', related_type: '', related_id: 0 })).toBe('/crm/tasks')
+    expect(inAppNotificationPath({ kind: 'mention', related_type: '', related_id: 0 })).toBe('/crm/activities')
+  })
+})
