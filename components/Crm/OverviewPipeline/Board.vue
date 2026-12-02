@@ -37,15 +37,14 @@
         />
       </div>
 
-    <div ref="scroller" class="overflow-x-auto scroll-smooth pb-2 motion-reduce:scroll-auto" @scroll.passive="updateScrollCues">
+    <div ref="scroller" class="scrollbar-thin overflow-x-auto scroll-smooth pb-1.5 motion-reduce:scroll-auto" :style="{ '--lane-h': laneHeight }" @scroll.passive="updateScrollCues">
       <div class="flex flex-col gap-4 md:w-max md:flex-row md:items-stretch">
         <section
           v-for="zone in zones"
           :id="`overview-zone-${zone.key}`"
           :key="zone.key"
-          class="flex-col rounded-xl border bg-white/45 backdrop-blur-xl md:flex"
+          class="flex-col rounded-xl border border-(--color-card-border) bg-white/45 backdrop-blur-xl md:flex"
           :class="[mobileZone === zone.key ? 'flex' : 'hidden', isCollapsed(zone.key) ? 'md:w-14' : '']"
-          :style="{ borderColor: `color-mix(in srgb, ${OVERVIEW_ZONES[zone.key].color} 35%, transparent)` }"
           :aria-label="zoneLabel(zone.key)"
           :data-cy="`overview-zone-${zone.key}`"
         >
@@ -112,13 +111,15 @@
           <!-- Lanes use the Kanban boards' exact column look (colored header
           with white text + description, stage-tinted glass body), via the
           same usePipelineStageColors(), so a stage reads identically here
-          and on its own board. Terminal lanes add an "In period" tag. From md up every lane is a fixed 575px tall (same as the Deals/Prospects
-          boards) and its cards scroll inside it. -->
+          and on its own board. Terminal lanes add an "In period" tag. From md up every lane is as tall as fits on screen (at most 575px,
+          at least 360px; useLaneHeight, same as the Deals/Prospects boards)
+          and its cards scroll inside it. -->
           <div v-if="!isCollapsed(zone.key)" class="flex flex-1 flex-col gap-4 px-3 pb-3 md:flex-row md:items-stretch">
             <div
               v-for="lane in zone.lanes"
+              ref="laneEls"
               :key="`${lane.kind}:${lane.name}`"
-              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-[575px] md:w-56"
+              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-(--lane-h) md:w-56"
               :style="{ borderColor: laneBorder(zone.key, lane) }"
               :data-cy="`overview-lane-${zone.key}-${isOtherLane(lane) ? 'other' : lane.name}`"
             >
@@ -149,7 +150,7 @@
               </div>
 
               <div
-                class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
+                class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
                 :style="{ backgroundColor: laneBody(zone.key, lane) }"
               >
                 <CrmOverviewPipelineCard
@@ -193,10 +194,10 @@
         :key="zone.key"
         type="button"
         class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border px-1.5 py-3 shadow-sm backdrop-blur-xl transition-colors focus-visible:outline-2 focus-visible:outline-(--color-primary)"
-        :class="activeZone === zone.key ? 'text-white shadow-md' : 'bg-white/60 text-(--color-black) hover:bg-white'"
+        :class="activeZone === zone.key ? 'text-white shadow-md' : 'border-(--color-card-border) bg-white/60 text-(--color-black) hover:bg-white'"
         :style="activeZone === zone.key
           ? { background: OVERVIEW_ZONES[zone.key].color, borderColor: OVERVIEW_ZONES[zone.key].color }
-          : { borderColor: `color-mix(in srgb, ${OVERVIEW_ZONES[zone.key].color} 35%, transparent)` }"
+          : undefined"
         :aria-current="activeZone === zone.key ? 'true' : undefined"
         :aria-label="t('crm.overviewPipeline.goToZone', { zone: zoneLabel(zone.key) })"
         :data-cy="`overview-zone-tab-${zone.key}`"
@@ -321,6 +322,10 @@ const scrollBy = (side: 'left' | 'right') => {
   if (!el) return
   el.scrollBy({ left: (side === 'left' ? -1 : 1) * Math.max(240, el.clientWidth * 0.8) })
 }
+// Lanes fit the screen: measured from the first lane's top; below it sit
+// the zone's pb-3 + border, the scroller's pb-1.5 and the page's p-5.
+const laneEls = useTemplateRef<HTMLElement[]>('laneEls')
+const laneHeight = useLaneHeight(() => laneEls.value?.[0], { bottomGap: 40 })
 let resizeObserver: ResizeObserver | undefined
 onMounted(() => {
   updateScrollCues()

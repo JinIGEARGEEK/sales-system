@@ -4,7 +4,7 @@ export default {
     emptyDescription: 'Potential Customer คือรายชื่อเบื้องต้นจากช่องทางการตลาด ก่อนจะกลายเป็น Lead เพิ่ม Potential Customer ใหม่เพื่อเริ่มต้น',
     pageTitle: 'Potential Customers',
     heading: 'Potential Customers',
-    description: 'Potential Customers คือ ลูกค้าใหม่/contact ใหม่ ที่ยังต้องสื่อสารให้สนใจเราเพิ่มเติม หรือเขายังไม่มีรายละเอียดงานที่ชัดเจนมากพอ หรือยังไม่รู้จักว่าเราทำอะไร เมื่อมีความต้องการจริงและรายละเอียดงานชัดเจนแล้ว ให้แปลงเป็น Lead เพื่อส่งต่อฝ่ายขาย',
+    description: 'ผู้ติดต่อใหม่ที่ยังต้องสื่อสารเพิ่ม ยังไม่มีความต้องการหรือรายละเอียดงานชัดเจน พร้อมเมื่อไรให้แปลงเป็น Lead เพื่อส่งต่อฝ่ายขาย',
     addProspect: 'เพิ่ม Potential Customer',
     viewReport: 'ดูรายงาน',
     manageStages: 'จัดการขั้นตอน Potential Customer',

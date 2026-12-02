@@ -1,7 +1,7 @@
 export default {
-  emptyTitle: 'No activity recorded',
+  emptyTitle: 'No changes recorded',
   emptyDescription: 'Changes to deals, leads, projects, and settings will be logged here.',
-  title: 'Activity Log',
+  title: 'Change History',
   subtitle: 'Who changed what on deals, leads, projects and settings, newest first',
   typePlaceholder: 'Entity Type',
   allTypes: 'All Types',
