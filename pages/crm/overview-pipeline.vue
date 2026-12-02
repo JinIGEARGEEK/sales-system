@@ -20,7 +20,7 @@
 
           <CrmStatusPill v-model="period" :options="periodOptions" class="flex-wrap [&>button]:whitespace-nowrap" data-cy="overview-period" />
           <UTooltip :text="t('crm.overviewPipeline.periodContext', { range: periodRangeLabel, days: periodDays })">
-            <span class="hidden items-center gap-1 text-xs text-(--color-dark-gray) xl:flex" data-cy="overview-period-range">
+            <span class="hidden items-center gap-1 text-xs text-(--color-dark-gray) 2xl:flex" data-cy="overview-period-range">
               <UIcon name="material-symbols:calendar-month-outline" class="size-4 text-(--color-gray)" />
               {{ periodRangeLabel }}
             </span>
