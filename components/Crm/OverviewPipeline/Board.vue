@@ -18,41 +18,52 @@
           :aria-label="zoneLabel(zone.key)"
           :data-cy="`overview-zone-${zone.key}`"
         >
+          <!-- The title group is sticky to the scroller's left edge, so it
+          follows a horizontal scroll and stays in view over whichever lanes
+          of this zone are showing (sticky can't leave its own header, so it
+          stops at the zone's edges). Collapse and open-board sit right next to
+          the title instead of at the far end of a wide zone. Collapsed, the
+          group is `contents` and the header is the narrow vertical strip. -->
           <header
             class="flex items-center gap-2 px-3 py-2.5"
             :class="isCollapsed(zone.key) ? 'md:h-full md:flex-col md:px-1.5 md:py-3' : ''"
           >
-            <span class="grid size-7 shrink-0 place-items-center rounded-lg text-white" :style="{ background: OVERVIEW_ZONES[zone.key].color }">
-              <UIcon :name="OVERVIEW_ZONES[zone.key].icon" class="size-4" />
-            </span>
-            <div class="flex min-w-0 items-baseline gap-2" :class="isCollapsed(zone.key) ? 'md:rotate-180 md:flex-row-reverse md:[writing-mode:vertical-rl]' : ''">
-              <h3 class="text-base font-medium">{{ zoneLabel(zone.key) }}</h3>
-              <span class="text-xs text-(--color-gray) tabular-nums">{{ zoneMeta(zone) }}</span>
+            <div
+              :class="isCollapsed(zone.key) ? 'contents' : 'flex min-w-0 items-center gap-2 md:sticky md:left-3'"
+              :data-cy="`overview-zone-title-${zone.key}`"
+            >
+              <span class="grid size-7 shrink-0 place-items-center rounded-lg text-white" :style="{ background: OVERVIEW_ZONES[zone.key].color }">
+                <UIcon :name="OVERVIEW_ZONES[zone.key].icon" class="size-4" />
+              </span>
+              <div class="flex min-w-0 items-baseline gap-2" :class="isCollapsed(zone.key) ? 'md:rotate-180 md:flex-row-reverse md:[writing-mode:vertical-rl]' : ''">
+                <h3 class="text-base font-medium whitespace-nowrap">{{ zoneLabel(zone.key) }}</h3>
+                <span class="text-xs whitespace-nowrap text-(--color-gray) tabular-nums">{{ zoneMeta(zone) }}</span>
+              </div>
+              <UBadge v-if="!isCollapsed(zone.key)" size="sm" variant="subtle" color="neutral" :label="t(`crm.overviewPipeline.zoneOwner.${zone.key}`)" />
+              <UTooltip :text="t(isCollapsed(zone.key) ? 'crm.overviewPipeline.expand' : 'crm.overviewPipeline.collapse', { zone: zoneLabel(zone.key) })">
+                <UButton
+                  class="hidden md:inline-flex"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  :icon="isCollapsed(zone.key) ? 'material-symbols:left-panel-open-outline' : 'material-symbols:left-panel-close-outline'"
+                  :aria-expanded="!isCollapsed(zone.key)"
+                  :aria-label="t(isCollapsed(zone.key) ? 'crm.overviewPipeline.expand' : 'crm.overviewPipeline.collapse', { zone: zoneLabel(zone.key) })"
+                  :data-cy="`overview-zone-collapse-${zone.key}`"
+                  @click="emit('toggleCollapse', zone.key)"
+                />
+              </UTooltip>
+              <UTooltip v-if="!isCollapsed(zone.key)" :text="t('crm.overviewPipeline.openBoard', { zone: zoneLabel(zone.key) })">
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  icon="material-symbols:open-in-new"
+                  :aria-label="t('crm.overviewPipeline.openBoard', { zone: zoneLabel(zone.key) })"
+                  :to="OVERVIEW_ZONES[zone.key].path"
+                />
+              </UTooltip>
             </div>
-            <UBadge v-if="!isCollapsed(zone.key)" size="sm" variant="subtle" color="neutral" :label="t(`crm.overviewPipeline.zoneOwner.${zone.key}`)" />
-            <span v-if="!isCollapsed(zone.key)" class="flex-1" />
-            <UTooltip v-if="!isCollapsed(zone.key)" :text="t('crm.overviewPipeline.openBoard', { zone: zoneLabel(zone.key) })">
-              <UButton
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                icon="material-symbols:open-in-new"
-                :aria-label="t('crm.overviewPipeline.openBoard', { zone: zoneLabel(zone.key) })"
-                :to="OVERVIEW_ZONES[zone.key].path"
-              />
-            </UTooltip>
-            <UTooltip :text="t(isCollapsed(zone.key) ? 'crm.overviewPipeline.expand' : 'crm.overviewPipeline.collapse', { zone: zoneLabel(zone.key) })">
-              <UButton
-                class="hidden md:inline-flex"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                :icon="isCollapsed(zone.key) ? 'material-symbols:left-panel-open-outline' : 'material-symbols:left-panel-close-outline'"
-                :aria-expanded="!isCollapsed(zone.key)"
-                :aria-label="t(isCollapsed(zone.key) ? 'crm.overviewPipeline.expand' : 'crm.overviewPipeline.collapse', { zone: zoneLabel(zone.key) })"
-                @click="emit('toggleCollapse', zone.key)"
-              />
-            </UTooltip>
           </header>
 
           <!-- Lanes use the Kanban boards' exact column look (colored header
