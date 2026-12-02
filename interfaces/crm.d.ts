@@ -652,7 +652,7 @@ type NotificationRulePayload = Omit<NotificationRule, 'id' | 'created_at'>
 // The Admin-configurable app-wide settings singleton — GET/PATCH /admin/settings.
 // Holds the quarterly sales quota (FR-CRM-058) and the annual revenue goal
 // (FR-CRM-091), both previously hardcoded in the dashboard summary handler.
-interface AppSettings {
+interface AppSettings extends CompanyProfile {
   id: number
   quarterly_sales_target: number
   annual_revenue_goal: number
@@ -679,9 +679,25 @@ interface AppSettings {
   smtp_configured: boolean
 }
 
+// Our own company's letterhead on the Quote PDF (FR-CRM-042) — flat fields on
+// the AppSettings row. All optional free text ('' = left off the PDF);
+// company_tax_id is stored normalized, company_branch_code is 5 digits or ''.
+interface CompanyProfile {
+  company_name: string
+  company_name_en: string
+  company_address: string
+  company_tax_id: string
+  company_branch_code: string
+  company_phone: string
+  company_email: string
+  company_website: string
+  // Standard terms printed on every Quote PDF below the quote's own notes.
+  quote_terms: string
+}
+
 // stores/appSettings.ts update() parameter type: PATCH /settings requires both
 // revenue figures on every call and keeps the rest when omitted.
-type AppSettingsUpdatePayload = Pick<AppSettings, 'quarterly_sales_target' | 'annual_revenue_goal'> & Partial<Pick<AppSettings, 'lead_scoring_mql_threshold' | 'require_signed_contract_before_won' | 'weekly_digest_enabled'>>
+type AppSettingsUpdatePayload = Pick<AppSettings, 'quarterly_sales_target' | 'annual_revenue_goal'> & Partial<Pick<AppSettings, 'lead_scoring_mql_threshold' | 'require_signed_contract_before_won' | 'weekly_digest_enabled'>> & Partial<CompanyProfile>
 
 // An Admin-configurable target for one specific (year, quarter) period —
 // GET/POST/PATCH/DELETE /admin/sales-targets, FR-CRM-092. Overrides
