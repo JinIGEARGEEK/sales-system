@@ -41,26 +41,19 @@ test.describe('Overview Pipeline', () => {
       },
     })
     await page.goto('/crm/overview-pipeline?period=quarter')
-    await expect(page.getByTestId('overview-summary')).toBeVisible()
+    await expect(page.getByTestId('overview-zone-deal')).toBeVisible()
   })
 
-  test('renders every lane kind, cohort conversion and exact counts', async ({ page }) => {
+  // The page is all board: no summary strip, highlight bar or stale banner
+  // above it (removed 2026-12-02 to give the lanes the space).
+  test('renders every lane kind straight under the filters', async ({ page }) => {
     await expect(page.locator('[data-cy="overview-lane-prospect-other"]')).toBeVisible()
     await expect(page.locator('[data-cy="overview-lane-prospect-other"]')).toContainText('Blank Status Prospect')
     await expect(page.locator('[data-cy="overview-lane-lead-Converted"]')).toContainText('Converted Lead')
-    await expect(page.getByTestId('overview-summary')).toContainText('2 of 7 new Prospects became Leads · 29%')
-    // The banner and toolbar use the API's totals, not the 2 deal cards loaded.
-    await expect(page.getByTestId('overview-stale-alert')).toContainText('17 open deals')
-    await expect(page.getByTestId('overview-toolbar').getByRole('button', { name: /Stale/ })).toContainText('42')
-  })
-
-  test('"Slipped back" dims everything but backward moves', async ({ page }) => {
-    const toolbar = page.getByTestId('overview-toolbar')
-    await toolbar.getByRole('button', { name: /Slipped back/ }).click()
-    await expect(toolbar.getByRole('button', { name: /Slipped back/ })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.locator('[data-cy="overview-card-deal-21"]')).not.toHaveClass(/opacity-35/)
-    await expect(page.locator('[data-cy="overview-card-deal-22"]')).toHaveClass(/opacity-35/)
     await expect(page.locator('[data-cy="overview-card-deal-21"]')).toContainText('Slipped back')
+    await expect(page.getByTestId('overview-summary')).toHaveCount(0)
+    await expect(page.getByTestId('overview-toolbar')).toHaveCount(0)
+    await expect(page.getByTestId('overview-stale-alert')).toHaveCount(0)
   })
 
   test('moving a Deal to Lost asks for the reason and sends it', async ({ page }) => {

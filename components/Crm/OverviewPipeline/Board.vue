@@ -58,12 +58,14 @@
           <!-- Lanes use the Kanban boards' exact column look (colored header
           with white text + description, stage-tinted glass body), via the
           same usePipelineStageColors(), so a stage reads identically here
-          and on its own board. Terminal lanes add an "In period" tag. -->
+          and on its own board. Terminal lanes add an "In period" tag. From md
+          up each lane is as tall as the viewport allows (the page header is a
+          single row) and its cards scroll inside it. -->
           <div v-if="!isCollapsed(zone.key)" class="flex flex-1 flex-col gap-4 px-3 pb-3 md:flex-row md:items-stretch">
             <div
               v-for="lane in zone.lanes"
               :key="`${lane.kind}:${lane.name}`"
-              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:w-64"
+              class="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl md:h-[calc(100dvh-14rem)] md:min-h-80 md:w-64"
               :style="{ borderColor: laneBorder(zone.key, lane) }"
               :data-cy="`overview-lane-${zone.key}-${isOtherLane(lane) ? 'other' : lane.name}`"
             >
@@ -94,7 +96,7 @@
               </div>
 
               <div
-                class="flex flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl md:max-h-[62vh]"
+                class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
                 :style="{ backgroundColor: laneBody(zone.key, lane) }"
               >
                 <CrmOverviewPipelineCard
@@ -105,7 +107,7 @@
                   :zone="zone.key"
                   :period="period"
                   :selected="selectedKey === `${zone.key}:${card.id}`"
-                  :dimmed="!cardMatchesHighlight(card, lane, highlight, period)"
+                  :dimmed="!cardMatchesHighlight(card, lane, highlight ?? 'all', period)"
                   @select="emit('select', { zone: zone.key, lane, card })"
                 />
                 <div v-if="lane.count === 0" class="py-4 text-center text-xs text-(--color-gray)">
@@ -139,7 +141,8 @@ const props = defineProps<{
   period: OverviewDateRange
   collapsed: Partial<Record<PipelineOverviewZoneKey, boolean>>
   selectedKey?: string | null
-  highlight: OverviewHighlight
+  // Dims cards that don't match (default 'all': nothing dimmed).
+  highlight?: OverviewHighlight
 }>()
 
 const emit = defineEmits<{

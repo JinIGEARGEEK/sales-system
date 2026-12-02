@@ -11,27 +11,12 @@ export default {
     title: 'Nothing matches these filters',
     body: 'Try a different owner, source or search, or clear the filters.',
   },
-  attention: {
-    staleDeals: '{count} open deals worth {value} have sat in their stage longer than its stale limit',
-    staleDealsHint: 'Worth a question in the review.',
-    highlight: 'Highlight them',
-  },
   highlight: {
-    label: 'Highlight',
-    all: 'All cards',
     stale: 'Stale',
     moved: 'Moved',
     slipped: 'Slipped back',
-    allHint: 'Show every card normally, with nothing dimmed.',
-    staleHint: 'Open cards that have stayed in the same stage longer than that stage\'s stale threshold, counted from the day they entered it (not from when the record was created). The threshold is set per stage in CRM Settings (default {default} days) — on this board it is {threshold}. Cards in closed columns (Won, Lost, Disqualified, Converted) are never stale.',
-    staleThresholdSame: '{days} days for every open stage',
-    staleThresholdVaries: 'varies by stage ({min}–{max} days)',
     staleHintLane: 'This card has stayed in its stage longer than the stage\'s stale threshold of {days} days (set per stage in CRM Settings, default {default} days), counted from the day it entered the stage.',
-    movedHint: 'Open cards that changed stage between {from} and {to} (the selected period), forward or backward. A record that was only created in this period, with no stage change after that, doesn\'t count.',
-    slippedHint: 'Open cards that moved backward in their pipeline (e.g. Negotiation → Qualified) between {from} and {to}. Worth asking why.',
   },
-  jumpTo: 'Jump to',
-  howToRead: 'How to read this board',
   laneShare: '{pct}% of open pipeline value',
   periods: {
     week: 'This week',
@@ -41,6 +26,7 @@ export default {
   },
   periodRange: '{from} – {to}',
   filters: {
+    button: 'Filters',
     search: 'Search name or company',
     allSources: 'All sources',
     allTags: 'All tags',
@@ -84,11 +70,6 @@ export default {
   laneEmptyOpen: 'Nothing in this stage',
   laneEmptyTerminal: 'None in this period',
   laneMore: '{count} more on the {zone} board',
-  legend: {
-    other: 'An "Other stage" column appears only when some records have a blank stage, or one an Admin has deactivated or renamed. Open a card and pick a stage to fix it.',
-    terminal: 'Won, Lost, Disqualified and Converted columns (marked "In period") show only records closed in the selected period',
-    boards: 'To drag cards, use the Prospects, Leads or Deals board, or change the stage in a card\'s side panel',
-  },
   card: {
     daysInStage: '{days}d in stage',
     closedAgo: '{stage} {days}d ago',

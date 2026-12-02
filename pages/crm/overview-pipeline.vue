@@ -1,84 +1,89 @@
 <template>
   <div class="p-5">
     <AccessGate :can-access="canAccess">
-      <div class="overview-screen flex flex-col gap-4">
-        <!-- Same header layout as the Kanban pages (Deals/Leads/Prospects):
-        heading left, actions right. -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="overview-screen flex flex-col gap-3">
+        <!-- One compact header row so the board gets the screen: title (the
+        page's explainer is a tooltip), period, a Filters button that opens
+        search + filters in a popover, then refresh and PDF. -->
+        <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-xl font-medium">{{ t('crm.overviewPipeline.heading') }}</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <span v-if="fetchedAtLabel" class="text-xs text-(--color-gray)">{{ fetchedAtLabel }}</span>
-            <UTooltip :text="t('crm.overviewPipeline.refresh')">
-              <UButton
-                color="neutral"
-                variant="outline"
-                icon="material-symbols:refresh"
-                :loading="loading"
-                :aria-label="t('crm.overviewPipeline.refresh')"
-                @click="refresh"
-              />
-            </UTooltip>
-            <UTooltip :text="t('crm.overviewPipeline.exportPdfHint')">
-              <ButtonPrimary
-                outline
-                icon="material-symbols:picture-as-pdf-outline"
-                :label="t('crm.overviewPipeline.exportPdf')"
-                :disabled="!overview"
-                @click="onExportPdf"
-              />
-            </UTooltip>
-          </div>
-        </div>
+          <UTooltip :text="t('crm.overviewPipeline.subheading')" :content="{ side: 'bottom' }">
+            <UButton
+              icon="material-symbols:info-outline"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              class="rounded-full"
+              :aria-label="t('crm.overviewPipeline.subheading')"
+            />
+          </UTooltip>
 
-        <UAlert
-          color="info"
-          variant="subtle"
-          icon="material-symbols:info-outline"
-          :description="t('crm.overviewPipeline.subheading')"
-          :ui="{ root: 'p-2', icon: 'size-4', description: 'text-xs text-(--color-black)' }"
-        />
+          <CrmStatusPill v-model="period" :options="periodOptions" class="flex-wrap [&>button]:whitespace-nowrap" data-cy="overview-period" />
+          <UTooltip :text="t('crm.overviewPipeline.periodContext', { range: periodRangeLabel, days: periodDays })">
+            <span class="hidden items-center gap-1 text-xs text-(--color-dark-gray) xl:flex" data-cy="overview-period-range">
+              <UIcon name="material-symbols:calendar-month-outline" class="size-4 text-(--color-gray)" />
+              {{ periodRangeLabel }}
+            </span>
+          </UTooltip>
 
-        <UCard :ui="GLASS_PANEL_UI">
-          <div class="flex flex-col gap-3">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <CrmStatusPill v-model="period" :options="periodOptions" class="flex-wrap [&>button]:whitespace-nowrap" data-cy="overview-period" />
-              <span class="flex items-center gap-1 text-xs text-(--color-dark-gray)">
-                <UIcon name="material-symbols:calendar-month-outline" class="size-4 text-(--color-gray)" />
-                {{ t('crm.overviewPipeline.periodContext', { range: periodRangeLabel, days: periodDays }) }}
-              </span>
-            </div>
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <div class="flex-1">
-                <InputText v-model="search" :placeholder="t('crm.overviewPipeline.filters.search')" name="overviewSearch" />
-              </div>
-              <div class="w-full lg:w-44">
+          <UPopover v-model:open="filtersOpen" :content="{ align: 'start' }">
+            <UButton
+              color="neutral"
+              :variant="activeFilterCount ? 'soft' : 'outline'"
+              icon="material-symbols:filter-list"
+              :label="t('crm.overviewPipeline.filters.button')"
+              :aria-expanded="filtersOpen"
+              data-cy="overview-filters-toggle"
+            >
+              <template v-if="activeFilterCount" #trailing>
+                <UBadge size="sm" color="primary" variant="solid" :label="String(activeFilterCount)" data-cy="overview-filters-count" />
+              </template>
+            </UButton>
+            <template #content>
+              <div class="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 p-3" data-cy="overview-filters">
+                <InputText v-model="search" :placeholder="t('crm.overviewPipeline.filters.search')" :aria-label="t('crm.overviewPipeline.filters.search')" name="overviewSearch" />
                 <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :aria-label="t('crm.overviewPipeline.filters.assignee')" name="overviewAssignee" />
-              </div>
-              <div class="w-full lg:w-44">
                 <InputSelect v-model="sourceFilter" :options="sourceOptions" :aria-label="t('crm.overviewPipeline.filters.source')" name="overviewSource" />
-              </div>
-              <div class="w-full lg:w-44">
                 <InputSelect v-model="businessUnitFilter" :options="BUSINESS_UNIT_FILTER_OPTIONS" :aria-label="t('crm.overviewPipeline.filters.businessUnit')" name="overviewBusinessUnit" />
-              </div>
-              <div class="w-full lg:w-40">
                 <InputSelect v-model="tagFilter" :options="tagOptions" :aria-label="t('crm.overviewPipeline.filters.tag')" name="overviewTag" />
+                <UButton
+                  v-if="hasFilters"
+                  color="neutral"
+                  variant="link"
+                  class="self-start px-0"
+                  icon="material-symbols:filter-alt-off-outline"
+                  :label="t('crm.overviewPipeline.filters.clear')"
+                  @click="clearFilters"
+                />
               </div>
-              <UButton v-if="hasFilters" color="neutral" variant="link" icon="material-symbols:filter-alt-off-outline" :label="t('crm.overviewPipeline.filters.clear')" @click="clearFilters" />
-            </div>
-          </div>
-        </UCard>
+            </template>
+          </UPopover>
+
+          <span class="flex-1" />
+          <span v-if="fetchedAtLabel" class="text-xs text-(--color-gray)">{{ fetchedAtLabel }}</span>
+          <UTooltip :text="t('crm.overviewPipeline.refresh')">
+            <UButton
+              color="neutral"
+              variant="outline"
+              icon="material-symbols:refresh"
+              :loading="loading"
+              :aria-label="t('crm.overviewPipeline.refresh')"
+              @click="refresh"
+            />
+          </UTooltip>
+          <UTooltip :text="t('crm.overviewPipeline.exportPdfHint')">
+            <ButtonPrimary
+              outline
+              icon="material-symbols:picture-as-pdf-outline"
+              :label="t('crm.overviewPipeline.exportPdf')"
+              :disabled="!overview"
+              @click="onExportPdf"
+            />
+          </UTooltip>
+        </div>
 
         <template v-if="overview">
           <div class="flex flex-col gap-4 transition-opacity" :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
-            <CrmOverviewPipelineSummaryStrip :summary="overview.summary" />
-
-            <CrmOverviewPipelineStaleBanner
-              v-if="counts.stale_deals > 0 && highlight !== 'stale'"
-              :count="counts.stale_deals"
-              :value="counts.stale_deal_value"
-              @highlight="highlightStaleDeals"
-            />
-
             <div v-if="isEmpty" class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-(--color-card-border) bg-white px-6 py-12 text-center">
               <UIcon name="material-symbols:filter-list-off" class="size-8 text-(--color-gray)" />
               <p class="font-medium">{{ t('crm.overviewPipeline.empty.title') }}</p>
@@ -86,20 +91,11 @@
               <ButtonPrimary v-if="hasFilters" outline class="mt-2" :label="t('crm.overviewPipeline.filters.clear')" @click="clearFilters" />
             </div>
             <template v-else>
-              <CrmOverviewPipelineToolbar
-                v-model:highlight="highlight"
-                :zones="overview.zones"
-                :counts="counts"
-                :period="periodRange"
-                @jump="onJump"
-              />
               <CrmOverviewPipelineBoard
-                ref="board"
                 :zones="overview.zones"
                 :period="periodRange"
                 :collapsed="collapsed"
                 :selected-key="selectedKey"
-                :highlight="highlight"
                 @select="onSelect"
                 @toggle-collapse="toggleCollapse"
               />
@@ -107,10 +103,8 @@
           </div>
         </template>
         <div v-else class="flex flex-col gap-4">
-          <USkeleton class="h-28 w-full rounded-xl" />
-          <USkeleton class="h-7 w-96 max-w-full" />
           <div class="flex gap-3 overflow-hidden">
-            <USkeleton v-for="n in 5" :key="n" class="h-72 w-60 shrink-0 rounded-lg" />
+            <USkeleton v-for="n in 5" :key="n" class="h-[calc(100dvh-14rem)] min-h-80 w-60 shrink-0 rounded-lg" />
           </div>
         </div>
       </div>
@@ -139,13 +133,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { SALES_PIPELINE_ROLES } from '~/constants/roles'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 import { BUSINESS_UNIT_FILTER_OPTIONS } from '~/constants/mockData'
 import {
   OVERVIEW_PERIOD_PRESETS,
   overviewPeriodLength,
   overviewPeriodRange,
-  type OverviewHighlight,
   type OverviewPeriodPreset,
 } from '~/composables/utils/usePipelineOverview'
 
@@ -200,6 +192,9 @@ const tagOptions = computed<Select[]>(() => [
   ...tagsStore.items.filter(tag => tag.status === 'active').map(tag => ({ label: tag.name, value: tag.name })),
 ])
 
+const filtersOpen = ref(false)
+// How many of the popover's filters are set (shown on the Filters button).
+const activeFilterCount = computed(() => [assigneeFilter, sourceFilter, businessUnitFilter, tagFilter].filter(f => f.value !== 'all').length + (search.value ? 1 : 0))
 const hasFilters = computed(() => [assigneeFilter, sourceFilter, businessUnitFilter, tagFilter].some(f => f.value !== 'all') || search.value !== '')
 const clearFilters = () => {
   assigneeFilter.value = 'all'
@@ -236,27 +231,6 @@ const fetchedAtLabel = computed(() => {
   return t('crm.overviewPipeline.updatedAt', { time: `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` })
 })
 const isEmpty = computed(() => !!overview.value && overview.value.zones.every(z => z.lanes.every(l => l.count === 0)))
-
-// Highlight dims every card that doesn't match, client-side over the cards
-// already loaded — a reviewer's "what needs a question?" pass, without
-// another request (the counts beside each mode are the API's exact totals).
-// Reset when the data underneath changes shape (period or filters), since
-// the matching set is different then.
-const highlight = ref<OverviewHighlight>('all')
-// Exact, board-wide counts from the API — not a tally of the loaded cards,
-// which are capped per lane.
-const counts = computed(() => overview.value?.highlight ?? { stale: 0, moved: 0, slipped: 0, stale_deals: 0, stale_deal_value: 0 })
-watch([periodPreset, assigneeFilter, sourceFilter, businessUnitFilter, tagFilter, search], () => { highlight.value = 'all' })
-
-const board = useTemplateRef<{ jumpTo: (zone: PipelineOverviewZoneKey) => void }>('board')
-const onJump = (zone: PipelineOverviewZoneKey) => {
-  if (collapsed.value[zone]) toggleCollapse(zone)
-  nextTick(() => board.value?.jumpTo(zone))
-}
-const highlightStaleDeals = () => {
-  highlight.value = 'stale'
-  onJump('deal')
-}
 
 const refresh = async () => {
   try {
