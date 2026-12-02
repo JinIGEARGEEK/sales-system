@@ -730,7 +730,7 @@ status ต้องสแกนได้เร็วที่สุดภาย�
 | `useContractStatusColor` | Contract: draft/sent/signed/expired | draft=neutral, sent=info, signed=success, expired=warning |
 | `useProjectStatusColor` | Project: Not Started/In Progress/On Hold/Completed/Cancelled | Not Started=neutral, In Progress=info, On Hold=warning, Completed=success, Cancelled=error |
 | `useCustomerProductStatusColor` | CustomerProduct: Interested/Trial/Active/Churned | Interested=neutral, Trial=info, Active=success, Churned=error |
-| `useLeadStatusColor` | Lead: New/Contacted/Qualified/Disqualified | New=neutral, Contacted=info, Qualified=success, Disqualified=error |
+| `useLeadStatusColor` | Lead: New/Contacted/Qualified/Disqualified | New=info (blue), Contacted=purple (the app's extra Nuxt UI colour, Tailwind violet — `nuxt.config.ts` `ui.theme.colors`), Qualified=success, Disqualified=error. **2026-12-02:** the Leads list groups rows in this same order by default (`GET /leads?sort=status`, newest first within a status); the Status column header sorts it too |
 | `usePaymentInstallmentStatusColor` | PaymentInstallment: paid/partial/overdue/upcoming | paid=success, partial=warning, overdue=error, upcoming=neutral |
 | `useActiveStatusBadge` (`activeStatusColor`) | on/off: active vs archived/inactive/revoked | active=success, อื่น=neutral (label ส่งเข้าไปเองต่อ entity) |
 | `taskDueColor` / `taskPriorityColor` (`useTaskColor.ts`) | Task due date / priority | overdue=error, due today=primary, อื่น=neutral; high=error, อื่น=neutral |

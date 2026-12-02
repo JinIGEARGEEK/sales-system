@@ -78,6 +78,12 @@ export default defineNuxtConfig({
   // module is never registered, so nothing can ever add `.dark`.
   ui: {
     colorMode: false,
+    // Nuxt UI's six default colour aliases plus `purple` (mapped to
+    // Tailwind's violet in app.config.ts) — the Lead status "Contacted"
+    // badge. Listing colors replaces the default set, so keep all six.
+    theme: {
+      colors: ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'purple'],
+    },
   },
 
   css: [

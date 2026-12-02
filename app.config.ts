@@ -3,6 +3,8 @@ export default defineAppConfig({
     colors: {
       primary: 'primary',
       secondary: 'secondary',
+      // Registered in nuxt.config.ts ui.theme.colors; Lead status "Contacted".
+      purple: 'violet',
     },
     /*
      * Nuxt UI's own built-in icons (modal/toast close, select chevrons,

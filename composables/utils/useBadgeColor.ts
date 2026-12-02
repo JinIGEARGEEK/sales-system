@@ -7,7 +7,8 @@
 // useDealStageColor/useProspectStageColor deliberately don't use this: they
 // derive color from a store row's is_won_stage/is_disqualified_stage flags,
 // not from a fixed status->color map.
-export type BadgeColor = 'neutral' | 'info' | 'success' | 'error' | 'warning'
+// 'purple' is the app's own extra Nuxt UI colour (nuxt.config.ts ui.theme.colors).
+export type BadgeColor = 'neutral' | 'info' | 'success' | 'error' | 'warning' | 'purple'
 
 export const badgeColorFromMap = <T extends string>(status: T, map: Partial<Record<T, BadgeColor>>): BadgeColor =>
   map[status] ?? 'neutral'

@@ -7,6 +7,7 @@
     :items="LEAD_STATUS_FORM_OPTIONS"
     :color="leadStatusColor(lead.status)"
     variant="soft"
+    :ui="{ base: STATUS_TINT[leadStatusColor(lead.status)] }"
     size="xs"
     class="w-full max-w-36"
     :loading="saving"
@@ -33,6 +34,18 @@ const { t } = useI18n()
 const { success, error } = useNotify()
 const { leadStatusColor } = useLeadStatusColor()
 const leadsStore = useLeadsStore()
+
+// USelect's `color` only tints its focus ring, so the closed select gets the
+// same tint as a `subtle` UBadge of that colour (Nuxt UI's own badge classes)
+// to read like the status badge. Static strings so Tailwind generates them.
+const STATUS_TINT: Record<BadgeColor, string> = {
+  neutral: 'bg-elevated text-default ring ring-inset ring-accented',
+  info: 'bg-info/10 text-info ring ring-inset ring-info/25',
+  purple: 'bg-purple/10 text-purple ring ring-inset ring-purple/25',
+  success: 'bg-success/10 text-success ring ring-inset ring-success/25',
+  warning: 'bg-warning/10 text-warning ring ring-inset ring-warning/25',
+  error: 'bg-error/10 text-error ring ring-inset ring-error/25',
+}
 
 const saving = ref(false)
 
