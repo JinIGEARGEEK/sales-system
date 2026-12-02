@@ -1,6 +1,6 @@
 export default {
   nav: {
-    adminActivities: 'Activity Log',
+    adminActivities: 'Change History',
     customers: 'Staff',
     apiKeys: 'API Keys',
     settingsGroup: 'Settings',

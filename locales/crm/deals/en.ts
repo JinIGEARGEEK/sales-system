@@ -221,7 +221,7 @@ export default {
         delete: 'Delete a Won deal?',
         unwin: 'Move a Won deal out of Won?',
       },
-      description: 'This deal has payments, installments or a signed contract. Say why; the reason is kept in the audit log.',
+      description: 'This deal has payments, installments or a signed contract. Say why; the reason is kept in the change history.',
       label: 'Reason',
       placeholder: 'e.g. The customer cancelled the contract',
       cancel: 'Cancel',
