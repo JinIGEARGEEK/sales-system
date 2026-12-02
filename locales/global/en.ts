@@ -19,6 +19,8 @@ const lang = {
   retry: 'Retry',
   // Accessible name of an info-icon button that opens an explanatory tooltip.
   infoAbout: 'About {name}',
+  scrollLeftLanes: 'Scroll left to see more lanes',
+  scrollRightLanes: 'Scroll right to see more lanes',
   goToStageSetting: 'Go to stage setting',
   // Shared default for <AccessGate> — pages/crm/reports/*.vue pass their own
   // more specific accessDeniedTitle/Message instead of these; admin-only

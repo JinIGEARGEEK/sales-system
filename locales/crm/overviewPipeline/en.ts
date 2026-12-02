@@ -64,8 +64,6 @@ export default {
   openBoard: 'Open the {zone} board',
   zoneShortcuts: 'Zones',
   goToZone: 'Go to {zone}',
-  scrollLeft: 'Scroll left to see more lanes',
-  scrollRight: 'Scroll right to see more lanes',
   collapse: 'Collapse {zone}',
   expand: 'Expand {zone}',
   otherLane: 'Other stage',

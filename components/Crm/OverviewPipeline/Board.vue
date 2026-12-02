@@ -6,41 +6,11 @@
       <CrmStatusPill v-model="mobileZone" :options="zoneTabOptions" class="flex-wrap" />
     </div>
 
-    <!-- Edge cues (md+): while more lanes sit off-screen on a side, that edge
-    gets a soft primary-tinted fade and a round arrow button that scrolls a
-    screen's width along, so the board reads as "there's more this way". -->
     <div class="flex items-stretch gap-2">
     <div class="relative min-w-0 flex-1">
-      <div
-        v-for="side in (['left', 'right'] as const)"
-        :key="side"
-        class="pointer-events-none absolute inset-y-0 z-10 hidden w-20 items-center transition-opacity duration-200 md:flex"
-        :class="[
-          side === 'left' ? 'left-0 justify-start rounded-l-xl bg-linear-to-r pl-1' : 'right-0 justify-end rounded-r-xl bg-linear-to-l pr-1',
-          'from-(--color-primary)/15 via-(--color-primary)/5 to-transparent',
-          canScroll[side] ? 'opacity-100' : 'opacity-0',
-        ]"
-        :data-cy="`overview-scroll-cue-${side}`"
-        :aria-hidden="!canScroll[side]"
-      >
-        <UButton
-          :icon="side === 'left' ? 'material-symbols:chevron-left' : 'material-symbols:chevron-right'"
-          color="neutral"
-          variant="solid"
-          size="lg"
-          class="pointer-events-auto rounded-full bg-white text-(--color-primary) shadow-lg ring-1 ring-(--color-primary)/20 hover:bg-white"
-          :class="canScroll[side] ? '' : 'invisible'"
-          :aria-label="t(side === 'left' ? 'crm.overviewPipeline.scrollLeft' : 'crm.overviewPipeline.scrollRight')"
-          :tabindex="canScroll[side] ? 0 : -1"
-          :data-cy="`overview-scroll-${side}`"
-          @click="scrollBy(side)"
-        />
-      </div>
+      <CrmKanbanScrollCues :can-scroll="canScroll" data-cy="overview" @scroll="scrollBy" />
 
-    <!-- overview-scroller rounds the scroller's clipping edge (md+), so a
-    zone cut off at the left/right edge mid-scroll keeps rounded corners
-    instead of a square cut — see the style block. -->
-    <div ref="scroller" class="overview-scroller scrollbar-thin overflow-x-auto scroll-smooth pb-1.5 motion-reduce:scroll-auto" :style="{ '--lane-h': laneHeight, '--scrollbar-h': `${scrollbarHeight}px` }" @scroll.passive="updateScrollCues">
+    <div ref="scroller" class="scrollbar-thin overflow-x-auto scroll-smooth pb-1.5 motion-reduce:scroll-auto md:scroll-edge-rounded" :style="{ '--lane-h': laneHeight, ...edgeStyle }" @scroll.passive="update">
       <div class="flex flex-col gap-4 md:w-max md:flex-row md:items-stretch">
         <section
           v-for="zone in zones"
@@ -278,23 +248,9 @@ const zoneMeta = (zone: PipelineOverviewZone) => {
   return zone.key === 'deal' ? `${label} · ${currencyCompact(value)}` : label
 }
 
-// Scroll cues: which edges still have lanes beyond them (1px slack for
-// sub-pixel widths). Recomputed on scroll, on resize, and when zones change
-// or collapse.
+// Scroll cues + rounded clipping edges (useScrollCues): recomputed on
+// scroll, on resize, and when zones change or collapse.
 const scroller = useTemplateRef<HTMLElement>('scroller')
-const canScroll = reactive({ left: false, right: false })
-// The horizontal scrollbar's height (0 with overlay scrollbars, or when
-// nothing overflows), so the corner mask leaves the scrollbar strip alone.
-const scrollbarHeight = ref(0)
-const updateScrollCues = () => {
-  const el = scroller.value
-  if (!el) return
-  scrollbarHeight.value = el.offsetHeight - el.clientHeight
-  canScroll.left = el.scrollLeft > 1
-  canScroll.right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
-  updateActiveZone()
-}
-
 // The rail's active tab: the zone under a point a third of the way into
 // the visible board (so a zone that's only peeking in at the left edge
 // doesn't win).
@@ -312,6 +268,8 @@ const updateActiveZone = () => {
   activeZone.value = match ?? props.zones[0]?.key ?? null
 }
 
+const { canScroll, edgeStyle, update, refresh, scrollBy } = useScrollCues(scroller, { onUpdate: () => updateActiveZone() })
+
 // A rail tab: expand the zone if collapsed, then scroll its left edge to
 // the left of the view.
 const goToZone = (key: PipelineOverviewZoneKey) => {
@@ -324,26 +282,11 @@ const goToZone = (key: PipelineOverviewZoneKey) => {
     el.scrollTo({ left: el.scrollLeft + offset })
   })
 }
-const scrollBy = (side: 'left' | 'right') => {
-  const el = scroller.value
-  if (!el) return
-  el.scrollBy({ left: (side === 'left' ? -1 : 1) * Math.max(240, el.clientWidth * 0.8) })
-}
 // Lanes fit the screen: measured from the first lane's top; below it sit
 // the zone's pb-3 + border, the scroller's pb-1.5 and the page's p-5.
 const laneEls = useTemplateRef<HTMLElement[]>('laneEls')
 const laneHeight = useLaneHeight(() => laneEls.value?.[0], { bottomGap: 40 })
-let resizeObserver: ResizeObserver | undefined
-onMounted(() => {
-  updateScrollCues()
-  if (typeof ResizeObserver !== 'undefined' && scroller.value) {
-    resizeObserver = new ResizeObserver(updateScrollCues)
-    resizeObserver.observe(scroller.value)
-    if (scroller.value.firstElementChild) resizeObserver.observe(scroller.value.firstElementChild)
-  }
-})
-onBeforeUnmount(() => resizeObserver?.disconnect())
-watch(() => [props.zones, props.collapsed], () => nextTick(updateScrollCues), { deep: true })
+watch(() => [props.zones, props.collapsed], refresh, { deep: true })
 
 // The title toggles collapse from md up; below md the zone tabs pick the
 // zone and there's nothing to collapse.
@@ -352,26 +295,3 @@ const onTitleClick = (key: PipelineOverviewZoneKey) => {
 }
 </script>
 
-<style scoped>
-/*
- * The scroller clips zones square where they run past its left/right edge.
- * Mask it to a rounded rect (12px = the zones' rounded-xl) that stops above
- * the pb-1.5 gap + horizontal scrollbar, and keep that bottom strip fully
- * visible with a second layer, so the scrollbar itself isn't clipped. An SVG
- * with no viewBox draws in CSS px, so rx stays 12px at any mask size.
- */
-@media (min-width: 768px) {
-  .overview-scroller {
-    --edge-strip: calc(var(--scrollbar-h, 0px) + 0.375rem);
-
-    mask-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='12'/%3E%3C/svg%3E"),
-      linear-gradient(#000, #000);
-    mask-position: top, bottom;
-    mask-repeat: no-repeat;
-    mask-size:
-      100% calc(100% - var(--edge-strip)),
-      100% var(--edge-strip);
-  }
-}
-</style>

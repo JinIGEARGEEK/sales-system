@@ -64,8 +64,6 @@ export default {
   openBoard: 'เปิดบอร์ด {zone}',
   zoneShortcuts: 'โซนบนบอร์ด',
   goToZone: 'ไปที่ {zone}',
-  scrollLeft: 'เลื่อนไปทางซ้ายเพื่อดูคอลัมน์เพิ่มเติม',
-  scrollRight: 'เลื่อนไปทางขวาเพื่อดูคอลัมน์เพิ่มเติม',
   collapse: 'ย่อ {zone}',
   expand: 'ขยาย {zone}',
   otherLane: 'ขั้นตอนอื่น',
