@@ -12,6 +12,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // 10s, not Playwright's 5s: the first render of a page (the production
+  // SPA booting, then its fixture requests) sometimes passed 5s with several
+  // workers on a busy machine — the Deals Kanban setup and Lead Scoring
+  // failed that way while the page was only slow, not broken.
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,

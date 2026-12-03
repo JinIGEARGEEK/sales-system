@@ -307,7 +307,7 @@ export default {
     linkTab: 'Link',
     category: 'Category',
     chooseFile: 'Click to choose a file',
-    acceptedFormats: 'PDF, image, XLSX, XLS, or CSV — up to 10 MB',
+    acceptedFormats: 'PDF, image, Word, Excel, or CSV — up to 10 MB',
     fileTooLarge: 'File exceeds the 10 MB limit.',
     fileRequired: 'Please choose a file.',
     linkName: 'Name',
@@ -327,6 +327,7 @@ export default {
     description: 'Preview',
     download: 'Download',
     openInNewTab: 'Open in new tab',
+    pdfUnsupported: "This browser can't show PDFs here. Open it in a new tab or download it.",
     close: 'Close',
   },
   contactAction: {

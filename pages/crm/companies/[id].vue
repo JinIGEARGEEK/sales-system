@@ -79,9 +79,13 @@
                    (contacts/leads/prospects/tags/users/deals) — it used to sit
                    in the page header outside this <Form>, which also let it
                    fire the PUT past every field's vee-validate rules. -->
-              <div class="mt-4 flex gap-3">
-                <ButtonPrimary :label="t('crm.companies.detail.saveChanges')" type="submit" :loading="loading" data-cy="company-save" />
-              </div>
+              <FormSaveBar
+                :dirty="dirty"
+                :loading="loading"
+                :save-label="t('crm.companies.detail.saveChanges')"
+                save-data-cy="company-save"
+                @discard="discardChanges"
+              />
             </Form>
           </ContainerTemplate>
         </div>
@@ -602,12 +606,11 @@ const form = reactive({
 })
 const { definitions: customFieldDefs } = useCustomFields('company')
 
-const { markClean } = useUnsavedChangesGuard(() => form)
+const { markClean, dirty } = useUnsavedChangesGuard(() => form)
 
 // Company loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time.
-watch(company, (value) => {
-  if (!value) return
+const hydrate = (value: Company) => {
   form.name = value.name
   form.industry = value.industry
   form.size = value.size
@@ -627,7 +630,15 @@ watch(company, (value) => {
   // Re-baseline the unsaved-changes guard on every (re)load/save, so a
   // freshly loaded or just-saved record doesn't read as dirty.
   nextTick(markClean)
+}
+watch(company, (value) => {
+  if (value) hydrate(value)
 }, { immediate: true })
+
+// Discard (the save bar): back to the saved Company.
+const discardChanges = () => {
+  if (company.value) hydrate(company.value)
+}
 
 const { loading, guard } = useSubmitGuard()
 const showFormErrors = useApiFormErrors()

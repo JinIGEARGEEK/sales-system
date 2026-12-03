@@ -52,5 +52,5 @@ export const MULTILINE_TOOLTIP_UI = {
 
 // Attachment uploads: the file picker's filter and the backend's 10 MB cap
 // (utils.MaxUploadSize), checked client-side to skip a 413 round trip.
-export const ACCEPTED_ATTACHMENT_TYPES = '.pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv'
+export const ACCEPTED_ATTACHMENT_TYPES = '.pdf,.png,.jpg,.jpeg,.doc,.docx,.xlsx,.xls,.csv'
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024

@@ -39,6 +39,8 @@
           <p v-else class="truncate text-sm font-medium">{{ attachment.file_name }}</p>
           <p v-if="attachment.caption" class="text-sm text-(--color-dark-gray)" data-cy="attachment-caption">{{ attachment.caption }}</p>
           <p class="truncate text-xs text-(--color-gray)">{{ dateFormat(attachment.created_at) }}</p>
+          <!-- Under the name on a phone, where the row has no room for it. -->
+          <UBadge color="neutral" variant="subtle" size="sm" class="mt-1 sm:hidden">{{ t(`crm.components.attachmentList.categories.${categoryKey(attachment.category)}`) }}</UBadge>
           <!-- The file is gone from storage (a 404) — say so, and let whoever
                may delete it put a new copy in its place. -->
           <div v-if="missing.has(attachment.id)" class="mt-1.5 flex flex-wrap items-center gap-2" data-cy="attachment-missing">
@@ -60,7 +62,7 @@
           </div>
         </div>
 
-        <UBadge color="neutral" variant="subtle" class="shrink-0">{{ t(`crm.components.attachmentList.categories.${categoryKey(attachment.category)}`) }}</UBadge>
+        <UBadge color="neutral" variant="subtle" class="hidden shrink-0 sm:inline-flex">{{ t(`crm.components.attachmentList.categories.${categoryKey(attachment.category)}`) }}</UBadge>
 
         <UTooltip v-if="canDelete(attachment)" :text="t('crm.components.attachmentList.remove')">
           <UButton

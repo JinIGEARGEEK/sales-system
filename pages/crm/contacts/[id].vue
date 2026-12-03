@@ -33,22 +33,35 @@
                 <InputText v-model="form.name" :label="t('crm.contacts.detail.fullName')" name="name" rules="required" />
                 <InputCompanySelect v-model="form.company_id" :label="t('crm.contacts.detail.company')" name="company_id" rules="required" />
                 <InputSelect v-model="form.role_title" :options="roleTitleOptions" :label="t('crm.contacts.detail.roleTitle')" name="role_title" />
-                <InputText v-model="form.email" :label="t('crm.contacts.detail.email')" name="email" />
-                <InputText v-model="form.phone" :label="t('crm.contacts.detail.phone')" name="phone" />
+                <InputText v-model="form.email" :label="t('crm.contacts.detail.email')" name="email">
+                  <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
+                </InputText>
+                <InputText v-model="form.phone" :label="t('crm.contacts.detail.phone')" name="phone">
+                  <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
+                </InputText>
+                <InputText v-model="form.line_id" :label="t('crm.contacts.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="contact-line-id">
+                  <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
+                </InputText>
                 <InputText v-model="form.tags" :label="t('crm.contacts.detail.tags')" :placeholder="t('crm.contacts.detail.tagsPlaceholder')" name="tags" />
                 <UCheckbox v-model="form.is_primary" :label="t('crm.contacts.detail.isPrimary')" />
                 <CrmCustomFieldInputs v-model="form.custom_fields" entity="contact" :stored="contact.custom_fields" />
               </div>
-              <div class="mt-4 flex gap-3">
-                <ButtonPrimary :label="t('crm.contacts.detail.saveChanges')" type="submit" :loading="loading" data-cy="contact-save" />
+              <FormSaveBar
+                :dirty="dirty"
+                :loading="loading"
+                :save-label="t('crm.contacts.detail.saveChanges')"
+                save-data-cy="contact-save"
+                @discard="discardChanges"
+              >
                 <ButtonPrimary
                   :label="t('crm.contacts.detail.viewCompany')"
                   outline
+                  fit-content
                   type="button"
                   data-cy="contact-view-company"
                   @click="companyPreviewOpen = true"
                 />
-              </div>
+              </FormSaveBar>
             </Form>
           </ContainerTemplate>
         </div>
@@ -315,30 +328,39 @@ const form = reactive({
   role_title: contact.value?.role_title || '',
   email: contact.value?.email || '',
   phone: contact.value?.phone || '',
+  line_id: contact.value?.line_id || '',
   tags: contact.value?.tags?.join(', ') || '',
   is_primary: contact.value?.is_primary ?? false,
   custom_fields: customFieldFormValues(contact.value?.custom_fields),
 })
 const { definitions: customFieldDefs } = useCustomFields('contact')
 
-const { markClean } = useUnsavedChangesGuard(() => form)
+const { markClean, dirty } = useUnsavedChangesGuard(() => form)
 
 // Contact loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time.
-watch(contact, (value) => {
-  if (!value) return
+const hydrate = (value: Contact) => {
   form.name = value.name
   form.company_id = value.company_id
   form.role_title = value.role_title
   form.email = value.email
   form.phone = value.phone
+  form.line_id = value.line_id || ''
   form.tags = value.tags?.join(', ') || ''
   form.is_primary = value.is_primary
   form.custom_fields = customFieldFormValues(value.custom_fields)
   // Re-baseline the unsaved-changes guard on every (re)load/save, so a
   // freshly loaded or just-saved record doesn't read as dirty.
   nextTick(markClean)
+}
+watch(contact, (value) => {
+  if (value) hydrate(value)
 }, { immediate: true })
+
+// Discard (the save bar): back to the saved record.
+const discardChanges = () => {
+  if (contact.value) hydrate(contact.value)
+}
 
 const { loading, guard } = useSubmitGuard()
 const showFormErrors = useApiFormErrors()
@@ -352,6 +374,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       role_title: form.role_title,
       email: form.email,
       phone: form.phone,
+      line_id: form.line_id.trim() || null,
       tags: parseTags(form.tags),
       is_primary: form.is_primary,
       custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),

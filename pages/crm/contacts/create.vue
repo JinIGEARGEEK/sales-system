@@ -54,6 +54,14 @@
             name="phone"
           />
           <InputText
+            v-model="form.line_id"
+            :label="t('crm.contacts.create.lineId')"
+            :placeholder="t('crm.prospects.create.lineIdPlaceholder')"
+            name="line_id"
+            rules="max:64"
+            data-cy="contact-line-id"
+          />
+          <InputText
             v-model="form.tags"
             :label="t('crm.contacts.create.tags')"
             :placeholder="t('crm.contacts.create.tagsPlaceholder')"
@@ -101,6 +109,7 @@ const form = reactive({
   role_title: '',
   email: '',
   phone: '',
+  line_id: '',
   tags: '',
   is_primary: false,
   custom_fields: {} as CustomFieldFormValues,
@@ -118,6 +127,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     role_title: form.role_title,
     email: form.email,
     phone: form.phone,
+    line_id: form.line_id.trim() || null,
     tags: parseTags(form.tags),
     status: 'active',
     is_primary: form.is_primary,

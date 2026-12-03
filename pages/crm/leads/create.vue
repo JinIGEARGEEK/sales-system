@@ -47,6 +47,7 @@
           />
           <InputText v-model="form.email" :label="t('crm.leads.create.email')" :placeholder="t('crm.leads.create.emailPlaceholder')" name="email" />
           <InputText v-model="form.phone" :label="t('crm.leads.create.phone')" :placeholder="t('crm.leads.create.phonePlaceholder')" name="phone" />
+          <InputText v-model="form.line_id" :label="t('crm.leads.create.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="lead-line-id" />
           <InputSelect v-model="form.source" :options="leadSourcesStore.activeOptions" :label="t('crm.leads.create.source')" :placeholder="t('crm.leads.create.sourcePlaceholder')" name="source" rules="required" />
           <CrmReferredByField
             v-model:type="form.referred_by_type"
@@ -131,6 +132,7 @@ const form = reactive({
   company_id: null as number | null,
   email: '',
   phone: '',
+  line_id: '',
   source: '',
   status: 'New',
   assigned_to: '',
@@ -164,6 +166,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     company_id: form.company_id,
     email: form.email,
     phone: form.phone,
+    line_id: form.line_id.trim() || null,
     source: form.source as LeadSource,
     status: form.status as LeadStatus,
     notes: form.notes,

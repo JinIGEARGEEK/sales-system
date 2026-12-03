@@ -76,9 +76,13 @@
             />
             <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" :stored="deal.custom_fields" />
           </div>
-          <div class="mt-4 flex gap-3">
-            <ButtonPrimary :label="t('crm.deals.detail.saveChanges')" type="submit" :loading="loading" />
-          </div>
+          <FormSaveBar
+            :dirty="dirty"
+            :loading="loading"
+            :save-label="t('crm.deals.detail.saveChanges')"
+            save-data-cy="deal-save"
+            @discard="discardChanges"
+          />
         </Form>
       </ContainerTemplate>
     </div>
@@ -303,7 +307,7 @@ const form = reactive({
 // Re-baselined (markClean) once each loaded Deal has been hydrated into the
 // form below, and after every successful save — the snapshot taken here is
 // usually the still-empty pre-load form.
-const { markClean, isDirty } = useUnsavedChangesGuard(() => form)
+const { markClean, isDirty, dirty } = useUnsavedChangesGuard(() => form)
 const { info } = useNotify()
 
 // The form's non-stage fields as the given Deal would fill them.
@@ -345,6 +349,11 @@ watch(deal, (value) => {
     if (stageChanged) info(t('crm.deals.detail.stageChangedKeptEdits', { stage: value.stage }))
     return
   }
+  hydrate(value)
+}, { immediate: true })
+
+// Fills the whole form from the Deal (a load, or Discard).
+function hydrate (value: Deal) {
   hydratedId = value.id
   hydrating = true
   form.title = value.title
@@ -362,7 +371,12 @@ watch(deal, (value) => {
     hydrating = false
     markClean()
   })
-}, { immediate: true })
+}
+
+// Discard (the save bar): back to the saved Deal.
+const discardChanges = () => {
+  if (deal.value) hydrate(deal.value)
+}
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
   toRef(form, 'business_unit'),
