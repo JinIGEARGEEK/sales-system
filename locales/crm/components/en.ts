@@ -34,7 +34,6 @@ export default {
   },
   activityTimeline: {
     noActivity: 'No activity logged yet.',
-    by: 'by',
   },
   confirmDeleteModal: {
     title: 'Confirm Delete',
@@ -382,8 +381,7 @@ export default {
     typeEmail: 'Email',
     typeMeeting: 'Meeting',
     typeNote: 'Note',
-    subject: 'Subject',
-    notes: 'Notes',
+    notes: 'Note',
     date: 'Date',
     cancel: 'Cancel',
     save: 'Save Activity',
@@ -394,9 +392,16 @@ export default {
     loggedWithFollowUp: 'Activity logged and follow-up task added',
     followUpFailed: "Activity logged, but the follow-up task couldn't be added",
   },
+  // components/Crm/ActivityComposer.vue — the inline note box above a
+  // record's activity timeline.
+  activityComposer: {
+    placeholder: 'Write an activity note...',
+    save: 'Save',
+    shortcut: 'Ctrl/⌘ + Enter to save',
+  },
   // components/Crm/MentionTextarea.vue — @mention a teammate in a note.
   mentionTextarea: {
-    hint: 'Type @ to mention a teammate. They get a notification.',
+    hint: "Type {'@'} to mention a teammate. They get a notification.",
     suggestions: 'Teammates to mention',
     mentioned: 'Will notify: {names}',
   },

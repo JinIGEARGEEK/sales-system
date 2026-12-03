@@ -844,9 +844,10 @@ interface Activity {
 // only in its showRelatedPicker mode (the /crm/activities page); followUp only
 // when "Create follow-up task" is ticked — useLogActivity then creates that
 // Task on the same record after the activity is saved.
+// A note-only activity: the type defaults to 'note' and there's no subject
+// (useLogActivity sends an empty one).
 interface ActivityFormSubmit {
   type: ActivityType
-  subject: string
   notes: string
   created_at?: string
   related_type?: ActivityRelatedType

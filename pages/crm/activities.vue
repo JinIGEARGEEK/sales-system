@@ -190,7 +190,7 @@ const displayRows = computed(() => rows.value.map((row) => {
   const isStageChange = row.kind === 'stage_change'
   return {
     ...row,
-    subject: isStageChange ? stageChangeSubject(row) : row.subject,
+    subject: isStageChange ? stageChangeSubject(row) : activityHeadline(row),
     // Distinct neutral "Stage Change" badge — never shares a color/label
     // with a real ActivityType — so these read as system-recorded history.
     typeBadge: isStageChange

@@ -117,15 +117,9 @@
             <template #header>
               <div class="flex items-center justify-between">
                 <CardTitle>{{ t('crm.contacts.detail.activityTitle') }}</CardTitle>
-                <ButtonPrimary
-                  :label="t('crm.contacts.detail.addActivity')"
-                  icon="material-symbols:add"
-                  small
-                  data-cy="contact-add-activity"
-                  @click="openAddActivity"
-                />
               </div>
             </template>
+            <CrmActivityComposer related-type="contact" :related-id="contactId" :success-message="t('crm.contacts.detail.addActivitySuccess')" />
             <CrmActivityTimeline :items="contactActivity" />
           </UCard>
           <UCard>
@@ -154,11 +148,6 @@
 
     <DetailSkeleton v-else-if="recordPending" />
     <NotFoundState v-else :message="t('crm.contacts.detail.contactNotFound')" back-to="/crm/contacts" />
-
-    <CrmAddActivityModal
-      v-model:open="addActivityOpen"
-      @submit="onSubmitActivity"
-    />
 
     <CrmAddTaskModal
       v-model:open="addTaskOpen"
@@ -319,7 +308,6 @@ const {
 )
 
 const { tasks: contactTasks, overdueCount: contactOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('contact', contactId, 'crm.contacts.detail.addTaskSuccess', 'crm.contacts.detail.editTaskSuccess')
-const { addActivityOpen, openAddActivity, onSubmitActivity } = useActivityList('contact', contactId, 'crm.contacts.detail.addActivitySuccess')
 
 const form = reactive({
   name: contact.value?.name || '',

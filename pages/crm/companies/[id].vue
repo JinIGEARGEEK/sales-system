@@ -270,16 +270,10 @@
       <div v-else-if="activeTab === 'activity'">
         <CrmRelatedList
           :title="t('crm.companies.detail.activityFeed')"
-          :add-label="t('crm.companies.detail.addActivity')"
-          @add="openAddActivity"
         >
+          <CrmActivityComposer related-type="company" :related-id="companyId" :success-message="t('crm.companies.detail.addActivitySuccess')" />
           <CrmActivityTimeline :items="companyActivity" />
         </CrmRelatedList>
-
-        <CrmAddActivityModal
-          v-model:open="addActivityOpen"
-          @submit="onSubmitActivity"
-        />
       </div>
 
       <div v-else-if="activeTab === 'tasks'">
@@ -517,7 +511,6 @@ const lastContact = computed(() => {
 })
 
 const { tasks: companyTasks, overdueCount: companyOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('company', companyId, 'crm.companies.detail.addTaskSuccess', 'crm.companies.detail.editTaskSuccess')
-const { addActivityOpen, openAddActivity, onSubmitActivity } = useActivityList('company', companyId, 'crm.companies.detail.addActivitySuccess')
 
 const companyProducts = computed(() => customerProductsStore.forCompany(companyId))
 const activeProducts = computed(() => productsStore.items.filter(p => p.is_active))

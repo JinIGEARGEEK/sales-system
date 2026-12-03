@@ -45,7 +45,7 @@ test.describe('Detail page loading', () => {
   })
 })
 
-test.describe('Log Activity modal', () => {
+test.describe('Inline activity composer', () => {
   let activityPosts: Array<Record<string, unknown>>
   let taskPosts: Array<Record<string, unknown>>
   let failActivity: boolean
@@ -76,36 +76,55 @@ test.describe('Log Activity modal', () => {
     })
   })
 
-  test('logs the activity and creates the follow-up task on the same record', async ({ page }) => {
+  test('logs a note inline and creates the follow-up task on the same record', async ({ page }) => {
     await page.goto('/crm/contacts/1')
-    await page.getByTestId('contact-add-activity').click()
-    const dialog = page.getByRole('dialog', { name: 'Log Activity' })
-    await expect(dialog).toBeVisible()
+    const composer = page.getByTestId('activity-composer')
+    const note = composer.locator('textarea[name="notes"]')
+    await expect(composer.getByTestId('activity-composer-options')).toBeHidden()
 
-    await dialog.locator('input[name="subject"]').fill('Intro call')
-    await dialog.getByRole('checkbox', { name: 'Create follow-up task' }).click()
-    await expect(dialog.locator('input[name="follow_up_title"]')).toHaveValue('Follow up: Intro call')
-    await dialog.getByTestId('activity-save').click()
+    await note.click()
+    await expect(composer.getByTestId('activity-composer-options')).toBeVisible()
+    await note.fill('Intro call\nShe wants a demo next week')
+    await composer.getByRole('checkbox', { name: 'Create follow-up task' }).click()
+    await expect(composer.locator('input[name="follow_up_title"]')).toHaveValue('Follow up: Intro call')
+    await composer.getByTestId('activity-save').click()
 
-    await expect(dialog).toBeHidden()
+    await expect(page.getByText('Activity logged and follow-up task added', { exact: true })).toBeVisible()
     expect(activityPosts).toHaveLength(1)
-    expect(activityPosts[0]).toMatchObject({ related_type: 'contact', related_id: 1, subject: 'Intro call' })
+    expect(activityPosts[0]).toMatchObject({ related_type: 'contact', related_id: 1, type: 'note', subject: '', notes: 'Intro call\nShe wants a demo next week' })
     expect(taskPosts).toHaveLength(1)
     expect(taskPosts[0]).toMatchObject({ related_type: 'contact', related_id: 1, title: 'Follow up: Intro call', assigned_to: ADMIN.id })
-    await expect(page.getByText('Activity logged and follow-up task added', { exact: true })).toBeVisible()
+    // Saved: the box empties and folds.
+    await expect(note).toHaveValue('')
+    await expect(composer.getByTestId('activity-composer-options')).toBeHidden()
   })
 
-  test('stays open with the form intact when the save fails', async ({ page }) => {
+  test('the type is optional: a picked one is sent, Ctrl/⌘ + Enter saves', async ({ page }) => {
+    await page.goto('/crm/contacts/1')
+    const composer = page.getByTestId('activity-composer')
+    const note = composer.locator('textarea[name="notes"]')
+    await note.click()
+    await composer.getByTestId('activity-type').click()
+    await page.getByRole('option', { name: 'Call' }).click()
+    await note.fill('Called about pricing')
+    await note.press('ControlOrMeta+Enter')
+
+    await expect(page.getByText('Activity logged', { exact: true })).toBeVisible()
+    expect(activityPosts).toHaveLength(1)
+    expect(activityPosts[0]).toMatchObject({ type: 'call', notes: 'Called about pricing' })
+  })
+
+  test('keeps the draft when the save fails', async ({ page }) => {
     failActivity = true
     await page.goto('/crm/contacts/1')
-    await page.getByTestId('contact-add-activity').click()
-    const dialog = page.getByRole('dialog', { name: 'Log Activity' })
-    await dialog.locator('input[name="subject"]').fill('Intro call')
-    await dialog.getByTestId('activity-save').click()
+    const composer = page.getByTestId('activity-composer')
+    const note = composer.locator('textarea[name="notes"]')
+    await note.click()
+    await note.fill('Intro call')
+    await composer.getByTestId('activity-save').click()
 
     await expect(page.getByText('Server unavailable', { exact: true })).toBeVisible()
-    await expect(dialog).toBeVisible()
-    await expect(dialog.locator('input[name="subject"]')).toHaveValue('Intro call')
+    await expect(note).toHaveValue('Intro call')
     expect(activityPosts).toHaveLength(1)
     expect(taskPosts).toHaveLength(0)
   })
