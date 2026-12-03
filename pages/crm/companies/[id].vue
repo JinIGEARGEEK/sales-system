@@ -50,6 +50,12 @@
                   v-model:postal-code="form.postal_code"
                   :exclude-id="companyId"
                 />
+                <CrmCompanyRegistryLookup
+                  :tax-id="form.tax_id"
+                  :form="{ name: form.name, legal_name: form.legal_name, address: form.address }"
+                  @apply="changes => Object.assign(form, changes)"
+                  @found="rememberLookup"
+                />
                 <div class="md:col-span-2">
                   <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" />
                 </div>
@@ -84,6 +90,7 @@
               </div>
             </div>
           </UCard>
+          <CrmCompanyRegistryCard :company="company" class="mt-4" />
         </div>
       </div>
 
@@ -618,10 +625,12 @@ watch(company, (value) => {
 const { loading, guard } = useSubmitGuard()
 const showFormErrors = useApiFormErrors()
 
+const { remember: rememberLookup, storeIfLookedUp } = useRegistrySnapshotOnSave()
+
 const onSave = guard(async (values: Record<string, unknown>, { setErrors }: SubmissionContext) => {
   if (!company.value) return
   try {
-    await companiesStore.update(company.value.id, {
+    const saved = await companiesStore.update(company.value.id, {
       name: form.name,
       industry: form.industry,
       size: form.size,
@@ -639,6 +648,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
     })
     markClean()
     success(t('crm.companies.detail.updateSuccess'))
+    await storeIfLookedUp(saved)
   } catch (err) {
     showFormErrors(err, setErrors, values)
   }

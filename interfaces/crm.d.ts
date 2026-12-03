@@ -142,6 +142,35 @@ type AttachmentRelatedType = 'lead' | 'deal' | 'company' | 'project' | 'quote' |
 // it again (see useQuoteTotals / the API's ComputeQuoteTotals).
 type QuotePriceType = 'excl_tax' | 'incl_tax'
 
+// A juristic person's entry in the official registry — today the Department
+// of Business Development's open data (api-system-spec §4 "Official company
+// registry"). Returned by GET /companies/registry-lookup and stored on
+// Company.registry. Dates are plain strings: registered_on is YYYY-MM-DD,
+// checked_at an ISO timestamp. The registry has no postcode.
+interface CompanyRegistry {
+  source: string
+  juristic_id: string
+  name_th: string
+  name_en: string
+  juristic_type: string
+  // The registry's own wording; operating is true only for "still operating".
+  status: string
+  operating: boolean
+  registered_on: string | null
+  registered_capital: number | null
+  paid_up_capital: number | null
+  branch_name: string
+  head_office: boolean
+  objective_code: string
+  objective_th: string
+  objective_en: string
+  address: string
+  sub_district: string
+  district: string
+  province: string
+  checked_at: string
+}
+
 interface Company {
   id: number
   name: string
@@ -167,6 +196,10 @@ interface Company {
   // CustomFieldDefinition.key — always an object from the API. Optional only
   // so create payloads and test builders needn't carry it.
   custom_fields?: CustomFieldValues
+  // The last official-registry (DBD) snapshot, null until someone refreshes
+  // it (POST /companies/:id/registry/refresh). Server-written only — never
+  // sent on a Company create/PUT. Added 2026-12-03.
+  registry?: CompanyRegistry | null
   // Present only on trash-listing responses (GET /companies/trash) — absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date

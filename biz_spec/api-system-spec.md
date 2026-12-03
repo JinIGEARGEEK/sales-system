@@ -442,6 +442,10 @@ interface Company {
   // the saved value; explicit null/"" clears it.
   branch_code?: string | null
   postal_code?: string | null
+  // Added 2026-12-03: the last official-registry (DBD) snapshot, null until
+  // refreshed. Server-written only (POST/PUT ignore it, a PUT keeps it) —
+  // see "Official company registry" below.
+  registry?: CompanyRegistry | null
   created_at: string
   updated_at: string
   // Server-computed (FR-CRM-108, added 2026-09-04): MAX(activities.created_at)
@@ -464,6 +468,42 @@ interface Company {
 | `POST` | `/companies/:id/restore` | 🟢 | Admin/Sales Manager only. Clears `deleted_at`/`deleted_by`. |
 | `POST` | `/companies/import` | 🟢 | Bulk import — see §6.2. `FR-CRM-014`. |
 | `POST` | `/companies/:id/merge` | 🟢 | Admin/Sales Manager only (added 2026-10-01). Body `{source_ids: number[]}` (1–20, not the target). The sources' contacts, deals, leads, prospects, projects, customer products, activities, attachments, tasks, lead referrals and notification logs move to the target; the target's empty fields are filled from them; the sources are soft-deleted. The company keeps one primary contact (its own, else the first source's). Response `{target, moved: {<each key, 0 when none>, total}, filled: string[], conflicts: [{field, source_id, value}]}` — `conflicts` (website/tax_id/branch_code) are fields where the target kept its own value. `422` `fields.source_ids`, `404` listing the missing ids, `400` unparseable body. Frontend: `CrmMergeDuplicatesModal` (detail page "Merge duplicates…", list bulk "Merge"). |
+| `GET` | `/companies/registry-lookup` | 🟢 | Look a juristic person up in the official registry by `?tax_id=` (13 digits; spaces/dashes dropped; `422` `tax_id: invalid` unless the check digit is right). Nothing is saved. `404 REGISTRY_NOT_FOUND`, `503 REGISTRY_UNAVAILABLE`. Added 2026-12-03 — see "Official company registry" below. Frontend: `CrmCompanyRegistryLookup` (`companiesStore.registryLookup`, `skipErrorRedirect`). |
+| `POST` | `/companies/:id/registry/refresh` | 🟢 | Look the Company's saved `tax_id` up and store the result as `registry`. Added 2026-12-03 — see below. Frontend: `CrmCompanyRegistryCard`, and after a save with a looked-up tax ID. |
+
+
+### Official company registry (DBD) — added 2026-12-03
+
+The API looks a tax ID up in the Department of Business Development's open data registry (`GET https://openapi.dbd.go.th/api/v1/juristic_person/{id}`: public, no key, licence "Open Data Common") server-side only, cached (24 h found, 1 h not found, unavailable never cached) and spaced to one upstream call per 250 ms. `DBD_REGISTRY_URL` empty switches it off (every lookup `503`).
+
+- `GET /companies/registry-lookup?tax_id=` → `{ data: CompanyRegistry }`; `404 REGISTRY_NOT_FOUND`; `503 REGISTRY_UNAVAILABLE`.
+- `POST /companies/:id/registry/refresh` → the Company with `registry` updated (only `registry`/`updated_by`/`updated_at` change; emits `company.updated`). `422` `tax_id: invalid` when the saved tax ID is missing/invalid; `404 REGISTRY_NOT_FOUND` keeps the old snapshot.
+- Merge copies a source's snapshot into a target without one when its `juristic_id` equals the target's `tax_id`.
+
+```ts
+interface CompanyRegistry {
+  source: string               // "dbd"
+  juristic_id: string          // 13 digits = the tax ID
+  name_th: string              // e.g. "บริษัท ปตท. จำกัด (มหาชน)"
+  name_en: string
+  juristic_type: string
+  status: string               // the registry's wording
+  operating: boolean           // true only for "ยังดำเนินกิจการอยู่"
+  registered_on: string | null // YYYY-MM-DD
+  registered_capital: number | null
+  paid_up_capital: number | null
+  branch_name: string
+  head_office: boolean
+  objective_code: string
+  objective_th: string
+  objective_en: string
+  address: string              // head office, one Thai line — no postcode
+  sub_district: string
+  district: string
+  province: string
+  checked_at: string           // when the registry was asked (a cached answer keeps it)
+}
+```
 
 ---
 

@@ -90,3 +90,28 @@ export const apiError = (status: number, error: { code?: string, message?: strin
     config: {} as AxiosResponse['config'],
     data: { error: { code: 'ERROR', message: '', ...error } },
   } as AxiosResponse)
+
+// A Company's official-registry (DBD) snapshot — PTT's real entry, trimmed.
+export const makeRegistry = (overrides: Partial<CompanyRegistry> = {}): CompanyRegistry => ({
+  source: 'dbd',
+  juristic_id: '0107544000108',
+  name_th: 'บริษัท ปตท. จำกัด (มหาชน)',
+  name_en: 'PTT PUBLIC COMPANY LIMITED',
+  juristic_type: 'บริษัทมหาชนจำกัด',
+  status: 'ยังดำเนินกิจการอยู่',
+  operating: true,
+  registered_on: '2001-10-01',
+  registered_capital: 28572457250,
+  paid_up_capital: null,
+  branch_name: '',
+  head_office: true,
+  objective_code: '06100',
+  objective_th: 'การผลิตน้ำมันดิบ',
+  objective_en: '',
+  address: '555 ถนนวิภาวดีรังสิต แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร',
+  sub_district: 'จตุจักร',
+  district: 'จตุจักร',
+  province: 'กรุงเทพมหานคร',
+  checked_at: '2026-12-03T03:00:00Z',
+  ...overrides,
+})

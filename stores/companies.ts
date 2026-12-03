@@ -118,6 +118,33 @@ export const useCompaniesStore = defineStore('companies', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
+    // Official registry (DBD) lookup by tax ID, for prefilling a Company form.
+    // The API answers 404 REGISTRY_NOT_FOUND / 503 REGISTRY_UNAVAILABLE —
+    // the form explains both inline, so no redirect on the 404.
+    async registryLookup (taxId: string): Promise<CompanyRegistry> {
+      const { $api } = useNuxtApp()
+      const response = await $api.get<ApiResponse<CompanyRegistry>>('/companies/registry-lookup', {
+        params: { tax_id: taxId },
+        skipErrorRedirect: true,
+      })
+      return response.data.data
+    },
+    // Re-reads the registry for a saved Company's tax ID and stores the
+    // snapshot (Company.registry); returns the updated Company. The loaded
+    // record is patched in place (registry + updated_at only) rather than
+    // replaced, so the detail page's watch(company) doesn't rehydrate its
+    // form and drop unsaved edits — the refresh changes nothing else.
+    async refreshRegistry (id: number): Promise<Company> {
+      const { $api } = useNuxtApp()
+      const response = await $api.post<ApiResponse<Company>>(`/companies/${id}/registry/refresh`)
+      const updated = parseDates(response.data.data)
+      const existing = this.items.find(c => c.id === id)
+      if (existing) {
+        existing.registry = updated.registry ?? null
+        existing.updated_at = updated.updated_at
+      }
+      return updated
+    },
     addTag (id: number, tag: string) {
       const company = this.items.find(c => c.id === id)
       if (company && !company.tags.includes(tag)) {
