@@ -49,3 +49,8 @@ export const MULTILINE_TOOLTIP_UI = {
   content: 'h-auto max-w-xs py-1.5 leading-relaxed',
   text: 'whitespace-normal overflow-visible',
 }
+
+// Attachment uploads: the file picker's filter and the backend's 10 MB cap
+// (utils.MaxUploadSize), checked client-side to skip a 413 round trip.
+export const ACCEPTED_ATTACHMENT_TYPES = '.pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv'
+export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024

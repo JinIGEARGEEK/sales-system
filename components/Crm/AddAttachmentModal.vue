@@ -21,7 +21,7 @@
                 <span class="text-xs text-(--color-gray)">{{ t('crm.components.addAttachmentModal.acceptedFormats') }}</span>
                 <input
                   type="file"
-                  accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv"
+                  :accept="ACCEPTED_ATTACHMENT_TYPES"
                   class="sr-only"
                   :aria-invalid="!!fileError || undefined"
                   :aria-describedby="fileError ? 'attachment-file-error' : undefined"
@@ -59,6 +59,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { ACCEPTED_ATTACHMENT_TYPES, MAX_ATTACHMENT_SIZE } from '~/constants/ui'
 
 const { t } = useI18n()
 
@@ -107,16 +108,13 @@ watch(() => props.open, (value) => {
 
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
-// Mirrors the backend's 10 MB cap (utils.MaxUploadSize) so an oversized file
-// is rejected client-side instead of round-tripping to get a 413.
-const MAX_FILE_SIZE = 10 * 1024 * 1024
 
 const onFileChange = (event: Event) => {
   fileError.value = ''
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
-  if (file.size > MAX_FILE_SIZE) {
+  if (file.size > MAX_ATTACHMENT_SIZE) {
     fileError.value = t('crm.components.addAttachmentModal.fileTooLarge')
     selectedFile.value = null
     fileName.value = ''

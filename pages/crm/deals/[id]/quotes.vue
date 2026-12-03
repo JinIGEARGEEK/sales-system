@@ -115,7 +115,8 @@
                 color="neutral"
                 size="xs"
                 :aria-label="t('crm.deals.detail.viewPdf')"
-                @click="openUpload(quote.file_url ?? '', quote.file_name || `quote-${quote.id}.pdf`, 'application/pdf')"
+                :loading="!!openingUpload && openingUpload === quote.file_url"
+                @click="() => { openUpload(quote.file_url ?? '', quote.file_name || `quote-${quote.id}.pdf`, 'application/pdf') }"
               />
               <!-- Only a Draft can be deleted (the API answers 409 otherwise). -->
               <UButton
@@ -177,7 +178,7 @@ import { useI18n } from 'vue-i18n'
 import { MAX_QUOTATION_FILE_SIZE, useDownloadPdfBlob } from '~/composables/utils/usePdfExport'
 
 const { t } = useI18n()
-const openUpload = useOpenUpload()
+const { openUpload, opening: openingUpload } = useOpenUpload()
 
 const { dateFormat, dateTimeFormat, currency } = useFormatter()
 const { success, error } = useNotify()

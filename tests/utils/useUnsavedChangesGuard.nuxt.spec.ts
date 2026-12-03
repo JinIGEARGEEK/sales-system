@@ -79,4 +79,14 @@ describe('useUnsavedChangesGuard', () => {
     expect(await lastGuard()()).toBeUndefined()
     expect(openCalls.count).toBe(0)
   })
+
+  it('exposes `dirty` reactively, re-evaluated on edits and on markClean', async () => {
+    const form = reactive({ name: 'a' })
+    const { dirty, markClean } = useUnsavedChangesGuard(() => form)
+    expect(dirty.value).toBe(false)
+    form.name = 'b'
+    expect(dirty.value).toBe(true)
+    markClean()
+    expect(dirty.value).toBe(false)
+  })
 })

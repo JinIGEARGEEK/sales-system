@@ -323,7 +323,21 @@ export default {
     cancel: 'ยกเลิก',
     save: 'บันทึกไฟล์แนบ',
   },
+  filePreview: {
+    description: 'ดูตัวอย่างไฟล์',
+    download: 'ดาวน์โหลด',
+    openInNewTab: 'เปิดในแท็บใหม่',
+    close: 'ปิด',
+  },
+  contactAction: {
+    phone: 'โทร',
+    email: 'ส่งอีเมล',
+    line: 'เปิดแชท LINE',
+  },
   attachmentList: {
+    missing: 'ไม่พบไฟล์นี้บนเซิร์ฟเวอร์แล้ว',
+    uploadAgain: 'อัปโหลดใหม่',
+    replaced: 'แทนที่ไฟล์สำเร็จ',
     noAttachments: 'ยังไม่มีไฟล์แนบ',
     remove: 'ลบไฟล์แนบ',
     categories: {

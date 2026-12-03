@@ -1,49 +1,82 @@
 import { useI18n } from 'vue-i18n'
+import FilePreviewModal from '~/components/Crm/FilePreviewModal.vue'
 
-// Opens an uploaded file (an Attachment, a Quote PDF, a signed Contract).
-// The API serves them at a root-level "/uploads/<key>" behind the same
-// Bearer auth as /api/v1, so a plain link opened in a new tab has no token
-// and gets a 401. Instead the file is fetched through $api (which adds the
-// token) as a blob and shown in a new tab — PDFs and images open in the
-// browser's viewer, anything else downloads under its own name.
+// Uploaded files (an Attachment, a Quote PDF, a signed Contract) live at a
+// root-level "/uploads/<key>" behind the same Bearer auth as /api/v1, so a
+// plain link has no token and gets a 401. They're fetched through $api
+// (which adds the token) as a blob instead.
 const VIEWABLE = /^(application\/pdf|image\/)/
 const MIME_BY_EXTENSION: Record<string, string> = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   gif: 'image/gif', webp: 'image/webp', heic: 'image/heic',
 }
 
+// The stored MIME type, else a guess from the file name ('' when unknown).
+export const uploadMimeType = (fileName: string, mimeType?: string | null) =>
+  mimeType || MIME_BY_EXTENSION[fileName.split('.').pop()?.toLowerCase() ?? ''] || ''
+
+export const isImageUpload = (fileName: string, mimeType?: string | null) =>
+  uploadMimeType(fileName, mimeType).startsWith('image/')
+
+// Fetches an upload with the login token, typed so a browser can show it.
+// Throws the $api error as is (a 404 means the file is gone from storage).
+export const useUploadBlob = () => {
+  const { $api } = useNuxtApp()
+  const { public: { API_URL } } = useRuntimeConfig()
+  return async (path: string, type: string) => {
+    const response = await $api.get(path, {
+      // Root-level /uploads, not under /api/v1.
+      baseURL: (API_URL || '').replace(/\/$/, ''),
+      responseType: 'blob',
+      skipErrorRedirect: true,
+    })
+    return new Blob([response.data], { type: type || 'application/octet-stream' })
+  }
+}
+
+export type OpenUploadResult = 'shown' | 'downloaded' | 'missing' | 'failed' | 'busy'
+
+// Opens an upload: PDFs and images in an in-app preview (CrmFilePreviewModal,
+// with Download / Open in new tab), anything else downloads under its own
+// name. `opening` is the path being fetched — a list shows a spinner on it,
+// and a second click meanwhile is ignored ('busy') rather than fetching (and
+// failing) twice. A 404 says the file is no longer on the server ('missing',
+// so a list can offer to upload it again) instead of a generic retry.
 export const useOpenUpload = () => {
   const { t } = useI18n()
   const { error } = useNotify()
-  const { public: { API_URL } } = useRuntimeConfig()
+  const overlay = useOverlay()
+  const fetchBlob = useUploadBlob()
+  const opening = ref<string | null>(null)
 
-  return async (path: string, fileName: string, mimeType?: string | null) => {
-    const type = mimeType || MIME_BY_EXTENSION[fileName.split('.').pop()?.toLowerCase() ?? ''] || ''
-    const viewable = VIEWABLE.test(type)
-    // Opened before the fetch, while the click still counts as a user
-    // gesture — a window.open after an await is blocked as a pop-up.
-    const tab = viewable ? window.open('', '_blank') : null
+  const openUpload = async (path: string, fileName: string, mimeType?: string | null): Promise<OpenUploadResult> => {
+    if (opening.value) return 'busy'
+    opening.value = path
     try {
-      const { $api } = useNuxtApp()
-      const response = await $api.get(path, {
-        baseURL: (API_URL || '').replace(/\/$/, ''),
-        responseType: 'blob',
-        skipErrorRedirect: true,
-      })
-      const url = URL.createObjectURL(new Blob([response.data], { type: type || 'application/octet-stream' }))
-      if (tab) {
-        tab.location.href = url
-      } else {
-        const link = document.createElement('a')
-        link.href = url
-        link.download = fileName
-        link.click()
+      const type = uploadMimeType(fileName, mimeType)
+      const url = URL.createObjectURL(await fetchBlob(path, type))
+      if (VIEWABLE.test(type)) {
+        const modal = overlay.create(FilePreviewModal, { destroyOnClose: true, props: { url, fileName, type } })
+        Promise.resolve(modal.open().result).finally(() => URL.revokeObjectURL(url))
+        return 'shown'
       }
-      // The new tab has loaded it by then; the object URL is no longer needed.
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileName
+      link.click()
       setTimeout(() => URL.revokeObjectURL(url), 60_000)
-    } catch {
-      tab?.close()
+      return 'downloaded'
+    } catch (err) {
+      if (getApiErrorStatus(err) === 404) {
+        error(t('global.fileMissing'))
+        return 'missing'
+      }
       error(t('global.fileOpenFailed'))
+      return 'failed'
+    } finally {
+      opening.value = null
     }
   }
+
+  return { openUpload, opening }
 }
