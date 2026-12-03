@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { apiError, makeRegistry } from '../factories'
 
 const emptyForm = { name: '', legal_name: '', address: '' }
@@ -32,5 +32,38 @@ describe('useCompanyRegistryError', () => {
     expect(message(apiError(503, { code: 'REGISTRY_UNAVAILABLE', message: 'x' }))).toBe($i18n.t('crm.companies.registry.unavailable'))
     expect(message(apiError(422, { code: 'VALIDATION_ERROR', fields: { tax_id: ['invalid'] } }))).toBe($i18n.t('crm.companies.registry.invalidTaxId'))
     expect(message(new Error('network'))).toBe($i18n.t('crm.companies.registry.unavailable'))
+  })
+})
+
+describe('useRegistrySnapshotOnSave', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const company = (over: Partial<Company> = {}): Company => ({
+    id: 7, name: 'PTT', industry: '', size: '', revenue_size: '', website: '', tags: [], notes: '', status: 'active',
+    tax_id: '0107544000108', registry: null,
+    created_at: new Date(), updated_at: new Date(), last_activity_at: null, ...over,
+  })
+
+  it('stores the snapshot only for a saved tax ID that was looked up and isn\'t stored yet', async () => {
+    const refresh = vi.spyOn(useCompaniesStore(), 'refreshRegistry').mockResolvedValue(company())
+    const { remember, storeIfLookedUp } = useRegistrySnapshotOnSave()
+
+    await storeIfLookedUp(company())
+    expect(refresh).not.toHaveBeenCalled()
+
+    remember(makeRegistry())
+    await storeIfLookedUp(company({ tax_id: '0105559999996' }))
+    await storeIfLookedUp(company({ registry: makeRegistry() }))
+    expect(refresh).not.toHaveBeenCalled()
+
+    await storeIfLookedUp(company())
+    expect(refresh).toHaveBeenCalledWith(7)
+  })
+
+  it('never fails the save when storing the snapshot does', async () => {
+    vi.spyOn(useCompaniesStore(), 'refreshRegistry').mockRejectedValue(apiError(503, { code: 'REGISTRY_UNAVAILABLE' }))
+    const { remember, storeIfLookedUp } = useRegistrySnapshotOnSave()
+    remember(makeRegistry())
+    await expect(storeIfLookedUp(company())).resolves.toBeUndefined()
   })
 })

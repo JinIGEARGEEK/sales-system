@@ -74,7 +74,7 @@
             :tax-id="form.tax_id"
             :form="{ name: form.name, legal_name: form.legal_name, address: form.address }"
             @apply="changes => Object.assign(form, changes)"
-            @found="snap => lookedUpTaxId = snap.juristic_id"
+            @found="rememberLookup"
           />
           <div class="md:col-span-2">
             <InputTextarea
@@ -220,9 +220,7 @@ const { markClean } = useUnsavedChangesGuard(() => [form, contacts.value])
 const { loading, guard } = useSubmitGuard()
 const showFormErrors = useApiFormErrors()
 
-// The tax ID of the last registry (DBD) lookup, so a Company saved with it
-// gets the snapshot stored right away (Company.registry).
-const lookedUpTaxId = ref('')
+const { remember: rememberLookup, storeIfLookedUp } = useRegistrySnapshotOnSave()
 
 const onSubmit = guard(async (values: Record<string, unknown>, { setErrors }: SubmissionContext) => {
   try {
@@ -245,12 +243,7 @@ const onSubmit = guard(async (values: Record<string, unknown>, { setErrors }: Su
       updated_at: new Date(),
       last_activity_at: null,
     })
-    // Store the registry snapshot when the saved tax ID is the one looked up
-    // (the API answers from its cache). Best-effort: the Company is saved
-    // either way, and its detail page can refresh the snapshot later.
-    if (company.tax_id && company.tax_id === lookedUpTaxId.value) {
-      await companiesStore.refreshRegistry(company.id).catch(() => {})
-    }
+    await storeIfLookedUp(company)
 
     const contactRows = contacts.value.filter(c => c.name.trim())
     const results = await Promise.allSettled(

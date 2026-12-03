@@ -19,7 +19,7 @@ const REGISTRY = {
 const COMPANY = {
   id: 1, name: 'PTT', industry: 'Energy', size: '', revenue_size: '', website: '', tags: [], notes: '',
   status: 'active', legal_name: null, address: null, tax_id: null, branch_code: null, postal_code: null,
-  custom_fields: {}, registry: null,
+  custom_fields: {}, registry: null as typeof REGISTRY | null,
   created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', last_activity_at: null,
 }
 

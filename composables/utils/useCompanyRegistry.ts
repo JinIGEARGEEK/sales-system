@@ -48,3 +48,22 @@ export function useCompanyRegistryError () {
     return getApiErrorMessage(err, t('crm.companies.registry.unavailable'))
   }
 }
+
+// Stores the registry snapshot on a Company saved with the tax ID that was
+// just looked up on its form (Company.registry is server-written, so it's a
+// refresh, answered from the API's cache). Wire `remember` to
+// CrmCompanyRegistryLookup's `found` and call `storeIfLookedUp` with the
+// saved Company. Skipped when the record already holds that tax ID's
+// snapshot. Best-effort: the Company is saved either way, and the detail
+// page's Registered details card can check again.
+export function useRegistrySnapshotOnSave () {
+  const companiesStore = useCompaniesStore()
+  const lookedUpTaxId = ref('')
+  const remember = (snap: CompanyRegistry) => { lookedUpTaxId.value = snap.juristic_id }
+  const storeIfLookedUp = async (company: Company) => {
+    const taxId = company.tax_id
+    if (!taxId || taxId !== lookedUpTaxId.value || company.registry?.juristic_id === taxId) return
+    await companiesStore.refreshRegistry(company.id).catch(() => {})
+  }
+  return { remember, storeIfLookedUp }
+}
