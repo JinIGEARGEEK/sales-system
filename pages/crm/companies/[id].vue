@@ -50,6 +50,12 @@
                   v-model:postal-code="form.postal_code"
                   :exclude-id="companyId"
                 />
+                <CrmCompanyRegistryLookup
+                  :tax-id="form.tax_id"
+                  :form="{ name: form.name, legal_name: form.legal_name, address: form.address }"
+                  @apply="changes => Object.assign(form, changes)"
+                  @found="snap => lookedUpTaxId = snap.juristic_id"
+                />
                 <div class="md:col-span-2">
                   <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" />
                 </div>
@@ -84,6 +90,7 @@
               </div>
             </div>
           </UCard>
+          <CrmCompanyRegistryCard :company="company" class="mt-4" />
         </div>
       </div>
 
@@ -618,6 +625,10 @@ watch(company, (value) => {
 const { loading, guard } = useSubmitGuard()
 const showFormErrors = useApiFormErrors()
 
+// The tax ID of the last registry (DBD) lookup on this form: saving it as the
+// Company's tax ID refreshes the stored snapshot to match.
+const lookedUpTaxId = ref('')
+
 const onSave = guard(async (values: Record<string, unknown>, { setErrors }: SubmissionContext) => {
   if (!company.value) return
   try {
@@ -639,6 +650,11 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
     })
     markClean()
     success(t('crm.companies.detail.updateSuccess'))
+    const saved = company.value
+    if (saved?.tax_id && saved.tax_id === lookedUpTaxId.value && saved.registry?.juristic_id !== saved.tax_id) {
+      // Best-effort, like on create: the Registry card can retry.
+      await companiesStore.refreshRegistry(saved.id).catch(() => {})
+    }
   } catch (err) {
     showFormErrors(err, setErrors, values)
   }

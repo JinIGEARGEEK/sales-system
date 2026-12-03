@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { apiResponse } from '../factories'
+import { apiResponse, makeRegistry } from '../factories'
 
 // Swap only useNuxtApp().$api for these spies, keeping the real nuxtApp
 // (see tests/stores/deals.nuxt.spec.ts and CLAUDE.md).
@@ -76,5 +76,35 @@ describe('stores/companies', () => {
     expect(mockApi.put).toHaveBeenCalledWith('/companies/1', payload)
     expect(store.items[0]?.name).toBe('Acme Co')
     expect(store.items[0]?.updated_at).toBeInstanceOf(Date)
+  })
+
+  it('registryLookup GETs the lookup without the 404 redirect', async () => {
+    const store = useCompaniesStore()
+    mockApi.get.mockResolvedValueOnce(apiResponse(makeRegistry()))
+
+    await expect(store.registryLookup('0107544000108')).resolves.toMatchObject({ juristic_id: '0107544000108' })
+    expect(mockApi.get).toHaveBeenCalledWith('/companies/registry-lookup', { params: { tax_id: '0107544000108' }, skipErrorRedirect: true })
+  })
+
+  // Patched in place, so the detail page's watch(company) doesn't rehydrate
+  // the form over unsaved edits.
+  it('refreshRegistry POSTs and patches only the registry onto the loaded record', async () => {
+    const store = useCompaniesStore()
+    store.items = [makeCompany({ id: 1, tax_id: '0107544000108' })]
+    const loaded = store.items[0]
+    mockApi.post.mockResolvedValueOnce(apiResponse({
+      ...makeCompany({ id: 1, name: 'Server name', tax_id: '0107544000108', registry: makeRegistry() }),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-12-03T00:00:00.000Z',
+    }))
+
+    const updated = await store.refreshRegistry(1)
+
+    expect(mockApi.post).toHaveBeenCalledWith('/companies/1/registry/refresh')
+    expect(updated.registry?.juristic_id).toBe('0107544000108')
+    expect(store.items[0]).toBe(loaded)
+    expect(store.items[0]?.registry?.name_en).toBe('PTT PUBLIC COMPANY LIMITED')
+    expect(store.items[0]?.name).toBe('Acme')
+    expect(store.items[0]?.updated_at).toEqual(new Date('2026-12-03T00:00:00.000Z'))
   })
 })
