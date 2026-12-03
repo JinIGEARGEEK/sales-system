@@ -70,12 +70,13 @@ test.describe('Company registry lookup', () => {
     await expect(page.getByTestId('company-registry-preview')).toHaveCount(0)
 
     await expect(page.getByLabel('Legal Name')).toHaveValue(REGISTRY.name_th)
+    await expect(page.getByLabel('Business Category')).toHaveValue(REGISTRY.objective_th)
     await expect(page.getByLabel('Address')).toHaveValue(REGISTRY.address)
     await expect(page.getByLabel('Company Name')).toHaveValue('PTT')
 
     await page.getByTestId('company-save').click()
     await expect.poll(() => puts.length).toBe(1)
-    expect(puts[0]).toMatchObject({ name: 'PTT', tax_id: PTT, legal_name: REGISTRY.name_th, address: REGISTRY.address })
+    expect(puts[0]).toMatchObject({ name: 'PTT', tax_id: PTT, legal_name: REGISTRY.name_th, business_category: REGISTRY.objective_th, address: REGISTRY.address })
     expect(puts[0]).not.toHaveProperty('registry')
     await expect.poll(() => refreshes).toBe(1)
 
@@ -91,6 +92,15 @@ test.describe('Company registry lookup', () => {
 
   test('create: fills an empty form from DBD; an unknown tax ID is explained inline', async ({ page }) => {
     await page.goto('/crm/companies/create')
+    // Tax ID sits right under Company Name, with Fetch from DBD beside it.
+    const name = await page.getByLabel('Company Name').boundingBox()
+    const taxId = await page.getByLabel('Tax ID').boundingBox()
+    const button = await page.getByTestId('company-registry-lookup').boundingBox()
+    expect(taxId!.x).toBeCloseTo(name!.x, 0)
+    expect(taxId!.y).toBeGreaterThan(name!.y)
+    expect(button!.x).toBeGreaterThan(taxId!.x + taxId!.width)
+    expect(Math.abs((button!.y + button!.height / 2) - (taxId!.y + taxId!.height / 2))).toBeLessThan(4)
+
     await page.getByLabel('Tax ID').fill(UNKNOWN)
     await page.getByTestId('company-registry-lookup').click()
     await expect(page.getByTestId('company-registry-lookup-error')).toContainText('No registered company has this Tax ID')
@@ -104,6 +114,7 @@ test.describe('Company registry lookup', () => {
     await expect(page.getByTestId('company-registry-preview')).toHaveCount(0)
     await expect(page.getByLabel('Company Name')).toHaveValue(REGISTRY.name_th)
     await expect(page.getByLabel('Legal Name')).toHaveValue(REGISTRY.name_th)
+    await expect(page.getByLabel('Business Category')).toHaveValue(REGISTRY.objective_th)
     await expect(page.getByLabel('Address')).toHaveValue(REGISTRY.address)
     await expect(page.getByLabel('Postal Code')).toHaveValue('')
   })

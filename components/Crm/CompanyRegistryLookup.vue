@@ -1,23 +1,21 @@
 <template>
   <!-- "Fetch from DBD": looks the typed tax ID up in the official registry
-       and previews what it would fill. Renders as one full-width grid item
-       under CrmCompanyTaxFields. -->
-  <div class="flex flex-col gap-1 md:col-span-2">
-    <div class="flex flex-wrap items-center gap-2">
-      <ButtonPrimary
-        :label="t('crm.companies.registry.lookup')"
-        outline
-        small
-        fit-content
-        icon="material-symbols:travel-explore"
-        :disabled="!canLookup"
-        :loading="looking"
-        data-cy="company-registry-lookup"
-        @click="lookup"
-      />
-      <span class="text-xs text-(--color-gray)">{{ canLookup ? t('crm.companies.registry.lookupHint') : t('crm.companies.registry.lookupNeedsTaxId') }}</span>
-    </div>
+       and previews what it would fill. One grid cell, placed right of the
+       Tax ID input (CrmCompanyTaxFields' #tax-id-action slot); md:pt-6
+       skips the label row so the button lines up with the input. -->
+  <div class="flex flex-col items-start gap-1 md:pt-6">
+    <ButtonPrimary
+      :label="t('crm.companies.registry.lookup')"
+      outline
+      fit-content
+      icon="material-symbols:travel-explore"
+      :disabled="!canLookup"
+      :loading="looking"
+      data-cy="company-registry-lookup"
+      @click="lookup"
+    />
     <p v-if="error" class="text-xs text-(--color-danger-text)" role="status" data-cy="company-registry-lookup-error">{{ error }}</p>
+    <p v-else class="text-xs text-(--color-gray)">{{ canLookup ? t('crm.companies.registry.lookupHint') : t('crm.companies.registry.lookupNeedsTaxId') }}</p>
 
     <UModal v-model:open="previewOpen" :title="t('crm.companies.registry.previewTitle')" :description="t('crm.companies.registry.source')">
       <template #body>
