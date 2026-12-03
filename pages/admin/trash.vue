@@ -6,9 +6,7 @@
         <p class="text-sm text-(--color-gray)">{{ t('admin.trash.subtitle') }}</p>
       </div>
 
-      <div ref="tabStripRef" class="mb-4 overflow-x-auto scrollbar-hide">
-        <UTabs v-model="activeTab" :items="tabItems" :ui="{ list: 'w-max min-w-full', trigger: 'grow-0 shrink-0' }" />
-      </div>
+      <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
 
       <UCard class="mb-4" :ui="GLASS_PANEL_UI">
         <div class="max-w-sm">
@@ -143,8 +141,6 @@ const TRASH_TABS = ['deals', 'prospects', 'leads', 'companies', 'contacts']
 const activeTab = useQuerySyncedRef('tab', 'deals', 0, TRASH_TABS)
 // A refresh/back-forward onto a later tab would otherwise leave it scrolled
 // out of sight in this horizontally-scrolling strip on mobile.
-const tabStripRef = useTemplateRef<HTMLElement>('tabStripRef')
-useScrollActiveTabIntoView(tabStripRef, activeTab)
 // One search box shared across all tabs (rather than per-tab, since a
 // rep hunting for a specific deleted record usually doesn't know which
 // entity type it was) — each fetchXTrash below reads this by closure.
