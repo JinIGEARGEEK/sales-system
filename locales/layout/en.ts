@@ -45,7 +45,7 @@ export default {
     loadMore: 'Load more',
     loadFailed: "Notifications couldn't be loaded",
     emptyTitle: 'No notifications yet',
-    emptyDescription: "You'll see task reminders and @mentions here.",
+    emptyDescription: "You'll see task reminders and {'@'}mentions here.",
     unread: 'Unread',
     taskDue: 'Task due: {title}',
     taskOverdue: 'Task overdue: {title}',
