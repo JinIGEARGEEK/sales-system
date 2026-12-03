@@ -6,6 +6,7 @@ export default {
     emptyConvertedDescription: 'Leads you convert into Deals will show up here.',
     pageTitle: 'Leads',
     heading: 'Leads',
+    description: 'Contacts with a clear need or project, being worked and qualified by Sales. Once they\'re ready for a proposal, convert them to a Deal.',
     addLead: 'Add Lead',
     searchPlaceholder: 'Search by name, company or email...',
     allSources: 'All Sources',

@@ -33,9 +33,24 @@
             <Form @submit="onSave">
               <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <InputText v-model="form.name" :label="t('crm.prospects.detail.fullName')" name="name" rules="required" />
-                <InputCompanySelect v-model="form.company_id" :label="t('crm.prospects.detail.companyName')" name="company_id" />
+                <div class="flex items-end gap-2">
+                  <div class="min-w-0 flex-1">
+                    <InputCompanySelect v-model="form.company_id" :label="t('crm.prospects.detail.companyName')" name="company_id" />
+                  </div>
+                  <UTooltip v-if="form.company_id" :text="t('crm.components.companyQuickEdit.open')">
+                    <UButton
+                      icon="material-symbols:edit-outline"
+                      variant="outline"
+                      color="neutral"
+                      :aria-label="t('crm.components.companyQuickEdit.open')"
+                      data-cy="company-quick-edit-open"
+                      @click="() => { companyEditOpen = true }"
+                    />
+                  </UTooltip>
+                </div>
                 <InputText v-model="form.email" :label="t('crm.prospects.detail.email')" name="email" />
                 <InputText v-model="form.phone" :label="t('crm.prospects.detail.phone')" name="phone" />
+                <InputText v-model="form.line_id" :label="t('crm.prospects.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id" />
                 <InputSelect v-model="form.source" :options="prospectSourcesStore.activeOptions" :label="t('crm.prospects.detail.source')" name="source" rules="required" />
                 <InputSelect
                   v-model="form.status"
@@ -152,6 +167,8 @@
       :company-id="prospect?.company_id ?? null"
     />
 
+    <CrmCompanyQuickEditModal v-model:open="companyEditOpen" :company-id="form.company_id || null" />
+
     <CrmConfirmDeleteModal
       v-model:open="confirmConvertOpen"
       :title="t('crm.prospects.detail.confirmConvertToLeadTitle')"
@@ -215,13 +232,9 @@ const prospectAttachments = computed(() => attachmentsStore.forRelated('prospect
 const addAttachmentOpen = ref(false)
 const companyPreviewOpen = ref(false)
 
-const onAddAttachment = async (payload: { category: AttachmentCategory, file: File } | { category: AttachmentCategory, fileName: string, externalUrl: string }) => {
+const onAddAttachment = async (payload: AttachmentFormSubmit) => {
   try {
-    if ('file' in payload) {
-      await attachmentsStore.addFile('prospect', prospectId, payload.category, payload.file)
-    } else {
-      await attachmentsStore.addLink('prospect', prospectId, payload.category, payload.fileName, payload.externalUrl)
-    }
+    await attachmentsStore.addFromForm('prospect', prospectId, payload)
     success(t('crm.leads.detail.addAttachmentSuccess'))
   } catch (err) {
     error(getApiErrorMessage(err, t('global.genericError')))
@@ -238,11 +251,13 @@ const onRemoveAttachment = async (id: number) => {
   }
 }
 
+const companyEditOpen = ref(false)
 const form = reactive({
   name: prospect.value?.name || '',
   company_id: prospect.value?.company_id ?? null as number | null,
   email: prospect.value?.email || '',
   phone: prospect.value?.phone || '',
+  line_id: prospect.value?.line_id || '',
   source: prospect.value?.source || '',
   status: prospect.value?.status || 'New',
   assigned_to: prospect.value?.assigned_to ? String(prospect.value.assigned_to) : '',
@@ -268,6 +283,7 @@ watch(prospect, (value) => {
   form.company_id = value.company_id ?? null
   form.email = value.email
   form.phone = value.phone
+  form.line_id = value.line_id || ''
   form.source = value.source
   form.status = value.status
   form.assigned_to = value.assigned_to ? String(value.assigned_to) : ''
@@ -299,6 +315,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       company_id: form.company_id,
       email: form.email,
       phone: form.phone,
+      line_id: form.line_id.trim() || null,
       source: form.source,
       status: form.status,
       assigned_to: form.assigned_to ? Number(form.assigned_to) : null,

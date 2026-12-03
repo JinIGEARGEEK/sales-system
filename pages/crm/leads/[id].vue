@@ -81,7 +81,21 @@
           </div>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <InputText v-model="form.name" :label="t('crm.leads.detail.fullName')" name="name" rules="required" />
-            <InputCompanySelect v-model="form.company_id" :label="t('crm.leads.detail.companyName')" name="company_id" />
+            <div class="flex items-end gap-2">
+              <div class="min-w-0 flex-1">
+                <InputCompanySelect v-model="form.company_id" :label="t('crm.leads.detail.companyName')" name="company_id" />
+              </div>
+              <UTooltip v-if="form.company_id" :text="t('crm.components.companyQuickEdit.open')">
+                <UButton
+                  icon="material-symbols:edit-outline"
+                  variant="outline"
+                  color="neutral"
+                  :aria-label="t('crm.components.companyQuickEdit.open')"
+                  data-cy="company-quick-edit-open"
+                  @click="() => { companyEditOpen = true }"
+                />
+              </UTooltip>
+            </div>
             <InputText v-model="form.email" :label="t('crm.leads.detail.email')" name="email" />
             <InputText v-model="form.phone" :label="t('crm.leads.detail.phone')" name="phone" />
             <InputSelect v-model="form.source" :options="sourceOptions" :label="t('crm.leads.detail.source')" name="source" rules="required" />
@@ -214,6 +228,8 @@
         :type-options="['new_channel']"
         @submit="onSubmitCampaign"
       />
+
+      <CrmCompanyQuickEditModal v-model:open="companyEditOpen" :company-id="form.company_id || null" />
     </div>
 
     <DetailSkeleton v-else-if="recordPending" />
@@ -306,13 +322,9 @@ const onConvertToDeal = () => {
   navigateTo(`/crm/deals/create?lead_id=${lead.value.id}`)
 }
 
-const onAddAttachment = async (payload: { category: AttachmentCategory, file: File } | { category: AttachmentCategory, fileName: string, externalUrl: string }) => {
+const onAddAttachment = async (payload: AttachmentFormSubmit) => {
   try {
-    if ('file' in payload) {
-      await attachmentsStore.addFile('lead', leadId, payload.category, payload.file)
-    } else {
-      await attachmentsStore.addLink('lead', leadId, payload.category, payload.fileName, payload.externalUrl)
-    }
+    await attachmentsStore.addFromForm('lead', leadId, payload)
     success(t('crm.leads.detail.addAttachmentSuccess'))
   } catch (err) {
     error(getApiErrorMessage(err, t('global.genericError')))
@@ -329,6 +341,7 @@ const onRemoveAttachment = async (id: number) => {
   }
 }
 
+const companyEditOpen = ref(false)
 const form = reactive({
   name: lead.value?.name || '',
   company_id: lead.value?.company_id ?? null as number | null,

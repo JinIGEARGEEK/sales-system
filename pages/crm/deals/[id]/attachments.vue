@@ -47,13 +47,9 @@ onMounted(() => {
 const addAttachmentOpen = ref(false)
 const dealAttachments = computed(() => attachmentsStore.forRelated('deal', dealId))
 
-const onAddAttachment = async (payload: { category: AttachmentCategory, file: File } | { category: AttachmentCategory, fileName: string, externalUrl: string }) => {
+const onAddAttachment = async (payload: AttachmentFormSubmit) => {
   try {
-    if ('file' in payload) {
-      await attachmentsStore.addFile('deal', dealId, payload.category, payload.file)
-    } else {
-      await attachmentsStore.addLink('deal', dealId, payload.category, payload.fileName, payload.externalUrl)
-    }
+    await attachmentsStore.addFromForm('deal', dealId, payload)
     success(t('crm.deals.detail.addAttachmentSuccess'))
   } catch (err) {
     error(getApiErrorMessage(err, t('global.genericError')))

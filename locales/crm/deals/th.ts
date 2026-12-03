@@ -4,6 +4,7 @@ export default {
     emptyDescription: 'ดีลใช้ติดตามโอกาสการขายแต่ละรายการ ตั้งแต่เริ่มคุยจนปิดได้หรือเสียไป เพิ่มดีลใหม่ หรือแปลง Lead ที่ผ่านการคัดกรองแล้ว',
     pageTitle: 'Deals Pipeline',
     heading: 'Deals Pipeline',
+    description: 'โอกาสการขายที่กำลังดำเนินการ ตั้งแต่เสนอราคา ต่อรอง จนปิดการขาย (Won) หรือไม่ได้งาน (Lost) ลากการ์ดเพื่อย้ายขั้นตอน',
     addDeal: 'เพิ่ม Deal',
     exportCsv: 'ส่งออก CSV',
     manageStages: 'จัดการขั้นตอนไปป์ไลน์',

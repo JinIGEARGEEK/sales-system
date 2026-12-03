@@ -6,7 +6,7 @@
 // postal_code stays manual.
 
 // The Company form fields a registry entry can fill.
-export type CompanyRegistryFillField = 'name' | 'legal_name' | 'business_category' | 'address'
+export type CompanyRegistryFillField = 'name' | 'legal_name' | 'business_category' | 'province' | 'address'
 
 export interface CompanyRegistryFillProposal {
   field: CompanyRegistryFillField
@@ -22,12 +22,13 @@ type CompanyRegistryFillForm = Record<CompanyRegistryFillField, string>
 // What the registry entry would change on the form: the Thai registered name
 // fills legal_name (and name when that's still blank — a CRM name is often a
 // brand, so it isn't offered over a typed one), the registered objective
-// fills business_category (Thai, else English), and the head-office address
-// fills address. A field already equal to the registry value is left out.
+// fills business_category (Thai, else English), the head office's province
+// fills province, and its address fills address. A field already equal to the registry value is left out.
 export function registryFillProposals (snap: CompanyRegistry, form: CompanyRegistryFillForm): CompanyRegistryFillProposal[] {
   const candidates: Array<[CompanyRegistryFillField, string]> = [
     ['legal_name', snap.name_th],
     ['business_category', snap.objective_th || snap.objective_en],
+    ['province', snap.province ?? ''],
     ['address', snap.address],
   ]
   if (!form.name.trim()) candidates.unshift(['name', snap.name_th])

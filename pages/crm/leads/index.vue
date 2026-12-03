@@ -1,6 +1,6 @@
 <template>
   <div class="p-5">
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-1 flex items-center justify-between">
       <h2 class="text-xl font-medium">{{ t('crm.leads.index.heading') }}</h2>
       <div class="flex items-center gap-2">
         <UButton
@@ -26,6 +26,8 @@
         />
       </div>
     </div>
+    <!-- What this stage of the funnel is, like the Potential Customers page. -->
+    <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="leads-description">{{ t('crm.leads.index.description') }}</p>
 
     <!-- Active/Converted is a view switch (which set of records you're
     looking at), not another same-weight filter dimension alongside status —

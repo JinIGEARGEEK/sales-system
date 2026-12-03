@@ -1,6 +1,6 @@
 <template>
   <div class="p-5">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.deals.index.heading') }}</h2>
       <div class="flex flex-wrap items-center gap-3">
         <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.deals.index.viewKanban')" :list-label="t('crm.deals.index.viewList')" />
@@ -24,6 +24,8 @@
         </div>
       </div>
     </div>
+    <!-- What this stage of the funnel is, like the Potential Customers page. -->
+    <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="deals-description">{{ t('crm.deals.index.description') }}</p>
 
     <UCard class="mb-4" :ui="GLASS_PANEL_UI">
       <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">

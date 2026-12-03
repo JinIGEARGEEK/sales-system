@@ -22,6 +22,7 @@ export default {
       leadNew: 'เพิ่งเข้ามา ยังไม่ได้ติดต่อ',
       leadContacted: 'ติดต่อแล้ว รอการตอบกลับ',
       leadQualified: 'พร้อมเปลี่ยนเป็น Deal',
+      leadNurturing: 'ยังไม่ได้งานตอนนี้ แต่มีโอกาสในอนาคต',
       leadDisqualified: 'ไม่ดำเนินการต่อ',
       leadConverted: 'เปลี่ยนเป็น Deal แล้ว',
     },
@@ -53,6 +54,13 @@ export default {
     viewFullPage: 'ดูหน้าเต็ม',
     loading: 'กำลังโหลดข้อมูลบริษัท...',
     notFound: 'ไม่พบข้อมูลบริษัท',
+  },
+  companyQuickEdit: {
+    title: 'แก้ไขบริษัท',
+    description: 'ชื่อ จังหวัด ขนาด และข้อมูลทั่วไป',
+    open: 'แก้ไขบริษัท',
+    cancel: 'ยกเลิก',
+    save: 'บันทึก',
   },
   businessUnitItemField: {
     project: 'Project',
@@ -292,6 +300,8 @@ export default {
     save: 'บันทึก Project',
   },
   addAttachmentModal: {
+    caption: 'คำอธิบาย',
+    captionPlaceholder: 'เช่น รูปหน้างานชั้น 2 (ไม่บังคับ)',
     title: 'เพิ่มไฟล์แนบ',
     uploadTab: 'อัปโหลดไฟล์',
     linkTab: 'ลิงก์',

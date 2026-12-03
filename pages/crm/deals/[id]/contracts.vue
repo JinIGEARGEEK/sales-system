@@ -124,13 +124,12 @@
               </p>
             </div>
             <UButton
-              :to="contract.signed_file_url"
-              target="_blank"
               icon="material-symbols:open-in-new"
               variant="ghost"
               color="neutral"
               size="xs"
               :aria-label="t('crm.contracts.detail.viewDocument')"
+              @click="openUpload(contract.signed_file_url, `contract-${contract.id}.pdf`)"
             />
           </div>
           <ButtonPrimary
@@ -206,6 +205,7 @@ import { isAxiosError } from 'axios'
 import { MAX_QUOTATION_FILE_SIZE, useDownloadPdfBlob } from '~/composables/utils/usePdfExport'
 
 const { t } = useI18n()
+const openUpload = useOpenUpload()
 
 const { dateFormat, dateTimeFormat } = useFormatter()
 const { success, error } = useNotify()

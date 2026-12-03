@@ -4,6 +4,7 @@ export default {
     emptyDescription: 'Deals track each sales opportunity from first conversation to won or lost. Add one, or convert a qualified Lead.',
     pageTitle: 'Deals Pipeline',
     heading: 'Deals Pipeline',
+    description: 'Sales opportunities in progress, from proposal and negotiation to Won or Lost. Drag a card to move it to another stage.',
     addDeal: 'Add Deal',
     exportCsv: 'Export CSV',
     manageStages: 'Manage Pipeline Stages',

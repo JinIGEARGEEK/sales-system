@@ -195,7 +195,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { OVERVIEW_ZONES } from '~/constants/ui'
-import { cardMatchesHighlight, isOtherLane, overviewLaneLabel, zoneOpenTotals, type OverviewDateRange, type OverviewHighlight } from '~/composables/utils/usePipelineOverview'
+import { cardMatchesHighlight, isOtherLane, zoneOpenTotals, type OverviewDateRange, type OverviewHighlight } from '~/composables/utils/usePipelineOverview'
 
 const props = defineProps<{
   zones: PipelineOverviewZone[]
@@ -213,26 +213,10 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { numberFormat, currencyCompact } = useFormatter()
-const { getColumnColor, getStageDescription, headerTintOf, bodyTintOf, borderTintOf } = usePipelineStageColors()
-
-// Lanes are colored and described per entity (a Leads "New" lane gets the
-// Lead look, not the Prospect "New" one). The "other" catch-all lane has no
-// stage of its own, so it's drawn in neutral gray with the same tint recipes.
-const OTHER_LANE_COLOR = 'var(--color-gray)'
-const laneColor = (zone: PipelineOverviewZoneKey, lane: PipelineOverviewLane) =>
-  (isOtherLane(lane) ? OTHER_LANE_COLOR : getColumnColor(lane.name, zone))
-const laneHeader = (zone: PipelineOverviewZoneKey, lane: PipelineOverviewLane) => headerTintOf(laneColor(zone, lane))
-const laneBody = (zone: PipelineOverviewZoneKey, lane: PipelineOverviewLane) => bodyTintOf(laneColor(zone, lane))
-const laneBorder = (zone: PipelineOverviewZoneKey, lane: PipelineOverviewLane) => borderTintOf(laneColor(zone, lane))
-const laneLabel = (lane: PipelineOverviewLane) => overviewLaneLabel(lane, t)
-const laneSubtitle = (zone: PipelineOverviewZoneKey, lane: PipelineOverviewLane) => {
-  if (isOtherLane(lane)) return t('crm.overviewPipeline.otherLaneHint')
-  return lane.terminal ? t('crm.overviewPipeline.laneInPeriod') : getStageDescription(lane.name, zone)
-}
+const { laneHeader, laneBody, laneBorder, laneLabel, laneSubtitle, zoneLabel, zoneMeta } = useOverviewLaneStyle()
 
 // Deals is where a reviewer usually starts, so it's the default on phones.
 const mobileZone = ref<string>('deal')
-const zoneLabel = (key: PipelineOverviewZoneKey) => t(`crm.overviewPipeline.zones.${key}`)
 const zoneTabOptions = computed(() => props.zones.map(z => ({ label: zoneLabel(z.key), value: z.key })))
 
 const isCollapsed = (key: PipelineOverviewZoneKey) => !!props.collapsed[key]
@@ -240,12 +224,6 @@ const isCollapsed = (key: PipelineOverviewZoneKey) => !!props.collapsed[key]
 const lanePct = (zone: PipelineOverviewZone, lane: PipelineOverviewLane) => {
   const total = zoneOpenTotals(zone).value
   return total > 0 ? Math.round((lane.value / total) * 100) : 0
-}
-
-const zoneMeta = (zone: PipelineOverviewZone) => {
-  const { count, value } = zoneOpenTotals(zone)
-  const label = t('crm.overviewPipeline.zoneOpenCount', { count: numberFormat(count) })
-  return zone.key === 'deal' ? `${label} · ${currencyCompact(value)}` : label
 }
 
 // Scroll cues + rounded clipping edges (useScrollCues): recomputed on

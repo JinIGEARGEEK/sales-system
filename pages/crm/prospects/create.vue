@@ -47,6 +47,7 @@
           />
           <InputText v-model="form.email" :label="t('crm.prospects.create.email')" :placeholder="t('crm.prospects.create.emailPlaceholder')" name="email" />
           <InputText v-model="form.phone" :label="t('crm.prospects.create.phone')" :placeholder="t('crm.prospects.create.phonePlaceholder')" name="phone" />
+          <InputText v-model="form.line_id" :label="t('crm.prospects.create.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id" />
           <InputSelect v-model="form.source" :options="prospectSourcesStore.activeOptions" :label="t('crm.prospects.create.source')" :placeholder="t('crm.prospects.create.sourcePlaceholder')" name="source" rules="required" />
           <InputSelect
             v-model="form.status"
@@ -121,6 +122,7 @@ const form = reactive({
   company_id: null as number | null,
   email: '',
   phone: '',
+  line_id: '',
   source: '',
   // Pre-selected from the Kanban board's "add in column" click (see
   // pages/crm/prospects/index.vue's onAddInColumn) — falls back to the
@@ -150,6 +152,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     company_id: form.company_id,
     email: form.email,
     phone: form.phone,
+    line_id: form.line_id.trim() || null,
     source: form.source,
     status: form.status,
     notes: form.notes,

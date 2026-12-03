@@ -70,6 +70,30 @@ test.describe('Overview Pipeline', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
+  // Compact view: all three zones stacked, counts + one company line per
+  // record; a line opens the same side panel; the choice is remembered.
+  test('the compact view shows every zone with counts and company lines', async ({ page }) => {
+    await page.getByTestId('overview-view-toggle').click()
+    const compactView = page.getByTestId('overview-compact')
+    await expect(compactView).toBeVisible()
+    await expect(page.getByTestId('overview-zone-deal')).toHaveCount(0)
+    for (const zone of ['prospect', 'lead', 'deal']) {
+      await expect(page.getByTestId(`overview-compact-zone-${zone}`)).toBeVisible()
+    }
+    const qualified = page.locator('[data-cy="overview-compact-lane-deal-Qualified"]')
+    await expect(qualified.getByTestId('overview-compact-count')).toHaveText('1')
+    const line = qualified.getByTestId('overview-compact-line').first()
+    await expect(line).toHaveText('Acme Corp')
+    await expect(line).toHaveAttribute('title', 'Acme Corp — Slipping Deal')
+    await line.click()
+    await expect(page.getByRole('dialog').filter({ hasText: 'Slipping Deal' })).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByTestId('overview-compact')).toBeVisible()
+    await page.getByTestId('overview-view-toggle').click()
+    await expect(page.getByTestId('overview-zone-deal')).toBeVisible()
+  })
+
   test('moving a Deal to Lost asks for the reason and sends it', async ({ page }) => {
     await page.locator('[data-cy="overview-card-deal-21"]').click()
     // InputSelect puts data-cy on both its field wrapper and the combobox itself.
