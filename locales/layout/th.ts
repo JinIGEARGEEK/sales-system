@@ -45,7 +45,7 @@ export default {
     loadMore: 'โหลดเพิ่ม',
     loadFailed: 'โหลดการแจ้งเตือนไม่สำเร็จ',
     emptyTitle: 'ยังไม่มีการแจ้งเตือน',
-    emptyDescription: 'การเตือนงานและการ @กล่าวถึงคุณจะแสดงที่นี่',
+    emptyDescription: "การเตือนงานและการ {'@'}กล่าวถึงคุณจะแสดงที่นี่",
     unread: 'ยังไม่ได้อ่าน',
     taskDue: 'งานถึงกำหนด: {title}',
     taskOverdue: 'งานเลยกำหนด: {title}',

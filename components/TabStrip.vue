@@ -8,7 +8,9 @@
        list, so a list wider than the strip spilled past the left edge too,
        where no scrolling reaches (the first tab was cut off). The tabs stay
        on one row rather than wrapping — the sliding active pill only moves
-       horizontally. -->
+       horizontally. `:content="false"`: the pages render their own panels,
+       and UTabs' empty content area (plus its gap) made the strip taller
+       than the tab row, so the edge fades hung below it. -->
   <div class="relative">
     <div
       ref="scrollerRef"
@@ -20,6 +22,7 @@
       <UTabs
         :model-value="modelValue"
         :items="items"
+        :content="false"
         :ui="{ list: 'w-max min-w-full self-start', trigger: 'grow-0 shrink-0' }"
         @update:model-value="value => emit('update:modelValue', value)"
       />
@@ -27,9 +30,9 @@
     <div
       v-for="side in (['left', 'right'] as const)"
       :key="side"
-      class="pointer-events-none absolute inset-y-px flex w-14 items-center transition-opacity duration-200"
+      class="pointer-events-none absolute inset-y-0 flex w-14 items-center transition-opacity duration-200"
       :class="[
-        side === 'left' ? 'left-px justify-start rounded-l-lg bg-linear-to-r pl-1' : 'right-px justify-end rounded-r-lg bg-linear-to-l pr-1',
+        side === 'left' ? 'left-0 justify-start rounded-l-lg bg-linear-to-r pl-1' : 'right-0 justify-end rounded-r-lg bg-linear-to-l pr-1',
         'from-white via-white/85 to-transparent',
         canScroll[side] ? 'opacity-100' : 'opacity-0',
       ]"

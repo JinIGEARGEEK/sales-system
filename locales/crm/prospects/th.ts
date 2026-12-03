@@ -57,7 +57,7 @@ export default {
     phone: 'เบอร์โทรศัพท์',
     phonePlaceholder: 'กรอกเบอร์โทรศัพท์',
     lineId: 'LINE ID',
-    lineIdPlaceholder: 'เช่น @somchai (ไม่บังคับ)',
+    lineIdPlaceholder: "เช่น {'@'}somchai (ไม่บังคับ)",
     source: 'แหล่งที่มา',
     sourcePlaceholder: 'เลือกแหล่งที่มา',
     status: 'สถานะ',

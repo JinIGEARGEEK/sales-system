@@ -57,7 +57,7 @@ export default {
     phone: 'Phone',
     phonePlaceholder: 'Enter phone number',
     lineId: 'LINE ID',
-    lineIdPlaceholder: 'e.g. @somchai (optional)',
+    lineIdPlaceholder: "e.g. {'@'}somchai (optional)",
     source: 'Source',
     sourcePlaceholder: 'Select source',
     status: 'Status',
