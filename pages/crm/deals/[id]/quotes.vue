@@ -110,13 +110,12 @@
             </div>
             <div class="flex shrink-0 items-center gap-1">
               <UButton
-                :to="quote.file_url"
-                target="_blank"
                 icon="material-symbols:open-in-new"
                 variant="ghost"
                 color="neutral"
                 size="xs"
                 :aria-label="t('crm.deals.detail.viewPdf')"
+                @click="openUpload(quote.file_url ?? '', quote.file_name || `quote-${quote.id}.pdf`, 'application/pdf')"
               />
               <!-- Only a Draft can be deleted (the API answers 409 otherwise). -->
               <UButton
@@ -178,6 +177,7 @@ import { useI18n } from 'vue-i18n'
 import { MAX_QUOTATION_FILE_SIZE, useDownloadPdfBlob } from '~/composables/utils/usePdfExport'
 
 const { t } = useI18n()
+const openUpload = useOpenUpload()
 
 const { dateFormat, dateTimeFormat, currency } = useFormatter()
 const { success, error } = useNotify()

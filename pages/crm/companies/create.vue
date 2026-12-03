@@ -33,7 +33,7 @@
             <template #tax-id-action>
               <CrmCompanyRegistryLookup
                 :tax-id="form.tax_id"
-                :form="{ name: form.name, legal_name: form.legal_name, business_category: form.business_category, address: form.address }"
+                :form="{ name: form.name, legal_name: form.legal_name, business_category: form.business_category, province: form.province, address: form.address }"
                 @apply="changes => Object.assign(form, changes)"
                 @found="rememberLookup"
               />
@@ -86,6 +86,16 @@
             :placeholder="t('crm.companies.create.statusPlaceholder')"
             name="status"
             rules="required"
+          />
+          <!-- The 77 provinces, or any name typed in. -->
+          <InputCombobox
+            v-model="form.province"
+            :options="[...THAI_PROVINCES]"
+            :label="t('crm.companies.create.province')"
+            :placeholder="t('crm.companies.create.provincePlaceholder')"
+            name="province"
+            rules="max:64"
+            data-cy="company-province"
           />
           <div class="md:col-span-2">
             <InputTextarea
@@ -176,6 +186,7 @@
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
 import { COMPANY_STATUS_FORM_OPTIONS } from '~/constants/mockData'
+import { THAI_PROVINCES } from '~/constants/thaiProvinces'
 
 const { t } = useI18n()
 
@@ -211,6 +222,7 @@ const form = reactive({
   branch_code: '',
   postal_code: '',
   business_category: '',
+  province: '',
   notes: '',
   custom_fields: {} as CustomFieldFormValues,
 })
@@ -251,6 +263,7 @@ const onSubmit = guard(async (values: Record<string, unknown>, { setErrors }: Su
       branch_code: form.branch_code || null,
       postal_code: form.postal_code || null,
       business_category: form.business_category.trim() || null,
+      province: form.province.trim() || null,
       custom_fields: customFieldCreateValues(customFieldDefs.value, form.custom_fields),
       created_at: new Date(),
       updated_at: new Date(),

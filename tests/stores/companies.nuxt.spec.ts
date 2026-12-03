@@ -53,6 +53,7 @@ describe('stores/companies', () => {
       branch_code: null,
       postal_code: null,
       business_category: null,
+      province: null,
     })
   })
 

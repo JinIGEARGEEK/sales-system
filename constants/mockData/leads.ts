@@ -3,6 +3,8 @@ export const LEAD_STATUS_OPTIONS: Select[] = [
   { label: 'New', value: 'New' },
   { label: 'Contacted', value: 'Contacted' },
   { label: 'Qualified', value: 'Qualified' },
+  // No project now, but a chance of one later (added 2026-12-03).
+  { label: 'Nurturing', value: 'Nurturing' },
   { label: 'Disqualified', value: 'Disqualified' },
 ]
 

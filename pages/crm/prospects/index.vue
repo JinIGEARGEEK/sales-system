@@ -33,48 +33,61 @@
     are easy to mix up. -->
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="prospects-description">{{ t('crm.prospects.index.description') }}</p>
 
-    <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-      <div class="flex flex-col gap-3">
-        <!-- Kanban's own columns already separate by status, but this stays
-        visible there too (not list-only, as it used to be) — Kanban is
-        Marketing's only primary dashboard/nav view, unlike Sales Rep who
-        also has List as an alternative, so a status-filtered deep link needs
-        somewhere to land without losing the board view entirely (see
-        viewMode's own comment below). -->
-        <CrmStatusPill v-model="statusFilter" :options="[{ label: t('crm.prospects.index.allStatus'), value: 'all' }, ...prospectStagesStore.activeOptions]" />
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <div class="flex-1">
-            <InputText v-model="search" :placeholder="t('crm.prospects.index.searchPlaceholder')" name="search" />
-          </div>
-          <CrmMoreFilters :count="secondaryFilterCount">
-            <div class="w-full sm:w-48">
-              <InputSelect v-model="sourceFilter" :options="[{ label: t('crm.prospects.index.allSources'), value: 'all' }, ...prospectSourcesStore.activeOptions]" :placeholder="t('crm.prospects.index.sourcePlaceholder')" name="sourceFilter" />
-            </div>
-            <div class="w-full sm:w-48">
-              <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :placeholder="t('crm.prospects.index.assigneePlaceholder')" name="assigneeFilter" />
-            </div>
-          </CrmMoreFilters>
-        </div>
+    <!-- One row so the board gets the screen: search stays inline, and
+    status/source/assignee — plus the conversion note and the Admin's stage
+    settings shortcut — live in the Filters dialog. -->
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+      <div class="min-w-48 flex-1">
+        <InputText v-model="search" :placeholder="t('crm.prospects.index.searchPlaceholder')" :aria-label="t('crm.prospects.index.searchPlaceholder')" name="search" />
       </div>
-    </UCard>
-
-    <UAlert
-      v-if="viewMode === 'kanban'"
-      class="mb-4"
-      color="info"
-      variant="subtle"
-      icon="material-symbols:info-outline"
-      :description="t('crm.prospects.index.convertInfoBody')"
-      :ui="{ root: 'p-2', icon: 'size-4', description: 'text-xs text-(--color-black)' }"
-    />
-
-    <!-- Small, low-emphasis Admin-only shortcut to this board's stage
-    config — sits just above the lanes it configures rather than in the
-    header action row, so it reads as "settings for what's below" instead
-    of competing with the primary Report/Add actions up top. -->
-    <div v-if="viewMode === 'kanban' && hasRole('Admin')" class="mb-2">
-      <AdminPipelineConfigShortcut tab="prospects" :tooltip="t('crm.prospects.index.manageStages')" />
+      <UButton
+        color="neutral"
+        :variant="filterCount ? 'soft' : 'outline'"
+        icon="material-symbols:filter-list"
+        :label="t('crm.prospects.index.filters')"
+        data-cy="prospects-filters-toggle"
+        @click="() => { filtersOpen = true }"
+      >
+        <template v-if="filterCount" #trailing>
+          <UBadge size="sm" color="primary" variant="solid" :label="String(filterCount)" data-cy="prospects-filters-count" />
+        </template>
+      </UButton>
+      <UButton
+        v-if="hasActiveFilters"
+        color="neutral"
+        variant="link"
+        icon="material-symbols:filter-alt-off-outline"
+        :label="t('crm.prospects.index.clearFilters')"
+        @click="clearFilters"
+      />
     </div>
+
+    <UModal v-model:open="filtersOpen" :title="t('crm.prospects.index.filters')" :description="t('crm.prospects.index.filtersDescription')">
+      <template #body>
+        <div class="flex flex-col gap-4" data-cy="prospects-filters">
+          <div class="flex flex-col gap-1.5">
+            <span class="text-sm">{{ t('crm.prospects.index.statusLabel') }}</span>
+            <CrmStatusPill v-model="statusFilter" class="flex-wrap" :options="[{ label: t('crm.prospects.index.allStatus'), value: 'all' }, ...prospectStagesStore.activeOptions]" />
+          </div>
+          <InputSelect v-model="sourceFilter" :options="[{ label: t('crm.prospects.index.allSources'), value: 'all' }, ...prospectSourcesStore.activeOptions]" :label="t('crm.prospects.index.sourceLabel')" :placeholder="t('crm.prospects.index.sourcePlaceholder')" name="sourceFilter" />
+          <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :label="t('crm.prospects.index.assigneeLabel')" :placeholder="t('crm.prospects.index.assigneePlaceholder')" name="assigneeFilter" />
+          <UAlert
+            color="info"
+            variant="subtle"
+            icon="material-symbols:info-outline"
+            :description="t('crm.prospects.index.convertInfoBody')"
+            :ui="{ root: 'p-2', icon: 'size-4', description: 'text-xs text-(--color-black)' }"
+          />
+          <AdminPipelineConfigShortcut v-if="hasRole('Admin')" class="self-start" tab="prospects" :tooltip="t('crm.prospects.index.manageStages')" />
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-3">
+          <ButtonPrimary v-if="hasActiveFilters" :label="t('crm.prospects.index.clearFilters')" cancel @click="clearFilters" />
+          <ButtonPrimary :label="t('crm.prospects.index.filtersDone')" data-cy="prospects-filters-done" @click="filtersOpen = false" />
+        </div>
+      </template>
+    </UModal>
 
     <CrmPipelineBoard
       v-if="viewMode === 'kanban'"
@@ -156,7 +169,6 @@ import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES, PROSPECT_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { matchesAssigneeFilter } from '~/constants/mockData'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 
@@ -194,8 +206,9 @@ const statusFilter = useQuerySyncedRef('status')
 const sourceFilter = useQuerySyncedRef('source')
 const assigneeFilter = useQuerySyncedRef('assigned_to')
 
-// Source/assignee collapse behind "More filters" below md (CrmMoreFilters);
-// search + the status pill stay visible.
+// Status/source/assignee sit in the Filters dialog; its button shows how
+// many are set.
+const filtersOpen = ref(false)
 const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
   search,
   filters: [
@@ -212,6 +225,7 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
 // visible controls to set them while filters were List-only. A deep link no
 // longer needs to force List view to make its filter visible; it stays on
 // Kanban, Marketing's primary view, with the filter already applied.
+const filterCount = computed(() => (statusFilter.value && statusFilter.value !== 'all' ? 1 : 0) + secondaryFilterCount.value)
 const viewMode = useQuerySyncedRef<'kanban' | 'list'>('view', 'kanban', 0, ['kanban', 'list'])
 
 // ── Kanban ─────────────────────────────────────────────────────────────

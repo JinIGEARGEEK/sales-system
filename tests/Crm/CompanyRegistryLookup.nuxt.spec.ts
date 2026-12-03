@@ -15,7 +15,7 @@ const flush = async () => {
 }
 
 const PTT = '0107544000108'
-const mount = (taxId: string, form = { name: '', legal_name: 'ปตท', business_category: '', address: '' }) =>
+const mount = (taxId: string, form = { name: '', legal_name: 'ปตท', business_category: '', province: '', address: '' }) =>
   mountSuspended(CompanyRegistryLookup, { props: { taxId, form } })
 
 describe('CrmCompanyRegistryLookup', () => {
@@ -56,6 +56,7 @@ describe('CrmCompanyRegistryLookup', () => {
     expect(wrapper.emitted('apply')?.[0]?.[0]).toEqual({
       name: 'บริษัท ปตท. จำกัด (มหาชน)',
       business_category: 'การผลิตน้ำมันดิบ',
+      province: 'กรุงเทพมหานคร',
       address: '555 ถนนวิภาวดีรังสิต แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร',
     })
   })

@@ -50,6 +50,7 @@ export const usePipelineStageColors = () => {
     New: 'leadNew',
     Contacted: 'leadContacted',
     Qualified: 'leadQualified',
+    Nurturing: 'leadNurturing',
     Disqualified: 'leadDisqualified',
     Converted: 'leadConverted',
   }
@@ -136,6 +137,8 @@ export const usePipelineStageColors = () => {
     New: '#5B5FE9',
     Contacted: '#00C2B8',
     Qualified: '#4A9FE8',
+    // Prospect Nurturing's amber: the same "keep warm" meaning.
+    Nurturing: '#F5A623',
     Disqualified: LOST_COLOR,
     Converted: WON_COLOR,
   }

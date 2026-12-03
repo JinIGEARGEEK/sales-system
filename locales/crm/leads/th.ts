@@ -6,6 +6,7 @@ export default {
     emptyConvertedDescription: 'Lead ที่แปลงเป็นดีลแล้วจะแสดงที่นี่',
     pageTitle: 'Lead',
     heading: 'Lead',
+    description: 'ผู้ติดต่อที่มีความต้องการหรือโปรเจกต์ชัดเจนแล้ว ฝ่ายขายกำลังติดต่อและประเมินความเหมาะสม พร้อมเสนองานเมื่อไรให้แปลงเป็น Deal',
     addLead: 'เพิ่ม Lead',
     searchPlaceholder: 'ค้นหาด้วยชื่อ บริษัท หรืออีเมล...',
     allSources: 'แหล่งที่มาทั้งหมด',

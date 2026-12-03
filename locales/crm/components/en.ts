@@ -22,6 +22,7 @@ export default {
       leadNew: 'Just came in, not yet worked',
       leadContacted: 'Reached out, awaiting a response',
       leadQualified: 'Ready to become a Deal',
+      leadNurturing: 'No project now, but a chance later',
       leadDisqualified: 'Not pursuing',
       leadConverted: 'Became a Deal',
     },
@@ -53,6 +54,13 @@ export default {
     viewFullPage: 'Open Full Page',
     loading: 'Loading company...',
     notFound: 'Company not found.',
+  },
+  companyQuickEdit: {
+    title: 'Edit Company',
+    description: 'Name, province, size and general details',
+    open: 'Edit company',
+    cancel: 'Cancel',
+    save: 'Save',
   },
   businessUnitItemField: {
     project: 'Project',
@@ -292,6 +300,8 @@ export default {
     save: 'Save Project',
   },
   addAttachmentModal: {
+    caption: 'Caption',
+    captionPlaceholder: 'e.g. Site photo, 2nd floor (optional)',
     title: 'Add Attachment',
     uploadTab: 'Upload file',
     linkTab: 'Link',

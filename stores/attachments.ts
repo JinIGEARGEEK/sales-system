@@ -29,12 +29,13 @@ export const useAttachmentsStore = defineStore('attachments', {
       return fetched
     },
     // Uploads a binary file (PDF/image/spreadsheet) via multipart/form-data.
-    async addFile (relatedType: AttachmentRelatedType, relatedId: number, category: AttachmentCategory, file: File): Promise<Attachment> {
+    async addFile (relatedType: AttachmentRelatedType, relatedId: number, category: AttachmentCategory, file: File, caption?: string | null): Promise<Attachment> {
       const { $api } = useNuxtApp()
       const form = new FormData()
       form.append('related_type', relatedType)
       form.append('related_id', String(relatedId))
       form.append('category', category)
+      if (caption) form.append('caption', caption)
       form.append('file', file)
       const response = await $api.post<ApiResponse<Attachment>>('/attachments', form)
       const created = parseDates(response.data.data)
@@ -42,15 +43,22 @@ export const useAttachmentsStore = defineStore('attachments', {
       return created
     },
     // Links an external doc (Google Sheets/Docs/Drive) instead of uploading a file.
-    async addLink (relatedType: AttachmentRelatedType, relatedId: number, category: AttachmentCategory, fileName: string, externalUrl: string): Promise<Attachment> {
+    async addLink (relatedType: AttachmentRelatedType, relatedId: number, category: AttachmentCategory, fileName: string, externalUrl: string, caption?: string | null): Promise<Attachment> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<Attachment>>('/attachments', {
         related_type: relatedType, related_id: relatedId, category,
         file_name: fileName, external_url: externalUrl,
+        ...(caption ? { caption } : {}),
       })
       const created = parseDates(response.data.data)
       this.items.push(created)
       return created
+    },
+    // Saves what CrmAddAttachmentModal submits — an upload or a link.
+    addFromForm (relatedType: AttachmentRelatedType, relatedId: number, payload: AttachmentFormSubmit): Promise<Attachment> {
+      return 'file' in payload
+        ? this.addFile(relatedType, relatedId, payload.category, payload.file, payload.caption)
+        : this.addLink(relatedType, relatedId, payload.category, payload.fileName, payload.externalUrl, payload.caption)
     },
     async remove (id: number) {
       const { $api } = useNuxtApp()

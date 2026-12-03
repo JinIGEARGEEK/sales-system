@@ -35,6 +35,15 @@
               <InputText v-model="form.file_name" :label="t('crm.components.addAttachmentModal.linkName')" name="file_name" rules="required" />
               <InputText v-model="form.external_url" :label="t('crm.components.addAttachmentModal.linkUrl')" name="external_url" rules="required" />
             </template>
+
+            <InputText
+              v-model="form.caption"
+              :label="t('crm.components.addAttachmentModal.caption')"
+              :placeholder="t('crm.components.addAttachmentModal.captionPlaceholder')"
+              name="caption"
+              rules="max:255"
+              data-cy="attachment-caption"
+            />
           </div>
         </Form>
       </div>
@@ -59,7 +68,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  submit: [payload: { category: AttachmentCategory, file: File } | { category: AttachmentCategory, fileName: string, externalUrl: string }]
+  submit: [payload: AttachmentFormSubmit]
 }>()
 
 const mode = ref<'file' | 'link'>('file')
@@ -80,6 +89,7 @@ const emptyForm = () => ({
   category: 'Quotation' as AttachmentCategory,
   file_name: '',
   external_url: '',
+  caption: '',
 })
 
 const { form, formRef, validateThenSubmit, loading, guard, guardDismiss } = useModalForm(() => props.open, emptyForm, {
@@ -121,14 +131,15 @@ const onFileChange = (event: Event) => {
 // handler resolves `false` or throws.
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false))
 const onSubmit = guard(async () => {
+  const caption = form.caption.trim() || null
   if (mode.value === 'file') {
     if (!selectedFile.value) {
       fileError.value = t('crm.components.addAttachmentModal.fileRequired')
       return
     }
-    await submitAndClose({ category: form.category, file: selectedFile.value })
+    await submitAndClose({ category: form.category, caption, file: selectedFile.value })
   } else {
-    await submitAndClose({ category: form.category, fileName: form.file_name, externalUrl: form.external_url })
+    await submitAndClose({ category: form.category, caption, fileName: form.file_name, externalUrl: form.external_url })
   }
 })
 

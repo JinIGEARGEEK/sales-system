@@ -1,6 +1,6 @@
 // Shared by Company and Contact — both are simply active or archived.
 type ActiveArchivedStatus = 'active' | 'archived'
-type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Disqualified'
+type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Nurturing' | 'Disqualified'
 // Lead Scoring (FR-CRM-006/007) — server-computed from LeadScoringCriterion rows
 // against the Lead's own fields; 'none' means the score is below the configured
 // lead_scoring_mql_threshold (AppSettings.lead_scoring_mql_threshold), 'sql' is
@@ -196,6 +196,9 @@ interface Company {
   // objective when filled from the DBD lookup, else free text. Like
   // branch_code, a PUT that omits it keeps the saved value. Added 2026-12-03.
   business_category?: string | null
+  // จังหวัด — free text (the form suggests the 77 provinces); omitted on
+  // update = kept.
+  province?: string | null
   // Admin-defined custom field values (FR-CRM-081), keyed by
   // CustomFieldDefinition.key — always an object from the API. Optional only
   // so create payloads and test builders needn't carry it.
@@ -267,7 +270,7 @@ interface MergeResult<T> {
 // status and company_id (0 also means "keep"). custom_fields is optional on
 // all three (Company, Contact, Deal): omitted keeps every stored value, sent
 // merges by key — see CustomFieldChanges.
-type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code' | 'business_category'>> & CustomFieldsUpdate
+type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code' | 'business_category' | 'province'>> & CustomFieldsUpdate
 type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id'>> & CustomFieldsUpdate
 
 // ── Custom fields (FR-CRM-081) ───────────────────────────────────
@@ -424,6 +427,8 @@ interface Prospect {
   company_id: number | null
   email: string
   phone: string
+  // LINE ID (optional); omitted on update = kept.
+  line_id?: string | null
   // A plain string, not LeadSource — Prospect's source list
   // (ProspectSourceOption, /admin/prospect-sources) is deliberately separate
   // from Lead/Deal's (LeadSourceOption): Marketing's actual channels (Social
@@ -465,7 +470,7 @@ interface Prospect {
 // (see prospectForm on the backend), so it's included and required too — a
 // call site that means "leave tags alone" must pass the record's current
 // `tags` back, not omit the key.
-type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'tags' | 'notes'>>
+type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'tags' | 'notes'>> & Partial<Pick<Prospect, 'line_id'>>
 
 // stores/deals.ts's update() parameter type — same reasoning as
 // LeadUpdatePayload: PUT /deals/:id overwrites every field of the API's
@@ -1218,8 +1223,17 @@ interface Attachment {
   external_url: string | null
   file_size: number | null
   mime_type: string | null
+  // An optional line about the file, shown under its name.
+  caption?: string | null
   uploaded_by: number
   created_at: Date
+}
+
+// What CrmAddAttachmentModal submits: an upload or a link, plus its
+// category and optional caption (attachmentsStore.addFromForm).
+type AttachmentFormSubmit = ({ file: File } | { fileName: string, externalUrl: string }) & {
+  category: AttachmentCategory
+  caption: string | null
 }
 
 // GET /dashboard/summary — api-system-spec.md §9.

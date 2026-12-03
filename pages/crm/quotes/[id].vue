@@ -564,13 +564,9 @@ const onConfirmSend = guard(async () => {
 const addAttachmentOpen = ref(false)
 const quoteAttachments = computed(() => attachmentsStore.forRelated('quote', quoteId))
 
-const onAddAttachment = async (payload: { category: AttachmentCategory, file: File } | { category: AttachmentCategory, fileName: string, externalUrl: string }) => {
+const onAddAttachment = async (payload: AttachmentFormSubmit) => {
   try {
-    if ('file' in payload) {
-      await attachmentsStore.addFile('quote', quoteId, payload.category, payload.file)
-    } else {
-      await attachmentsStore.addLink('quote', quoteId, payload.category, payload.fileName, payload.externalUrl)
-    }
+    await attachmentsStore.addFromForm('quote', quoteId, payload)
     success(t('crm.quotes.detail.addAttachmentSuccess'))
   } catch (err) {
     error(getApiErrorMessage(err, t('global.genericError')))

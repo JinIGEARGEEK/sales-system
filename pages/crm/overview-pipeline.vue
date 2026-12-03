@@ -59,6 +59,18 @@
             </template>
           </UPopover>
 
+          <!-- Board ↔ compact (all three zones on one screen, counts + one
+          line per record); remembered per browser like collapsed zones. -->
+          <UButton
+            color="neutral"
+            :variant="compact ? 'soft' : 'outline'"
+            :icon="compact ? 'material-symbols:view-kanban-outline' : 'material-symbols:view-agenda-outline'"
+            :label="compact ? t('crm.overviewPipeline.boardView') : t('crm.overviewPipeline.compactView')"
+            :aria-pressed="compact"
+            data-cy="overview-view-toggle"
+            @click="toggleCompact"
+          />
+
           <span class="flex-1" />
           <span v-if="fetchedAtLabel" class="text-xs text-(--color-gray)">{{ fetchedAtLabel }}</span>
           <UTooltip :text="t('crm.overviewPipeline.refresh')">
@@ -91,7 +103,14 @@
               <ButtonPrimary v-if="hasFilters" outline class="mt-2" :label="t('crm.overviewPipeline.filters.clear')" @click="clearFilters" />
             </div>
             <template v-else>
+              <CrmOverviewPipelineCompactBoard
+                v-if="compact"
+                :zones="overview.zones"
+                :selected-key="selectedKey"
+                @select="onSelect"
+              />
               <CrmOverviewPipelineBoard
+                v-else
                 :zones="overview.zones"
                 :period="periodRange"
                 :collapsed="collapsed"
@@ -270,6 +289,24 @@ onMounted(() => {
     collapsed.value = {}
   }
 })
+const COMPACT_KEY = 'overview-pipeline:compact'
+const compact = ref(false)
+onMounted(() => {
+  try {
+    compact.value = localStorage.getItem(COMPACT_KEY) === '1'
+  } catch {
+    compact.value = false
+  }
+})
+const toggleCompact = () => {
+  compact.value = !compact.value
+  try {
+    localStorage.setItem(COMPACT_KEY, compact.value ? '1' : '0')
+  } catch {
+    // Storage blocked — the switch still works for this visit.
+  }
+}
+
 const toggleCollapse = (zone: PipelineOverviewZoneKey) => {
   collapsed.value = { ...collapsed.value, [zone]: !collapsed.value[zone] }
   try {

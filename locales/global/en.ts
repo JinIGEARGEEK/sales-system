@@ -3,6 +3,7 @@ const lang = {
   allChannels: 'All Channels',
   loading: 'Loading...',
   genericError: 'Something went wrong. Please try again.',
+  fileOpenFailed: 'Couldn\'t open the file. Please try again.',
   currencySymbol: '฿',
   previous: 'Previous',
   next: 'Next',

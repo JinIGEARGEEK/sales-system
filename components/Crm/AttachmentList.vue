@@ -13,15 +13,26 @@
 
         <div class="min-w-0 flex-1">
           <a
-            v-if="attachment.file_url || attachment.external_url"
-            :href="hrefFor(attachment)"
+            v-if="attachment.external_url"
+            :href="attachment.external_url"
             target="_blank"
             rel="noopener"
-            class="truncate text-sm font-medium hover:underline"
+            class="block truncate text-sm font-medium hover:underline"
           >
             {{ attachment.file_name }}
           </a>
+          <!-- An uploaded file needs the login token (useOpenUpload). -->
+          <button
+            v-else-if="attachment.file_url"
+            type="button"
+            class="block max-w-full cursor-pointer truncate text-left text-sm font-medium hover:underline"
+            data-cy="attachment-open"
+            @click="openUpload(attachment.file_url, attachment.file_name, attachment.mime_type)"
+          >
+            {{ attachment.file_name }}
+          </button>
           <p v-else class="truncate text-sm font-medium">{{ attachment.file_name }}</p>
+          <p v-if="attachment.caption" class="text-sm text-(--color-dark-gray)" data-cy="attachment-caption">{{ attachment.caption }}</p>
           <p class="truncate text-xs text-(--color-gray)">{{ dateFormat(attachment.created_at) }}</p>
         </div>
 
@@ -53,7 +64,7 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const { dateFormat } = useFormatter()
-const { public: { API_URL } } = useRuntimeConfig()
+const openUpload = useOpenUpload()
 const { hasRole } = useRole()
 const userStore = useUserStore()
 
@@ -78,10 +89,6 @@ const onConfirmRemove = () => {
   if (target.value) emit('remove', target.value.id)
   closeDelete()
 }
-
-// `file_url` is a relative path (e.g. "/uploads/xxx") returned by the backend —
-// resolve it against the API host, same origin the axios plugin's baseURL uses.
-const hrefFor = (attachment: Attachment) => attachment.external_url || `${API_URL}${attachment.file_url}`
 
 const categoryKey = (category: AttachmentCategory) => category.toLowerCase()
 
