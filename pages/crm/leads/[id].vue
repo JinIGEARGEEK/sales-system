@@ -96,8 +96,12 @@
                 />
               </UTooltip>
             </div>
-            <InputText v-model="form.email" :label="t('crm.leads.detail.email')" name="email" />
-            <InputText v-model="form.phone" :label="t('crm.leads.detail.phone')" name="phone" />
+            <InputText v-model="form.email" :label="t('crm.leads.detail.email')" name="email">
+              <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
+            </InputText>
+            <InputText v-model="form.phone" :label="t('crm.leads.detail.phone')" name="phone">
+              <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
+            </InputText>
             <InputSelect v-model="form.source" :options="sourceOptions" :label="t('crm.leads.detail.source')" name="source" rules="required" />
             <CrmReferredByField
               v-model:type="form.referred_by_type"
@@ -140,9 +144,19 @@
               <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" data-cy="lead-budget-identified" />
             </div>
             <div class="md:col-span-2">
-              <InputTextarea v-model="form.notes" :label="t('crm.leads.detail.notes')" name="notes" />
+              <InputTextarea v-model="form.notes" :label="t('crm.leads.detail.notes')" name="notes" rows="4" autoresize />
             </div>
           </div>
+          <!-- Save is also at the top; this bar appears once there are edits,
+               so the form can be saved from wherever it was edited. -->
+          <FormSaveBar
+            v-if="canManageLead && dirty"
+            dirty
+            :loading="loading"
+            :save-label="t('crm.leads.detail.saveChanges')"
+            save-data-cy="lead-save-bar"
+            @discard="discardChanges"
+          />
         </Form>
       </ContainerTemplate>
 
@@ -363,7 +377,7 @@ const form = reactive({
 
 // Re-baselined (markClean) once each loaded Lead has been hydrated into the
 // form below, and after every successful save/Mark SQL.
-const { markClean } = useUnsavedChangesGuard(() => form)
+const { markClean, dirty } = useUnsavedChangesGuard(() => form)
 
 // Lead loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time. `hydrating` (a ref,
@@ -373,8 +387,7 @@ const { markClean } = useUnsavedChangesGuard(() => form)
 // business_unit_item/referred_by_id set alongside them, same pattern as
 // pages/crm/deals/[id]/index.vue.
 const hydrating = ref(false)
-watch(lead, (value) => {
-  if (!value) return
+const hydrate = (value: Lead) => {
   hydrating.value = true
   form.name = value.name
   form.company_id = value.company_id ?? null
@@ -396,7 +409,15 @@ watch(lead, (value) => {
     hydrating.value = false
     markClean()
   })
+}
+watch(lead, (value) => {
+  if (value) hydrate(value)
 }, { immediate: true })
+
+// Discard (the save bar): back to the saved record.
+const discardChanges = () => {
+  if (lead.value) hydrate(lead.value)
+}
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
   toRef(form, 'business_unit'),

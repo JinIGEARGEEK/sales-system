@@ -323,7 +323,21 @@ export default {
     cancel: 'Cancel',
     save: 'Save Attachment',
   },
+  filePreview: {
+    description: 'Preview',
+    download: 'Download',
+    openInNewTab: 'Open in new tab',
+    close: 'Close',
+  },
+  contactAction: {
+    phone: 'Call',
+    email: 'Send email',
+    line: 'Open LINE chat',
+  },
   attachmentList: {
+    missing: 'This file is no longer on the server.',
+    uploadAgain: 'Upload again',
+    replaced: 'File replaced',
     noAttachments: 'No attachments yet.',
     remove: 'Delete attachment',
     categories: {

@@ -48,9 +48,15 @@
                     />
                   </UTooltip>
                 </div>
-                <InputText v-model="form.email" :label="t('crm.prospects.detail.email')" name="email" />
-                <InputText v-model="form.phone" :label="t('crm.prospects.detail.phone')" name="phone" />
-                <InputText v-model="form.line_id" :label="t('crm.prospects.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id" />
+                <InputText v-model="form.email" :label="t('crm.prospects.detail.email')" name="email">
+                  <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
+                </InputText>
+                <InputText v-model="form.phone" :label="t('crm.prospects.detail.phone')" name="phone">
+                  <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
+                </InputText>
+                <InputText v-model="form.line_id" :label="t('crm.prospects.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id">
+                  <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
+                </InputText>
                 <InputSelect v-model="form.source" :options="prospectSourcesStore.activeOptions" :label="t('crm.prospects.detail.source')" name="source" rules="required" />
                 <InputSelect
                   v-model="form.status"
@@ -79,37 +85,29 @@
                   />
                 </div>
                 <div class="md:col-span-2">
-                  <InputTextarea v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" />
+                  <InputTextarea v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" autoresize />
                 </div>
               </div>
-              <div class="mt-4 flex gap-3">
-                <ButtonPrimary :label="t('crm.prospects.detail.saveChanges')" type="submit" :loading="loading" data-cy="prospect-save" />
+              <FormSaveBar
+                :dirty="dirty"
+                :loading="loading"
+                :save-label="t('crm.prospects.detail.saveChanges')"
+                save-data-cy="prospect-save"
+                @discard="discardChanges"
+              >
                 <ButtonPrimary
                   v-if="prospect.company_id"
                   :label="t('crm.prospects.detail.viewCompany')"
                   outline
+                  fit-content
                   type="button"
                   data-cy="prospect-view-company"
                   @click="companyPreviewOpen = true"
                 />
-              </div>
+              </FormSaveBar>
             </Form>
           </ContainerTemplate>
 
-          <ContainerTemplate class="mt-4">
-            <div class="mb-4 flex items-center justify-between">
-              <CardTitle>{{ t('crm.leads.detail.attachmentsHeading') }}</CardTitle>
-              <ButtonPrimary
-                v-if="canManageAttachments"
-                :label="t('crm.leads.detail.addAttachment')"
-                icon="material-symbols:add"
-                small
-                data-cy="prospect-add-attachment"
-                @click="addAttachmentOpen = true"
-              />
-            </div>
-            <CrmAttachmentList :attachments="prospectAttachments" @remove="onRemoveAttachment" />
-          </ContainerTemplate>
         </div>
 
         <div class="lg:col-span-2">
@@ -143,6 +141,23 @@
             </template>
             <CrmTaskList :tasks="prospectTasks" @edit="openEditTask" />
           </UCard>
+
+          <!-- Files sit with Activity and Tasks: the form column is already
+               the long one. -->
+          <ContainerTemplate class="mt-4">
+            <div class="mb-4 flex items-center justify-between">
+              <CardTitle>{{ t('crm.leads.detail.attachmentsHeading') }}</CardTitle>
+              <ButtonPrimary
+                v-if="canManageAttachments"
+                :label="t('crm.leads.detail.addAttachment')"
+                icon="material-symbols:add"
+                small
+                data-cy="prospect-add-attachment"
+                @click="addAttachmentOpen = true"
+              />
+            </div>
+            <CrmAttachmentList :attachments="prospectAttachments" @remove="onRemoveAttachment" />
+          </ContainerTemplate>
         </div>
       </div>
     </div>
@@ -274,10 +289,9 @@ const form = reactive({
 // The unsaved-changes guard is re-baselined (markClean) once hydration has
 // settled — in the same nextTick, i.e. after the suppressed business_unit
 // watcher has had its turn — so loading the record never reads as an edit.
-const { markClean } = useUnsavedChangesGuard(() => form)
+const { markClean, dirty } = useUnsavedChangesGuard(() => form)
 let hydrating = false
-watch(prospect, (value) => {
-  if (!value) return
+const hydrate = (value: Prospect) => {
   hydrating = true
   form.name = value.name
   form.company_id = value.company_id ?? null
@@ -295,7 +309,15 @@ watch(prospect, (value) => {
     hydrating = false
     markClean()
   })
+}
+watch(prospect, (value) => {
+  if (value) hydrate(value)
 }, { immediate: true })
+
+// Discard (the save bar): back to the saved record.
+const discardChanges = () => {
+  if (prospect.value) hydrate(prospect.value)
+}
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
   toRef(form, 'business_unit'),

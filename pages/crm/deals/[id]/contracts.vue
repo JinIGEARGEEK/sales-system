@@ -129,7 +129,8 @@
               color="neutral"
               size="xs"
               :aria-label="t('crm.contracts.detail.viewDocument')"
-              @click="openUpload(contract.signed_file_url, `contract-${contract.id}.pdf`)"
+              :loading="!!openingUpload && openingUpload === contract.signed_file_url"
+              @click="() => { openUpload(contract.signed_file_url ?? '', `contract-${contract.id}.pdf`) }"
             />
           </div>
           <ButtonPrimary
@@ -205,7 +206,7 @@ import { isAxiosError } from 'axios'
 import { MAX_QUOTATION_FILE_SIZE, useDownloadPdfBlob } from '~/composables/utils/usePdfExport'
 
 const { t } = useI18n()
-const openUpload = useOpenUpload()
+const { openUpload, opening: openingUpload } = useOpenUpload()
 
 const { dateFormat, dateTimeFormat } = useFormatter()
 const { success, error } = useNotify()

@@ -16,6 +16,8 @@
           :data-cy="props.dataCy"
           :placeholder="props.placeholder"
           :rows="Number(props.rows)"
+          :autoresize="props.autoresize"
+          :maxrows="props.autoresize ? Number(props.maxrows) : undefined"
           :maxlength="props.maxlength"
           :aria-invalid="errors.length > 0"
           :aria-describedby="errors.length ? errorId : undefined"
@@ -60,6 +62,16 @@ const props = defineProps({
   counter: {
     type: Boolean,
     default: false,
+  },
+  // Grow with the text from `rows` up to `maxrows` (then scroll) instead of
+  // a fixed height — long notes stay readable, short ones stay small.
+  autoresize: {
+    type: Boolean,
+    default: false,
+  },
+  maxrows: {
+    type: String,
+    default: '20',
   },
   maxlength: {
     type: String,

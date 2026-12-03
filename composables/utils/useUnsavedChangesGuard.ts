@@ -25,11 +25,14 @@ import LeaveConfirmModal from '~/components/Crm/LeaveConfirmModal.vue'
 export const useUnsavedChangesGuard = (getState: () => unknown) => {
   const overlay = useOverlay()
 
-  let snapshot = JSON.stringify(getState())
-  const isDirty = () => JSON.stringify(getState()) !== snapshot
+  // A ref, so `dirty` below re-evaluates on markClean() too, not only on edits.
+  const snapshot = ref(JSON.stringify(getState()))
+  const isDirty = () => JSON.stringify(getState()) !== snapshot.value
+  // Reactive form of isDirty() for templates (e.g. <FormSaveBar :dirty>).
+  const dirty = computed(isDirty)
 
   const markClean = () => {
-    snapshot = JSON.stringify(getState())
+    snapshot.value = JSON.stringify(getState())
   }
 
   // Guards against a second navigation attempt (e.g. a double-clicked back
@@ -62,5 +65,5 @@ export const useUnsavedChangesGuard = (getState: () => unknown) => {
   onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
   onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 
-  return { markClean, isDirty }
+  return { markClean, isDirty, dirty }
 }
