@@ -64,6 +64,8 @@ export default {
     statusPlaceholder: 'Select status',
     legalName: 'Legal Name',
     legalNamePlaceholder: 'Enter registered legal name',
+    businessCategory: 'Business Category',
+    businessCategoryPlaceholder: 'e.g. Software publishing',
     address: 'Address',
     addressPlaceholder: 'Enter registered address',
     notes: 'Notes',
@@ -95,7 +97,7 @@ export default {
   },
   registry: {
     lookup: 'Fetch from DBD',
-    lookupHint: 'Fill the legal name and address from the Department of Business Development registry',
+    lookupHint: 'Fill the legal name, business category and address from the Department of Business Development registry',
     lookupNeedsTaxId: 'Enter a valid 13-digit Tax ID to fetch the registered details',
     previewTitle: 'Registered company details',
     source: 'From the Department of Business Development (DBD) open data',
@@ -109,6 +111,7 @@ export default {
     fields: {
       name: 'Company Name',
       legal_name: 'Legal Name',
+      business_category: 'Business Category',
       address: 'Address',
     },
     cancel: 'Cancel',
@@ -160,6 +163,7 @@ export default {
     tagsPlaceholder: 'Comma-separated',
     status: 'Status',
     legalName: 'Legal Name',
+    businessCategory: 'Business Category',
     address: 'Address',
     notes: 'Notes',
     summary: 'Summary',

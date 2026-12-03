@@ -32,6 +32,23 @@
               <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <InputText v-model="form.name" :label="t('crm.companies.detail.companyName')" name="name" rules="required" />
                 <InputCombobox v-model="form.industry" :options="industryOptions" :label="t('crm.companies.detail.industry')" :placeholder="t('crm.companies.detail.industryPlaceholder')" name="industry" rules="required" />
+                <CrmCompanyTaxFields
+                  v-model:tax-id="form.tax_id"
+                  v-model:branch-code="form.branch_code"
+                  v-model:postal-code="form.postal_code"
+                  :exclude-id="companyId"
+                >
+                  <template #tax-id-action>
+                    <CrmCompanyRegistryLookup
+                      :tax-id="form.tax_id"
+                      :form="{ name: form.name, legal_name: form.legal_name, business_category: form.business_category, address: form.address }"
+                      @apply="changes => Object.assign(form, changes)"
+                      @found="rememberLookup"
+                    />
+                  </template>
+                </CrmCompanyTaxFields>
+                <InputText v-model="form.legal_name" :label="t('crm.companies.detail.legalName')" name="legal_name" />
+                <InputText v-model="form.business_category" :label="t('crm.companies.detail.businessCategory')" name="business_category" rules="max:255" data-cy="company-business-category" />
                 <InputSelect v-model="form.size" :options="companySizeOptions" :label="t('crm.companies.detail.companySize')" name="size" />
                 <InputSelect v-model="form.revenue_size" :options="revenueSizeOptions" :label="t('crm.companies.detail.revenueSize')" name="revenue_size" />
                 <InputText v-model="form.website" :label="t('crm.companies.detail.website')" name="website" />
@@ -42,19 +59,6 @@
                   :label="t('crm.companies.detail.status')"
                   name="status"
                   rules="required"
-                />
-                <InputText v-model="form.legal_name" :label="t('crm.companies.detail.legalName')" name="legal_name" />
-                <CrmCompanyTaxFields
-                  v-model:tax-id="form.tax_id"
-                  v-model:branch-code="form.branch_code"
-                  v-model:postal-code="form.postal_code"
-                  :exclude-id="companyId"
-                />
-                <CrmCompanyRegistryLookup
-                  :tax-id="form.tax_id"
-                  :form="{ name: form.name, legal_name: form.legal_name, address: form.address }"
-                  @apply="changes => Object.assign(form, changes)"
-                  @found="rememberLookup"
                 />
                 <div class="md:col-span-2">
                   <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" />
@@ -592,6 +596,7 @@ const form = reactive({
   tax_id: company.value?.tax_id || '',
   branch_code: company.value?.branch_code || '',
   postal_code: company.value?.postal_code || '',
+  business_category: company.value?.business_category || '',
   notes: company.value?.notes || '',
   custom_fields: customFieldFormValues(company.value?.custom_fields),
 })
@@ -615,6 +620,7 @@ watch(company, (value) => {
   form.tax_id = value.tax_id || ''
   form.branch_code = value.branch_code || ''
   form.postal_code = value.postal_code || ''
+  form.business_category = value.business_category || ''
   form.notes = value.notes
   form.custom_fields = customFieldFormValues(value.custom_fields)
   // Re-baseline the unsaved-changes guard on every (re)load/save, so a
@@ -643,6 +649,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       tax_id: normalizeTaxId(form.tax_id) || null,
       branch_code: form.branch_code || null,
       postal_code: form.postal_code || null,
+      business_category: form.business_category.trim() || null,
       notes: form.notes,
       custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),
     })

@@ -52,6 +52,7 @@ describe('stores/companies', () => {
       tax_id: null,
       branch_code: null,
       postal_code: null,
+      business_category: null,
     })
   })
 

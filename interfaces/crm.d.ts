@@ -192,6 +192,10 @@ interface Company {
   // anyway, like every other field.
   branch_code?: string | null
   postal_code?: string | null
+  // หมวดธุรกิจ — what the company does, in words (≤ 255 chars): the registered
+  // objective when filled from the DBD lookup, else free text. Like
+  // branch_code, a PUT that omits it keeps the saved value. Added 2026-12-03.
+  business_category?: string | null
   // Admin-defined custom field values (FR-CRM-081), keyed by
   // CustomFieldDefinition.key — always an object from the API. Optional only
   // so create payloads and test builders needn't carry it.
@@ -263,7 +267,7 @@ interface MergeResult<T> {
 // status and company_id (0 also means "keep"). custom_fields is optional on
 // all three (Company, Contact, Deal): omitted keeps every stored value, sent
 // merges by key — see CustomFieldChanges.
-type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code'>> & CustomFieldsUpdate
+type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code' | 'business_category'>> & CustomFieldsUpdate
 type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id'>> & CustomFieldsUpdate
 
 // ── Custom fields (FR-CRM-081) ───────────────────────────────────

@@ -1,26 +1,32 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { apiError, makeRegistry } from '../factories'
 
-const emptyForm = { name: '', legal_name: '', address: '' }
+const emptyForm = { name: '', legal_name: '', business_category: '', address: '' }
 
 describe('registryFillProposals', () => {
-  it('offers name, legal name and address on an empty form, all ticked', () => {
+  it('offers name, legal name, business category and address on an empty form, all ticked', () => {
     expect(registryFillProposals(makeRegistry(), emptyForm)).toEqual([
       { field: 'name', current: '', proposed: 'บริษัท ปตท. จำกัด (มหาชน)', checked: true },
       { field: 'legal_name', current: '', proposed: 'บริษัท ปตท. จำกัด (มหาชน)', checked: true },
+      { field: 'business_category', current: '', proposed: 'การผลิตน้ำมันดิบ', checked: true },
       { field: 'address', current: '', proposed: '555 ถนนวิภาวดีรังสิต แขวงจตุจักร เขตจตุจักร กรุงเทพมหานคร', checked: true },
     ])
   })
 
   it('never offers over a typed name, and leaves a differing typed value unticked', () => {
-    const proposals = registryFillProposals(makeRegistry(), { name: 'PTT', legal_name: 'ปตท', address: '' })
+    const proposals = registryFillProposals(makeRegistry(), { name: 'PTT', legal_name: 'ปตท', business_category: 'การผลิตน้ำมันดิบ', address: '' })
     expect(proposals.map(p => [p.field, p.checked])).toEqual([['legal_name', false], ['address', true]])
     expect(proposals[0]?.current).toBe('ปตท')
   })
 
   it('skips fields that already match and blank registry values', () => {
     const snap = makeRegistry({ address: '' })
-    expect(registryFillProposals(snap, { name: 'PTT', legal_name: ` ${snap.name_th} `, address: 'x' })).toEqual([])
+    expect(registryFillProposals(snap, { name: 'PTT', legal_name: ` ${snap.name_th} `, business_category: 'การผลิตน้ำมันดิบ', address: 'x' })).toEqual([])
+  })
+
+  it('falls back to the English objective for the business category', () => {
+    const proposals = registryFillProposals(makeRegistry({ objective_th: '', objective_en: 'Software publishing' }), emptyForm)
+    expect(proposals.find(p => p.field === 'business_category')?.proposed).toBe('Software publishing')
   })
 })
 

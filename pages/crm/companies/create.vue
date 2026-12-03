@@ -24,6 +24,35 @@
             name="industry"
             rules="required"
           />
+          <CrmCompanyTaxFields
+            v-model:tax-id="form.tax_id"
+            v-model:branch-code="form.branch_code"
+            v-model:postal-code="form.postal_code"
+            autofill-head-office
+          >
+            <template #tax-id-action>
+              <CrmCompanyRegistryLookup
+                :tax-id="form.tax_id"
+                :form="{ name: form.name, legal_name: form.legal_name, business_category: form.business_category, address: form.address }"
+                @apply="changes => Object.assign(form, changes)"
+                @found="rememberLookup"
+              />
+            </template>
+          </CrmCompanyTaxFields>
+          <InputText
+            v-model="form.legal_name"
+            :label="t('crm.companies.create.legalName')"
+            :placeholder="t('crm.companies.create.legalNamePlaceholder')"
+            name="legal_name"
+          />
+          <InputText
+            v-model="form.business_category"
+            :label="t('crm.companies.create.businessCategory')"
+            :placeholder="t('crm.companies.create.businessCategoryPlaceholder')"
+            name="business_category"
+            rules="max:255"
+            data-cy="company-business-category"
+          />
           <InputSelect
             v-model="form.size"
             :options="companySizeOptionsStore.activeOptions"
@@ -57,24 +86,6 @@
             :placeholder="t('crm.companies.create.statusPlaceholder')"
             name="status"
             rules="required"
-          />
-          <InputText
-            v-model="form.legal_name"
-            :label="t('crm.companies.create.legalName')"
-            :placeholder="t('crm.companies.create.legalNamePlaceholder')"
-            name="legal_name"
-          />
-          <CrmCompanyTaxFields
-            v-model:tax-id="form.tax_id"
-            v-model:branch-code="form.branch_code"
-            v-model:postal-code="form.postal_code"
-            autofill-head-office
-          />
-          <CrmCompanyRegistryLookup
-            :tax-id="form.tax_id"
-            :form="{ name: form.name, legal_name: form.legal_name, address: form.address }"
-            @apply="changes => Object.assign(form, changes)"
-            @found="rememberLookup"
           />
           <div class="md:col-span-2">
             <InputTextarea
@@ -199,6 +210,7 @@ const form = reactive({
   tax_id: '',
   branch_code: '',
   postal_code: '',
+  business_category: '',
   notes: '',
   custom_fields: {} as CustomFieldFormValues,
 })
@@ -238,6 +250,7 @@ const onSubmit = guard(async (values: Record<string, unknown>, { setErrors }: Su
       tax_id: normalizeTaxId(form.tax_id) || null,
       branch_code: form.branch_code || null,
       postal_code: form.postal_code || null,
+      business_category: form.business_category.trim() || null,
       custom_fields: customFieldCreateValues(customFieldDefs.value, form.custom_fields),
       created_at: new Date(),
       updated_at: new Date(),

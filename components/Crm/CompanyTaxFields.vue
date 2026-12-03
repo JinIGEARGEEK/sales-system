@@ -9,6 +9,24 @@
     inputmode="numeric"
     data-cy="company-tax-id"
   />
+  <!-- The cell right of the Tax ID (the DBD lookup on the Company forms);
+       a spacer keeps the grid aligned when nothing is passed. -->
+  <slot name="tax-id-action"><div class="hidden md:block" /></slot>
+  <UAlert
+    v-if="duplicate"
+    class="md:col-span-2"
+    :color="duplicateBlocksSave ? 'error' : 'warning'"
+    variant="subtle"
+    :icon="duplicateBlocksSave ? 'material-symbols:error-outline' : 'material-symbols:warning-outline'"
+    :title="branchCode ? t('crm.companies.taxFields.duplicateBranchTitle') : t('crm.companies.taxFields.duplicateTitle')"
+    data-cy="company-tax-id-duplicate"
+  >
+    <template #description>
+      <NuxtLink :to="`/crm/companies/${duplicate.id}`" class="font-medium underline">{{ companyName(duplicate.name) }}</NuxtLink>
+      <span v-if="duplicate.branch_code"> · {{ branchName(duplicate.branch_code) }}</span>
+      <p v-if="duplicateBlocksSave" class="mt-1" data-cy="company-tax-id-duplicate-blocked">{{ t('crm.companies.taxFields.duplicateBlocked') }}</p>
+    </template>
+  </UAlert>
   <InputText
     v-model="branchCode"
     :label="t('crm.companies.taxFields.branchCode')"
@@ -33,21 +51,6 @@
     inputmode="numeric"
     data-cy="company-postal-code"
   />
-  <UAlert
-    v-if="duplicate"
-    class="md:col-span-2"
-    :color="duplicateBlocksSave ? 'error' : 'warning'"
-    variant="subtle"
-    :icon="duplicateBlocksSave ? 'material-symbols:error-outline' : 'material-symbols:warning-outline'"
-    :title="branchCode ? t('crm.companies.taxFields.duplicateBranchTitle') : t('crm.companies.taxFields.duplicateTitle')"
-    data-cy="company-tax-id-duplicate"
-  >
-    <template #description>
-      <NuxtLink :to="`/crm/companies/${duplicate.id}`" class="font-medium underline">{{ companyName(duplicate.name) }}</NuxtLink>
-      <span v-if="duplicate.branch_code"> · {{ branchName(duplicate.branch_code) }}</span>
-      <p v-if="duplicateBlocksSave" class="mt-1" data-cy="company-tax-id-duplicate-blocked">{{ t('crm.companies.taxFields.duplicateBlocked') }}</p>
-    </template>
-  </UAlert>
 </template>
 
 <script setup lang="ts">
@@ -55,7 +58,9 @@ import { useI18n } from 'vue-i18n'
 
 // Tax ID / Branch Code / Postal Code — the Thai tax-invoice buyer fields,
 // shared by the Company create and detail forms. Renders as bare grid items
-// (no wrapper) so it drops into the parent form's two-column grid.
+// (no wrapper) so it drops into the parent form's two-column grid: Tax ID and
+// the #tax-id-action cell beside it, the duplicate warning, then Branch Code
+// and Postal Code.
 const { t } = useI18n()
 const { companyName } = useCompanyName()
 

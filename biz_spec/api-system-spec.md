@@ -442,6 +442,11 @@ interface Company {
   // the saved value; explicit null/"" clears it.
   branch_code?: string | null
   postal_code?: string | null
+  // Added 2026-12-03: หมวดธุรกิจ, ≤ 255 chars, trimmed (blank = null). A PUT
+  // that omits it keeps the saved value; null/"" clears. The Company form
+  // fills it from the DBD lookup's objective_th. CSV export column
+  // "Business Category"; merge fills an empty one.
+  business_category?: string | null
   // Added 2026-12-03: the last official-registry (DBD) snapshot, null until
   // refreshed. Server-written only (POST/PUT ignore it, a PUT keeps it) —
   // see "Official company registry" below.

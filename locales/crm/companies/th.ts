@@ -64,6 +64,8 @@ export default {
     statusPlaceholder: 'เลือกสถานะ',
     legalName: 'ชื่อนิติบุคคล',
     legalNamePlaceholder: 'กรอกชื่อนิติบุคคลตามที่จดทะเบียน',
+    businessCategory: 'หมวดธุรกิจ',
+    businessCategoryPlaceholder: 'เช่น การจัดทำซอฟต์แวร์สำเร็จรูป',
     address: 'ที่อยู่',
     addressPlaceholder: 'กรอกที่อยู่ตามที่จดทะเบียน',
     notes: 'บันทึกเพิ่มเติม',
@@ -95,7 +97,7 @@ export default {
   },
   registry: {
     lookup: 'ดึงข้อมูลจาก DBD',
-    lookupHint: 'กรอกชื่อนิติบุคคลและที่อยู่จากข้อมูลของกรมพัฒนาธุรกิจการค้า',
+    lookupHint: 'กรอกชื่อนิติบุคคล หมวดธุรกิจ และที่อยู่จากข้อมูลของกรมพัฒนาธุรกิจการค้า',
     lookupNeedsTaxId: 'กรอกเลขประจำตัวผู้เสียภาษี 13 หลักให้ถูกต้องเพื่อดึงข้อมูลนิติบุคคล',
     previewTitle: 'ข้อมูลนิติบุคคลที่จดทะเบียน',
     source: 'จากข้อมูลเปิดของกรมพัฒนาธุรกิจการค้า (DBD)',
@@ -109,6 +111,7 @@ export default {
     fields: {
       name: 'ชื่อบริษัท',
       legal_name: 'ชื่อนิติบุคคล',
+      business_category: 'หมวดธุรกิจ',
       address: 'ที่อยู่',
     },
     cancel: 'ยกเลิก',
@@ -160,6 +163,7 @@ export default {
     tagsPlaceholder: 'คั่นด้วยจุลภาค',
     status: 'สถานะ',
     legalName: 'ชื่อนิติบุคคล',
+    businessCategory: 'หมวดธุรกิจ',
     address: 'ที่อยู่',
     notes: 'บันทึกเพิ่มเติม',
     summary: 'สรุปข้อมูล',

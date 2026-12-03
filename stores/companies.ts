@@ -30,6 +30,7 @@ export const fullCompanyUpdatePayload = (company: Company, changes: Partial<Comp
   tax_id: company.tax_id ?? null,
   branch_code: company.branch_code ?? null,
   postal_code: company.postal_code ?? null,
+  business_category: company.business_category ?? null,
   ...changes,
 })
 
