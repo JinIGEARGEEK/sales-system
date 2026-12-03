@@ -70,7 +70,7 @@ const onEditStage = (row: PipelineStage) => {
   stageModalOpen.value = true
 }
 
-const onSubmitStage = async (payload: { name: string, sort_order: number, is_active: boolean, is_won_stage: boolean, is_lost_stage: boolean, stale_days: number | null }) => {
+const onSubmitStage = async (payload: { name: string, sort_order: number, is_active: boolean, is_won_stage: boolean, is_lost_stage: boolean, stale_days: number | null, description: string | null }) => {
   try {
     if (editingStage.value) {
       await pipelineStagesStore.update(editingStage.value.id, payload)

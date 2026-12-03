@@ -46,7 +46,7 @@
         <span class="truncate" data-cy="mention-option-name">{{ member.name }}</span>
       </li>
     </ul>
-    <p class="mt-1 text-xs text-(--color-gray)" data-cy="mention-hint">
+    <p v-if="hint" class="mt-1 text-xs text-(--color-gray)" data-cy="mention-hint">
       <template v-if="mentionedNames.length">
         {{ t('crm.components.mentionTextarea.mentioned', { names: mentionedNames.join(', ') }) }}
       </template>
@@ -68,6 +68,9 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   rows?: string
   dataCy?: string
+  // The "type @ to mention" line under the box (off while an inline
+  // composer is folded).
+  hint?: boolean
 }>(), {
   label: '',
   name: '',
@@ -75,6 +78,7 @@ const props = withDefaults(defineProps<{
   placeholder: '',
   rows: '10',
   dataCy: '',
+  hint: true,
 })
 
 const emit = defineEmits<{

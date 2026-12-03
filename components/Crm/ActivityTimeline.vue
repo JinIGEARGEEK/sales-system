@@ -9,14 +9,20 @@
           <UIcon :name="iconFor(item.type)" class="size-4 text-(--color-primary)" />
         </div>
         <div class="min-w-0 flex-1 border-b border-(--color-light-gray-2) pb-3 last:border-none">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-sm font-medium">{{ item.subject }}</p>
+          <!-- Older activities (and the API's own change entries) have a
+               subject with the note under it; a note-only one (the inline
+               composer) shows the note itself as the entry. -->
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs text-(--color-gray)">
+              <span class="font-medium text-(--color-dark-gray)">{{ item.created_by }}</span>
+              · {{ activityTypeLabel(item.type) }}
+            </p>
             <span class="shrink-0 text-xs text-(--color-gray)">{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
           </div>
-          <p v-if="item.notes" class="mt-1 text-xs text-(--color-gray)">
+          <p v-if="item.subject" class="mt-1 text-sm font-medium">{{ item.subject }}</p>
+          <p v-if="item.notes" class="mt-1 text-sm whitespace-pre-line" :class="item.subject ? 'text-(--color-gray)' : ''" data-cy="activity-note">
             <CrmMentionText :text="item.notes" :mentioned-user-ids="item.mentioned_user_ids" />
           </p>
-          <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.components.activityTimeline.by') }} {{ item.created_by }}</p>
         </div>
       </div>
     </div>
@@ -32,6 +38,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { dateTimeFormat } = useFormatter()
+const { activityTypeLabel } = useActivityTypeMeta()
 
 const sortedItems = computed(() =>
   [...props.items].sort((a, b) => b.created_at.getTime() - a.created_at.getTime()),

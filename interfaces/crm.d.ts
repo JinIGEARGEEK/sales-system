@@ -537,6 +537,9 @@ interface PipelineStage {
   is_lost_stage: boolean
   // Overview Pipeline stale threshold in days; null means the default (14).
   stale_days?: number | null
+  // The subtitle under the stage's name on the Kanban lanes (Admin-set);
+  // null = the built-in text for a seeded name, else none.
+  description?: string | null
   // Read-only, server-derived (utils.DefaultProbabilityFor): the probability a
   // Deal entering this stage gets when none is sent — 100 Won, 0 Lost, else
   // spread 10..90 across the open funnel. The single source for the Deal
@@ -583,6 +586,8 @@ interface ProspectStage {
   is_disqualified_stage: boolean
   // Overview Pipeline stale threshold in days; null means the default (14).
   stale_days?: number | null
+  // Same as PipelineStage.description.
+  description?: string | null
   created_at: Date
 }
 
@@ -664,8 +669,8 @@ interface LeadScoringCriterion {
 // OptionUpdatePayload covers the seven name + is_active option lists, which
 // share one backend handler (option_crud.go).
 type OptionUpdatePayload = Pick<IndustryOption, 'name'> & Partial<Pick<IndustryOption, 'is_active'>>
-type PipelineStageUpdatePayload = Pick<PipelineStage, 'name' | 'sort_order' | 'is_won_stage' | 'is_lost_stage'> & Partial<Pick<PipelineStage, 'is_active' | 'stale_days'>>
-type ProspectStageUpdatePayload = Pick<ProspectStage, 'name' | 'sort_order' | 'is_disqualified_stage'> & Partial<Pick<ProspectStage, 'is_active' | 'stale_days'>>
+type PipelineStageUpdatePayload = Pick<PipelineStage, 'name' | 'sort_order' | 'is_won_stage' | 'is_lost_stage'> & Partial<Pick<PipelineStage, 'is_active' | 'stale_days' | 'description'>>
+type ProspectStageUpdatePayload = Pick<ProspectStage, 'name' | 'sort_order' | 'is_disqualified_stage'> & Partial<Pick<ProspectStage, 'is_active' | 'stale_days' | 'description'>>
 type LeadScoringCriterionUpdatePayload = Pick<LeadScoringCriterion, 'name' | 'field' | 'match_value' | 'weight' | 'threshold' | 'category' | 'track'> & Partial<Pick<LeadScoringCriterion, 'is_active'>>
 
 // GET /leads/scoring-model (every sales pipeline role) / PUT
@@ -839,9 +844,10 @@ interface Activity {
 // only in its showRelatedPicker mode (the /crm/activities page); followUp only
 // when "Create follow-up task" is ticked — useLogActivity then creates that
 // Task on the same record after the activity is saved.
+// A note-only activity: the type defaults to 'note' and there's no subject
+// (useLogActivity sends an empty one).
 interface ActivityFormSubmit {
   type: ActivityType
-  subject: string
   notes: string
   created_at?: string
   related_type?: ActivityRelatedType

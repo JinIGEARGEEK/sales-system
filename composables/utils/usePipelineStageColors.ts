@@ -33,11 +33,9 @@ export const usePipelineStageColors = () => {
     Lost: 'lost',
   }
 
-  // Legacy default-name descriptions, kept as a fallback for Prospect's four
-  // seeded stage names + the reserved "Converted" status — same accepted
-  // limitation Deal's STAGE_DESCRIPTION_KEYS already has: a custom Admin-added
-  // stage (Deal or Prospect) simply gets no subtitle, since stage config has no
-  // description field of its own.
+  // Built-in descriptions for Prospect's four seeded stage names + the
+  // reserved "Converted" status, used when the stage has no `description`
+  // of its own (an Admin-added stage without one gets no subtitle).
   const PROSPECT_STATUS_DESCRIPTION_KEYS: Record<string, string> = {
     New: 'prospectNew',
     Engaging: 'prospectEngaging',
@@ -62,12 +60,25 @@ export const usePipelineStageColors = () => {
     prospect: PROSPECT_STATUS_DESCRIPTION_KEYS,
   }
 
-  const getStageDescription = (value: string, entity?: StageEntity) => {
+  // The app's own subtitle for a seeded stage name ('' for any other).
+  const builtInStageDescription = (value: string, entity?: StageEntity) => {
     const key = entity
       ? DESCRIPTION_KEYS_BY_ENTITY[entity][value]
       : STAGE_DESCRIPTION_KEYS[value as DealStage] || PROSPECT_STATUS_DESCRIPTION_KEYS[value]
     return key ? t(`crm.components.pipelineBoard.stageDescriptions.${key}`) : ''
   }
+
+  // A lane's subtitle: the one an Admin set on the stage (Pipeline Config,
+  // `description`), else the built-in text. Lead statuses aren't
+  // configurable, so they always use the built-in one.
+  const configuredDescription = (value: string, entity?: StageEntity) => {
+    if (entity === 'lead') return ''
+    if (entity === 'deal') return pipelineStagesStore.byName(value)?.description
+    if (entity === 'prospect') return prospectStagesStore.byName(value)?.description
+    return pipelineStagesStore.byName(value)?.description || prospectStagesStore.byName(value)?.description
+  }
+  const getStageDescription = (value: string, entity?: StageEntity) =>
+    configuredDescription(value, entity)?.trim() || builtInStageDescription(value, entity)
 
   const WON_COLOR = '#00C875'
   const LOST_COLOR = '#E2445C'
@@ -182,6 +193,7 @@ export const usePipelineStageColors = () => {
     getColumnTint,
     getColumnBorderTint,
     getStageDescription,
+    builtInStageDescription,
     headerTintOf,
     bodyTintOf,
     borderTintOf,

@@ -3,7 +3,7 @@ export default {
     pageTitle: 'Activities',
     heading: 'Activities',
     subheading: 'Calls, emails, and meetings logged across all companies, contacts, and deals.',
-    searchPlaceholder: 'Search by subject or record name...',
+    searchPlaceholder: 'Search by note or record name...',
     addActivity: 'Log Activity',
     addActivitySuccess: 'Activity logged',
     stageChangeType: 'Stage Change',
@@ -24,7 +24,7 @@ export default {
     relatedTypeLead: 'Lead',
     columns: {
       type: 'Type',
-      subject: 'Subject',
+      subject: 'Activity',
       related: 'Related Record',
       createdBy: 'Logged By',
       createdAt: 'Date',

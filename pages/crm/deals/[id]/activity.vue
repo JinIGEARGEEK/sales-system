@@ -1,14 +1,7 @@
 <template>
   <ContainerTemplate>
-    <div class="mb-4 flex items-center justify-between">
-      <CardTitle>{{ t('crm.deals.detail.activityTitle') }}</CardTitle>
-      <ButtonPrimary
-        :label="t('crm.deals.detail.addActivity')"
-        icon="material-symbols:add"
-        small
-        @click="openAddActivity"
-      />
-    </div>
+    <CardTitle class="mb-4">{{ t('crm.deals.detail.activityTitle') }}</CardTitle>
+    <CrmActivityComposer related-type="deal" :related-id="dealId" :success-message="t('crm.deals.detail.addActivitySuccess')" />
     <div v-if="activityLoading && dealActivity.length === 0" class="flex flex-col gap-3" data-cy="activity-loading">
       <USkeleton v-for="i in 4" :key="`activity-skeleton-${i}`" class="h-14 w-full rounded-lg" />
     </div>
@@ -35,11 +28,6 @@
         </div>
       </div>
     </div>
-
-    <CrmAddActivityModal
-      v-model:open="addActivityOpen"
-      @submit="onSubmitActivity"
-    />
   </ContainerTemplate>
 </template>
 
@@ -64,6 +52,4 @@ onMounted(() => {
   activitiesStore.fetchForRelated('deal', dealId).catch(notifyApiError).finally(() => { activityLoading.value = false })
   fetchDealStageHistory(dealId).then((entries) => { stageHistory.value = entries }).catch(notifyApiError)
 })
-
-const { addActivityOpen, openAddActivity, onSubmitActivity } = useActivityList('deal', dealId, 'crm.deals.detail.addActivitySuccess')
 </script>

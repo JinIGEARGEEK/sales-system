@@ -1,10 +1,10 @@
 import { useI18n } from 'vue-i18n'
 
-// Saves what CrmAddActivityModal submits: the activity itself, then — when
-// "Create follow-up task" was ticked — a Task on the same record, assigned to
-// the current user. Shared by every place that hosts the modal
-// (useActivityList for the detail pages, /crm/activities, the Overview
-// Pipeline side panel) so the follow-up behaves the same everywhere.
+// Saves an activity from CrmActivityComposer (the detail pages' inline note
+// box) or CrmAddActivityModal (/crm/activities, Quick Add, the Overview
+// Pipeline side panel): the activity itself, then — when "Create follow-up
+// task" was ticked — a Task on the same record, assigned to the current
+// user, so the follow-up behaves the same everywhere.
 //
 // Resolves a submitFailure() only when the activity itself failed, which
 // keeps the modal open with the form intact and its 422 fields on the inputs
@@ -28,7 +28,9 @@ export const useLogActivity = () => {
     try {
       await activitiesStore.add({
         type: payload.type,
-        subject: payload.subject,
+        // Activities are logged as a note only (no subject) since
+        // 2026-12-03; older ones keep theirs (activityHeadline).
+        subject: '',
         notes: payload.notes,
         // Each gets an in-app "mentioned you" notification (FR-CRM-034).
         ...(payload.mentioned_user_ids?.length ? { mentioned_user_ids: payload.mentioned_user_ids } : {}),
@@ -64,4 +66,36 @@ export const useLogActivity = () => {
   }
 
   return { logActivity }
+}
+
+// The one-line label of an activity: its subject (older activities, and
+// the API's own stage/status-change entries), else the note's first line.
+const HEADLINE_MAX = 80
+export const activityHeadline = (activity: { subject?: string | null, notes?: string | null }): string => {
+  const subject = activity.subject?.trim()
+  if (subject) return subject
+  const line = (activity.notes ?? '').trim().split('\n')[0]?.trim() ?? ''
+  return line.length > HEADLINE_MAX ? `${line.slice(0, HEADLINE_MAX - 1)}…` : line
+}
+
+// What CrmActivityComposer and CrmAddActivityModal share: the date a new
+// activity defaults to, how a picked date becomes created_at, and the
+// follow-up task's defaults.
+const FOLLOW_UP_DUE_DAYS = 3
+export const useActivityFormDefaults = () => {
+  const { t } = useI18n()
+  const { toDateInputValue } = useFormatter()
+
+  const today = () => toDateInputValue(new Date())
+  const followUpDueDate = () => toDateInputValue(addDays(new Date(), FOLLOW_UP_DUE_DAYS))
+  // "Follow up: <the note's first line>".
+  const followUpTitleFor = (notes: string) =>
+    t('crm.components.addActivityModal.followUpTitleDefault', { subject: activityHeadline({ notes }) }).trim()
+  // A date input only carries a calendar day, and `new Date('YYYY-MM-DD')`
+  // is 00:00 UTC — 07:00 in Bangkok. Today means "just now", so it gets the
+  // current time; a backdated day gets local noon, "sometime that day".
+  const toCreatedAt = (value: string) =>
+    (value === today() ? new Date() : dateOnlyToLocalNoon(value)).toISOString()
+
+  return { today, followUpDueDate, followUpTitleFor, toCreatedAt }
 }

@@ -34,7 +34,6 @@ export default {
   },
   activityTimeline: {
     noActivity: 'ยังไม่มีกิจกรรมที่บันทึกไว้',
-    by: 'โดย',
   },
   confirmDeleteModal: {
     title: 'ยืนยันการลบ',
@@ -382,8 +381,7 @@ export default {
     typeEmail: 'อีเมล',
     typeMeeting: 'ประชุม',
     typeNote: 'บันทึกช่วยจำ',
-    subject: 'หัวข้อ',
-    notes: 'บันทึกเพิ่มเติม',
+    notes: 'ข้อความ',
     date: 'วันที่',
     cancel: 'ยกเลิก',
     save: 'บันทึกกิจกรรม',
@@ -394,9 +392,16 @@ export default {
     loggedWithFollowUp: 'บันทึกกิจกรรมและเพิ่มงานติดตามสำเร็จ',
     followUpFailed: 'บันทึกกิจกรรมแล้ว แต่เพิ่มงานติดตามไม่สำเร็จ',
   },
+  // components/Crm/ActivityComposer.vue — the inline note box above a
+  // record's activity timeline.
+  activityComposer: {
+    placeholder: 'เขียนบันทึกกิจกรรม...',
+    save: 'บันทึก',
+    shortcut: 'Ctrl/⌘ + Enter เพื่อบันทึก',
+  },
   // components/Crm/MentionTextarea.vue — @mention a teammate in a note.
   mentionTextarea: {
-    hint: 'พิมพ์ @ เพื่อกล่าวถึงเพื่อนร่วมทีม ระบบจะแจ้งเตือนผู้นั้น',
+    hint: "พิมพ์ {'@'} เพื่อกล่าวถึงเพื่อนร่วมทีม ระบบจะแจ้งเตือนผู้นั้น",
     suggestions: 'เพื่อนร่วมทีมที่จะกล่าวถึง',
     mentioned: 'จะแจ้งเตือน: {names}',
   },

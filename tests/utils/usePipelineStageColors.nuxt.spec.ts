@@ -45,6 +45,26 @@ describe('usePipelineStageColors', () => {
     expect(getStageDescription('Legal Review')).toBe('')
   })
 
+  it('prefers the subtitle an Admin set on the stage, else the built-in one', () => {
+    usePipelineStagesStore().items = [
+      { id: 1, name: 'Won', sort_order: 4, is_active: true, is_won_stage: true, is_lost_stage: false, description: 'Signed and paid', created_at: new Date() },
+      { id: 9, name: 'Legal Review', sort_order: 3, is_active: true, is_won_stage: false, is_lost_stage: false, description: 'With the customer\'s lawyer', created_at: new Date() },
+      { id: 2, name: 'Lost', sort_order: 5, is_active: true, is_won_stage: false, is_lost_stage: true, description: '  ', created_at: new Date() },
+    ]
+    useProspectStagesStore().items = [
+      { id: 3, name: 'Disqualified', sort_order: 4, is_active: true, is_disqualified_stage: true, description: 'ไม่เหมาะสม', created_at: new Date() },
+      { id: 4, name: 'New', sort_order: 0, is_active: true, is_disqualified_stage: false, description: 'Prospect subtitle', created_at: new Date() },
+    ]
+    const { getStageDescription, builtInStageDescription } = usePipelineStageColors()
+    expect(getStageDescription('Won', 'deal')).toBe('Signed and paid')
+    expect(getStageDescription('Legal Review', 'deal')).toBe('With the customer\'s lawyer')
+    expect(getStageDescription('Lost', 'deal')).toBe('crm.components.pipelineBoard.stageDescriptions.lost')
+    expect(getStageDescription('Disqualified', 'prospect')).toBe('ไม่เหมาะสม')
+    // Lead statuses aren't configurable: a Prospect stage's subtitle can't leak in.
+    expect(getStageDescription('New', 'lead')).toBe('crm.components.pipelineBoard.stageDescriptions.leadNew')
+    expect(builtInStageDescription('Won', 'deal')).toBe('crm.components.pipelineBoard.stageDescriptions.won')
+  })
+
   describe('with an entity', () => {
     it('keeps same-named stages of different entities apart', () => {
       const { getColumnColor, getStageDescription } = usePipelineStageColors()

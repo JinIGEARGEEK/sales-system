@@ -3,7 +3,7 @@ export default {
     pageTitle: 'กิจกรรม',
     heading: 'กิจกรรม',
     subheading: 'การโทร อีเมล และการประชุมที่บันทึกไว้กับบริษัท ผู้ติดต่อ และดีลทั้งหมด',
-    searchPlaceholder: 'ค้นหาจากหัวข้อหรือชื่อรายการ...',
+    searchPlaceholder: 'ค้นหาจากข้อความหรือชื่อรายการ...',
     addActivity: 'เพิ่มกิจกรรม',
     addActivitySuccess: 'บันทึกกิจกรรมสำเร็จ',
     stageChangeType: 'เปลี่ยนสถานะ',
@@ -24,7 +24,7 @@ export default {
     relatedTypeLead: 'Lead',
     columns: {
       type: 'ประเภท',
-      subject: 'หัวข้อ',
+      subject: 'กิจกรรม',
       related: 'รายการที่เกี่ยวข้อง',
       createdBy: 'บันทึกโดย',
       createdAt: 'วันที่',

@@ -101,7 +101,7 @@
                 <UIcon :name="ACTIVITY_ICONS[activity.type]" class="size-4" />
               </span>
               <div class="min-w-0">
-                <p class="truncate" :title="activity.subject">{{ activity.subject }}</p>
+                <p class="truncate" :title="activityHeadline(activity)">{{ activityHeadline(activity) }}</p>
                 <p class="text-xs text-(--color-gray)">{{ dateTimeFormat(activity.created_at) }}</p>
               </div>
             </li>

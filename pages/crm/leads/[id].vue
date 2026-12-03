@@ -153,16 +153,11 @@
           <template #header>
             <div class="flex items-center justify-between">
               <CardTitle>{{ t('crm.leads.detail.activityTitle') }}</CardTitle>
-              <ButtonPrimary
-                v-if="canManageLead"
-                :label="t('crm.leads.detail.addActivity')"
-                icon="material-symbols:add"
-                small
-                data-cy="lead-log-activity"
-                @click="openAddActivity"
-              />
             </div>
           </template>
+          <!-- A logged call/email/meeting changes the score server-side
+               (Behavior and Recency), so the Lead reloads after a save. -->
+          <CrmActivityComposer v-if="canManageLead" related-type="lead" :related-id="leadId" :success-message="t('crm.leads.detail.addActivitySuccess')" @saved="refreshLead" />
           <CrmActivityTimeline :items="leadActivity" />
         </UCard>
         <UCard>
@@ -191,11 +186,6 @@
       <div class="mt-4">
         <CrmLeadEventsCard :lead-id="leadId" :can-manage="canManageLead" @changed="refreshLead" />
       </div>
-
-      <CrmAddActivityModal
-        v-model:open="addActivityOpen"
-        @submit="onSubmitActivity"
-      />
 
       <CrmAddTaskModal
         v-model:open="addTaskOpen"
@@ -298,15 +288,6 @@ const sourceOptions = computed<Select[]>(() => {
 const leadAttachments = computed(() => attachmentsStore.forRelated('lead', leadId))
 
 const leadActivity = computed(() => activitiesStore.forRelated('lead', leadId))
-const { addActivityOpen, openAddActivity, onSubmitActivity: logLeadActivity } = useActivityList('lead', leadId, 'crm.leads.detail.addActivitySuccess')
-// A logged call/email/meeting changes the score server-side (Behavior and
-// Recency), so reload the Lead afterwards — also after a failed follow-up
-// task, when the activity itself was saved.
-const onSubmitActivity = async (payload: ActivityFormSubmit) => {
-  const result = await logLeadActivity(payload)
-  refreshLead()
-  return result
-}
 const { tasks: leadTasks, overdueCount: leadOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('lead', leadId, 'crm.leads.detail.addTaskSuccess', 'crm.leads.detail.editTaskSuccess')
 const addAttachmentOpen = ref(false)
 const { open: confirmConvertOpen, request: requestConvert, close: closeConvertConfirm } = useConfirmGate()
