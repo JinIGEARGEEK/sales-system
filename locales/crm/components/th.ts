@@ -307,7 +307,7 @@ export default {
     linkTab: 'ลิงก์',
     category: 'ประเภท',
     chooseFile: 'คลิกเพื่อเลือกไฟล์',
-    acceptedFormats: 'PDF, รูปภาพ, XLSX, XLS หรือ CSV — สูงสุด 10 MB',
+    acceptedFormats: 'PDF, รูปภาพ, Word, Excel หรือ CSV — สูงสุด 10 MB',
     fileTooLarge: 'ไฟล์มีขนาดเกิน 10 MB',
     fileRequired: 'กรุณาเลือกไฟล์',
     linkName: 'ชื่อ',
@@ -327,6 +327,7 @@ export default {
     description: 'ดูตัวอย่างไฟล์',
     download: 'ดาวน์โหลด',
     openInNewTab: 'เปิดในแท็บใหม่',
+    pdfUnsupported: 'เบราว์เซอร์นี้แสดง PDF ในหน้านี้ไม่ได้ กรุณาเปิดในแท็บใหม่หรือดาวน์โหลด',
     close: 'ปิด',
   },
   contactAction: {

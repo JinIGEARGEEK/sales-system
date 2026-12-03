@@ -52,6 +52,8 @@ async function setup (page: Page) {
 }
 
 test('files: preview in the app, thumbnail, and upload again when the server lost one', async ({ page }) => {
+  // A desktop browser with a PDF viewer (headless Chromium has none).
+  await page.addInitScript(() => Object.defineProperty(navigator, 'pdfViewerEnabled', { get: () => true }))
   const { removed, uploads } = await setup(page)
   const rows = page.getByTestId('attachment-row')
   await expect(rows).toHaveCount(3)
@@ -94,4 +96,45 @@ test('contact links and the save bar', async ({ page }) => {
   await bar.getByTestId('form-save-bar-discard').click()
   await expect(notes).toHaveValue('First call went well')
   await expect(bar.getByTestId('form-save-bar-dirty')).toHaveCount(0)
+})
+
+test('a browser that can\'t show PDFs inline gets a message and the buttons, not a blank frame', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'pdfViewerEnabled', { get: () => false }))
+  await setup(page)
+  await page.getByTestId('attachment-row').nth(0).getByTestId('attachment-open').click()
+  const preview = page.getByRole('dialog', { name: 'proposal.pdf' })
+  await expect(preview.getByTestId('file-preview-pdf-unsupported')).toBeVisible()
+  await expect(preview.getByTestId('file-preview-pdf')).toHaveCount(0)
+  await expect(preview.getByTestId('file-preview-new-tab')).toBeVisible()
+})
+
+test('Lead: LINE ID with its chat link, and the save bar once edited', async ({ page }) => {
+  await signIn(page)
+  const puts: Record<string, unknown>[] = []
+  const LEAD = {
+    id: 7, name: 'Pim', status: 'Contacted', source: 'Website', company_id: null, assigned_to: null, tags: [], position: 1,
+    email: '', phone: '', line_id: 'pim.k', notes: '', business_unit: null, business_unit_item: null, converted_deal_id: null,
+    classification: 'none', score: 18, score_band: 'cold', sales_ready: false, job_title: '', is_decision_maker: false,
+    location: '', budget_identified: false, created_at: now,
+  }
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /leads/7': route => json(route, LEAD),
+    'PUT /leads/7': async (route) => {
+      const body = route.request().postDataJSON()
+      puts.push(body)
+      await json(route, { ...LEAD, ...body })
+    },
+  })
+  await page.goto('/crm/leads/7')
+  await expect(page.getByTestId('contact-action-line')).toHaveAttribute('href', 'https://line.me/ti/p/~pim.k')
+  await expect(page.getByTestId('form-save-bar')).toHaveCount(0)
+
+  await page.locator('input[name="line_id"]').fill('@pim.shop')
+  const bar = page.getByTestId('form-save-bar')
+  await expect(bar).toBeVisible()
+  await bar.getByTestId('lead-save-bar').click()
+  await expect.poll(() => puts.length).toBe(1)
+  expect(puts[0]).toMatchObject({ line_id: '@pim.shop' })
+  await expect(bar).toHaveCount(0)
 })

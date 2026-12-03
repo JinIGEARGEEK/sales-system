@@ -102,6 +102,9 @@
             <InputText v-model="form.phone" :label="t('crm.leads.detail.phone')" name="phone">
               <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
             </InputText>
+            <InputText v-model="form.line_id" :label="t('crm.leads.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="lead-line-id">
+              <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
+            </InputText>
             <InputSelect v-model="form.source" :options="sourceOptions" :label="t('crm.leads.detail.source')" name="source" rules="required" />
             <CrmReferredByField
               v-model:type="form.referred_by_type"
@@ -361,6 +364,7 @@ const form = reactive({
   company_id: lead.value?.company_id ?? null as number | null,
   email: lead.value?.email || '',
   phone: lead.value?.phone || '',
+  line_id: lead.value?.line_id || '',
   source: lead.value?.source || '',
   status: lead.value?.status || 'New',
   assigned_to: lead.value?.assigned_to ? String(lead.value.assigned_to) : '',
@@ -393,6 +397,7 @@ const hydrate = (value: Lead) => {
   form.company_id = value.company_id ?? null
   form.email = value.email
   form.phone = value.phone
+  form.line_id = value.line_id || ''
   form.source = value.source
   form.status = value.status
   form.assigned_to = value.assigned_to ? String(value.assigned_to) : ''
@@ -436,6 +441,7 @@ const formPayload = (): LeadUpdatePayload => ({
   company_id: form.company_id,
   email: form.email,
   phone: form.phone,
+  line_id: form.line_id.trim() || null,
   source: form.source as LeadSource,
   status: form.status as LeadStatus,
   assigned_to: form.assigned_to ? Number(form.assigned_to) : null,

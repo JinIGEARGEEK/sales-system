@@ -226,6 +226,8 @@ interface Contact {
   name: string
   email: string
   phone: string
+  // Optional LINE ID (filled from the Potential Customer/Lead on conversion).
+  line_id?: string | null
   role_title: string
   tags: string[]
   status: ActiveArchivedStatus
@@ -271,7 +273,7 @@ interface MergeResult<T> {
 // all three (Company, Contact, Deal): omitted keeps every stored value, sent
 // merges by key — see CustomFieldChanges.
 type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code' | 'business_category' | 'province'>> & CustomFieldsUpdate
-type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id'>> & CustomFieldsUpdate
+type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id' | 'line_id'>> & CustomFieldsUpdate
 
 // ── Custom fields (FR-CRM-081) ───────────────────────────────────
 // Admin-defined extra fields on Deals, Companies and Contacts —
@@ -343,6 +345,8 @@ interface Lead {
   company_id: number | null
   email: string
   phone: string
+  // Optional LINE ID (carried over from the Potential Customer).
+  line_id?: string | null
   source: LeadSource
   status: LeadStatus
   notes: string
@@ -414,7 +418,7 @@ interface Lead {
 // The scoring fields and sales_ready are optional: the API keeps their stored
 // values when omitted (sales_ready: false clears a Sales Ready mark).
 type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'notes' | 'referred_by_type' | 'referred_by_id'>>
-  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready'>>
+  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id'>>
   & { classification?: LeadClassification }
 
 // The pre-Lead marketing funnel entity (§3.1a) — Marketing works a Prospect,
