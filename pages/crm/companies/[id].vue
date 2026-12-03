@@ -21,9 +21,7 @@
         </template>
       </PageHeader>
 
-      <div ref="tabStripRef" class="mb-4 overflow-x-auto scrollbar-hide">
-        <UTabs v-model="activeTab" :items="tabItems" :ui="{ list: 'w-max min-w-full', trigger: 'grow-0 shrink-0' }" />
-      </div>
+      <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
 
       <div v-if="activeTab === 'overview'" class="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <div class="lg:col-span-3">
@@ -583,8 +581,6 @@ const {
 
 const { companyName } = useCompanyName()
 
-const tabStripRef = useTemplateRef<HTMLElement>('tabStripRef')
-useScrollActiveTabIntoView(tabStripRef, activeTab)
 
 const form = reactive({
   name: company.value?.name || '',

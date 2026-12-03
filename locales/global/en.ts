@@ -20,6 +20,8 @@ const lang = {
   retry: 'Retry',
   // Accessible name of an info-icon button that opens an explanatory tooltip.
   infoAbout: 'About {name}',
+  scrollTabsLeft: 'Show earlier tabs',
+  scrollTabsRight: 'Show more tabs',
   scrollLeftLanes: 'Scroll left to see more lanes',
   scrollRightLanes: 'Scroll right to see more lanes',
   goToStageSetting: 'Go to stage setting',

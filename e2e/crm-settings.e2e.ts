@@ -104,3 +104,26 @@ test('quote document: company details save', async ({ page }) => {
   })
   await expect(page.getByText('Company details saved').first()).toBeVisible()
 })
+
+test('tabs that don\'t fit get arrows and the wheel scrolls them', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /admin/settings': route => json(route, SETTINGS),
+  })
+  await page.goto('/admin/pipeline-config')
+  const strip = page.getByTestId('pipeline-config-tabs')
+  const lastTab = page.getByRole('tab').last()
+  await expect(page.getByTestId('pipeline-config-tabs-scroll-left')).toBeHidden()
+  await expect(lastTab).not.toBeInViewport({ ratio: 1 })
+
+  await page.getByTestId('pipeline-config-tabs-scroll-right').click()
+  await expect(page.getByTestId('pipeline-config-tabs-scroll-left')).toBeVisible()
+  await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+
+  await strip.hover()
+  await page.mouse.wheel(0, 2000)
+  await expect(lastTab).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('pipeline-config-tabs-scroll-right')).toBeHidden()
+})

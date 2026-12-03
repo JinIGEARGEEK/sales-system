@@ -19,6 +19,8 @@ export default {
   back: 'ย้อนกลับ',
   infoAbout: 'เกี่ยวกับ{name}',
   retry: 'ลองอีกครั้ง',
+  scrollTabsLeft: 'เลื่อนดูแท็บก่อนหน้า',
+  scrollTabsRight: 'เลื่อนดูแท็บเพิ่มเติม',
   scrollLeftLanes: 'เลื่อนไปทางซ้ายเพื่อดูคอลัมน์เพิ่มเติม',
   scrollRightLanes: 'เลื่อนไปทางขวาเพื่อดูคอลัมน์เพิ่มเติม',
   goToStageSetting: 'ไปที่การตั้งค่าขั้นตอน',

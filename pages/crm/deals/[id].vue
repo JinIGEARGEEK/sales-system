@@ -53,9 +53,7 @@
         @select="onStepperSelect"
       />
 
-      <div ref="tabStripRef" class="mb-4 overflow-x-auto scrollbar-hide" data-cy="deal-tab-strip">
-        <UTabs :model-value="activeTab" :items="tabItems" :ui="{ list: 'w-max min-w-full', trigger: 'grow-0 shrink-0' }" @update:model-value="onTabChange" />
-      </div>
+      <TabStrip class="mb-4" :model-value="activeTab" :items="tabItems" data-cy="deal-tab-strip" @update:model-value="onTabChange" />
 
       <NuxtPage />
     </div>
@@ -131,8 +129,6 @@ const activeTab = computed(() => {
   return last === String(dealId) ? 'overview' : last
 })
 
-const tabStripRef = useTemplateRef<HTMLElement>('tabStripRef')
-useScrollActiveTabIntoView(tabStripRef, activeTab)
 
 const onTabChange = (value: string | number) => {
   navigateTo(value === 'overview' ? `/crm/deals/${dealId}` : `/crm/deals/${dealId}/${value}`)
