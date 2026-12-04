@@ -241,7 +241,7 @@ const moveTo = async (zone: PipelineOverviewZoneKey, id: number, stage: string, 
     const moved = await wonDealGuard.updateStage(id, stage as DealStage, { lostReason })
     return moved ?? false
   }
-  if (zone === 'lead') await leadsStore.updateStatus(id, stage as LeadStatus)
+  if (zone === 'lead') await leadsStore.updateStatus(id, stage)
   else await prospectsStore.updateStatus(id, stage)
   return null
 }

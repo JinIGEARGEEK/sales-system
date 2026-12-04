@@ -10,6 +10,8 @@ export default {
     addLead: 'เพิ่ม Lead',
     searchPlaceholder: 'ค้นหาด้วยชื่อ บริษัท หรืออีเมล...',
     allSources: 'แหล่งที่มาทั้งหมด',
+    allStatus: 'สถานะทั้งหมด',
+    manageStatuses: 'จัดการสถานะ',
     changeStatus: 'เปลี่ยนสถานะของ {name}',
     statusUpdated: 'ย้าย {name} ไปยัง {status} สำเร็จ',
     sourcePlaceholder: 'แหล่งที่มา',

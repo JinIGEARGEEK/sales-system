@@ -4,7 +4,7 @@
   which touches only status, never the rest of the record. -->
   <USelect
     :model-value="lead.status"
-    :items="LEAD_STATUS_FORM_OPTIONS"
+    :items="items"
     :color="leadStatusColor(lead.status)"
     variant="soft"
     :ui="{ base: STATUS_TINT[leadStatusColor(lead.status)] }"
@@ -20,7 +20,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { LEAD_STATUS_FORM_OPTIONS } from '~/constants/mockData'
 
 const props = defineProps<{
   lead: Lead
@@ -34,6 +33,13 @@ const { t } = useI18n()
 const { success, error } = useNotify()
 const { leadStatusColor } = useLeadStatusColor()
 const leadsStore = useLeadsStore()
+const leadStagesStore = useLeadStagesStore()
+
+// The active statuses, plus the Lead's own if an Admin has since
+// deactivated it (so the select still shows what it is).
+const items = computed<Select[]>(() => leadStagesStore.activeOptions.some(o => o.value === props.lead.status)
+  ? leadStagesStore.activeOptions
+  : [...leadStagesStore.activeOptions, { label: props.lead.status, value: props.lead.status }])
 
 // USelect's `color` only tints its focus ring, so the closed select gets the
 // same tint as a `subtle` UBadge of that colour (Nuxt UI's own badge classes)
@@ -50,7 +56,7 @@ const STATUS_TINT: Record<BadgeColor, string> = {
 const saving = ref(false)
 
 const onChange = async (value: string | number) => {
-  const status = value as LeadStatus
+  const status = String(value)
   if (status === props.lead.status || saving.value) return
   saving.value = true
   try {

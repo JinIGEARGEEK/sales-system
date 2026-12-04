@@ -46,7 +46,7 @@
               @click="navigateTo(`/crm/deals/${lead.converted_deal_id}`)"
             />
             <ButtonPrimary
-              v-else-if="canManageLead && lead.status !== 'Disqualified'"
+              v-else-if="canManageLead && !leadStagesStore.isDisqualifiedStage(lead.status)"
               :label="t('crm.leads.detail.convertToDeal')"
               icon="material-symbols:swap-horiz"
               @click="requestConvert"
@@ -114,7 +114,7 @@
             />
             <InputSelect
               v-model="form.status"
-              :options="LEAD_STATUS_FORM_OPTIONS"
+              :options="statusOptions"
               :label="t('crm.leads.detail.status')"
               name="status"
               rules="required"
@@ -257,11 +257,19 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
-import { LEAD_STATUS_FORM_OPTIONS, BUSINESS_UNIT_OPTIONS } from '~/constants/mockData'
+import { BUSINESS_UNIT_OPTIONS } from '~/constants/mockData'
 import { SALES_PIPELINE_ROLES } from '~/constants/roles'
 
 const { t } = useI18n()
 const { leadStatusColor } = useLeadStatusColor()
+// Admin-configurable statuses; a Lead on a since-deactivated one keeps it listed.
+const leadStagesStore = useLeadStagesStore()
+const statusOptions = computed<Select[]>(() => {
+  const current = form.status
+  return !current || leadStagesStore.activeOptions.some(o => o.value === current)
+    ? leadStagesStore.activeOptions
+    : [...leadStagesStore.activeOptions, { label: current, value: current }]
+})
 
 useHead({ title: t('crm.leads.detail.pageTitle') })
 
@@ -297,6 +305,7 @@ const scoreBadge = useLeadScoreBadge()
 const refreshLead = () => { leadsStore.fetchOne(leadId).catch(() => {}) }
 
 onMounted(() => {
+  leadStagesStore.ensureLoaded()
   // fetchOne, not fetchAll: this page only ever needs this one Lead, and
   // fetchAll's 200-row cache (newest-first) can miss an older one entirely —
   // a Lead past that cutoff would otherwise never load here at all.
@@ -366,7 +375,7 @@ const form = reactive({
   phone: lead.value?.phone || '',
   line_id: lead.value?.line_id || '',
   source: lead.value?.source || '',
-  status: lead.value?.status || 'New',
+  status: lead.value?.status || leadStagesStore.defaultStatus,
   assigned_to: lead.value?.assigned_to ? String(lead.value.assigned_to) : '',
   business_unit: (lead.value?.business_unit || '') as BusinessUnit | '',
   business_unit_item: lead.value?.business_unit_item || '',
@@ -443,7 +452,7 @@ const formPayload = (): LeadUpdatePayload => ({
   phone: form.phone,
   line_id: form.line_id.trim() || null,
   source: form.source as LeadSource,
-  status: form.status as LeadStatus,
+  status: form.status,
   assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
   business_unit: form.business_unit || null,
   business_unit_item: form.business_unit_item || null,

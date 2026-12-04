@@ -1,6 +1,9 @@
 // Shared by Company and Contact — both are simply active or archived.
 type ActiveArchivedStatus = 'active' | 'archived'
-type LeadStatus = 'New' | 'Contacted' | 'Qualified' | 'Nurturing' | 'Disqualified'
+// Admin-configurable (LeadStage, /admin/lead-stages) — any active stage's
+// name. Seeded: New, Contacted, Qualified, Nurturing, Disqualified; read a
+// status's meaning from useLeadStagesStore's flags, never its literal name.
+type LeadStatus = string
 // Lead Scoring (FR-CRM-006/007) — server-computed from LeadScoringCriterion rows
 // against the Lead's own fields; 'none' means the score is below the configured
 // lead_scoring_mql_threshold (AppSettings.lead_scoring_mql_threshold), 'sql' is
@@ -587,6 +590,21 @@ interface ProspectSourceOption {
 // equivalent stage without hardcoding the literal name "Disqualified",
 // since an Admin can rename it. 'Converted' is deliberately never a row
 // here — see Prospect.status's own comment.
+interface LeadStage {
+  id: number
+  name: string
+  sort_order: number
+  is_active: boolean
+  // At most one each; the three are mutually exclusive (see stores/leadStages.ts).
+  is_qualified_stage: boolean
+  is_disqualified_stage: boolean
+  is_parked_stage: boolean
+  // Overview Pipeline stale threshold in days; null means the default (14).
+  stale_days?: number | null
+  description?: string | null
+  created_at: Date
+}
+
 interface ProspectStage {
   id: number
   name: string
@@ -679,6 +697,7 @@ interface LeadScoringCriterion {
 // share one backend handler (option_crud.go).
 type OptionUpdatePayload = Pick<IndustryOption, 'name'> & Partial<Pick<IndustryOption, 'is_active'>>
 type PipelineStageUpdatePayload = Pick<PipelineStage, 'name' | 'sort_order' | 'is_won_stage' | 'is_lost_stage'> & Partial<Pick<PipelineStage, 'is_active' | 'stale_days' | 'description'>>
+type LeadStageUpdatePayload = Pick<LeadStage, 'name' | 'sort_order' | 'is_qualified_stage' | 'is_disqualified_stage' | 'is_parked_stage'> & Partial<Pick<LeadStage, 'is_active' | 'stale_days' | 'description'>>
 type ProspectStageUpdatePayload = Pick<ProspectStage, 'name' | 'sort_order' | 'is_disqualified_stage'> & Partial<Pick<ProspectStage, 'is_active' | 'stale_days' | 'description'>>
 type LeadScoringCriterionUpdatePayload = Pick<LeadScoringCriterion, 'name' | 'field' | 'match_value' | 'weight' | 'threshold' | 'category' | 'track'> & Partial<Pick<LeadScoringCriterion, 'is_active'>>
 

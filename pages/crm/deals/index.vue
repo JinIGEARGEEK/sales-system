@@ -99,7 +99,7 @@
             <div class="flex items-center gap-1.5">
               <p class="line-clamp-2 text-sm font-medium">{{ item.name }}</p>
               <UBadge size="xs" color="neutral" variant="subtle">
-                {{ item.status === 'Disqualified' ? t('crm.deals.index.disqualifiedLeadBadge') : item.status }}
+                {{ leadStagesStore.isDisqualifiedStage(item.status) ? t('crm.deals.index.disqualifiedLeadBadge') : item.status }}
               </UBadge>
               <!-- Score band (Cold…Hot / A–D); a Lead that never scored shows none. -->
               <UBadge v-if="item.score_band || item.classification !== 'none'" size="xs" :color="leadScoreBadge(item).color" variant="subtle">
@@ -168,6 +168,7 @@ const dealsStore = useDealsStore()
 const leadsStore = useLeadsStore()
 const teamMembersStore = useTeamMembersStore()
 const pipelineStagesStore = usePipelineStagesStore()
+const leadStagesStore = useLeadStagesStore()
 const leadSourcesStore = useLeadSourcesStore()
 
 // Admin-configurable stage/source lists (replaces the previously hardcoded
@@ -267,6 +268,7 @@ const loadMoreDeals = async (stageName: string) => {
 const boardLoading = ref(true)
 
 onMounted(async () => {
+  leadStagesStore.ensureLoaded()
   try {
     if (pipelineStagesStore.items.length === 0) await pipelineStagesStore.fetchAll()
     await loadAllStageDeals()
@@ -380,15 +382,16 @@ const filteredLeads = computed(() => {
 // Admin can rename that stage. New/Contacted Leads go in the first open stage
 // by sort order (pipelineStagesStore.firstOpenStageName — seeded "Lead", but
 // renameable, so not the literal name). A Qualified Lead goes in the stage
-// named "Qualified" when it exists, else the first open stage too. The
-// `lead.status === 'Qualified'` checks compare the fixed Lead.Status enum,
-// not a Deal stage; it's coincidence that the default stage shares the name.
+// named "Qualified" when it exists, else the first open stage too. Lead
+// statuses are Admin-configurable too, so a Lead's lane comes from its
+// status's qualified/disqualified flag (useLeadStagesStore), not its name;
+// it's coincidence that the default Deal stage shares the name "Qualified".
 const qualifiedLane = computed(() => (pipelineStagesStore.activeOptions.some(o => o.value === 'Qualified')
   ? 'Qualified'
   : pipelineStagesStore.firstOpenStageName))
 const leadLane = (lead: Lead): string => {
-  if (lead.status === 'Disqualified') return pipelineStagesStore.lostStageName
-  if (lead.status === 'Qualified') return qualifiedLane.value
+  if (leadStagesStore.isDisqualifiedStage(lead.status)) return pipelineStagesStore.lostStageName
+  if (leadStagesStore.isQualifiedStage(lead.status)) return qualifiedLane.value
   return pipelineStagesStore.firstOpenStageName
 }
 
@@ -397,12 +400,12 @@ const leadLane = (lead: Lead): string => {
 // a real conversion — see the `else` branch of onMove below. Keyed by the
 // same lane values leadLane() returns, so the lost-flagged column's key must
 // also track pipelineStagesStore.lostStageName rather than a hardcoded "Lost".
-// With no "Qualified" stage, qualifiedLane is the first lane too; 'New' is
-// listed last so it wins there, rather than a drop promoting a Lead.
+// With no "Qualified" stage, qualifiedLane is the first lane too; the default
+// status is listed last so it wins there, rather than a drop promoting a Lead.
 const LEAD_STATUS_FOR_LANE = computed<Record<string, LeadStatus>>(() => ({
-  [qualifiedLane.value]: 'Qualified',
-  [pipelineStagesStore.firstOpenStageName]: 'New',
-  [pipelineStagesStore.lostStageName]: 'Disqualified',
+  [qualifiedLane.value]: leadStagesStore.qualifiedStageName,
+  [pipelineStagesStore.firstOpenStageName]: leadStagesStore.defaultStatus,
+  [pipelineStagesStore.lostStageName]: leadStagesStore.disqualifiedStageName,
 }))
 
 const pipelineItems = computed(() => [

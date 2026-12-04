@@ -102,7 +102,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { LEAD_STATUS_FORM_OPTIONS } from '~/constants/mockData/leads'
 import { BUSINESS_UNIT_OPTIONS } from '~/constants/mockData/deals'
 
 const { t } = useI18n()
@@ -121,6 +120,9 @@ const emit = defineEmits<{
 }>()
 
 const leadSourcesStore = useLeadSourcesStore()
+// Lead statuses are Admin-configurable (same list as the Leads list).
+const leadStagesStore = useLeadStagesStore()
+onMounted(() => { leadStagesStore.ensureLoaded() })
 const companySizeOptionsStore = useCompanySizeOptionsStore()
 const revenueSizeOptionsStore = useRevenueSizeOptionsStore()
 const industryOptionsStore = useIndustryOptionsStore()
@@ -181,7 +183,7 @@ const withCurrent = (options: Select[]): Select[] =>
 const matchOptions = computed<Select[] | null>(() => {
   switch (spec.value.match) {
     case 'source': return withCurrent(leadSourcesStore.activeOptions)
-    case 'status': return withCurrent(LEAD_STATUS_FORM_OPTIONS)
+    case 'status': return withCurrent(leadStagesStore.activeOptions)
     case 'businessUnit': return withCurrent(BUSINESS_UNIT_OPTIONS)
     case 'companySize': return withCurrent(companySizeOptionsStore.activeOptions)
     case 'companyRevenue': return withCurrent(revenueSizeOptionsStore.activeOptions)

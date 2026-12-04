@@ -10,6 +10,8 @@ export default {
     addLead: 'Add Lead',
     searchPlaceholder: 'Search by name, company or email...',
     allSources: 'All Sources',
+    allStatus: 'All Status',
+    manageStatuses: 'Manage statuses',
     changeStatus: 'Change status of {name}',
     statusUpdated: '{name} moved to {status}',
     sourcePlaceholder: 'Source',

@@ -19,6 +19,7 @@ export const usePipelineStageColors = () => {
   const { t } = useI18n()
   const pipelineStagesStore = usePipelineStagesStore()
   const prospectStagesStore = useProspectStagesStore()
+  const leadStagesStore = useLeadStagesStore()
 
   const FALLBACK_COLOR = 'var(--color-primary)'
 
@@ -44,8 +45,8 @@ export const usePipelineStageColors = () => {
     Converted: 'prospectConverted',
   }
 
-  // Lead statuses are a fixed enum (no Admin config), plus the Overview's
-  // derived "Converted" lane.
+  // The seeded Lead statuses' built-in subtitles, plus the Overview's
+  // derived "Converted" lane (an Admin-added status uses its own description).
   const LEAD_STATUS_DESCRIPTION_KEYS: Record<string, string> = {
     New: 'leadNew',
     Contacted: 'leadContacted',
@@ -73,7 +74,7 @@ export const usePipelineStageColors = () => {
   // `description`), else the built-in text. Lead statuses aren't
   // configurable, so they always use the built-in one.
   const configuredDescription = (value: string, entity?: StageEntity) => {
-    if (entity === 'lead') return ''
+    if (entity === 'lead') return leadStagesStore.byName(value)?.description
     if (entity === 'deal') return pipelineStagesStore.byName(value)?.description
     if (entity === 'prospect') return prospectStagesStore.byName(value)?.description
     return pipelineStagesStore.byName(value)?.description || prospectStagesStore.byName(value)?.description
@@ -151,6 +152,18 @@ export const usePipelineStageColors = () => {
     return undefined
   }
 
+  // Lead statuses are Admin-configurable (useLeadStagesStore): a status's
+  // meaning flag wins, then the seeded names' hues, then a palette colour by id.
+  const leadColor = (value: string): string | undefined => {
+    const row = leadStagesStore.byName(value)
+    if (row?.is_disqualified_stage) return LOST_COLOR
+    if (row?.is_parked_stage) return LEAD_STATUS_COLORS.Nurturing
+    if (row?.is_qualified_stage) return LEAD_STATUS_COLORS.Qualified
+    if (LEAD_STATUS_COLORS[value]) return LEAD_STATUS_COLORS[value]
+    if (row) return colorForStageId(row.id)
+    return undefined
+  }
+
   const dealColor = (value: string): string | undefined => {
     if (DEAL_STAGE_COLORS[value as DealStage]) return DEAL_STAGE_COLORS[value as DealStage]
     const dealStage = pipelineStagesStore.byName(value)
@@ -161,7 +174,7 @@ export const usePipelineStageColors = () => {
   }
 
   const getColumnColor = (value: string, entity?: StageEntity) => {
-    if (entity === 'lead') return LEAD_STATUS_COLORS[value] ?? FALLBACK_COLOR
+    if (entity === 'lead') return leadColor(value) ?? FALLBACK_COLOR
     if (entity === 'prospect') return prospectColor(value) ?? FALLBACK_COLOR
     if (entity === 'deal') return dealColor(value) ?? FALLBACK_COLOR
     // Name-only: default Deal stage colors first, then Prospect (hand-picked,

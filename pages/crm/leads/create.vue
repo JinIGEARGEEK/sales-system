@@ -56,7 +56,7 @@
           />
           <InputSelect
             v-model="form.status"
-            :options="LEAD_STATUS_FORM_OPTIONS"
+            :options="leadStagesStore.activeOptions"
             :label="t('crm.leads.create.status')"
             :placeholder="t('crm.leads.create.statusPlaceholder')"
             name="status"
@@ -108,7 +108,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { LEAD_STATUS_FORM_OPTIONS, findDuplicateLeads, BUSINESS_UNIT_OPTIONS } from '~/constants/mockData'
+import { findDuplicateLeads, BUSINESS_UNIT_OPTIONS } from '~/constants/mockData'
 
 const { t } = useI18n()
 
@@ -118,11 +118,18 @@ const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const leadsStore = useLeadsStore()
 const leadSourcesStore = useLeadSourcesStore()
+const leadStagesStore = useLeadStagesStore()
 const goBack = useBackNavigation('/crm/leads')
 
 onMounted(() => {
   if (leadsStore.items.length === 0) leadsStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
+  // Statuses are Admin-configurable: once loaded, swap the starting status
+  // for the configured default unless the user already picked one.
+  const initialStatus = form.status
+  leadStagesStore.ensureLoaded().then(() => {
+    if (form.status === initialStatus) form.status = leadStagesStore.defaultStatus
+  })
   // Companies aren't fetched here — InputCompanySelect below loads its own
   // options and handles creating a new Company on demand.
 })
@@ -134,7 +141,7 @@ const form = reactive({
   phone: '',
   line_id: '',
   source: '',
-  status: 'New',
+  status: leadStagesStore.defaultStatus,
   assigned_to: '',
   business_unit: '' as BusinessUnit | '',
   business_unit_item: '',
@@ -168,7 +175,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     phone: form.phone,
     line_id: form.line_id.trim() || null,
     source: form.source as LeadSource,
-    status: form.status as LeadStatus,
+    status: form.status,
     notes: form.notes,
     assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
     business_unit: form.business_unit || null,

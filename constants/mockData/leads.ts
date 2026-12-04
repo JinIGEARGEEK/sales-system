@@ -1,14 +1,4 @@
-export const LEAD_STATUS_OPTIONS: Select[] = [
-  { label: 'All Status', value: 'all' },
-  { label: 'New', value: 'New' },
-  { label: 'Contacted', value: 'Contacted' },
-  { label: 'Qualified', value: 'Qualified' },
-  // No project now, but a chance of one later (added 2026-12-03).
-  { label: 'Nurturing', value: 'Nurturing' },
-  { label: 'Disqualified', value: 'Disqualified' },
-]
-
-export const LEAD_STATUS_FORM_OPTIONS: Select[] = LEAD_STATUS_OPTIONS.filter(o => o.value !== 'all')
+// Lead statuses are Admin-configurable now: useLeadStagesStore (stores/leadStages.ts).
 
 // ── Duplicate detection (simple lead dedup) ─────────────────────────
 
