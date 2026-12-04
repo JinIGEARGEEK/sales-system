@@ -20,9 +20,13 @@
             <span class="shrink-0 text-xs text-(--color-gray)">{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
           </div>
           <p v-if="item.subject" class="mt-1 text-sm font-medium">{{ item.subject }}</p>
-          <p v-if="item.notes" class="mt-1 text-sm whitespace-pre-line" :class="item.subject ? 'text-(--color-gray)' : ''" data-cy="activity-note">
-            <CrmMentionText :text="item.notes" :mentioned-user-ids="item.mentioned_user_ids" />
-          </p>
+          <!-- A meeting summary can run to pages — the first 4 lines, then
+               Show more. -->
+          <CrmClampedText v-if="item.notes" class="mt-1">
+            <p class="text-sm whitespace-pre-line" :class="item.subject ? 'text-(--color-gray)' : ''" data-cy="activity-note">
+              <CrmMentionText :text="item.notes" :mentioned-user-ids="item.mentioned_user_ids" />
+            </p>
+          </CrmClampedText>
         </div>
       </div>
     </div>
