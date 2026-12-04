@@ -33,7 +33,7 @@ export const useCampaignTargeting = (
   const onSubmitCampaign = async (payload: CampaignTaskSetupSubmitPayload): Promise<boolean> => {
     try {
       const campaign = await campaignsStore.submitCampaignTasks(campaignTargets.value, payload)
-      success(t(payload.mode === 'existing' ? successKeys.add : successKeys.create, { name: campaign.name, count: campaignTargets.value.length }))
+      success(t(payload.mode === 'existing' ? successKeys.add : successKeys.create, { name: campaign.name, count: campaignSendableTargets(campaignTargets.value).length }))
       onSuccess?.()
       return true
     } catch (err) {

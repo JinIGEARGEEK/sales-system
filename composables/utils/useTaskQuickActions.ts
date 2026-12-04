@@ -7,6 +7,13 @@ import { addDays } from '~/composables/utils/useDateOnly'
 // which is cheaper than a dialog on every tick (design-system.md §5.7).
 // Bulk Mark done on the Tasks page still confirms with the count.
 
+// In the order a campaign task's Done menu lists them: reached first.
+export const TASK_OUTCOMES: TaskOutcome[] = ['interested', 'not_now', 'not_interested', 'no_answer', 'wrong_contact']
+
+// The outcomes that mean the person was actually reached. A campaign's
+// response rate is these over its follow-ups with an outcome (API: TaskOutcome.IsReached).
+export const REACHED_TASK_OUTCOMES: TaskOutcome[] = ['interested', 'not_now', 'not_interested']
+
 export type TaskSnoozeOption = 'tomorrow' | 'threeDays' | 'nextWeek'
 
 export const TASK_SNOOZE_OPTIONS: TaskSnoozeOption[] = ['tomorrow', 'threeDays', 'nextWeek']
@@ -42,11 +49,12 @@ export const useTaskQuickActions = (onChanged?: (id: number) => Promise<void> | 
     }
   }
 
-  // Returns false when the save failed (already toasted).
-  const toggleDone = async (task: Task): Promise<boolean> => {
+  // Returns false when the save failed (already toasted). outcome: how a
+  // campaign follow-up went, sent only when this marks the task done.
+  const toggleDone = async (task: Task, outcome?: TaskOutcome): Promise<boolean> => {
     const wasDone = task.status === 'done'
     try {
-      await tasksStore.toggleDone(task.id)
+      await tasksStore.toggleDone(task.id, wasDone ? undefined : outcome)
     } catch (err) {
       notifyApiError(err)
       return false

@@ -79,6 +79,28 @@ describe('useTaskQuickActions', () => {
     expect(successMock).toHaveBeenLastCalledWith('crm.components.taskList.reopenSuccess')
   })
 
+  it('sends the outcome when marking a campaign follow-up done', async () => {
+    const task = makeTask({ campaign_id: 9 })
+    const patchSpy = vi.spyOn(useNuxtApp().$api, 'patch')
+      .mockResolvedValueOnce(apiResponse({ ...task, status: 'done', outcome: 'interested' }) as never)
+
+    const { toggleDone } = useTaskQuickActions()
+    expect(await toggleDone(task, 'interested')).toBe(true)
+
+    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle', { outcome: 'interested' })
+  })
+
+  it('never sends an outcome when reopening', async () => {
+    const task = makeTask({ status: 'done', outcome: 'no_answer' })
+    const patchSpy = vi.spyOn(useNuxtApp().$api, 'patch')
+      .mockResolvedValueOnce(apiResponse({ ...task, status: 'pending', outcome: null }) as never)
+
+    const { toggleDone } = useTaskQuickActions()
+    await toggleDone(task, 'interested')
+
+    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle')
+  })
+
   it('reopens a done task without a toast', async () => {
     const task = makeTask({ status: 'done' })
     vi.spyOn(useNuxtApp().$api, 'patch').mockResolvedValueOnce(apiResponse({ ...task, status: 'pending' }) as never)

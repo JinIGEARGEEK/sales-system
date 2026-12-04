@@ -114,6 +114,10 @@ interface CampaignTarget {
   type: 'company' | 'lead' | 'contact'
   id: number
   name: string
+  // The Lead/Contact opted out of marketing (marketing_consent false). Such
+  // targets are shown but get no task (campaignSendableTargets; the API
+  // skips them too).
+  opted_out?: boolean
 }
 // Submitted by CampaignTaskSetupForm — 'new' creates a fresh Campaign,
 // 'existing' appends Tasks to one already listed in stores/campaigns.ts.
@@ -223,7 +227,18 @@ interface Company {
   last_activity_at: string | null
 }
 
-interface Contact {
+// Marketing consent (PDPA), on Contact, Prospect and Lead. Written only by
+// PUT /{contacts,prospects,leads}/:id/consent (createConsentAction), never by
+// the record's own full-replace PUT, which keeps it as stored. null
+// marketing_consent = never asked.
+interface MarketingConsentFields {
+  marketing_consent?: boolean | null
+  consent_updated_at?: string | null
+  consent_source?: string | null
+  unsubscribed_at?: string | null
+}
+
+interface Contact extends MarketingConsentFields {
   id: number
   company_id: number
   name: string
@@ -335,7 +350,7 @@ interface TeamMember {
   role?: Role
 }
 
-interface Lead {
+interface Lead extends MarketingConsentFields {
   id: number
   name: string
   // Replaced free-text company_name 2026-08-24 — a real Company FK, same as
@@ -428,7 +443,7 @@ type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | '
 // with an optional linked Company (same nullable-FK shape as Lead.company_id),
 // before it's ready to hand off to Sales via Convert. Endpoint/field shape
 // deliberately mirrors Lead one funnel stage earlier.
-interface Prospect {
+interface Prospect extends MarketingConsentFields {
   id: number
   name: string
   company_id: number | null
@@ -1219,7 +1234,14 @@ interface Task {
   // Set only for a Task created in bulk from a Campaign (e.g. win-back
   // outreach across many Companies) — null/undefined for every other Task.
   campaign_id?: number | null
+  // How the follow-up went, picked when it's marked done (a campaign task's
+  // Done menu). Only ever set while status is 'done'; reopening clears it.
+  outcome?: TaskOutcome | null
 }
+
+// PATCH /tasks/:id/toggle's optional outcome. interested, not_now and
+// not_interested count as "reached" in a campaign's response rate.
+type TaskOutcome = 'interested' | 'not_now' | 'not_interested' | 'no_answer' | 'wrong_contact'
 
 // stores/tasks.ts update() parameter type. PATCH /tasks/:id (despite the verb)
 // overwrites all five fields unconditionally (TaskHandler.Update in
@@ -1247,6 +1269,15 @@ interface CampaignProgress {
   done: number
   pending: number
   converted: number
+  // Done Tasks per outcome (every key present; done Tasks with no outcome
+  // aren't counted). Optional only for an API older than this field.
+  outcomes?: Record<TaskOutcome, number>
+  // Deals the targets opened since the campaign started (each Deal once,
+  // pre-VAT value): still open = pipeline, Won = revenue.
+  open_deals?: number
+  pipeline_value?: number
+  won_deals?: number
+  won_value?: number
 }
 
 // A file or external link attached to a Lead/Deal/Company/Project — quotations,
