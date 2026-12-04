@@ -39,6 +39,7 @@
     </div>
 
     <div v-else-if="activeTab === 'leads'">
+      <AdminPipelineConfigLeadStagesPanel :loading="leadStagesLoading" />
       <AdminPipelineConfigLeadSourcesPanel :loading="sourcesLoading" />
       <AdminPipelineConfigLeadScoringPanel :loading="criteriaLoading" />
     </div>
@@ -106,6 +107,7 @@ const pipelineStagesStore = usePipelineStagesStore()
 const leadSourcesStore = useLeadSourcesStore()
 const prospectSourcesStore = useProspectSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
+const leadStagesStore = useLeadStagesStore()
 const appSettingsStore = useAppSettingsStore()
 const salesTargetsStore = useSalesTargetsStore()
 const leadScoringCriteriaStore = useLeadScoringCriteriaStore()
@@ -145,6 +147,7 @@ const stagesLoading = ref(false)
 const sourcesLoading = ref(false)
 const prospectSourcesLoading = ref(false)
 const prospectStagesLoading = ref(false)
+const leadStagesLoading = ref(false)
 const targetsLoading = ref(false)
 const criteriaLoading = ref(false)
 const rulesLoading = ref(false)
@@ -162,6 +165,8 @@ guardMounted(async () => {
   leadSourcesStore.fetchAll().catch(notifyApiError).finally(() => { sourcesLoading.value = false })
   prospectSourcesLoading.value = true
   prospectSourcesStore.fetchAll().catch(notifyApiError).finally(() => { prospectSourcesLoading.value = false })
+  leadStagesLoading.value = true
+  leadStagesStore.fetchAll().catch(notifyApiError).finally(() => { leadStagesLoading.value = false })
   prospectStagesLoading.value = true
   prospectStagesStore.fetchAll().catch(notifyApiError).finally(() => { prospectStagesLoading.value = false })
   targetsLoading.value = true

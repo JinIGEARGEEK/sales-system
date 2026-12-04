@@ -173,6 +173,7 @@ const leadSourcesStore = useLeadSourcesStore()
 const tagsStore = useTagsStore()
 const pipelineStagesStore = usePipelineStagesStore()
 const prospectStagesStore = useProspectStagesStore()
+const leadStagesStore = useLeadStagesStore()
 
 // Filters live in the URL so a review view (e.g. "last week, Mint's deals")
 // can be shared as a link or reopened with the back button.
@@ -269,6 +270,7 @@ guardMounted(() => {
   // Kanban boards (usePipelineStageColors), so custom stages match there.
   if (pipelineStagesStore.items.length === 0) pipelineStagesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
+  leadStagesStore.ensureLoaded()
 })
 watch([periodPreset, assigneeFilter, sourceFilter, businessUnitFilter, tagFilter], () => { if (canAccess.value) refresh() })
 let searchTimer: ReturnType<typeof setTimeout> | undefined

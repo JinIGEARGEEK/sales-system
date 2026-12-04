@@ -48,9 +48,9 @@ export const useLeadsStore = defineStore('leads', {
     // GET /leads/status-counts: Lead counts per status under the same
     // filters as fetchList (its `status` is ignored). A status with no Leads
     // is absent from the result. Not cached — it follows the list's filters.
-    async fetchStatusCounts (params?: Record<string, unknown>): Promise<Partial<Record<LeadStatus, number>>> {
+    async fetchStatusCounts (params?: Record<string, unknown>): Promise<Record<string, number>> {
       const { $api } = useNuxtApp()
-      const response = await $api.get<ApiResponse<Partial<Record<LeadStatus, number>>>>('/leads/status-counts', { params })
+      const response = await $api.get<ApiResponse<Record<string, number>>>('/leads/status-counts', { params })
       return response.data.data
     },
     // score/classification are server-computed (FR-CRM-006/007's

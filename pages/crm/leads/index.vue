@@ -45,14 +45,30 @@
         <!-- Each pill shows its status's count under the other filters
         (search/source/assignee), so the backlog per status is visible
         without clicking through each one. -->
-        <CrmStatusPill v-if="scopeFilter === 'active'" v-model="statusFilter" :options="LEAD_STATUS_OPTIONS">
-          <template #option="{ option }">
-            {{ option.label }}
-            <span v-if="statusCounts" class="text-xs tabular-nums opacity-70" data-cy="lead-status-count">
-              {{ statusCountOf(String(option.value)) }}
-            </span>
-          </template>
-        </CrmStatusPill>
+        <!-- Statuses are Admin-configurable (Pipeline Config → Leads); an
+        Admin gets a shortcut there at the end of the row. -->
+        <div v-if="scopeFilter === 'active'" class="flex min-w-0 items-center gap-2">
+          <CrmStatusPill v-model="statusFilter" class="min-w-0" :options="statusPillOptions">
+            <template #option="{ option }">
+              {{ option.label }}
+              <span v-if="statusCounts" class="text-xs tabular-nums opacity-70" data-cy="lead-status-count">
+                {{ statusCountOf(String(option.value)) }}
+              </span>
+            </template>
+          </CrmStatusPill>
+          <UTooltip v-if="isAdmin" :text="t('crm.leads.index.manageStatuses')">
+            <UButton
+              icon="material-symbols:settings-outline"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              class="shrink-0"
+              :aria-label="t('crm.leads.index.manageStatuses')"
+              to="/admin/pipeline-config?tab=leads"
+              data-cy="lead-status-manage"
+            />
+          </UTooltip>
+        </div>
         <div class="flex flex-col gap-3 sm:flex-row">
           <div class="flex-1">
             <InputText v-model="search" :placeholder="t('crm.leads.index.searchPlaceholder')" name="search" />
@@ -152,7 +168,6 @@
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES, SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
-import { LEAD_STATUS_OPTIONS } from '~/constants/mockData'
 import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
@@ -194,6 +209,11 @@ const canCreateCampaign = computed(() => hasRole(...TASK_ROLES))
 // the detail page's Save; a Sales Rep changing another rep's Lead gets the
 // API's 403, said in CrmLeadStatusSelect's toast.
 const canManageLead = computed(() => hasRole(...SALES_PIPELINE_ROLES))
+const isAdmin = computed(() => hasRole('Admin'))
+
+// Lead statuses are Admin-configurable (useLeadStagesStore).
+const leadStagesStore = useLeadStagesStore()
+const statusPillOptions = computed(() => [{ label: t('crm.leads.index.allStatus'), value: 'all' }, ...leadStagesStore.activeOptions])
 
 // Query-synced (not a plain ref) so a search/filter set by hand survives a
 // back-button return to this list — see useQuerySyncedRef's own doc comment.
@@ -261,6 +281,7 @@ const {
 
 onMounted(() => {
   fetch()
+  leadStagesStore.ensureLoaded()
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   // Resolves each row's company_id to a display name below (companyName).
@@ -302,7 +323,7 @@ watch([scopeFilter, statusFilter, sourceFilter, assigneeFilter], () => refetchFr
 // `null` until loaded or on the Converted tab (no pills there). A newer
 // request supersedes one still in flight; a failure just hides the counts,
 // since the list's own fetch reports errors.
-const statusCounts = ref<Partial<Record<LeadStatus, number>> | null>(null)
+const statusCounts = ref<Record<string, number> | null>(null)
 let statusCountsRequest = 0
 const fetchStatusCounts = async () => {
   const request = ++statusCountsRequest
@@ -320,8 +341,8 @@ const fetchStatusCounts = async () => {
 // 'all' is the total; a status with no Leads is absent from the response.
 const statusCountOf = (value: string) => {
   const counts = statusCounts.value ?? {}
-  if (value === 'all') return Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0)
-  return counts[value as LeadStatus] ?? 0
+  if (value === 'all') return Object.values(counts).reduce((sum: number, n) => sum + (n ?? 0), 0)
+  return counts[value] ?? 0
 }
 
 // Swapped in place rather than refetched, so a row that no longer matches
