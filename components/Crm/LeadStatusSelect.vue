@@ -35,11 +35,8 @@ const { leadStatusColor } = useLeadStatusColor()
 const leadsStore = useLeadsStore()
 const leadStagesStore = useLeadStagesStore()
 
-// The active statuses, plus the Lead's own if an Admin has since
-// deactivated it (so the select still shows what it is).
-const items = computed<Select[]>(() => leadStagesStore.activeOptions.some(o => o.value === props.lead.status)
-  ? leadStagesStore.activeOptions
-  : [...leadStagesStore.activeOptions, { label: props.lead.status, value: props.lead.status }])
+// The active statuses, plus the Lead's own if an Admin has since deactivated it.
+const items = computed(() => leadStagesStore.optionsWith(props.lead.status))
 
 // USelect's `color` only tints its focus ring, so the closed select gets the
 // same tint as a `subtle` UBadge of that colour (Nuxt UI's own badge classes)

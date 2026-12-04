@@ -70,9 +70,8 @@ export const usePipelineStageColors = () => {
     return key ? t(`crm.components.pipelineBoard.stageDescriptions.${key}`) : ''
   }
 
-  // A lane's subtitle: the one an Admin set on the stage (Pipeline Config,
-  // `description`), else the built-in text. Lead statuses aren't
-  // configurable, so they always use the built-in one.
+  // A lane's subtitle: the one an Admin set on the stage or Lead status
+  // (Pipeline Config, `description`), else the built-in text.
   const configuredDescription = (value: string, entity?: StageEntity) => {
     if (entity === 'lead') return leadStagesStore.byName(value)?.description
     if (entity === 'deal') return pipelineStagesStore.byName(value)?.description
@@ -156,9 +155,10 @@ export const usePipelineStageColors = () => {
   // meaning flag wins, then the seeded names' hues, then a palette colour by id.
   const leadColor = (value: string): string | undefined => {
     const row = leadStagesStore.byName(value)
-    if (row?.is_disqualified_stage) return LOST_COLOR
-    if (row?.is_parked_stage) return LEAD_STATUS_COLORS.Nurturing
-    if (row?.is_qualified_stage) return LEAD_STATUS_COLORS.Qualified
+    const meaning = leadStageMeaning(row)
+    if (meaning === 'disqualified') return LOST_COLOR
+    if (meaning === 'parked') return LEAD_STATUS_COLORS.Nurturing
+    if (meaning === 'qualified') return LEAD_STATUS_COLORS.Qualified
     if (LEAD_STATUS_COLORS[value]) return LEAD_STATUS_COLORS[value]
     if (row) return colorForStageId(row.id)
     return undefined

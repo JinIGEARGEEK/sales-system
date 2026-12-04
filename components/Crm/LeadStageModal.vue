@@ -55,8 +55,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-type Meaning = 'normal' | 'qualified' | 'parked' | 'disqualified'
-
 const { t } = useI18n()
 const { builtInStageDescription } = usePipelineStageColors()
 const { error } = useNotify()
@@ -72,14 +70,8 @@ const emit = defineEmits<{
   submit: [payload: LeadStageUpdatePayload & { is_active: boolean, stale_days: number | null, description: string | null }]
 }>()
 
-const meaningOf = (stage?: LeadStage | null): Meaning => {
-  if (stage?.is_qualified_stage) return 'qualified'
-  if (stage?.is_parked_stage) return 'parked'
-  if (stage?.is_disqualified_stage) return 'disqualified'
-  return 'normal'
-}
-
-const meaningOptions = computed(() => (['normal', 'qualified', 'parked', 'disqualified'] as const).map(value => ({
+const MEANINGS: LeadStageMeaning[] = ['normal', 'qualified', 'parked', 'disqualified']
+const meaningOptions = computed(() => MEANINGS.map(value => ({
   value,
   label: t(`admin.pipelineConfig.leadStages.meanings.${value}`),
   description: t(`admin.pipelineConfig.leadStages.meaningHints.${value}`),
@@ -92,20 +84,20 @@ const emptyForm = () => ({
   // Kept as text in the form so an empty field means "use the default".
   stale_days: props.stage?.stale_days ? String(props.stage.stale_days) : '',
   description: props.stage?.description ?? '',
-  meaning: meaningOf(props.stage),
+  meaning: leadStageMeaning(props.stage),
 })
 
 const { form, formRef, validateThenSubmit, showApiFieldErrors, loading, guard, guardDismiss } = useModalForm(() => props.open, emptyForm)
 
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
-// "Converted" is the Overview Pipeline's own lane for converted Leads — the
-// API rejects it too, but it's cheap to catch here.
-// A 422 (name taken, too long) is marked on its input.
+// "Converted" is reserved (isReservedLeadStageName) — the API rejects it
+// too, but it's cheap to catch here. A 422 (name taken, too long) is marked
+// on its input.
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', err => showApiFieldErrors(err))
 const onSubmit = guard(async () => {
   const name = form.name.trim()
-  if (name === 'Converted') {
+  if (isReservedLeadStageName(name)) {
     error(t('admin.pipelineConfig.leadStages.reservedNameError'))
     return
   }

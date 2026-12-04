@@ -1,7 +1,6 @@
-// The Admin-configurable Lead status list (/admin/lead-stages) — replaces
-// the old hardcoded LEAD_STATUS_OPTIONS. Mirrors stores/prospectStages.ts,
-// plus three meaning flags the rest of the app reads instead of literal
-// names (an Admin can rename any status):
+// The Admin-configurable Lead status list (/admin/lead-stages). Mirrors
+// stores/prospectStages.ts, plus three meaning flags the rest of the app
+// reads instead of literal names (an Admin can rename any status):
 // - is_qualified_stage: where a Lead goes on conversion to a Deal, and what
 //   reports count as "qualified" (at most one);
 // - is_disqualified_stage: closed, not open work (at most one);
@@ -30,6 +29,20 @@ export const DEFAULT_LEAD_STAGES: LeadStage[] = [
   seeded(5, 'Disqualified', { is_disqualified_stage: true }),
 ]
 
+// A status's meaning — at most one flag is set (the API refuses more).
+// The one place that turns the flags into a meaning: the Pipeline Config
+// table and form, colours and the getters below all read it.
+export const leadStageMeaning = (stage?: Pick<LeadStage, 'is_qualified_stage' | 'is_disqualified_stage' | 'is_parked_stage'> | null): LeadStageMeaning => {
+  if (stage?.is_qualified_stage) return 'qualified'
+  if (stage?.is_disqualified_stage) return 'disqualified'
+  if (stage?.is_parked_stage) return 'parked'
+  return 'normal'
+}
+
+// "Converted" is the Overview Pipeline's lane for converted Leads; the API
+// refuses it as a status name in any case.
+export const isReservedLeadStageName = (name: string) => name.trim().toLowerCase() === 'converted'
+
 let loading: Promise<unknown> | null = null
 
 export const useLeadStagesStore = defineStore('leadStages', {
@@ -45,10 +58,17 @@ export const useLeadStagesStore = defineStore('leadStages', {
     activeOptions (): Select[] {
       return this.activeStages.map(s => ({ label: s.name, value: s.name }))
     },
+    // activeOptions, plus `current` when an Admin has since deactivated it —
+    // so a Lead's select still shows the status it has.
+    optionsWith () {
+      return (current?: string | null): Select[] => !current || this.activeOptions.some(o => o.value === current)
+        ? this.activeOptions
+        : [...this.activeOptions, { label: current, value: current }]
+    },
     // A new Lead's status: the first active plain (unflagged) status — the
     // same rule the API applies when a create omits status.
     defaultStatus (): string {
-      const plain = this.activeStages.find(s => !s.is_qualified_stage && !s.is_disqualified_stage && !s.is_parked_stage)
+      const plain = this.activeStages.find(s => leadStageMeaning(s) === 'normal')
       return (plain ?? this.activeStages[0])?.name ?? 'New'
     },
     byName () {
@@ -68,7 +88,11 @@ export const useLeadStagesStore = defineStore('leadStages', {
       return (name: string) => name === this.disqualifiedStageName
     },
     isParkedStage () {
-      return (name: string) => !!this.byName(name)?.is_parked_stage
+      return (name: string) => this.meaningOf(name) === 'parked'
+    },
+    // By name: 'normal' for a name with no row (e.g. a status since deleted).
+    meaningOf () {
+      return (name: string): LeadStageMeaning => leadStageMeaning(this.byName(name))
     },
   },
   actions: {
