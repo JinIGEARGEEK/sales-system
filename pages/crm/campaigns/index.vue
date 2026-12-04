@@ -43,7 +43,10 @@
           <div class="w-full sm:w-72">
             <InputText v-model="search" :placeholder="t('crm.campaigns.index.searchPlaceholder')" name="campaignSearch" data-cy="campaign-search" />
           </div>
-          <CrmStatusPill v-model="typeFilter" :options="typeFilterOptions" data-cy="campaign-type-filter" />
+          <!-- A dropdown, not pills: nine types (long in Thai) don't fit one row. -->
+          <div class="w-full sm:w-72">
+            <InputSelect v-model="typeFilter" :options="typeFilterOptions" name="campaignTypeFilter" data-cy="campaign-type-filter" />
+          </div>
         </div>
         <p class="text-xs text-(--color-gray)">{{ t('crm.campaigns.results.hint') }}</p>
 
@@ -122,15 +125,20 @@ guardMounted(async () => {
 // Client-side: the list is one fetch of up to 200 rows, so filtering in
 // place keeps the progress already loaded for each card.
 const search = ref('')
-const typeFilter = ref('')
+// USelect can't hold '' as an item value, so "All types" is a sentinel.
+const ALL_TYPES = 'all'
+const typeFilter = ref(ALL_TYPES)
 const typeFilterOptions = computed<Select[]>(() => [
-  { label: t('crm.campaigns.index.allTypes'), value: '' },
-  ...(['win_back', 'upsell', 'new_channel'] as const).map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
+  { label: t('crm.campaigns.index.allTypes'), value: ALL_TYPES },
+  // Plus a retired type (new_channel) while an older campaign still has it,
+  // so those stay findable.
+  ...[...CAMPAIGN_TYPES, ...new Set(campaignsStore.items.map(campaign => campaign.type).filter(type => !CAMPAIGN_TYPES.includes(type)))]
+    .map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
 ])
 const visibleCampaigns = computed(() => {
   const term = search.value.trim().toLowerCase()
   return campaignsStore.items.filter(campaign =>
-    (!typeFilter.value || campaign.type === typeFilter.value)
+    (typeFilter.value === ALL_TYPES || campaign.type === typeFilter.value)
     && (!term || campaign.name.toLowerCase().includes(term)))
 })
 

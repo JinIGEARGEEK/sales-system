@@ -101,7 +101,19 @@
       <p class="text-sm text-(--color-black)">
         {{ t('crm.components.createCampaignModal.reviewSummary', { count: sendable.length, date: dueDateDisplay, name: assignedToName }) }}
       </p>
-      <div class="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-lg border border-(--color-light-gray-2) p-3">
+      <!-- While the host is still finding the first targets, hold the
+      list's full height so the page below doesn't jump when they arrive. -->
+      <div
+        v-if="loading && targets.length === 0"
+        class="mt-2 flex h-40 flex-wrap content-start gap-2 overflow-hidden rounded-lg border border-(--color-light-gray-2) p-3"
+        role="status"
+        aria-busy="true"
+        :aria-label="t('global.loading')"
+        data-cy="campaign-review-skeleton"
+      >
+        <USkeleton v-for="n in 12" :key="n" class="h-5 rounded-md" :class="n % 3 === 0 ? 'w-32' : n % 2 === 0 ? 'w-20' : 'w-24'" />
+      </div>
+      <div v-else class="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto overscroll-contain rounded-lg border border-(--color-light-gray-2) p-3">
         <UBadge
           v-for="target in targets"
           :key="`${target.type}-${target.id}`"
@@ -120,8 +132,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { TASK_PRIORITY_OPTIONS } from '~/constants/mockData'
-
-const CAMPAIGN_TYPES: CampaignType[] = ['win_back', 'upsell', 'new_channel']
 
 const { t } = useI18n()
 const { dateFormat } = useFormatter()
@@ -142,13 +152,16 @@ const props = withDefaults(defineProps<{
   // submit payload around them.
   targets: CampaignTarget[]
   // The type a new campaign starts on: the caller's best guess for its
-  // targets (win_back for Companies, new_channel for Leads/Contacts). Every
+  // targets (win_back for Companies, lead_nurturing for Leads, re_engagement for Contacts). Every
   // type stays selectable. Marketing decides what a campaign is for, not the
   // kind of record it targets (the API doesn't tie the two together either).
   defaultType: CampaignType
   // Start in "Add to existing campaign" with this campaign picked. The
   // Campaigns list's "Add people" action links here with it.
   campaignIdDefault?: number
+  // The host is still loading `targets` for the first time: the review list
+  // shows placeholders at full height instead of an empty box.
+  loading?: boolean
   // Mirrors useModalForm's `isOpen` semantics: flipping this false→true
   // resets the form to its defaults. A modal host passes its own `open`
   // prop through; a full-page host (new.vue, mounted once) can leave the
@@ -166,6 +179,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   active: true,
   campaignIdDefault: undefined,
+  loading: false,
   nameDefault: '',
   dueDateDefault: '',
   assignedToDefault: '',

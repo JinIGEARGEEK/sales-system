@@ -87,6 +87,22 @@ test.describe('Campaigns', () => {
     await expect(page.getByTestId('campaign-link-7')).toHaveCount(0)
   })
 
+  test('filters by any of the campaign types, older new_channel ones included', async ({ page }) => {
+    await mockApi(page, {
+      'GET /auth/me': route => json(route, ADMIN),
+      'GET /campaigns': route => json(route, [CAMPAIGN, { ...CAMPAIGN, id: 9, name: 'Expo 2026', type: 'event_follow_up' }]),
+    })
+    await page.goto('/crm/campaigns')
+    await expect(page.getByTestId('campaign-link-9')).toContainText('Expo 2026')
+    await page.getByTestId('campaign-type-filter').click()
+    for (const label of ['Win-Back', 'Upsell', 'Cross-Sell', 'Renewal', 'Re-Engagement', 'Lead Nurturing', 'Promotion', 'Event/Webinar Follow-up', 'New Channel']) {
+      await expect(page.getByRole('option', { name: label, exact: true })).toBeVisible()
+    }
+    await page.getByRole('option', { name: 'Event/Webinar Follow-up' }).click()
+    await expect(page.getByTestId('campaign-link-9')).toBeVisible()
+    await expect(page.getByTestId('campaign-link-7')).toHaveCount(0)
+  })
+
   test('shows each campaign response rate, pipeline and won value', async ({ page }) => {
     await mockApi(page, {
       'GET /auth/me': route => json(route, ADMIN),

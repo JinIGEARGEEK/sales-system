@@ -7,6 +7,14 @@
 // error-handling behavior) only needs to happen once.
 import { useI18n } from 'vue-i18n'
 
+// Campaign types offered for a new campaign, in display order. Mirrors
+// sales-system-api's models.ValidCampaignTypes; change both together.
+// 'new_channel' isn't offered any more but older campaigns still carry it,
+// so it keeps its label (crm.campaigns.index.type).
+export const CAMPAIGN_TYPES: CampaignType[] = [
+  'win_back', 'upsell', 'cross_sell', 'renewal', 're_engagement', 'lead_nurturing', 'promotion', 'event_follow_up',
+]
+
 export const useCampaignTargeting = (
   // i18n keys for the two possible outcomes; each caller's own
   // crm.<entity>.index.campaignCreateSuccess/campaignAddSuccess, both
