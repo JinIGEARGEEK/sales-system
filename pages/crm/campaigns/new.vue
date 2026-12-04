@@ -75,25 +75,95 @@
             </div>
           </div>
 
-          <div>
-            <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <p class="text-sm font-medium" data-cy="campaign-match-count">
-                <template v-if="loadingMatches">{{ t('crm.campaigns.new.step1.matchCountLoading') }}</template>
-                <template v-else-if="excludedCount > 0">{{ t('crm.campaigns.new.step1.selectedCount', { selected: selectedTargets.length, count: matchedTotal }) }}</template>
-                <template v-else>{{ t('crm.campaigns.new.step1.matchCount', { count: matchedTotal }) }}</template>
-              </p>
+          <!-- Who's in: Auto = everyone the filters match, minus names
+          clicked out. Manual = only the names clicked in (starts empty, never
+          a copy of the auto match); the filters above then just help find
+          people. Each mode keeps its own choices, so switching back and forth
+          loses nothing. -->
+          <div class="border-t border-(--color-light-gray-2) pt-4">
+            <p class="mb-2 text-sm font-medium">{{ t('crm.campaigns.new.step1.modeLabel') }}</p>
+            <CrmStatusPill v-model="selectionMode" :options="selectionModeOptions" data-cy="campaign-selection-mode" />
+          </div>
+
+          <div v-if="selectionMode === 'manual'" data-cy="campaign-manual-section">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sm font-medium" data-cy="campaign-match-count">{{ t('crm.campaigns.new.step1.pickedCount', { count: pickedTargets.size }) }}</p>
               <UButton
-                v-if="!loadingMatches && excludedCount > 0"
-                variant="link"
-                size="sm"
-                class="p-0"
-                :label="t('crm.campaigns.new.step1.addAllBack')"
-                data-cy="campaign-add-all-back"
-                @click="addAllBack"
+                v-if="pickedTargets.size > 0"
+                size="xs"
+                variant="ghost"
+                color="neutral"
+                icon="material-symbols:close"
+                :label="t('crm.campaigns.new.step1.clearPicked')"
+                data-cy="campaign-clear-picked"
+                @click="clearPicked"
+              />
+            </div>
+            <div
+              v-if="pickedTargets.size > 0"
+              class="mb-2 flex max-h-32 flex-wrap gap-2 overflow-y-auto scrollbar-thin rounded-lg border border-(--color-primary)/30 bg-(--color-light-gray-1) p-3"
+              data-cy="campaign-picked-list"
+            >
+              <button
+                v-for="target in selectedTargets"
+                :key="targetKey(target)"
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-(--color-primary) bg-white px-2 py-0.5 text-left text-xs text-(--color-black)"
+                :aria-label="t('crm.campaigns.new.step1.unpick', { name: target.name })"
+                :data-cy="`campaign-picked-${targetKey(target)}`"
+                @click="togglePick(target)"
+              >
+                {{ target.name }}
+                <UIcon name="material-symbols:close" class="size-3.5 shrink-0" />
+              </button>
+            </div>
+            <p v-else class="mb-2 rounded-lg border border-dashed border-(--color-light-gray-2) p-3 text-sm text-(--color-gray)" data-cy="campaign-picked-empty">
+              {{ t('crm.campaigns.new.step1.pickedEmpty') }}
+            </p>
+            <UAlert
+              v-if="pickLimitReached"
+              class="mb-2"
+              color="warning"
+              variant="subtle"
+              icon="material-symbols:warning-outline"
+              :title="t('crm.campaigns.new.step1.pickLimit', { max: MAX_TARGETS })"
+              data-cy="campaign-pick-limit"
+            />
+          </div>
+
+          <div>
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p class="text-sm font-medium" :data-cy="selectionMode === 'manual' ? 'campaign-result-count' : 'campaign-match-count'">
+                  <template v-if="loadingMatches">{{ t('crm.campaigns.new.step1.matchCountLoading') }}</template>
+                  <template v-else-if="selectionMode === 'manual'">{{ t(matchesCapped ? 'crm.campaigns.new.step1.resultsCapped' : 'crm.campaigns.new.step1.results', { shown: matchedTargets.length, count: matchedTotal }) }}</template>
+                  <template v-else-if="excludedCount > 0">{{ t('crm.campaigns.new.step1.selectedCount', { selected: selectedTargets.length, count: matchedTotal }) }}</template>
+                  <template v-else>{{ t('crm.campaigns.new.step1.matchCount', { count: matchedTotal }) }}</template>
+                </p>
+                <UButton
+                  v-if="selectionMode === 'auto' && !loadingMatches && excludedCount > 0"
+                  variant="link"
+                  size="sm"
+                  class="p-0"
+                  :label="t('crm.campaigns.new.step1.addAllBack')"
+                  data-cy="campaign-add-all-back"
+                  @click="addAllBack"
+                />
+              </div>
+              <UButton
+                v-if="selectionMode === 'manual'"
+                size="xs"
+                variant="outline"
+                color="neutral"
+                icon="material-symbols:done-all"
+                :label="t('crm.campaigns.new.step1.pickAllShown')"
+                :disabled="loadingMatches || matchedTargets.length === 0 || allShownPicked || pickLimitReached"
+                data-cy="campaign-pick-all-shown"
+                @click="pickAllShown"
               />
             </div>
             <UAlert
-              v-if="!loadingMatches && matchesCapped"
+              v-if="selectionMode === 'auto' && !loadingMatches && matchesCapped"
               class="mb-2"
               color="warning"
               variant="subtle"
@@ -106,26 +176,27 @@
               {{ t('crm.campaigns.new.step1.noMatches') }}
             </p>
             <template v-else>
-              <p class="mb-2 text-xs text-(--color-gray)">{{ t('crm.campaigns.new.step1.removeHint') }}</p>
-              <!-- Each match is a chip that can be taken out of (and put back
-              into) this campaign: the filters find the group, the chips let
-              Marketing drop the odd record that shouldn't get a task. -->
-              <div class="flex max-h-48 flex-wrap gap-2 overflow-y-auto rounded-lg border border-(--color-light-gray-2) p-3">
+              <p class="mb-2 text-xs text-(--color-gray)">
+                {{ t(selectionMode === 'manual' ? 'crm.campaigns.new.step1.pickHint' : 'crm.campaigns.new.step1.removeHint') }}
+              </p>
+              <!-- Auto: in = gray chip with ×, left out = dashed and struck
+              through with +. Manual: picked = dark chip with ✓, not picked =
+              white chip with +. -->
+              <div class="flex max-h-48 flex-wrap gap-2 overflow-y-auto scrollbar-thin rounded-lg border border-(--color-light-gray-2) p-3">
                 <button
                   v-for="target in matchedTargets"
                   :key="targetKey(target)"
                   type="button"
-                  class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-xs"
-                  :class="isExcluded(target)
-                    ? 'border border-dashed border-(--color-light-gray-2) text-(--color-gray) line-through'
-                    : 'border border-(--color-light-gray-2) bg-(--color-light-gray-1) text-(--color-black)'"
-                  :aria-pressed="!isExcluded(target)"
-                  :aria-label="t(isExcluded(target) ? 'crm.campaigns.new.step1.addBack' : 'crm.campaigns.new.step1.remove', { name: target.name })"
+                  class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-left text-xs"
+                  :class="chipClass(target)"
+                  :aria-pressed="isChosen(target)"
+                  :aria-label="chipLabel(target)"
+                  :disabled="selectionMode === 'manual' && !isChosen(target) && pickLimitReached"
                   :data-cy="`campaign-target-${targetKey(target)}`"
-                  @click="toggleTarget(target)"
+                  @click="selectionMode === 'manual' ? togglePick(target) : toggleTarget(target)"
                 >
                   {{ target.name }}
-                  <UIcon :name="isExcluded(target) ? 'material-symbols:add' : 'material-symbols:close'" class="size-3.5" />
+                  <UIcon :name="chipIcon(target)" class="size-3.5 shrink-0" />
                 </button>
               </div>
             </template>
@@ -211,6 +282,7 @@ watch(entityType, () => {
   leadStatus.value = ALL
   scoreBand.value = ''
   excludedKeys.value = new Set()
+  pickedTargets.value = new Map()
 })
 
 // "Add people" on the Campaigns list lands here with ?campaign_id= so the
@@ -282,8 +354,67 @@ const toggleTarget = (target: CampaignTarget) => {
   excludedKeys.value = next
 }
 const addAllBack = () => { excludedKeys.value = new Set() }
-const selectedTargets = computed(() => matchedTargets.value.filter(target => !isExcluded(target)))
-const excludedCount = computed(() => matchedTargets.value.length - selectedTargets.value.length)
+const excludedCount = computed(() => matchedTargets.value.filter(isExcluded).length)
+
+// Manual mode: nobody is in until clicked, so entering it the first time
+// shows an empty pick list rather than a copy of the auto match. The picks
+// and auto's left-out names are kept separately: switching modes loses
+// neither, and only "Clear picks" or a target-type switch empties them.
+const selectionMode = ref<'auto' | 'manual'>('auto')
+const selectionModeOptions = computed<Select[]>(() => [
+  { label: t('crm.campaigns.new.step1.modeAuto'), value: 'auto' },
+  { label: t('crm.campaigns.new.step1.modeManual'), value: 'manual' },
+])
+// Same 200-row ceiling as the auto match: one campaign run creates at most
+// that many tasks.
+const MAX_TARGETS = 200
+const pickedTargets = ref(new Map<string, CampaignTarget>())
+const pickLimitReached = computed(() => pickedTargets.value.size >= MAX_TARGETS)
+const allShownPicked = computed(() => matchedTargets.value.every(target => pickedTargets.value.has(targetKey(target))))
+const togglePick = (target: CampaignTarget) => {
+  const next = new Map(pickedTargets.value)
+  if (!next.delete(targetKey(target))) {
+    if (next.size >= MAX_TARGETS) return
+    next.set(targetKey(target), target)
+  }
+  pickedTargets.value = next
+}
+const pickAllShown = () => {
+  const next = new Map(pickedTargets.value)
+  for (const target of matchedTargets.value) {
+    if (next.size >= MAX_TARGETS) break
+    next.set(targetKey(target), target)
+  }
+  pickedTargets.value = next
+}
+const clearPicked = () => { pickedTargets.value = new Map() }
+
+const isChosen = (target: CampaignTarget) =>
+  selectionMode.value === 'manual' ? pickedTargets.value.has(targetKey(target)) : !isExcluded(target)
+const chipClass = (target: CampaignTarget) => {
+  if (selectionMode.value === 'manual') {
+    return isChosen(target)
+      ? 'border border-(--color-primary) bg-(--color-primary) text-white'
+      : 'border border-(--color-light-gray-2) bg-white text-(--color-black) hover:border-(--color-primary) disabled:cursor-not-allowed disabled:opacity-50'
+  }
+  return isExcluded(target)
+    ? 'border border-dashed border-(--color-light-gray-2) text-(--color-gray) line-through'
+    : 'border border-(--color-light-gray-2) bg-(--color-light-gray-1) text-(--color-black)'
+}
+const chipIcon = (target: CampaignTarget) => {
+  if (selectionMode.value === 'manual') return isChosen(target) ? 'material-symbols:check-rounded' : 'material-symbols:add'
+  return isExcluded(target) ? 'material-symbols:add' : 'material-symbols:close'
+}
+const chipLabel = (target: CampaignTarget) => {
+  if (selectionMode.value === 'manual') {
+    return t(isChosen(target) ? 'crm.campaigns.new.step1.unpick' : 'crm.campaigns.new.step1.pick', { name: target.name })
+  }
+  return t(isExcluded(target) ? 'crm.campaigns.new.step1.addBack' : 'crm.campaigns.new.step1.remove', { name: target.name })
+}
+
+const selectedTargets = computed(() => selectionMode.value === 'manual'
+  ? [...pickedTargets.value.values()]
+  : matchedTargets.value.filter(target => !isExcluded(target)))
 
 // Capped at the same 200-row per_page ceiling documented on
 // stores/companies.ts's fetchAll (the backend's own hard limit): fine for
@@ -367,7 +498,7 @@ const defaultAssignedTo = computed(() => (userStore.id ? String(userStore.id) : 
 const setupForm = ref<{ submit: () => void, form: unknown } | null>(null)
 const submitting = ref(false)
 
-const { markClean } = useUnsavedChangesGuard(() => [entityType.value, staleDays.value, hasWonDealOnly.value, entitySearch.value, tag.value, industry.value, leadStatus.value, scoreBand.value, consent.value, [...excludedKeys.value], setupForm.value?.form])
+const { markClean } = useUnsavedChangesGuard(() => [entityType.value, staleDays.value, hasWonDealOnly.value, entitySearch.value, tag.value, industry.value, leadStatus.value, scoreBand.value, consent.value, [...excludedKeys.value], selectionMode.value, [...pickedTargets.value.keys()], setupForm.value?.form])
 // The setup form mounts after this snapshot is taken (and only once
 // AccessGate lets it render): re-baseline once its ref resolves so its
 // prefilled defaults don't read as unsaved edits.

@@ -564,6 +564,18 @@ summary {
   outline: none;
 }
 
+/* CrmStatusPill's chosen pill: the sidebar's faint tint alone read almost
+   like an unselected white pill, so a pick-one row gets a stronger fill, a
+   2px gradient border and a steady glow. */
+.nav-glow.is-active.pill-selected {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.3), rgba(96, 165, 250, 0.3));
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.3), 0 0 14px rgba(96, 165, 250, 0.3);
+}
+
+.nav-glow.is-active.pill-selected::before {
+  padding: 2px;
+}
+
 /* UTabs: the sliding indicator is the active pill (.nav-glow-indicator;
    already absolutely positioned by Nuxt UI, so it anchors its own ::before;
    don't give it a position here), so the active tab's text stays dark on

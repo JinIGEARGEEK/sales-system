@@ -41,6 +41,41 @@ test.describe('Campaigns', () => {
     ])
   })
 
+  test('pick manually starts empty and sends only the picked companies', async ({ page }) => {
+    let posted: { targets: { related_type: string, related_id: number }[] } | undefined
+    await mockApi(page, {
+      'GET /auth/me': route => json(route, ADMIN),
+      'GET /campaigns': route => json(route, [CAMPAIGN]),
+      'GET /campaigns/7/progress': route => json(route, { total: 0, done: 0, pending: 0, converted: 0 }),
+      'GET /companies': route => json(route, companies),
+      'POST /campaigns/7/tasks': (route) => {
+        posted = route.request().postDataJSON()
+        return route.fulfill({ status: 204 })
+      },
+    })
+
+    await page.goto('/crm/campaigns/new?campaign_id=7')
+    await expect(page.getByTestId('campaign-match-count')).toContainText('3 match')
+    await page.getByTestId('campaign-selection-mode').getByRole('button', { name: 'Pick manually' }).click()
+    await expect(page.getByTestId('campaign-match-count')).toContainText('0 picked')
+
+    await page.getByTestId('campaign-target-company-3').click()
+    await expect(page.getByTestId('campaign-match-count')).toContainText('1 picked')
+    await expect(page.getByTestId('campaign-picked-company-3')).toBeVisible()
+
+    // Picks survive a trip to auto and back; auto ignores them meanwhile.
+    const mode = page.getByTestId('campaign-selection-mode')
+    await mode.getByRole('button', { name: 'Everyone who matches' }).click()
+    await expect(page.getByTestId('campaign-match-count')).toContainText('3 match')
+    await mode.getByRole('button', { name: 'Pick manually' }).click()
+    await expect(page.getByTestId('campaign-match-count')).toContainText('1 picked')
+
+    await page.locator('input[data-cy="campaign-message-input"]').fill('Say hello')
+    await page.getByTestId('campaign-submit-button').click()
+    await expect(page).toHaveURL(/\/crm\/campaigns$/)
+    expect(posted?.targets).toEqual([{ related_type: 'company', related_id: 3 }])
+  })
+
   test('filters the list by name', async ({ page }) => {
     await mockApi(page, {
       'GET /auth/me': route => json(route, ADMIN),
