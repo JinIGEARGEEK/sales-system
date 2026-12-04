@@ -81,7 +81,7 @@
           />
           <InputSelect
             v-model="form.status"
-            :options="COMPANY_STATUS_FORM_OPTIONS"
+            :options="statusOptions"
             :label="t('crm.companies.create.status')"
             :placeholder="t('crm.companies.create.statusPlaceholder')"
             name="status"
@@ -185,10 +185,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
-import { COMPANY_STATUS_FORM_OPTIONS } from '~/constants/mockData'
 import { THAI_PROVINCES } from '~/constants/thaiProvinces'
 
 const { t } = useI18n()
+const { formOptions: statusOptions } = useRecordStatusOptions()
 
 useHead({ title: t('crm.companies.create.pageTitle') })
 

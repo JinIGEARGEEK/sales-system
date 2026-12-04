@@ -56,6 +56,15 @@ describe('status labels', () => {
     expect(projectStatusLabel('Archived' as ProjectStatus)).toBe('Archived')
     expect(statusLabelFromGroup('quote', 'superseded')).toBe('superseded')
   })
+
+  it('labels the Company/Contact Active/Archived pills and selects in both languages', async () => {
+    const { filterOptions, formOptions } = useRecordStatusOptions()
+    await i18n.setLocale('en')
+    expect(filterOptions.value.map(o => o.label)).toEqual(['All Status', 'Active', 'Archived'])
+    expect(formOptions.value.map(o => o.value)).toEqual(['active', 'archived'])
+    await i18n.setLocale('th')
+    expect(filterOptions.value.map(o => o.label)).toEqual(['สถานะทั้งหมด', 'ใช้งานอยู่', 'เก็บถาวร'])
+  })
 })
 
 describe('activeStatusColor / useActiveStatusBadge', () => {
@@ -69,4 +78,5 @@ describe('activeStatusColor / useActiveStatusBadge', () => {
     expect(activeBadge(true, 'Active', 'Archived')).toEqual({ title: 'Active', color: 'success', isNoData: false })
     expect(activeBadge(false, 'Active', 'Revoked')).toEqual({ title: 'Revoked', color: 'neutral', isNoData: false })
   })
+
 })

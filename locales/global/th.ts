@@ -145,5 +145,11 @@ export default {
       active: 'ใช้งานอยู่',
       churned: 'เลิกใช้',
     },
+    // Companies and Contacts (useRecordStatusOptions).
+    record: {
+      all: 'สถานะทั้งหมด',
+      active: 'ใช้งานอยู่',
+      archived: 'เก็บถาวร',
+    },
   },
 }

@@ -32,7 +32,7 @@
 
     <CrmFilterBar class="mb-4">
       <div class="flex flex-wrap items-center gap-2">
-        <CrmStatusPill v-model="statusFilter" :options="COMPANY_STATUS_OPTIONS" />
+        <CrmStatusPill v-model="statusFilter" :options="statusOptions" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
           <div class="w-full sm:w-64 sm:grow">
             <InputText
@@ -148,9 +148,9 @@
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
-import { COMPANY_STATUS_OPTIONS } from '~/constants/mockData'
 
 const { t } = useI18n()
+const { filterOptions: statusOptions } = useRecordStatusOptions()
 
 useHead({ title: t('crm.contacts.index.pageTitle') })
 
