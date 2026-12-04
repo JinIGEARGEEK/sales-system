@@ -22,10 +22,10 @@
       </div>
     </div>
 
-    <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+    <CrmFilterBar class="mb-4">
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-56">
-          <InputText v-model="search" :placeholder="t('crm.tasks.index.searchPlaceholder')" name="search" />
+          <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.tasks.index.searchPlaceholder')" name="search" />
         </div>
         <div class="w-full sm:w-40">
           <InputSelect v-model="statusFilter" :options="TASK_STATUS_FILTER_OPTIONS" :aria-label="t('crm.tasks.index.filterStatus')" name="statusFilter" />
@@ -53,7 +53,8 @@
         </CrmMoreFilters>
         <UButton
           v-if="hasActiveFilters"
-          class="self-start"
+          class="self-start sm:self-center"
+          size="sm"
           icon="material-symbols:filter-alt-off-outline"
           variant="outline"
           color="neutral"
@@ -62,7 +63,7 @@
           @click="clearFilters"
         />
       </div>
-    </UCard>
+    </CrmFilterBar>
 
     <ContainerTemplate>
       <div v-if="initialLoading" class="flex flex-col gap-2">
@@ -152,7 +153,6 @@
 import { useI18n } from 'vue-i18n'
 import { TASK_STATUS_FILTER_OPTIONS, BUSINESS_UNIT_FILTER_OPTIONS } from '~/constants/mockData'
 import { TASK_ROLES } from '~/constants/roles'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 import { taskGroupsForStatus, useTaskGroups, type TaskGroupKey } from '~/composables/utils/useTaskGroups'
 
 const { t } = useI18n()

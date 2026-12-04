@@ -19,7 +19,7 @@
         :create-item="createItem"
         :loading="props.loading"
         :disabled="props.disable"
-        :size="props.size"
+        :size="resolvedSize"
         :aria-invalid="errors.length > 0"
         :aria-describedby="errors.length ? errorId : undefined"
         :aria-label="inputAriaLabel(props)"
@@ -62,9 +62,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Empty = the surrounding area's size (INPUT_SIZE_KEY), else 'md'.
   size: {
     type: String,
-    default: 'md',
+    default: '',
   },
   // Default 'always' (not 'empty'): with 'empty', the create row only shows
   // up once the typed text matches zero existing options, so a field that
@@ -83,6 +84,7 @@ const props = defineProps({
     default: () => ({ when: 'always', position: 'top' }),
   },
 })
+const resolvedSize = useInputSize(() => props.size)
 
 const emit = defineEmits(['update:model-value'])
 </script>

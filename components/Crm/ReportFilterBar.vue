@@ -6,8 +6,8 @@
   width and Clear is a labelled full-width button; from `sm` up it's an
   icon-only square aligned to the inputs' bottom edge (items-end; no
   invisible-label spacer needed). -->
-  <UCard class="mb-4" :ui="GLASS_PANEL_UI" data-cy="report-filter-bar">
-    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+  <UCard class="mb-4" :ui="FILTER_PANEL_UI" data-cy="report-filter-bar">
+    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
       <slot />
       <template v-if="showClear">
         <UButton
@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { GLASS_PANEL_UI } from '~/constants/ui'
+import { FILTER_PANEL_UI } from '~/constants/ui'
 
 defineProps<{
   // Show the Clear button: bind to the page's "any filter is active".

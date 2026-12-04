@@ -22,7 +22,7 @@
         label-key="label"
         :loading="props.loading || searching"
         :disabled="props.disable"
-        :size="props.size"
+        :size="resolvedSize"
         :aria-invalid="errors.length > 0"
         :aria-describedby="errors.length ? errorId : undefined"
         :aria-label="inputAriaLabel(props)"
@@ -71,9 +71,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Empty = the surrounding area's size (INPUT_SIZE_KEY), else 'md'.
   size: {
     type: String,
-    default: 'md',
+    default: '',
   },
   // Returns the options matching `term` (called once with '' up front too,
   // for an initial browse list before the user types anything). Typically a
@@ -92,6 +93,7 @@ const props = defineProps({
     default: null,
   },
 })
+const resolvedSize = useInputSize(() => props.size)
 
 const emit = defineEmits(['update:model-value'])
 

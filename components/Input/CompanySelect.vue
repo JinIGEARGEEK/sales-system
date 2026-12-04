@@ -23,7 +23,7 @@
         :create-item="{ when: 'always', position: 'bottom' }"
         :loading="props.loading || searching || creating"
         :disabled="props.disable"
-        :size="props.size"
+        :size="resolvedSize"
         :aria-invalid="errors.length > 0"
         :aria-describedby="errors.length ? errorId : undefined"
         :aria-label="inputAriaLabel(props)"
@@ -77,11 +77,13 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Empty = the surrounding area's size (INPUT_SIZE_KEY), else 'md'.
   size: {
     type: String,
-    default: 'md',
+    default: '',
   },
 })
+const resolvedSize = useInputSize(() => props.size)
 
 const emit = defineEmits(['update:model-value'])
 

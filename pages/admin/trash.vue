@@ -8,11 +8,11 @@
 
       <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
 
-      <UCard class="mb-4" :ui="GLASS_PANEL_UI">
+      <CrmFilterBar class="mb-4">
         <div class="max-w-sm">
-          <InputText v-model="search" :placeholder="t('admin.trash.searchPlaceholder')" name="search" />
+          <InputText v-model="search" icon="material-symbols:search" :placeholder="t('admin.trash.searchPlaceholder')" name="search" />
         </div>
-      </UCard>
+      </CrmFilterBar>
 
       <div v-if="activeTab === 'deals'">
         <TableData
@@ -117,7 +117,6 @@
 import { useI18n } from 'vue-i18n'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { MANAGER_ROLES } from '~/constants/roles'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 

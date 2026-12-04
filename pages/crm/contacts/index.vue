@@ -30,13 +30,14 @@
       </div>
     </div>
 
-    <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-      <div class="flex flex-col gap-3">
+    <CrmFilterBar class="mb-4">
+      <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="COMPANY_STATUS_OPTIONS" />
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <div class="flex-1 sm:min-w-48">
+        <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <div class="w-full sm:w-64 sm:grow">
             <InputText
               v-model="search"
+              icon="material-symbols:search"
               :placeholder="t('crm.contacts.index.searchPlaceholder')"
               name="search"
             />
@@ -48,6 +49,7 @@
                 v-model:search-term="companySearchTerm"
                 :items="[{ label: t('crm.contacts.index.allCompanies'), value: 'all' }, ...companyOptions]"
                 ignore-filter
+                size="sm"
                 value-key="value"
                 label-key="label"
                 :loading="companySearching"
@@ -66,7 +68,7 @@
           </CrmMoreFilters>
         </div>
       </div>
-    </UCard>
+    </CrmFilterBar>
 
     <TableData
       v-model:page="page"
@@ -147,7 +149,6 @@ import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { COMPANY_STATUS_OPTIONS } from '~/constants/mockData'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 

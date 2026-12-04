@@ -36,8 +36,8 @@
     distinct from the status pill filter inside the card below. -->
     <UTabs v-model="scopeFilter" :items="LEAD_SCOPE_TABS" class="mb-4" />
 
-    <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-      <div class="flex flex-col gap-3">
+    <CrmFilterBar class="mb-4">
+      <div class="flex flex-wrap items-center gap-2">
         <!-- Lead status (Admin-configurable, useLeadStagesStore) only filters
         the Active scope: a converted Lead's status is frozen at conversion
         (see leadStatusColor's own note) so it's not a useful filter once
@@ -47,7 +47,7 @@
         without clicking through each one. -->
         <!-- Statuses are Admin-configurable (Pipeline Config → Leads); an
         Admin gets a shortcut there at the end of the row. -->
-        <div v-if="scopeFilter === 'active'" class="flex min-w-0 items-center gap-2">
+        <div v-if="scopeFilter === 'active'" class="flex min-w-0 max-w-full items-center gap-2">
           <CrmStatusPill v-model="statusFilter" class="min-w-0" :options="statusPillOptions">
             <template #option="{ option }">
               {{ option.label }}
@@ -61,7 +61,7 @@
               icon="material-symbols:settings-outline"
               color="neutral"
               variant="ghost"
-              size="sm"
+              size="xs"
               class="shrink-0"
               :aria-label="t('crm.leads.index.manageStatuses')"
               to="/admin/pipeline-config?tab=leads"
@@ -69,9 +69,9 @@
             />
           </UTooltip>
         </div>
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <div class="flex-1">
-            <InputText v-model="search" :placeholder="t('crm.leads.index.searchPlaceholder')" name="search" />
+        <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <div class="w-full sm:w-64 sm:grow">
+            <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.leads.index.searchPlaceholder')" name="search" />
           </div>
           <CrmMoreFilters :count="secondaryFilterCount">
             <div class="w-full sm:w-48">
@@ -83,7 +83,7 @@
           </CrmMoreFilters>
         </div>
       </div>
-    </UCard>
+    </CrmFilterBar>
 
     <TableData
       v-model:page="page"
@@ -168,7 +168,6 @@
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES, SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 

@@ -22,7 +22,8 @@
         :inputmode="props.thousands ? (props.decimals > 0 ? 'decimal' : 'numeric') : (props.inputmode || undefined)"
         :disabled="props.disable"
         :maxlength="props.maxlength"
-        :size="props.size"
+        :size="resolvedSize"
+        :icon="props.icon || undefined"
         :aria-invalid="errors.length > 0"
         :aria-describedby="errors.length ? errorId : undefined"
         :aria-label="inputAriaLabel(props)"
@@ -60,9 +61,17 @@ const props = defineProps({
   },
   // Real Nuxt UI size variant (`2xs`|`xs`|`sm`|`md`|`lg`|`xl`), forwarded
   // to the underlying UInput; controls height/padding as well as font size.
+  // Empty = the surrounding area's size (INPUT_SIZE_KEY, e.g. 'sm' inside
+  // <CrmFilterBar>), else 'md'.
   size: {
     type: String,
-    default: 'md',
+    default: '',
+  },
+  // Leading Material Symbols icon, e.g. `material-symbols:search` on a list
+  // page's search box.
+  icon: {
+    type: String,
+    default: '',
   },
   type: {
     type: String,
@@ -108,6 +117,7 @@ const props = defineProps({
 })
 
 const input = ref()
+const resolvedSize = useInputSize(() => props.size)
 const emit = defineEmits(['update:model-value'])
 
 // vee-validate's Field slot prop carries its own tracked `value` alongside

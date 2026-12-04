@@ -38,7 +38,7 @@
     settings shortcut) live in the Filters dialog. -->
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <div class="min-w-48 flex-1">
-        <InputText v-model="search" :placeholder="t('crm.prospects.index.searchPlaceholder')" :aria-label="t('crm.prospects.index.searchPlaceholder')" name="search" />
+        <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.prospects.index.searchPlaceholder')" :aria-label="t('crm.prospects.index.searchPlaceholder')" name="search" />
       </div>
       <UButton
         color="neutral"

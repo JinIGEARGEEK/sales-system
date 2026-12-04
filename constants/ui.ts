@@ -6,6 +6,14 @@
 // rgba(96,165,250,...)) so glass panels read as part of the same visual system.
 export const GLASS_PANEL_UI = { root: 'bg-white/65 backdrop-blur-2xl border border-[rgba(96,165,250,0.45)] ring-0 shadow-xl' }
 
+// List-page search/filter bars (<CrmFilterBar>): the same glass, but a
+// lighter shadow and tighter padding so the bar takes less room above the
+// results it filters.
+export const FILTER_PANEL_UI = {
+  root: 'bg-white/65 backdrop-blur-2xl border border-[rgba(96,165,250,0.45)] ring-0 shadow-sm',
+  body: 'p-2 sm:p-2.5',
+}
+
 // Fixed categorical color order for chart bars / stat-card icon chips that
 // need to distinguish several same-shaped items (pipeline stages, lead
 // sources, industries): validated together (light mode, all 6 checks pass)
