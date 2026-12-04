@@ -5,7 +5,7 @@
       :subtitle="deal ? t('crm.quotes.create.subheading', { title: deal.title }) : undefined"
       @back="goBack()"
     />
-    <!-- This form only covers the line items/scope/status/validity date —
+    <!-- This form only covers the line items/scope/status/validity date:
     reference number, credit days, price type, VAT/WHT, discounts, and notes
     all live on the full editor this redirects to right after creation. That
     split isn't obvious from "Create Quote" alone, so spell it out rather
@@ -18,7 +18,7 @@
     </div>
 
     <!-- Deliberately minimal: validity date, status, Scope of Work, and line
-    items only — the reference/credit-days/price-type/VAT/WHT/notes/
+    items only; the reference/credit-days/price-type/VAT/WHT/notes/
     attachments fields all live on the full edit page this redirects to
     right after creation (pages/crm/quotes/[id].vue). Mirrors the old
     AddQuoteModal's create surface, just as a full page instead of a modal. -->
@@ -103,7 +103,7 @@ const deal = computed(() => dealsStore.items.find(d => d.id === dealId.value) ??
 onMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Deal (the
   // one it's creating a Quote for), and fetchAll's 200-row cache
-  // (newest-first) can miss an older one entirely — the Deal pre-fill below
+  // (newest-first) can miss an older one entirely; the Deal pre-fill below
   // would otherwise silently not happen for an older Deal.
   if (!dealsStore.items.some(d => d.id === dealId.value)) dealsStore.fetchOne(dealId.value).catch(notifyApiError)
   quoteTemplatesStore.fetchAll().catch(notifyApiError)
@@ -113,12 +113,12 @@ const templateOptions = computed(() => quoteTemplatesStore.items.map(t => ({ lab
 const selectedTemplateId = ref('')
 const selectedTemplateName = computed(() => quoteTemplatesStore.items.find(t => t.id === Number(selectedTemplateId.value))?.name ?? '')
 // Pricing/tax fields a Quote Template carries that this step-1 form has no
-// field for (they live on the full editor, step 2) — stashed here and merged
+// field for (they live on the full editor, step 2): stashed here and merged
 // into the Quote right after creation, in onSubmit below, so applying a
 // template doesn't require the rep to re-visit step 2 just to re-enter them.
 const appliedTemplateOverrides = ref<Pick<QuoteUpdatePayload, 'price_type' | 'vat_enabled' | 'wht_enabled' | 'wht_rate' | 'discount_total' | 'notes'> | null>(null)
 // Snapshot of scope_of_work/items from right before the *first* template in
-// a row was applied — restored verbatim if the rep clears the picker or
+// a row was applied: restored verbatim if the rep clears the picker or
 // deletes the applied template, so backing out of "start from template"
 // doesn't leave a half-reverted form (items/scope from the template, but no
 // tax overrides). Only taken once per template-picking streak (guarded by
@@ -185,7 +185,7 @@ let nextItemKey = 0
 const items = ref<QuoteItemRow[]>([])
 
 // Declared here (before the Deal pre-fill watch below) so that watch can
-// call `markClean()` once it settles — otherwise this page would read as
+// call `markClean()` once it settles; otherwise this page would read as
 // "dirty" the instant the Deal resolves, before the rep has touched
 // anything, since every quote here is created pre-filled from its Deal.
 const { markClean } = useUnsavedChangesGuard(() => [form, items.value])
@@ -193,7 +193,7 @@ const { markClean } = useUnsavedChangesGuard(() => [form, items.value])
 // Pre-fills from the parent Deal (FR-CRM-046): Scope of Work gets the Deal's
 // title (project-level narrative), and one line item seeds qty:1/price:
 // deal.value so a simple one-line quote doesn't start from a completely
-// blank form — description starts blank since its narrative now lives in
+// blank form; description starts blank since its narrative now lives in
 // Scope of Work above. Both fire once, as soon as `deal` resolves (fetchAll
 // above may still be in flight on first render).
 watch(deal, (value) => {
@@ -207,7 +207,7 @@ watch(deal, (value) => {
 
 // Keyed by dealId: a quote's line items/pricing/scope_of_work are specific
 // to the Deal being quoted, so a stale draft left over from creating a quote
-// for a *different* Deal must never be offered here — restoring it would
+// for a *different* Deal must never be offered here; restoring it would
 // silently attach that other Deal's pricing/items to this one.
 const { discardDraft, offerRestoreIfFound } = useDraftAutosave(
   `crm-quote-create:${dealId.value}`,
@@ -253,8 +253,8 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
     return
   }
 
-  // A template was applied above (items/scope_of_work only — this step-1
-  // form has no fields for price_type/VAT/WHT/discount/notes) — apply the
+  // A template was applied above (items/scope_of_work only, this step-1
+  // form has no fields for price_type/VAT/WHT/discount/notes), apply the
   // rest of it now via the full-payload PUT, same pattern as
   // stores/quotes.ts's updateStatus (rebuild from the just-loaded Quote), so
   // the rep doesn't have to re-enter them on step 2. Kept in its own
@@ -277,7 +277,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
       }
       await quotesStore.update(created.id, updatePayload)
     } catch {
-      // With a deferred status the quote is still a Draft — say so, or the
+      // With a deferred status the quote is still a Draft: say so, or the
       // rep would think it was Accepted/Rejected as picked.
       error(deferStatus
         ? t('crm.quotes.create.templateAndStatusFailed', { status: quoteStatusLabel(form.status) })
@@ -290,7 +290,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
   discardDraft()
   // `continue=1` tells the editor page (pages/crm/quotes/[id].vue) this is
   // a fresh landing from step 1, not a rep coming back to an existing
-  // quote later — it shows a one-time "add the rest of the details" banner
+  // quote later; it shows a one-time "add the rest of the details" banner
   // there only for this navigation, not every time the quote is opened.
   navigateTo(`/crm/quotes/${created.id}?continue=1`)
 })

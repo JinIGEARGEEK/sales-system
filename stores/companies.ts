@@ -1,6 +1,6 @@
 // Real API-backed store. Company delete is a *soft* delete (§4 of api-system-spec.md):
 // the DELETE endpoint returns 204 and sets deleted_at server-side, excluding the row
-// from subsequent GET /companies responses — so we splice it out of `items` locally
+// from subsequent GET /companies responses; so we splice it out of `items` locally
 // too, same as Leads/Deals. It stays recoverable via GET /companies/trash +
 // POST /companies/:id/restore (see trashItems below).
 const parseDates = (company: Company): Company => ({
@@ -12,7 +12,7 @@ const parseDates = (company: Company): Company => ({
 
 // PUT /companies/:id replaces every mapped field (CLAUDE.md, design-system.md
 // §8), so an update() built from an existing record resends all of them with
-// just `changes` swapped in — same as fullDealUpdatePayload() in stores/deals.ts.
+// just `changes` swapped in; same as fullDealUpdatePayload() in stores/deals.ts.
 // legal_name/address/tax_id are optional on Company but always sent by the API
 // (null when unset), hence the `?? null`. custom_fields is left out on purpose
 // (omitted = kept, see fullDealUpdatePayload).
@@ -48,12 +48,12 @@ export const useCompaniesStore = defineStore('companies', {
   }),
   getters: {
     // Accepts null/undefined (not just number) so callers can pass an
-    // optional FK straight through — e.g. Lead.company_id, which unlike
-    // Deal/Contact's own company_id can be unset — without an extra guard
+    // optional FK straight through; e.g. Lead.company_id, which unlike
+    // Deal/Contact's own company_id can be unset; without an extra guard
     // at every call site; a no-match (including a null/undefined id) falls
     // back to '-'.
     nameById: state => (id: number | null | undefined) => state.items.find(c => c.id === id)?.name || '-',
-    // Case/whitespace-insensitive exact-match lookup — used by
+    // Case/whitespace-insensitive exact-match lookup; used by
     // components/Input/CompanySelect.vue to reuse an existing Company
     // instead of creating a near-duplicate when a typed name already
     // matches one differently cased/padded.
@@ -61,9 +61,9 @@ export const useCompaniesStore = defineStore('companies', {
   },
   actions: {
     // Capped at 200 (the backend's own per-page ceiling, internal/utils/
-    // response.go — anything higher silently falls back to the default 20,
+    // response.go, anything higher silently falls back to the default 20,
     // it doesn't raise the cap) and ordered newest-first, so past ~200
-    // companies this misses older ones — every plain `companyOptions =
+    // companies this misses older ones, every plain `companyOptions =
     // computed(() => companiesStore.items.map(...))`-style dropdown built
     // from `items` inherits that limit. Fine for a picker whose full list
     // fits comfortably under 200; anything that must find one *specific*
@@ -81,7 +81,7 @@ export const useCompaniesStore = defineStore('companies', {
     },
     // Server-paginated fetch used by the Companies list page and by
     // CompanySelect's search-as-you-type. Deliberately does NOT touch
-    // `items`/`total`/`page` above — see fetchAll's own doc for why that
+    // `items`/`total`/`page` above: see fetchAll's own doc for why that
     // cache is capped and what still relies on it.
     async fetchList (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()
@@ -93,8 +93,8 @@ export const useCompaniesStore = defineStore('companies', {
         totalPage: response.data.total_page,
       }
     },
-    // Exact tax_id (+ branch_code, when given) match on the server — not the
-    // capped `items` cache — for duplicate warnings and the import's dedupe.
+    // Exact tax_id (+ branch_code, when given) match on the server (not the
+    // capped `items` cache) for duplicate warnings and the import's dedupe.
     // excludeId skips one Company (the one being edited). With no branch, a
     // Company that also has no branch wins over one that has a branch: that's
     // the pair the API treats as the same buyer (409), so it mustn't be
@@ -121,7 +121,7 @@ export const useCompaniesStore = defineStore('companies', {
       return updated
     },
     // Official registry (DBD) lookup by tax ID, for prefilling a Company form.
-    // The API answers 404 REGISTRY_NOT_FOUND / 503 REGISTRY_UNAVAILABLE —
+    // The API answers 404 REGISTRY_NOT_FOUND / 503 REGISTRY_UNAVAILABLE:
     // the form explains both inline, so no redirect on the 404.
     async registryLookup (taxId: string): Promise<CompanyRegistry> {
       const { $api } = useNuxtApp()
@@ -135,7 +135,7 @@ export const useCompaniesStore = defineStore('companies', {
     // snapshot (Company.registry); returns the updated Company. The loaded
     // record is patched in place (registry + updated_at only) rather than
     // replaced, so the detail page's watch(company) doesn't rehydrate its
-    // form and drop unsaved edits — the refresh changes nothing else.
+    // form and drop unsaved edits: the refresh changes nothing else.
     async refreshRegistry (id: number): Promise<Company> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<Company>>(`/companies/${id}/registry/refresh`)

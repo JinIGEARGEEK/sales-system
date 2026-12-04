@@ -18,7 +18,7 @@ export const useUserStore = defineStore('user', {
       created_by: 0,
       updated_by: 0,
       deleted_by: 0,
-      // "View as" override — UI-only, Admin-only (see setFocusRole). Never
+      // "View as" override; UI-only, Admin-only (see setFocusRole). Never
       // sent to the backend and never substituted for `role` anywhere that
       // isn't purely presentational; the backend keeps enforcing the real
       // `role` on every request regardless of this value.
@@ -27,7 +27,7 @@ export const useUserStore = defineStore('user', {
   },
   getters: {
     // What role-gated UI (useRole's hasRole) should treat the user as.
-    // Only Admin can be focused into another role's view — for every other
+    // Only Admin can be focused into another role's view: for every other
     // role this always falls back to the real `role`.
     effectiveRole: (state): Role => (state.role === 'Admin' ? (state.focusRole ?? state.role) : state.role),
   },

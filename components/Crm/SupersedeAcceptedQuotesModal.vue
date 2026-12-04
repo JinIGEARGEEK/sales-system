@@ -1,6 +1,6 @@
 <template>
   <!-- Reject the others (then accept), or Cancel/✕/Esc to not accept at
-  all — the API allows one Accepted quote per Deal (409 otherwise). -->
+  all: the API allows one Accepted quote per Deal (409 otherwise). -->
   <UModal
     :open="pending !== null"
     :title="t('crm.quotes.supersede.title')"

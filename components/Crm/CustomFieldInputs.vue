@@ -124,7 +124,7 @@ const set = (key: string, value: string | boolean) => {
 }
 
 // A stored value no longer among the options (an Admin removed it) stays
-// selectable, so opening the record doesn't blank it — the API accepts it
+// selectable, so opening the record doesn't blank it: the API accepts it
 // unchanged.
 const selectOptions = (def: CustomFieldDefinition): Select[] => {
   const options = (def.options ?? []).map(o => ({ label: o, value: o }))

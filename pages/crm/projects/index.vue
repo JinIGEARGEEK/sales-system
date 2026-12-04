@@ -150,7 +150,7 @@ const dealsStore = useDealsStore()
 const productCategoryOptionsStore = useProductCategoryOptionsStore()
 
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager,
-// not Production) — same check as the company detail page's Projects tab.
+// not Production); same check as the company detail page's Projects tab.
 // Same role set as SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 
@@ -166,7 +166,7 @@ const projectsLoading = ref(false)
 const productsLoading = ref(false)
 
 const route = useRoute()
-// ?edit=<project id> deep-links straight into that Project's edit modal —
+// ?edit=<project id> deep-links straight into that Project's edit modal:
 // Projects have no per-record detail route, only this list + a modal, so a
 // raw id from elsewhere (the Dashboard's Production widget) can't resolve on
 // its own without this. Only meaningful once projectsStore is populated,
@@ -189,7 +189,7 @@ onMounted(async () => {
     productsLoading.value = true
     productsStore.fetchAll().catch(notifyApiError).finally(() => { productsLoading.value = false })
   }
-  // No blanket dealsStore.fetchAll() here anymore — CrmAddProjectModal's own
+  // No blanket dealsStore.fetchAll() here anymore: CrmAddProjectModal's own
   // Deal picker scopes its fetch to the chosen Company itself now, and each
   // row's linked-Deal display below (dealName) ensures its own Deal is
   // loaded via the filteredProjects watcher just above it.
@@ -232,7 +232,7 @@ const filteredProjects = computed(() => {
 })
 
 // dealsStore.fetchAll() above is capped at 200 rows, newest-first (see
-// stores/companies.ts's fetchAll doc) and can miss an older Deal entirely —
+// stores/companies.ts's fetchAll doc) and can miss an older Deal entirely:
 // ensure every visible Project's own linked Deal is actually loaded rather
 // than silently showing "#id" for one that happens to be older/uncached.
 watch(filteredProjects, (visibleProjects) => {
@@ -244,7 +244,7 @@ watch(filteredProjects, (visibleProjects) => {
 }, { immediate: true })
 
 // Sorted client-side (this tab loads the full set via fetchAll, unlike the
-// server-paginated list pages) — field -> a comparable value, since the
+// server-paginated list pages): field -> a comparable value, since the
 // column itself often shows a formatted string (dates) or badge, not
 // something directly comparable.
 const PROJECT_SORT_VALUE: Record<string, (p: Project) => string | number> = {
@@ -259,16 +259,16 @@ const { sortField: projectSortField, sortDir: projectSortDir, onSort: onSortProj
 const projectRows = computed(() => {
   const rows = filteredProjects.value.map(project => ({
     ...project,
-    // Blank for a Company created by converting a company-less Prospect —
+    // Blank for a Company created by converting a company-less Prospect:
     // the placeholder keeps the cell identifiable. (Absent entirely only
-    // when the endpoint didn't join it — left alone then.)
+    // when the endpoint didn't join it: left alone then.)
     company_name: project.company_name === undefined ? undefined : companyName(project.company_name),
     statusBadge: toBadge(projectStatusLabel(project.status), projectStatusBadgeColor(project.status)),
     targetEndDateDisplay: project.target_end_date ? dateFormat(project.target_end_date.toISOString()) : '-',
     expectedProposalDateDisplay: project.expected_proposal_date ? dateFormat(project.expected_proposal_date.toISOString()) : '-',
     expectedStartDateDisplay: project.expected_start_date ? dateFormat(project.expected_start_date.toISOString()) : '-',
     // deal_id is settable at creation (AddProjectModal's optional Deal picker)
-    // but was previously never surfaced anywhere afterward — resolve it here
+    // but was previously never surfaced anywhere afterward; resolve it here
     // so the list is the one place a rep can see which Deal a Project came from.
     dealName: project.deal_id ? (dealsStore.items.find(d => d.id === project.deal_id)?.title ?? `#${project.deal_id}`) : '-',
   }))

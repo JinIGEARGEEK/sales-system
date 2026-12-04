@@ -135,7 +135,7 @@ onMounted(() => {
 })
 
 const props = withDefaults(defineProps<{
-  // Every target this campaign's Tasks will be created against — the caller
+  // Every target this campaign's Tasks will be created against: the caller
   // (pages/crm/campaigns/new.vue's step 1 matches, or a list page's
   // bulk-selection / single-row action) owns resolving these; this
   // component only displays the count/names and builds the rest of the
@@ -157,7 +157,7 @@ const props = withDefaults(defineProps<{
   nameDefault?: string
   dueDateDefault?: string
   assignedToDefault?: string
-  // Optional section headings — the Companies-list bulk-select modal
+  // Optional section headings; the Companies-list bulk-select modal
   // leaves these unset (a modal header already frames the whole form), the
   // guided new.vue page passes its own step 2/3 heading text so this one
   // component reads consistently in both hosts.
@@ -174,7 +174,7 @@ const props = withDefaults(defineProps<{
 })
 
 // The caller decides whether this creates a brand-new Campaign or appends
-// Tasks to one that already exists — see CampaignTaskSetupSubmitPayload in
+// Tasks to one that already exists: see CampaignTaskSetupSubmitPayload in
 // interfaces/crm.d.ts: 'new' emits `name`, 'existing' emits `campaignId`,
 // everything else is identical either way.
 const emit = defineEmits<{
@@ -187,7 +187,7 @@ const modeOptions = computed<Select[]>(() => [
   { label: t('crm.components.createCampaignModal.modeNew'), value: 'new' },
   { label: t('crm.components.createCampaignModal.modeExisting'), value: 'existing' },
 ])
-// Deliberately unfiltered — every campaign is selectable regardless of type
+// Deliberately unfiltered; every campaign is selectable regardless of type
 // or which team created it, since campaigns are shared across teams.
 const existingCampaignOptions = computed<Select[]>(() =>
   campaignsStore.items.map(c => ({ label: c.name, value: String(c.id) })),

@@ -39,7 +39,7 @@ const { t } = useI18n()
 const props = defineProps<{
   open: boolean
   // Only active Users can own a key (mirrors the backend's own
-  // owner.IsActive check on Create) — an inactive/deactivated staff
+  // owner.IsActive check on Create); an inactive/deactivated staff
   // account shouldn't be able to keep integrations running through a key
   // issued in their name.
   ownerOptions: Select[]

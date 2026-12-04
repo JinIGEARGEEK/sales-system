@@ -3,7 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import QuoteItemsEditor from '~/components/Crm/QuoteItemsEditor.vue'
 
 // QuoteItemsEditor calls useI18n() directly, which needs the full i18n
-// plugin installed to resolve real translations — not provided by
+// plugin installed to resolve real translations; not provided by
 // mountSuspended's isolated component-mount harness. Same mocking approach
 // as tests/AccessGate/AccessGate.nuxt.spec.ts; `t` just echoes the key back
 // since these tests only assert on structure/placeholders, not real copy.
@@ -32,7 +32,7 @@ it('QuoteItemsEditor Component Test > renders an item row with its Field-wrapped
 describe('QuoteItemsEditor Component Test', () => {
   it('shows the "no items" placeholder and no rows when modelValue is empty', async () => {
     // Mounting triggers the onMounted productsStore.fetchAll() fire-and-forget
-    // call (real useNuxtApp().$api instance) — spied here so this test never
+    // call (real useNuxtApp().$api instance): spied here so this test never
     // makes a real network request.
     vi.spyOn(useNuxtApp().$api, 'get').mockResolvedValue({
       data: { data: [], page: 1, per_page: 200, total: 0, total_page: 1, next: 0, prev: 0 },

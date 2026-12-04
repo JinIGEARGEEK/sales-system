@@ -1,4 +1,4 @@
-// Official company registry (DBD) lookup on the Company forms — Phase 1 of
+// Official company registry (DBD) lookup on the Company forms: Phase 1 of
 // the registry integration (api-system-spec §4 "Official company registry").
 // The API looks the tax ID up server-side (cached, rate-limited); the form
 // shows what it found and fills only the fields the user ticks, never
@@ -20,7 +20,7 @@ export interface CompanyRegistryFillProposal {
 type CompanyRegistryFillForm = Record<CompanyRegistryFillField, string>
 
 // What the registry entry would change on the form: the Thai registered name
-// fills legal_name (and name when that's still blank — a CRM name is often a
+// fills legal_name (and name when that's still blank; a CRM name is often a
 // brand, so it isn't offered over a typed one), the registered objective
 // fills business_category (Thai, else English), the head office's province
 // fills province, and its address fills address. A field already equal to the registry value is left out.

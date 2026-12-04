@@ -1,5 +1,5 @@
 // Shared stage-badge coloring for the Deal detail header, DealsTable, and the
-// Kanban board — driven by the PipelineStage row's is_won_stage/is_lost_stage
+// Kanban board: driven by the PipelineStage row's is_won_stage/is_lost_stage
 // flags (from usePipelineStagesStore) instead of a hardcoded `stage === 'Won'`
 // string check, so a custom Admin-added stage can render as won/lost too.
 // Falls back to the literal "Won"/"Lost" names if the store hasn't loaded yet

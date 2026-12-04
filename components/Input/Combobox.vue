@@ -38,7 +38,7 @@
 // A "creatable" combobox: same InputFormField/Vee-Validate wiring as
 // InputSelect, but backed by USelectMenu so the user can either pick one of
 // `options` (a plain string[] of previously-used values, e.g. existing
-// Project names) or type a new value that doesn't exist yet — modelValue
+// Project names) or type a new value that doesn't exist yet: modelValue
 // stays a plain string either way, matching InputText's contract.
 const props = defineProps({
   modelValue: {
@@ -69,10 +69,10 @@ const props = defineProps({
   // Default 'always' (not 'empty'): with 'empty', the create row only shows
   // up once the typed text matches zero existing options, so a field that
   // opens on an existing list (e.g. AddProjectModal's Project name) reads as
-  // select-only until that happens — same reasoning as CompanySelect's
+  // select-only until that happens; same reasoning as CompanySelect's
   // `when: 'always'`. `position: 'top'` is required, not cosmetic: USelectMenu
   // only renders the create row when `position` is exactly 'top' or 'bottom'
-  // (omitting it — the previous default — meant the row never rendered at
+  // (omitting it, the previous default, meant the row never rendered at
   // all, regardless of `when`). 'top' also puts it first in the list, which
   // is what USelectMenu auto-highlights, so typing a new name and pressing
   // Enter immediately confirms it without first having to arrow down past

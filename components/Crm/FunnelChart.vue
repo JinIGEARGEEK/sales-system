@@ -21,7 +21,7 @@
 <script setup lang="ts">
 // Deal-count-per-stage funnel: each bar's width is relative to the largest
 // stage (normally the first, but scaled off the actual max so an unusual
-// distribution — e.g. more deals mid-pipeline than at Lead — never produces
+// distribution; e.g. more deals mid-pipeline than at Lead; never produces
 // a bar wider than its container). Centered (not left-aligned, unlike
 // CrmMetricBar) so consecutive shrinking bars read as a funnel taper.
 const props = defineProps<{

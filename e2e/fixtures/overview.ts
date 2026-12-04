@@ -2,7 +2,7 @@
 // kind: open, won/lost/converted (terminal), and the "other" catch-all.
 const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString()
 // The two moved Deals use iso(0): every period (?period=week|month|quarter)
-// ends today, but one that starts today — the 1st of a month or quarter —
+// ends today, but one that starts today (the 1st of a month or quarter)
 // would leave a move dated a few days ago outside it, so "moved in the
 // period" (movedInPeriod) must be dated now.
 

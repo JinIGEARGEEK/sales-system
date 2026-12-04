@@ -1,7 +1,7 @@
 import type { Ref, WatchSource } from 'vue'
 
 // Horizontally-scrolling tab strips (`overflow-x-auto scrollbar-hide` around a
-// `w-max` UTabs list, e.g. a Deal's 7 tabs) open at scrollLeft 0 on mobile —
+// `w-max` UTabs list, e.g. a Deal's 7 tabs) open at scrollLeft 0 on mobile;
 // so arriving on a later tab (a deep link to /crm/deals/:id/payments, or a
 // refresh while on it) leaves the active tab scrolled out of sight. This
 // scrolls the active trigger into view on mount and whenever `activeTab`

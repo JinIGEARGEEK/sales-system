@@ -30,7 +30,7 @@
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="leads-description">{{ t('crm.leads.index.description') }}</p>
 
     <!-- Active/Converted is a view switch (which set of records you're
-    looking at), not another same-weight filter dimension alongside status —
+    looking at), not another same-weight filter dimension alongside status:
     given its own UTabs row, same convention as the Projects/Products
     switcher (pages/crm/projects/index.vue), so it reads as visually
     distinct from the status pill filter inside the card below. -->
@@ -39,7 +39,7 @@
     <UCard class="mb-4" :ui="GLASS_PANEL_UI">
       <div class="flex flex-col gap-3">
         <!-- Lead status (Admin-configurable, useLeadStagesStore) only filters
-        the Active scope — a converted Lead's status is frozen at conversion
+        the Active scope: a converted Lead's status is frozen at conversion
         (see leadStatusColor's own note) so it's not a useful filter once
         you're looking at the Converted tab. -->
         <!-- Each pill shows its status's count under the other filters
@@ -188,11 +188,11 @@ const dealsStore = useDealsStore()
 const { stageBadgeColor } = useDealStageColor()
 
 // Icons give the two tabs a distinct at-a-glance identity (a person still
-// being worked vs. one that already became a Deal) beyond just label text —
+// being worked vs. one that already became a Deal) beyond just label text:
 // TabsItem (not Select) since UTabs supports icon/slot fields Select doesn't.
 // computed (not a plain const), matching `columns` below and the other
 // t()-derived UTabs items in the app (pages/crm/projects/index.vue's
-// tabItems, pages/index.vue's dashboardTabItems) — a plain const would
+// tabItems, pages/index.vue's dashboardTabItems): a plain const would
 // freeze these labels in whichever locale was active at setup instead of
 // updating live when SwitchLang changes it.
 const LEAD_SCOPE_TABS = computed(() => [
@@ -202,7 +202,7 @@ const LEAD_SCOPE_TABS = computed(() => [
 
 // Bulk reassign/tag/archive endpoints are Admin/Sales Manager only on the backend.
 const canBulkManage = computed(() => hasRole(...MANAGER_ROLES))
-// Campaigns (FR-CRM-112) have no backend role gate — same TASK_ROLES set as
+// Campaigns (FR-CRM-112) have no backend role gate; same TASK_ROLES set as
 // the Campaigns/Tasks nav entries, not MANAGER_ROLES.
 const canCreateCampaign = computed(() => hasRole(...TASK_ROLES))
 // PATCH /leads/:id/status is SALES_PIPELINE_ROLES on the backend, same as
@@ -216,7 +216,7 @@ const leadStagesStore = useLeadStagesStore()
 const statusPillOptions = computed(() => [{ label: t('crm.leads.index.allStatus'), value: 'all' }, ...leadStagesStore.activeOptions])
 
 // Query-synced (not a plain ref) so a search/filter set by hand survives a
-// back-button return to this list — see useQuerySyncedRef's own doc comment.
+// back-button return to this list: see useQuerySyncedRef's own doc comment.
 const search = useQuerySyncedRef('search', '', 400)
 const scopeFilter = useQuerySyncedRef('scope', 'active')
 const statusFilter = useQuerySyncedRef('status')
@@ -238,7 +238,7 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
 // Maps a TableData column field to the `sort` query param the backend
 // understands (see GET /leads: created_at/name/score plain columns, company_name
 // a join-based special case since Lead.company_id replaced the free-text
-// column it used to be — same join pattern as Deal/Contact's own
+// column it used to be; same join pattern as Deal/Contact's own
 // company_name sort).
 const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at', companyName: 'company_name', classificationBadge: 'score', statusBadge: 'status' }
 
@@ -248,7 +248,7 @@ const { sortField, sortDir, onSort } = useQuerySyncedSort(() => refetchFromStart
 const buildParams = () => ({
   search: search.value || undefined,
   // The status pill is only shown (and only meaningful) on the Active
-  // scope — see the template — so ignore it once scoped to Converted rather
+  // scope, see the template, so ignore it once scoped to Converted rather
   // than mutating statusFilter itself to keep the two in sync.
   status: scopeFilter.value === 'active' && statusFilter.value !== 'all' ? statusFilter.value : undefined,
   source: sourceFilter.value !== 'all' ? sourceFilter.value : undefined,
@@ -256,7 +256,7 @@ const buildParams = () => ({
   exclude_converted: scopeFilter.value === 'active' ? true : undefined,
   only_converted: scopeFilter.value === 'converted' ? true : undefined,
   // No column picked: group by status (the configured status order, newest
-  // first within each) — the list's default order.
+  // first within each); the list's default order.
   sort: sortField.value ? `${sortDir.value === 'desc' ? '-' : ''}${SORT_FIELD_MAP[sortField.value] || sortField.value}` : 'status',
 })
 
@@ -273,7 +273,7 @@ const {
   onChangePage,
   onChangePerPage,
 } = useServerListPage<Lead>((params) => {
-  // The pill counts follow every list fetch — filter changes (debounced
+  // The pill counts follow every list fetch: filter changes (debounced
   // with the search like the list), deletes and archives alike.
   fetchStatusCounts()
   return leadsStore.fetchList(params)
@@ -285,23 +285,23 @@ onMounted(() => {
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   // Resolves each row's company_id to a display name below (companyName).
-  // Only seeds the cache — a Lead whose Company falls outside this capped
+  // Only seeds the cache: a Lead whose Company falls outside this capped
   // 200-newest snapshot (or was created after this ran) still needs the
   // per-row fetchOne fallback below; see that watcher's own comment.
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyApiError)
 })
 
 // The `fetchAll` seed above is a capped, point-in-time snapshot (see its own
-// doc in stores/companies.ts) — it can miss a Lead's Company outright (past
+// doc in stores/companies.ts); it can miss a Lead's Company outright (past
 // the 200-newest cutoff) or simply run before that Company existed. Without
 // this, nameById renders "-" for any such Lead even though company_id is
-// correctly set — same class of bug already fixed for Contacts' own Company
+// correctly set; same class of bug already fixed for Contacts' own Company
 // column (pages/crm/contacts/index.vue). company_id is nullable here (unlike
 // Contact's), so skip rows with no Company at all rather than fetchOne(null).
 //
 // The linked Deal (for the Converted tab's outcome caption below) needs the
 // exact same fallback-fetch shape, so it's resolved in this same pass rather
-// than a second watcher re-walking the same rows — one id-set build per
+// than a second watcher re-walking the same rows; one id-set build per
 // store instead of an O(rows × store size) `.some()` scan per row.
 watch(rows, (visibleLeads) => {
   const knownCompanyIds = new Set(companiesStore.items.map(c => c.id))
@@ -353,7 +353,7 @@ const onStatusUpdated = (updated: Lead) => {
   fetchStatusCounts()
 }
 
-// Selection is scoped to the currently visible page — a page/filter/sort
+// Selection is scoped to the currently visible page: a page/filter/sort
 // change invalidates whatever was selected before it.
 watch([page, () => buildParams()], () => { selected.value = [] })
 
@@ -372,10 +372,10 @@ const displayRows = computed(() => {
   }))
 })
 
-// Lead Scoring (FR-CRM-006/007) — this column's header ("Score") previously
+// Lead Scoring (FR-CRM-006/007): this column's header ("Score") previously
 // showed only the MQL/SQL classification badge, never the numeric score
 // itself (already computed/fetched on every Lead row, just never rendered
-// anywhere in the UI) — badge title now leads with the number so the column
+// anywhere in the UI); the badge title now leads with the number so the column
 // lives up to its name; a 'none' Lead shows the bare score (neutral badge)
 // instead of "-", since there's always a real number to show, just one that
 // hasn't crossed the MQL threshold yet.
@@ -390,7 +390,7 @@ const classificationBadge = (lead: Lead) => {
 const { leadStatusColor } = useLeadStatusColor()
 
 // The Lead's own status badge always stays as-is (frozen at conversion per
-// FR-CRM-004/020 — a converted Lead's status is never rewritten). A second,
+// FR-CRM-004/020: a converted Lead's status is never rewritten). A second,
 // visually subordinate caption line surfaces the linked Deal's own live
 // stage instead of conflating the two, reusing the exact same
 // stageBadgeColor already used by the Deal detail header/DealsTable/Kanban.
@@ -501,8 +501,8 @@ const onBulkArchive = async () => {
   const ids = [...selectedIds.value]
   try {
     await leadsStore.bulkArchive(ids)
-    // Notify right after the archive itself succeeds — matching
-    // onBulkReassign/onBulkTag above — rather than after the refetch below,
+    // Notify right after the archive itself succeeds (matching
+    // onBulkReassign/onBulkTag above) rather than after the refetch below,
     // so a refetch failure can't misreport an already-successful archive as
     // a generic error with no success/undo feedback.
     selected.value = []

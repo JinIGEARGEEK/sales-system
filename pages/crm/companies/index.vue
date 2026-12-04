@@ -181,7 +181,7 @@ const canExport = computed(() => hasRole(...MANAGER_ROLES))
 const canDelete = computed(() => hasRole(...MANAGER_ROLES))
 
 // Query-synced (not a plain ref) so a search/filter set by hand survives a
-// back-button return to this list — see useQuerySyncedRef's own doc comment.
+// back-button return to this list: see useQuerySyncedRef's own doc comment.
 const search = useQuerySyncedRef('search', '', 400)
 const industryFilter = useQuerySyncedRef('industry')
 const statusFilter = useQuerySyncedRef('status')
@@ -203,7 +203,7 @@ const HAS_WON_DEAL_OPTIONS: Select[] = [
 const hasWonDealFilter = useQuerySyncedRef('has_won_deal')
 
 // Everything but the status pill and search collapses behind "More filters"
-// below md (CrmMoreFilters) — this badge count keeps an active hidden filter
+// below md (CrmMoreFilters); this badge count keeps an active hidden filter
 // from going unnoticed while collapsed.
 const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
   search,
@@ -221,7 +221,7 @@ const onExport = () => downloadCsvBlob('/companies/export', 'companies.csv')
 onMounted(() => {
   fetch()
   // A full (up to 200) fetch is kept purely to derive the tag filter's option
-  // list below — there's no "distinct tags" endpoint, so this stays separate
+  // list below; there's no "distinct tags" endpoint, so this stays separate
   // from the server-paginated `rows` that the table itself renders.
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyApiError)
   if (industryOptionsStore.items.length === 0) industryOptionsStore.fetchAll().catch(notifyApiError)
@@ -262,14 +262,14 @@ const {
 
 watch(search, () => refetchDebounced())
 watch([industryFilter, statusFilter, tagFilter, staleDaysFilter, hasWonDealFilter], () => refetchFromStart())
-// Selection is scoped to the currently visible page — a page/filter/sort
+// Selection is scoped to the currently visible page: a page/filter/sort
 // change invalidates whatever was selected before it (same as Leads' own
 // list page).
 watch([page, () => buildParams()], () => { selected.value = [] })
 
 const displayCompanies = computed(() => rows.value.map((company) => {
   // Server-computed last_activity_at (most recent company-scoped Activity's
-  // created_at, or null) — authoritative list-wide, unlike the previous
+  // created_at, or null): authoritative list-wide, unlike the previous
   // client-cache-derived version which only reflected activity already
   // cached from visiting a company's detail page.
   const contact = lastContactInfo(company.last_activity_at ? new Date(company.last_activity_at) : null)

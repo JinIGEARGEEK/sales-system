@@ -69,7 +69,7 @@ const form = reactive({
 })
 
 // Declared before the populate-watch below so its callback can re-baseline
-// the snapshot — otherwise the still-empty initial form would make the page
+// the snapshot; otherwise the still-empty initial form would make the page
 // read as dirty the moment the record loads in.
 const { markClean } = useUnsavedChangesGuard(() => form)
 

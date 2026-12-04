@@ -1,7 +1,7 @@
 import { useI18n } from 'vue-i18n'
 
 // Bulk archive is a soft-delete (moves rows to Trash, recoverable via each
-// store's per-item `restore`) — this adds an inline "Undo" action on the
+// store's per-item `restore`); this adds an inline "Undo" action on the
 // success toast so a user doesn't have to go find the Trash page to reverse
 // an accidental bulk archive. Shared by the three list pages that expose a
 // bulk-archive action (Leads, Prospects, Deals).

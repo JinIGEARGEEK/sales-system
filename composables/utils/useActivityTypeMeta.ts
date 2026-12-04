@@ -1,7 +1,7 @@
 import { useI18n } from 'vue-i18n'
 
-// Single source of truth for how an ActivityType renders — label, select
-// options, and badge color — shared by AddActivityModal's "Type" picker and
+// Single source of truth for how an ActivityType renders (label, select
+// options, and badge color) shared by AddActivityModal's "Type" picker and
 // the /crm/activities list page's own type filter + table badge. Was two
 // independent switch(ActivityType) statements (one per file) before this
 // extraction, matching the narrower useDealStageColor/useQuoteStatusColor

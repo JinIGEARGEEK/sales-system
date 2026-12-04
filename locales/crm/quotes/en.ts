@@ -1,4 +1,4 @@
-// Shared by pages/crm/quotes/create.vue and pages/crm/quotes/[id].vue —
+// Shared by pages/crm/quotes/create.vue and pages/crm/quotes/[id].vue:
 // the quotation-builder rebuild's full-page Quote editor, replacing
 // components/Crm/AddQuoteModal.vue. `editor` keys are the fields both pages
 // share; `create`/`detail` are the page-level wrappers around them.

@@ -23,12 +23,12 @@
 import { useI18n } from 'vue-i18n'
 import { FOCUSABLE_ROLES } from '~/constants/roles'
 
-// Admin-only "use as" gimmick — temporarily narrows nav/UI down to another
+// Admin-only "use as" gimmick: temporarily narrows nav/UI down to another
 // role's experience (via userStore.focusRole -> effectiveRole ->
 // useRole.hasRole) so an Admin/lead helping out a team can work the app the
 // way that team does, without actually changing their account's real role
 // or permissions. Only ever mounted behind an `isAdmin` guard (see
-// layouts/default.vue) — userStore.setFocusRole itself also no-ops for any
+// layouts/default.vue): userStore.setFocusRole itself also no-ops for any
 // other role, so this component doesn't re-check that on its own.
 const { t } = useI18n()
 const { roleLabel } = useRole()
@@ -48,7 +48,7 @@ const menuItems = computed(() => [[
 ], FOCUSABLE_ROLES.map(r => ({
   label: roleLabel(r),
   icon: focusRole.value === r ? 'material-symbols:radio-button-checked' : 'material-symbols:radio-button-unchecked',
-  // Navigate home on switch — staying put risked landing the Admin on a
+  // Navigate home on switch; staying put risked landing the Admin on a
   // page the newly-focused role can't see (e.g. focusing Sales Rep while
   // sitting on /admin/users), which AccessGate would immediately cover with
   // a "no access" alert instead of the page they meant to explore. Not
@@ -62,7 +62,7 @@ const menuItems = computed(() => [[
 /*
  * UButton's soft+warning variant already sets bg/text from the warning
  * palette; this layer only adds the "currently impersonating" affordance
- * that variant/color props can't express — a static status dot (no pulse,
+ * that variant/color props can't express: a static status dot (no pulse,
  * that read as too attention-grabbing for a persistent header element).
  */
 .role-focus-trigger-active {

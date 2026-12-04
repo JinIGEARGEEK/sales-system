@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 
 // Thai tax-invoice buyer details on a Company: tax_id (13 digits, mod-11
-// check digit — the same scheme for juristic and personal IDs), branch_code
+// check digit; the same scheme for juristic and personal IDs), branch_code
 // and postal_code (5 digits each; branch "00000" = head office).
 
 export const HEAD_OFFICE_BRANCH_CODE = '00000'
@@ -21,7 +21,7 @@ export const isValidThaiTaxId = (value: string) => {
 
 export const isFiveDigitCode = (value: string) => /^\d{5}$/.test(value)
 
-// Looks up another Company with the typed tax_id and branch_code — the same
+// Looks up another Company with the typed tax_id and branch_code: the same
 // buyer entered twice. Different branches of one tax ID are legitimately
 // separate Companies, so with a branch typed only that exact branch counts;
 // with no branch, any Company with the tax ID does (a softer hint), though
@@ -53,7 +53,7 @@ export function useCompanyTaxIdDuplicate (taxId: Ref<string>, branchCode: Ref<st
         const match = await companiesStore.findByTaxId(normalizeTaxId(tax), branch || undefined, excludeId)
         if (id === requestId) duplicate.value = match
       } catch {
-        // Advisory only — a failed lookup just shows no warning.
+        // Advisory only: a failed lookup just shows no warning.
         if (id === requestId) duplicate.value = null
       }
     }, 400)

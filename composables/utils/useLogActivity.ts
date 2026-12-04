@@ -2,15 +2,15 @@ import { useI18n } from 'vue-i18n'
 
 // Saves an activity from CrmActivityComposer (the detail pages' inline note
 // box) or CrmAddActivityModal (/crm/activities, Quick Add, the Overview
-// Pipeline side panel): the activity itself, then — when "Create follow-up
-// task" was ticked — a Task on the same record, assigned to the current
+// Pipeline side panel): the activity itself, then (when "Create follow-up
+// task" was ticked) a Task on the same record, assigned to the current
 // user, so the follow-up behaves the same everywhere.
 //
 // Resolves a submitFailure() only when the activity itself failed, which
 // keeps the modal open with the form intact and its 422 fields on the inputs
 // (useAwaitableSubmit). A follow-up that fails
 // after the activity saved still resolves `true`: the activity exists, so a
-// second Save would log it twice — the error toast says the task is missing.
+// second Save would log it twice; the error toast says the task is missing.
 export const useLogActivity = () => {
   const { t } = useI18n()
   const { success, error } = useNotify()
@@ -92,7 +92,7 @@ export const useActivityFormDefaults = () => {
   const followUpTitleFor = (notes: string) =>
     t('crm.components.addActivityModal.followUpTitleDefault', { subject: activityHeadline({ notes }) }).trim()
   // A date input only carries a calendar day, and `new Date('YYYY-MM-DD')`
-  // is 00:00 UTC — 07:00 in Bangkok. Today means "just now", so it gets the
+  // is 00:00 UTC; 07:00 in Bangkok. Today means "just now", so it gets the
   // current time; a backdated day gets local noon, "sometime that day".
   const toCreatedAt = (value: string) =>
     (value === today() ? new Date() : dateOnlyToLocalNoon(value)).toISOString()

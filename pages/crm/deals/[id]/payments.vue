@@ -28,7 +28,7 @@
 
       <!-- Cash received + WHT the customer withheld = settled. WHT counts
            toward the balance as soon as it's recorded, certificate (50 ทวิ)
-           or not — the certificate flag is tracked separately, not a gate. -->
+           or not: the certificate flag is tracked separately, not a gate. -->
       <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <CrmStatCard :label="t('crm.deals.detail.totalPaid')" reserve-hint-space>
           <span data-cy="payments-total-paid">{{ currency(totalPaid) }}</span>
@@ -266,7 +266,7 @@ const dealPayments = computed(() => paymentsStore.forDeal(dealId))
 const totalPaid = computed(() => paymentsStore.totalForDeal(dealId))
 const totalWht = computed(() => paymentsStore.whtForDeal(dealId))
 const totalSettled = computed(() => paymentsStore.settledForDeal(dealId))
-// What the customer owes — the Outstanding Balance report's rule (dealReceivable).
+// What the customer owes: the Outstanding Balance report's rule (dealReceivable).
 const receivable = computed(() => dealReceivable(quotesStore.forDeal(dealId), deal.value?.value ?? 0))
 // WHT counts as settled, so it comes off the balance like cash does.
 const remainingBalance = computed(() => roundSatang(receivable.value.amount - totalSettled.value))
@@ -287,8 +287,8 @@ const openEditPayment = (payment: Payment) => {
 // installment first), so they're re-read after every payment change.
 const refreshInstallments = () => paymentInstallmentsStore.fetchForDeal(dealId).catch(notifyApiError)
 
-// `report` (from CrmAddPaymentModal) shows a 422/409 on the form itself —
-// e.g. the overpayment warning with "Record anyway" — so the dialog stays
+// `report` (from CrmAddPaymentModal) shows a 422/409 on the form itself:
+// e.g. the overpayment warning with "Record anyway"; so the dialog stays
 // open; anything it doesn't cover is toasted here.
 const onSubmitPayment = async (payment: PaymentPayload, report?: PaymentErrorReporter) => {
   try {
@@ -307,7 +307,7 @@ const onSubmitPayment = async (payment: PaymentPayload, report?: PaymentErrorRep
 }
 
 // The API refuses a schedule that would add up to more than the receivable
-// (422 installments ["exceeds_receivable"]) — e.g. when an Accepted quote
+// (422 installments ["exceeds_receivable"]): e.g. when an Accepted quote
 // changed since this page loaded. Said in words, and the totals re-read.
 const notifyInstallmentError = (err: unknown) => {
   if (apiErrorHasFieldCode(err, 'installments', 'exceeds_receivable') || apiErrorHasFieldCode(err, 'amount', 'exceeds_receivable')) {
@@ -334,7 +334,7 @@ const confirmRemovePayment = async () => {
   }
 }
 
-// Payment Schedule (installments) — reuses the exact same list/summary/modal
+// Payment Schedule (installments): reuses the exact same list/summary/modal
 // shape as Payments above, with its own store/modal/delete-confirm instances
 // since the two are siblings, not the same entity.
 const addInstallmentOpen = ref(false)

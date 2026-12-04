@@ -37,7 +37,7 @@ const { success, error } = useNotify()
 
 const props = defineProps<{
   open: boolean
-  // The raw key, shown exactly once — the caller discards it the moment
+  // The raw key, shown exactly once; the caller discards it the moment
   // this modal closes; nothing here can fetch it again afterward.
   apiKey: string
 }>()

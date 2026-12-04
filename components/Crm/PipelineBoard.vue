@@ -51,7 +51,7 @@
           />
         </template>
         <template v-for="(item, idx) in loading ? [] : grouped[column.value] || []" :key="`${item._type}-${item.id}`">
-          <!-- Trello-style "insert here" gap — invisible until hovered, sits
+          <!-- Trello-style "insert here" gap: invisible until hovered, sits
                above every card (including the first) so a card can be added
                ahead of any existing one, not just appended at the bottom. -->
           <button
@@ -66,7 +66,7 @@
             <span class="h-px flex-1 border-t border-dashed border-(--color-gray)" />
           </button>
 
-          <!-- Drag-reorder insertion indicator — only visible mid-drag,
+          <!-- Drag-reorder insertion indicator; only visible mid-drag,
                driven by dropTarget rather than hover/click like the
                quick-add gap above. Marks where the dragged card will land
                within this lane if dropped now, including reordering among
@@ -117,7 +117,7 @@
           class="-my-1 h-1 shrink-0 rounded-full bg-(--color-primary)"
         />
 
-        <!-- Static "+ Add" row — always visible under the last card (or
+        <!-- Static "+ Add" row: always visible under the last card (or
              alone, in an empty lane), same as Trello's persistent "+ Add a
              card" rather than only appearing once the lane is empty. -->
         <button
@@ -134,7 +134,7 @@
           {{ t('crm.components.pipelineBoard.noItems') }}
         </div>
 
-        <!-- Optional per-column "Load more" affordance (e.g. paginated Deals) —
+        <!-- Optional per-column "Load more" affordance (e.g. paginated Deals):
              composed by the caller since only it knows loaded-vs-total counts. -->
         <slot name="column-footer" :column="column" />
       </div>
@@ -208,7 +208,7 @@
         </div>
 
         <!-- No hover-to-insert-between-cards affordance here (unlike the
-             desktop lane above) — touch has no hover state, so mobile only
+             desktop lane above): touch has no hover state, so mobile only
              gets the always-visible bottom "+ Add" row, same as the desktop
              lane's static one. -->
         <button
@@ -237,7 +237,7 @@ import type { StageEntity } from '~/composables/utils/usePipelineStageColors'
 const { t } = useI18n()
 
 // Generic over the caller's own card type (`PipelineBoardCard` in
-// interfaces/crm.d.ts narrowed to what that board holds — Deals + Leads on
+// interfaces/crm.d.ts narrowed to what that board holds: Deals + Leads on
 // the Deals board, Prospects on the Prospects board), so @move/@select and
 // the #card slot hand back that narrower type instead of the full union.
 type PipelineCard = T
@@ -245,13 +245,13 @@ type PipelineCard = T
 const props = defineProps<{
   columns: Select[]
   items: PipelineCard[]
-  // Optional override for the header's count badge, keyed by column.value —
+  // Optional override for the header's count badge, keyed by column.value;
   // lets a caller show a server-side total (e.g. Deals paginated per stage)
   // instead of the number of items actually loaded/rendered in that column.
   // Falls back to grouped[column.value]?.length when a column is absent/undefined.
   columnCounts?: Record<string, number>
   // Opt-in per caller. `addInColumn` always means "create a new item of
-  // *this* board's own primary entity in this lane" — on the Deals board a
+  // *this* board's own primary entity in this lane": on the Deals board a
   // lane can already hold both Deal and Lead cards, but a blank-area click
   // still only ever creates a Deal (mirroring the header's own "+ Add Deal"
   // button), never a Lead.
@@ -273,20 +273,20 @@ const { getColumnHeaderTint, getColumnTint, getColumnBorderTint, getStageDescrip
 const emit = defineEmits<{
   // position is the drag's own computed insertion point within newValue's
   // lane (undefined for the mobile dropdown-move, which has no drag geometry
-  // to compute one from — the backend then auto-appends to the lane's end).
+  // to compute one from: the backend then auto-appends to the lane's end).
   move: [item: PipelineCard, newValue: string, position?: number]
   select: [item: PipelineCard]
   addInColumn: [value: string]
 }>()
 
 // Shared by the hover "insert here" gaps and the static "+ Add" rows
-// (desktop and mobile) — keeps the `column.value` -> string cast (`Select`'s
+// (desktop and mobile): keeps the `column.value` -> string cast (`Select`'s
 // value can be a number) in one place.
 const emitAddInColumn = (value: string | number) => emit('addInColumn', String(value))
 
 // Bound via `@click.self` on the desktop lane's own background (not `.card`
 // or the mobile lane, which has no leftover background to click below its
-// last card) — fires on any click that lands on the lane container itself
+// last card): fires on any click that lands on the lane container itself
 // rather than bubbling up from a card, whether the lane is empty or just has
 // blank space below its cards. Mouse-only convenience by design: the lane
 // background isn't focusable, and keyboard/screen-reader users get the same
@@ -298,7 +298,7 @@ const onEmptyAreaClick = (value: string | number) => {
 
 const draggingItem = ref<PipelineCard | null>(null)
 
-// Where the dragged card would land if dropped right now — set by
+// Where the dragged card would land if dropped right now: set by
 // onCardDragOver/onColumnDragOver as the pointer moves, read by onDrop to
 // compute the actual position and by isDropTargetAt to render the insertion
 // indicator. `index` is a position within the *displayed* (position-sorted)
@@ -329,7 +329,7 @@ const onDragEnd = () => {
   dropTarget.value = null
 }
 
-// Bound with .stop so it doesn't also bubble into onColumnDragOver below —
+// Bound with .stop so it doesn't also bubble into onColumnDragOver below:
 // hovering a specific card always wins over the column's own "append at the
 // end" fallback.
 const onCardDragOver = (event: DragEvent, lane: string, index: number) => {
@@ -340,7 +340,7 @@ const onCardDragOver = (event: DragEvent, lane: string, index: number) => {
 }
 
 // Fires for dragover anywhere in a lane that isn't over a specific card
-// (blank space below the last card, or an empty lane) — appends at the end.
+// (blank space below the last card, or an empty lane): appends at the end.
 const onColumnDragOver = (columnValue: string | number) => {
   if (!draggingItem.value) return
   const lane = String(columnValue)
@@ -348,14 +348,14 @@ const onColumnDragOver = (columnValue: string | number) => {
 }
 
 // Computes the fractional position to persist for a drop at `index` within
-// `lane`'s displayed (position-sorted) list — the midpoint of its new
+// `lane`'s displayed (position-sorted) list: the midpoint of its new
 // neighbors' real Position values, excluding the dragged card itself from
 // that neighbor lookup so reordering within its own lane works. See
 // Deal.Position's doc comment (sales-system-api models/deal.go) for the full
 // per-lane fractional-index scheme this mirrors.
 //
 // `index` comes from dropTarget/onColumnDragOver's fallback, both computed
-// against the lane's full (unfiltered) displayed list — for a same-lane
+// against the lane's full (unfiltered) displayed list: for a same-lane
 // reorder that list still includes the dragged card itself, so once it's
 // filtered out below, every slot after the dragged card's own current one
 // shifts left by one. Without correcting for that, dropping a card anywhere
@@ -400,7 +400,7 @@ const toggleExpanded = (value: string) => {
 }
 
 // Desktop card's "Move to…" menu: every other column. No position, like the
-// mobile select — the backend appends to the target lane's end.
+// mobile select: the backend appends to the target lane's end.
 const moveMenuItems = (item: PipelineCard) => props.columns
   .filter(column => String(column.value) !== item._lane)
   .map(column => ({
@@ -414,7 +414,7 @@ const moveMenuItems = (item: PipelineCard) => props.columns
 // keeping its row where possible) through the same `move` as a drop. Focus
 // follows the moved card: the caller re-renders it in its new lane when the
 // API answers (often via a refetch), so for a few seconds every re-render
-// puts focus back on it — but only if focus fell to the page, never away
+// puts focus back on it; but only if focus fell to the page, never away
 // from a dialog the move opened (Lost reason, reopen confirm) or a card the
 // user has since moved to.
 const cardSelector = (item: PipelineCard) => `[data-cy="pipeline-card-${item._type}-${item.id}"]`

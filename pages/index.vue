@@ -6,7 +6,7 @@
     </div>
 
     <!-- Only rendered for a role that can see both tabs (every role in both
-    SALES_PIPELINE_ROLES and PROSPECT_ROLES — Admin/Sales Manager/Sales Rep/
+    SALES_PIPELINE_ROLES and PROSPECT_ROLES: Admin/Sales Manager/Sales Rep/
     Marketing since Marketing's 2026-09-23 pipeline access). -->
     <UTabs v-if="showDashboardTabs" v-model="activeDashboardTab" :items="dashboardTabItems" class="mb-4" />
 
@@ -35,7 +35,7 @@
 
       <!-- Open pipeline value/forecast/win rate/quota, revenue trends, stage
       breakdown, funnel, and outcome split are all Deal-derived numbers with no
-      meaning outside the sales pipeline — hidden from Marketing/Production
+      meaning outside the sales pipeline: hidden from Marketing/Production
       (SALES_PIPELINE_ROLES), same restriction as the Leads/Deals/Companies/
       Contacts nav items and GlobalSearch results. -->
       <!-- 2026-09-25 order: headline KPIs first (above the fold at 1440x900
@@ -109,7 +109,7 @@
       </template>
     </template>
 
-    <!-- Marketing's own tab — Prospect funnel counts/status/source breakdown,
+    <!-- Marketing's own tab: Prospect funnel counts/status/source breakdown,
     hidden from anyone outside PROSPECT_ROLES the same way the tab itself is
     (canViewProspectSummary gate is still needed here even without the tab
     switcher, since activeDashboardTab could still equal 'marketing' for a
@@ -129,7 +129,7 @@
       <DashboardMarketingSummary :summary="prospectSummary" />
     </template>
 
-    <!-- Production's own section — Projects still awaiting a status update.
+    <!-- Production's own section: Projects still awaiting a status update.
     Neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so without this the
     Dashboard renders nothing meaningful for this role at all. -->
     <DashboardProductionSummary v-if="canViewProductionWidgets" :projects="projectsStore.items" />
@@ -158,30 +158,30 @@ const { t } = useI18n()
 const { hasRole } = useRole()
 // Upsell Opportunities/Recent Alerts link straight into Company/Deal detail
 // pages, which aren't a primary destination for Production (same
-// SALES_PIPELINE_ROLES exclusion as the sidebar nav and GlobalSearch) — this
+// SALES_PIPELINE_ROLES exclusion as the sidebar nav and GlobalSearch); this
 // dashboard was the one remaining place that restriction wasn't mirrored.
 const canViewSalesPipelineWidgets = computed(() => hasRole(...SALES_PIPELINE_ROLES))
-// Marketing's own tab — Prospect funnel data. Sales Rep now also works
+// Marketing's own tab: Prospect funnel data. Sales Rep now also works
 // Prospects (PROSPECT_ROLES), so a Sales Rep sees both tabs, not just Sales.
 const canViewProspectSummary = computed(() => hasRole(...PROSPECT_ROLES))
 // Production is in neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so
 // without this the entire Dashboard renders nothing for them except the
-// (irrelevant, Deal-oriented) filter bar and an empty team-tasks widget —
+// (irrelevant, Deal-oriented) filter bar and an empty team-tasks widget;
 // this is the one thing their role actually needs to see here.
 const canViewProductionWidgets = computed(() => hasRole('Production'))
 // Risk Alerts reuses the 4 Reports-page "needs attention" endpoints directly
-// (see stores/attentionCounts.ts) — those are Admin/Sales-Manager-only
+// (see stores/attentionCounts.ts); those are Admin/Sales-Manager-only
 // server-side, so a Sales Rep calling them here would just 403; gate on
 // MANAGER_ROLES (narrower than canViewSalesPipelineWidgets) rather than
 // exposing that.
 const canViewRiskAlerts = computed(() => hasRole(...MANAGER_ROLES))
 const attentionCountsStore = useAttentionCountsStore()
 const riskAlertCounts = computed(() => attentionCountsStore.counts)
-// Role resolution can land after mount (hydrate-auth.client.ts) — same
+// Role resolution can land after mount (hydrate-auth.client.ts); same
 // `watch` + `immediate` reasoning as the dashboard-tab default above, rather
 // than a plain onMounted that could fire before hasRole is trustworthy.
 watch(canViewRiskAlerts, (canView) => { if (canView) attentionCountsStore.fetchCounts() }, { immediate: true })
-// Admin/Sales Manager/Sales Rep/Marketing are in both role lists — anyone
+// Admin/Sales Manager/Sales Rep/Marketing are in both role lists; anyone
 // else has at most one tab's worth of content, so no switcher is shown.
 const showDashboardTabs = computed(() => canViewSalesPipelineWidgets.value && canViewProspectSummary.value)
 const dashboardTabItems = computed(() => [
@@ -199,7 +199,7 @@ watch([canViewSalesPipelineWidgets, isMarketing], ([canViewSales, marketing]) =>
 }, { immediate: true })
 const { error } = useNotify()
 // Every fire-and-forget fetch below is a bare `if (...) store.fetchAll()` (no
-// `await`, no caller-side try/catch) — this dashboard has none of the loading
+// `await`, no caller-side try/catch); this dashboard has none of the loading
 // components' own error handling, so a failed request would otherwise be a
 // silent unhandled rejection with no user-facing feedback. Route every one
 // through this so a network/API failure at least surfaces a toast.
@@ -234,7 +234,7 @@ const projectsStore = useProjectsStore()
 onMounted(() => {
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyFetchError)
   if (dealsStore.items.length === 0) dealsStore.fetchAll().catch(notifyFetchError)
-  // Scoped to Production only — no other role sees this widget, and
+  // Scoped to Production only; no other role sees this widget, and
   // fetchAll's cross-company pull isn't worth firing for
   // everyone just to sit unused.
   if (canViewProductionWidgets.value && projectsStore.items.length === 0) projectsStore.fetchAll().catch(notifyFetchError)
@@ -244,7 +244,7 @@ onMounted(() => {
 
 // Deal-linked firings (deal/quote/contract/payment_installment/
 // contract_expiry) and Company-linked ones (company/customer_product_renewal)
-// — the Sales-pipeline alerts this widget exists for. Prospect firings
+//: the Sales-pipeline alerts this widget exists for. Prospect firings
 // (FR-CRM-107) stay out: they're Marketing's, with nothing here to act on.
 // Each row links to the Deal tab / Company tab the alert is about
 // (notificationAlertPath).
@@ -284,7 +284,7 @@ const businessUnitFilter = useQuerySyncedRef('business_unit')
 const channelFilter = useQuerySyncedRef('channel')
 const salesRepFilter = useQuerySyncedRef('assigned_to')
 const companyTagFilter = useQuerySyncedRef('company_tag', '', 400)
-// Upsell Opportunities widget's own filter (added 2026-09-09) — independent
+// Upsell Opportunities widget's own filter (added 2026-09-09): independent
 // of the Deal-side filters above (date range/business unit/channel/rep/tag),
 // same reasoning as the widget itself being Company-centric, not Deal-scoped.
 // Options mirror the request: 30/60/90/120 days, 6 months, 1 year+.
@@ -295,7 +295,7 @@ const upsellMinStaleDays = computed({
 })
 
 // teamMembersStore.filterOptions already provides a correct "All Team
-// Members" catch-all — reuse it instead of reimplementing it here (the
+// Members" catch-all: reuse it instead of reimplementing it here (the
 // previous local version mistakenly used the field's own label,
 // "พนักงานขาย"/"Sales Rep", as the catch-all's label).
 const salesRepOptions = computed(() => teamMembersStore.filterOptions)
@@ -310,13 +310,13 @@ const clearFilters = () => {
 
 // The toolbar's "Showing X of Y deals" comes from the summary too
 // (deals_count/total_deals_count), so it applies exactly the filters every
-// widget does — Sales Rep and Company tag included — instead of re-filtering
+// widget does (Sales Rep and Company tag included) instead of re-filtering
 // the capped deals cache client-side.
 const summary = ref<DashboardSummary | null>(null)
 
 // Filters can change faster than the summary answers (preset clicks, the
 // debounced tag box): only the latest request may land, so a slow response
-// for an older filter set can't overwrite a newer one — the same sequence
+// for an older filter set can't overwrite a newer one; the same sequence
 // guard as useScopedFetch.
 let summaryRequestId = 0
 // The KPI cards show skeletons while this is true and nothing has loaded
@@ -348,7 +348,7 @@ const fetchSummary = async () => {
 onMounted(fetchSummary)
 watch([dateRange, businessUnitFilter, channelFilter, salesRepFilter, upsellMinStaleDays], fetchSummary)
 
-// Marketing's own tab — deliberately its own fetch/params, not folded into
+// Marketing's own tab: deliberately its own fetch/params, not folded into
 // fetchSummary above: this dashboard's date range/business-unit/channel/
 // company-tag filter bar is Deal-specific (only shown on the "sales" tab),
 // so the Prospect summary just refetches once on mount rather than reacting
@@ -367,7 +367,7 @@ watch(canViewProspectSummary, (canView) => {
   if (canView && !prospectSummary.value) fetchProspectSummary()
 }, { immediate: true })
 
-// Lead stats — shown on the Sales tab (full, clickable). GET /dashboard/lead-summary itself isn't role-gated
+// Lead stats: shown on the Sales tab (full, clickable). GET /dashboard/lead-summary itself isn't role-gated
 // (same "frontend decides which tab" convention as prospect-summary/summary
 // above), so either role can fetch it; deliberately its own fetch/params
 // rather than folded into fetchSummary above, same reasoning as
@@ -412,7 +412,7 @@ const annualGoalProgressPercent = computed(() => Math.round(annualRevenueProgres
 const annualRevenueTrend = computed(() => summary.value?.annual_revenue_trend ?? [])
 // On track = this year's cumulative actual has kept pace with a straight-line
 // goal_pace for the months elapsed so far (dashboard.go's annualRevenueTrend(),
-// annualGoal × monthsElapsed/12) — not a flat >= 100% bar like isPipelineHealthy,
+// annualGoal × monthsElapsed/12); not a flat >= 100% bar like isPipelineHealthy,
 // since the annual goal isn't expected to be fully met until December. Reads
 // the trend's own last point rather than re-deriving a pro-rated expectation
 // client-side (e.g. from today's day-of-year), so this indicator can never
@@ -428,7 +428,7 @@ const { resolveRelated } = useRelatedRecord()
 
 // Deal/Contact/Company-linked tasks open pages outside Marketing/Production's
 // nav, so a role without the pipeline widgets only sees Prospect-linked tasks
-// (and only if it can see Prospects at all — Production sees none). Its own
+// (and only if it can see Prospects at all: Production sees none). Its own
 // server query, soonest due first: the store's task cache only holds whatever
 // records' Tasks tabs were opened, not the team's pending tasks.
 const upcomingTaskRows = ref<Task[]>([])
@@ -524,19 +524,19 @@ const myStaleDeals = computed(() => myOpenDeals.value
 // targeting, added 2026-09-04). **Updated 2026-09-09**: was always 3 fixed
 // 60/90/120-day tiers; now a flat list filtered server-side by
 // upsellMinStaleDays above, so this just maps each company into the
-// candidate shape the widget renders — no more tier/label bucketing.
+// candidate shape the widget renders; no more tier/label bucketing.
 // The API only sends a subset of full Company fields (id/name/industry/
-// last_activity_at) — PipelineOpportunities.vue's template only dereferences
+// last_activity_at): PipelineOpportunities.vue's template only dereferences
 // candidate.company.id/name/industry, so that subset is cast to satisfy the
 // prop's `Company` type rather than fetching the full record. The badge
 // {color, label} is derived client-side from last_activity_at via
-// useLastContact(), same tier logic used everywhere else (60/90/120 days) —
+// useLastContact(), same tier logic used everywhere else (60/90/120 days):
 // unrelated to (and unaffected by) the widget's own filter threshold above.
 const upsellCandidates = computed(() => (summary.value?.upsell_opportunities ?? []).map(company => ({
   company: company as unknown as Company,
   contact: lastContactInfo(company.last_activity_at ? new Date(company.last_activity_at) : null),
 })))
-// Options for the widget's own filter dropdown — 30/60/90/120 days, 6
+// Options for the widget's own filter dropdown; 30/60/90/120 days, 6
 // months, 1 year+. Plain days everywhere (including the two calendar-unit
 // entries) so the value stays a single number the API's ?upsell_min_stale_days
 // takes directly, no unit conversion needed at the call site.
@@ -549,7 +549,7 @@ const UPSELL_STALE_DAYS_OPTIONS = computed(() => [
   { label: t('crm.dashboard.upsellStale365'), value: 365 },
 ])
 
-// Every stage always renders a bar (even at zero) — the backend only returns rows for
+// Every stage always renders a bar (even at zero): the backend only returns rows for
 // stages with at least one deal, so missing stages are filled in at zero here.
 const stageBreakdown = computed(() => {
   const stats = new Map(pipelineStagesStore.activeOptions.map(stage => [stage.value, { value: 0, count: 0 }]))
@@ -578,7 +578,7 @@ const stageBreakdown = computed(() => {
 })
 
 // Reuses stageBreakdown's already-built {stage, value, count, barClass} rows
-// rather than re-deriving from summary.stage_breakdown a second time —
+// rather than re-deriving from summary.stage_breakdown a second time:
 // funnelStages just drops the Lost-flagged stage(s) (a funnel shows forward
 // progression; Lost is an exit, not a step in it) and switches from $ value
 // to deal count, since a funnel's job is showing where deals drop off, not
@@ -587,7 +587,7 @@ const funnelStages = computed(() => stageBreakdown.value
   .filter(row => !pipelineStagesStore.byName(row.stage)?.is_lost_stage)
   .map(row => ({ label: row.stage, value: row.count, barClass: row.barClass })))
 
-// Fallback stage labels for the empty-state preview only — used when there
+// Fallback stage labels for the empty-state preview only: used when there
 // are no pipeline stages configured at all, so there's nothing in
 // funnelStages to borrow real labels/colors from. Real deployments always
 // have stages configured (FR-CRM-021), so this is purely illustrative.
@@ -603,7 +603,7 @@ const funnelStagesPreview = computed(() => {
   return base.map((stage, index) => ({ ...stage, value: Math.max(5, Math.round(100 * 0.6 ** index)) }))
 })
 
-// lostValue isn't in DashboardSummary directly — it's exactly the Lost-flagged
+// lostValue isn't in DashboardSummary directly; it's exactly the Lost-flagged
 // stage's `value` in stage_breakdown (every deal in a terminal Lost stage is,
 // by definition, closed-lost), summed in case more than one stage is flagged
 // is_lost_stage. Reduces a second query round-trip to zero: stage_breakdown
@@ -614,7 +614,7 @@ const lostValue = computed(() => stageBreakdown.value
 
 const outcomeTotal = computed(() => wonValue.value + lostValue.value + openPipelineValue.value)
 
-// Won/Lost/Open are states, not identity — colored with the app's existing
+// Won/Lost/Open are states, not identity: colored with the app's existing
 // status tokens (success/danger/gray, already used for e.g. isPipelineHealthy)
 // rather than the categorical chart palette, and each carries an icon +
 // label in the legend so the state never reads from color alone.
@@ -642,7 +642,7 @@ const outcomeDonutSegments = computed(() => [
   },
 ])
 
-// Illustrative Won/Lost/Open split for the empty-state preview only — real
+// Illustrative Won/Lost/Open split for the empty-state preview only: real
 // values are always 0 with no deals yet, so these are fabricated purely to
 // show what the donut looks like once real data exists.
 const OUTCOME_PREVIEW_SAMPLE_VALUES = [600000, 150000, 250000]

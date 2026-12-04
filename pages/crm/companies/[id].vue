@@ -76,7 +76,7 @@
                 <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" :stored="company.custom_fields" />
               </div>
               <!-- Bottom-of-form submit, same as every other detail page
-                   (contacts/leads/prospects/tags/users/deals) — it used to sit
+                   (contacts/leads/prospects/tags/users/deals); it used to sit
                    in the page header outside this <Form>, which also let it
                    fire the PUT past every field's vee-validate rules. -->
               <FormSaveBar
@@ -364,10 +364,10 @@ const { notifyApiError, notifyLoadError } = useApiErrorNotifier()
 const { pending: recordPending, track: trackRecord } = useRecordPending()
 const { hasRole } = useRole()
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager,
-// not Production) — internal/routes/routes.go's companies.Post("/:companyId/projects", ...).
+// not Production); internal/routes/routes.go's companies.Post("/:companyId/projects", ...).
 // Same role set as SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
-// Matches the backend's POST /attachments RBAC — same role set as Projects,
+// Matches the backend's POST /attachments RBAC; same role set as Projects,
 // coincidentally, but a separate backend rule, so kept as its own computed.
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const companiesStore = useCompaniesStore()
@@ -388,7 +388,7 @@ const revenueSizeOptionsStore = useRevenueSizeOptionsStore()
 const companyId = Number(route.params.id)
 const company = computed(() => companiesStore.items.find(c => c.id === companyId))
 
-// Single-record "Add to Campaign" entry point (FR-CRM-112) — mirrors the
+// Single-record "Add to Campaign" entry point (FR-CRM-112): mirrors the
 // Companies list's bulk-select flow, but the target array here is always
 // this one Company.
 const { createCampaignOpen, campaignTargets, onSubmitCampaign, openCampaignModal: openCampaignModalFor } = useCampaignTargeting(
@@ -400,11 +400,11 @@ const openCampaignModal = () => {
 
 onMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Company, and
-  // fetchAll's 200-row cache (newest-first) can miss an older one entirely —
+  // fetchAll's 200-row cache (newest-first) can miss an older one entirely;
   // a company past that cutoff would otherwise never load here at all.
   trackRecord(companiesStore.items.some(c => c.id === companyId) ? undefined : companiesStore.fetchOne(companyId).catch(notifyLoadError))
   // Scoped fetches for this Company's own Contacts/Deals, not a blanket
-  // fetchAll() — those stores' fetchAll caches are capped at 200 rows,
+  // fetchAll(); those stores' fetchAll caches are capped at 200 rows,
   // newest-first system-wide (see stores/companies.ts's fetchAll doc), so an
   // older Contact/Deal belonging to this Company could otherwise be missing
   // from its own tab here even though the Company page itself loaded fine.
@@ -421,14 +421,14 @@ onMounted(() => {
 })
 
 // Industry is a free-typed combobox (InputCombobox), same as Project's own
-// name field — it accepts any string regardless of whether it's in this
+// name field; it accepts any string regardless of whether it's in this
 // suggestion list, so unlike Size/Revenue Size below there's no need to
 // merge in a stale/deactivated current value just to keep it selectable.
 const industryOptions = computed(() => industryOptionsStore.activeOptions.map(o => String(o.value)))
 
 // A Company row may hold a size/revenue_size value that's since been
 // deactivated (or inherited from data written before this feature
-// existed) — keep it selectable so opening an existing Company for edit
+// existed): keep it selectable so opening an existing Company for edit
 // never silently blanks the field, even though it won't appear for new
 // Companies going forward.
 const companySizeOptions = computed<Select[]>(() => {
@@ -445,7 +445,7 @@ const revenueSizeOptions = computed<Select[]>(() => {
 })
 
 // URL-driven (unlike a plain ref) so a refresh, back-button, or shared link
-// lands back on the same tab instead of always resetting to Overview — see
+// lands back on the same tab instead of always resetting to Overview: see
 // pages/crm/deals/[id].vue's own tab bar for the equivalent behavior there
 // (route-driven via child routes rather than a query param, since Deal's
 // tabs are separate page files; Company's tabs all live in this one file, so
@@ -497,7 +497,7 @@ const fetchCompanyDeals = async () => {
   })
   companyDeals.value = items
   // Quotes/Contracts have no company_id filter server-side (only ever fetched
-  // scoped to one Deal — GET /deals/:dealId/quotes|contracts), so the new
+  // scoped to one Deal; GET /deals/:dealId/quotes|contracts), so the new
   // Quotes & Contracts tab below fans out over this Company's own Deals
   // (just fetched above) rather than requiring the rep to open each Deal
   // individually to find them.
@@ -510,7 +510,7 @@ const companyDealIds = computed(() => new Set(companyDeals.value.map(d => d.id))
 const companyQuotes = computed(() => quotesStore.items.filter(q => companyDealIds.value.has(q.deal_id)))
 const companyContracts = computed(() => contractsStore.items.filter(c => companyDealIds.value.has(c.deal_id)))
 // Resolves a Project's deal_id (settable at creation, never surfaced anywhere
-// afterward until now) to its Deal title for display on the Projects tab —
+// afterward until now) to its Deal title for display on the Projects tab:
 // a Project's linked Deal always belongs to this same Company, so
 // companyDeals (this Company's own deals, fetched above) already covers it.
 const dealTitleById = (dealId: number) => companyDeals.value.find(d => d.id === dealId)?.title ?? `#${dealId}`

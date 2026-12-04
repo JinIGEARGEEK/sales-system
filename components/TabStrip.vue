@@ -7,7 +7,7 @@
        (useScrollActiveTabIntoView). `self-start` matters: UTabs centres its
        list, so a list wider than the strip spilled past the left edge too,
        where no scrolling reaches (the first tab was cut off). The tabs stay
-       on one row rather than wrapping — the sliding active pill only moves
+       on one row rather than wrapping: the sliding active pill only moves
        horizontally. `:content="false"`: the pages render their own panels,
        and UTabs' empty content area (plus its gap) made the strip taller
        than the tab row, so the edge fades hung below it. -->

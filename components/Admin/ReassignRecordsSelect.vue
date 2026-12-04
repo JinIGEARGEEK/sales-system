@@ -24,7 +24,7 @@ const { reassignOptions } = useUserRecordsReassign()
 
 const props = defineProps<{
   modelValue: string
-  // The user(s) being removed — never a valid recipient.
+  // The user(s) being removed; never a valid recipient.
   excludeIds: number[]
 }>()
 

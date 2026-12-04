@@ -4,7 +4,7 @@
   slot; the page keeps its own filter refs and passes `show-clear` (any
   filter active) and handles `@clear`. Below `sm` the inputs stack full
   width and Clear is a labelled full-width button; from `sm` up it's an
-  icon-only square aligned to the inputs' bottom edge (items-end — no
+  icon-only square aligned to the inputs' bottom edge (items-end; no
   invisible-label spacer needed). -->
   <UCard class="mb-4" :ui="GLASS_PANEL_UI" data-cy="report-filter-bar">
     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
@@ -45,7 +45,7 @@
 import { GLASS_PANEL_UI } from '~/constants/ui'
 
 defineProps<{
-  // Show the Clear button — bind to the page's "any filter is active".
+  // Show the Clear button: bind to the page's "any filter is active".
   showClear: boolean
   // Accessible name / tooltip / mobile label for the Clear button.
   clearLabel: string

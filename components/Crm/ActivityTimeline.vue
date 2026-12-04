@@ -43,7 +43,7 @@
             @saved="emit('saved', $event)"
             @close="editingId = null"
           />
-          <!-- A meeting summary can run to pages — the first 4 lines, then
+          <!-- A meeting summary can run to pages: the first 4 lines, then
                Show more. wrap-anywhere: a long link breaks instead of
                running out of the card. -->
           <CrmClampedText v-else-if="item.notes" class="mt-1">

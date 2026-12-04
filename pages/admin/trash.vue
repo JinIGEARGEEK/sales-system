@@ -135,15 +135,15 @@ const contactsStore = useContactsStore()
 // Trash is Admin/Sales Manager only, matching GET /deals/trash and /leads/trash RBAC.
 const { canAccess, guardMounted } = usePageAccess(...MANAGER_ROLES)
 
-// URL-synced (tab + search) so refresh and back/forward — e.g. returning
-// from a restored record — land on the same tab with the same search.
+// URL-synced (tab + search) so refresh and back/forward: e.g. returning
+// from a restored record: land on the same tab with the same search.
 const TRASH_TABS = ['deals', 'prospects', 'leads', 'companies', 'contacts']
 const activeTab = useQuerySyncedRef('tab', 'deals', 0, TRASH_TABS)
 // A refresh/back-forward onto a later tab would otherwise leave it scrolled
 // out of sight in this horizontally-scrolling strip on mobile.
 // One search box shared across all tabs (rather than per-tab, since a
 // rep hunting for a specific deleted record usually doesn't know which
-// entity type it was) — each fetchXTrash below reads this by closure.
+// entity type it was); each fetchXTrash below reads this by closure.
 const search = useQuerySyncedRef('search', '', 400)
 const tabItems = computed(() => [
   { label: t('admin.trash.tabs.deals'), value: 'deals' },
@@ -160,7 +160,7 @@ const emptyStateProps = computed(() => ({
   filtered: search.value !== '',
 }))
 
-// Shared "one tab's trash pagination" plumbing — the Deals and Leads tabs are
+// Shared "one tab's trash pagination" plumbing: the Deals and Leads tabs are
 // identical here (server-paginated fetchTrash(page, perPage) + a loading flag
 // that re-fetches on page/per-page change), differing only in which store's
 // fetchTrash/trashTotal they read from.
@@ -234,7 +234,7 @@ const dealsColumns = computed<TableDataColumn[]>(() => [
 ])
 
 // companiesStore.fetchAll() (guardMounted below) is a capped, point-in-time
-// snapshot (see its own doc in stores/companies.ts) — trashed Deals are
+// snapshot (see its own doc in stores/companies.ts): trashed Deals are
 // typically *older* records, so they're statistically more likely than
 // average to fall outside that "200 newest" cutoff, silently rendering "-"
 // for companyName even though company_id is correctly set. Same class of bug
@@ -429,7 +429,7 @@ const RESTORE_HANDLERS: Record<TrashEntity, (id: number) => Promise<unknown>> = 
   contact: id => contactsStore.restore(id),
 }
 
-// Every entity's trash tab is named by its plain plural except "company" —
+// Every entity's trash tab is named by its plain plural except "company":
 // the only one whose plural isn't just "+s".
 const tabKeyForEntity = (entity: TrashEntity) => (entity === 'company' ? 'companies' : `${entity}s`)
 
@@ -455,7 +455,7 @@ guardMounted(() => {
   fetchContactsTrash()
 })
 
-// Refetches every tab together (not just the active one) — each is a
+// Refetches every tab together (not just the active one); each is a
 // small, cheap trash list, and doing them all keeps the other tabs from
 // showing stale results if the rep switches tabs right after searching.
 let searchDebounce: ReturnType<typeof setTimeout> | undefined

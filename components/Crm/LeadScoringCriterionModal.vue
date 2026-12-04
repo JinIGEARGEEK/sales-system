@@ -193,7 +193,7 @@ const matchOptions = computed<Select[] | null>(() => {
   }
 })
 
-// A changed field resets what depends on it — but not while the form is
+// A changed field resets what depends on it; but not while the form is
 // just being reset to the record being edited.
 const isInitial = () => {
   const initial = emptyForm()

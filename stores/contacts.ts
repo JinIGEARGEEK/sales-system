@@ -1,6 +1,6 @@
 // Real API-backed store. Contact delete is a *soft* delete (§5 of api-system-spec.md):
 // the DELETE endpoint returns 204 and sets deleted_at server-side, excluding the row
-// from subsequent GET /contacts responses — so we splice it out of `items` locally
+// from subsequent GET /contacts responses; so we splice it out of `items` locally
 // too, same as Leads/Deals. It stays recoverable via GET /contacts/trash +
 // POST /contacts/:id/restore (see trashItems below).
 const parseDates = (contact: Contact): Contact => ({
@@ -34,7 +34,7 @@ export const useContactsStore = defineStore('contacts', {
   },
   actions: {
     // Server enforces at-most-one-Primary-per-Company by clearing every other
-    // Contact's is_primary when this one is saved true — mirror that locally
+    // Contact's is_primary when this one is saved true; mirror that locally
     // so the list/company-detail views don't show two Primary badges until a
     // refetch happens to occur.
     clearOtherPrimaries (companyId: number, exceptId: number) {
@@ -53,7 +53,7 @@ export const useContactsStore = defineStore('contacts', {
     },
     // Server-paginated fetch used by the Contacts list page and by
     // search-as-you-type pickers/search boxes. Deliberately does NOT touch
-    // `items`/`total`/`page` above — see stores/companies.ts's fetchAll for
+    // `items`/`total`/`page` above: see stores/companies.ts's fetchAll for
     // why that cache is capped and what still relies on it.
     async fetchList (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()

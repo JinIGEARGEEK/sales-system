@@ -1,4 +1,4 @@
-// Real API-backed store. Lead delete is a *soft* delete — DELETE /leads/:id sets
+// Real API-backed store. Lead delete is a *soft* delete: DELETE /leads/:id sets
 // deleted_at and splices the record out of `items`, but it stays recoverable via
 // GET /leads/trash + POST /leads/:id/restore (see trashItems below).
 const parseDates = (lead: Lead): Lead => ({
@@ -31,7 +31,7 @@ export const useLeadsStore = defineStore('leads', {
     },
     // Server-paginated fetch used by the Leads list page (search/filter/sort/page
     // all round-trip to GET /leads) and by search-as-you-type pickers/search
-    // boxes. Deliberately does NOT touch `items`/`total`/`page` above — see
+    // boxes. Deliberately does NOT touch `items`/`total`/`page` above: see
     // stores/companies.ts's fetchAll for why that cache is capped and what
     // still relies on it. Mixing the two would silently truncate those
     // callers to whatever page the list view last landed on.
@@ -47,14 +47,14 @@ export const useLeadsStore = defineStore('leads', {
     },
     // GET /leads/status-counts: Lead counts per status under the same
     // filters as fetchList (its `status` is ignored). A status with no Leads
-    // is absent from the result. Not cached — it follows the list's filters.
+    // is absent from the result. Not cached; it follows the list's filters.
     async fetchStatusCounts (params?: Record<string, unknown>): Promise<Record<string, number>> {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<Record<string, number>>>('/leads/status-counts', { params })
       return response.data.data
     },
     // score/classification are server-computed (FR-CRM-006/007's
-    // computeAndClassify runs on every Create/Update) — excluded from the
+    // computeAndClassify runs on every Create/Update); excluded from the
     // create payload type since the client never supplies them, only reads
     // them back off the response.
     // POST answers 409 on a same-email/phone duplicate (useDuplicateConflict);
@@ -76,11 +76,11 @@ export const useLeadsStore = defineStore('leads', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
-    // Kanban board's own narrow move endpoint (status+position only) — unlike
+    // Kanban board's own narrow move endpoint (status+position only); unlike
     // update() above, this never risks blanking the rest of the record, so
     // the board's drag-move no longer needs to resend the Lead's full state.
     // position is the board's own computed drop-index within the destination
-    // status lane (PipelineBoard.vue) — omitted for the mobile dropdown-move,
+    // status lane (PipelineBoard.vue): omitted for the mobile dropdown-move,
     // which the backend then auto-appends to the end of the destination lane.
     async updateStatus (id: number, status: LeadStatus, position?: number): Promise<Lead> {
       const { $api } = useNuxtApp()
@@ -103,7 +103,7 @@ export const useLeadsStore = defineStore('leads', {
       const response = await $api.post<ApiResponse<{ deal: Deal, company: Company, contact: Contact }>>(`/leads/${id}/convert`, payload)
       return response.data.data
     },
-    // Not cached in `items` — a lightweight, on-demand read for the Lead
+    // Not cached in `items`; a lightweight, on-demand read for the Lead
     // detail page's "How is this calculated?" breakdown popover, recomputed
     // live server-side each call.
     async fetchScoreBreakdown (id: number): Promise<LeadScoreBreakdown> {
@@ -112,7 +112,7 @@ export const useLeadsStore = defineStore('leads', {
       return response.data.data
     },
     // Folds in a Lead returned by POST /prospects/:id/convert (raw, unparsed
-    // dates) — mirrors dealsStore.receiveConverted's role for Lead→Deal.
+    // dates); mirrors dealsStore.receiveConverted's role for Lead→Deal.
     receiveConverted (lead: Lead): Lead {
       const parsed = parseDates(lead)
       this.items.push(parsed)

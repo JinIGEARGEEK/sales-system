@@ -1,4 +1,4 @@
-// Shared "is this page-level content allowed for the current role" check —
+// Shared "is this page-level content allowed for the current role" check:
 // consolidates what used to be a copy-pasted `const { hasRole } = useRole();
 // const canAccess = computed(() => hasRole(...))` across every admin-only
 // page (Trash, Activity Log, Pipeline Config, Users) and every Reports page.
@@ -8,7 +8,7 @@ export const usePageAccess = (...roles: Role[]) => {
   const { hasRole } = useRole()
   const canAccess = computed(() => hasRole(...roles))
 
-  // Runs `fn` only while `canAccess` is true — as a `watch` rather than a
+  // Runs `fn` only while `canAccess` is true: as a `watch` rather than a
   // one-shot `onMounted` check, so a fetch that was skipped because role
   // hydration hadn't resolved yet still fires once it does, instead of
   // leaving the page permanently empty after <AccessGate> reveals it.

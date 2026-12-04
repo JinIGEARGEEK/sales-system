@@ -1,5 +1,5 @@
 // Real API-backed store, scoped one company at a time. Links a Company to a
-// Product with a status (Interested/Trial/Active/Churned) — api-system-spec.md §8.2.
+// Product with a status (Interested/Trial/Active/Churned): api-system-spec.md §8.2.
 const parseDates = (record: CustomerProduct): CustomerProduct => ({
   ...record,
   start_date: new Date(record.start_date),
@@ -10,7 +10,7 @@ const parseDates = (record: CustomerProduct): CustomerProduct => ({
   price: record.price ?? null,
 })
 
-// Renewal fields (added 2026-09-27) — informational only; invoicing stays in
+// Renewal fields (added 2026-09-27): informational only; invoicing stays in
 // FlowAccount. renewal_date goes out as 'YYYY-MM-DD'.
 export interface CustomerProductRenewalFields {
   renewal_date: string | null
@@ -51,7 +51,7 @@ export const useCustomerProductsStore = defineStore('customerProducts', {
       this.items.push(created)
       return created
     },
-    // Only `status`/`end_date` and the renewal fields are updatable —
+    // Only `status`/`end_date` and the renewal fields are updatable:
     // company_id/product_id are immutable after creation
     // (internal/handlers/products.go's UpdateCustomerProduct). PATCH is a real
     // partial merge: a renewal key that's present changes the field (null

@@ -6,7 +6,7 @@ export default defineNuxtConfig({
       API_URL: process.env.API_URL,
       // Read by plugins/sentry.ts. Declaring them here (even with an empty
       // default) is required for Nuxt to expose them on $config.public at
-      // all — an undeclared key isn't just "unset", it's absent from the
+      // all: an undeclared key isn't just "unset", it's absent from the
       // typed config object entirely, so Sentry.init() previously always
       // ran with `dsn: undefined` (silently disabling error reporting) no
       // matter what the deploy environment actually set.
@@ -51,7 +51,7 @@ export default defineNuxtConfig({
   ],
 
   // Icons are served from this app's own Nitro server (`/api/_nuxt_icon`)
-  // out of the locally installed `@iconify-json/material-symbols` package —
+  // out of the locally installed `@iconify-json/material-symbols` package;
   // never fetched from api.iconify.design at runtime. Icons statically
   // referenced in components are additionally inlined into the client
   // bundle (`clientBundle.scan`), so most never hit the network at all.
@@ -72,14 +72,14 @@ export default defineNuxtConfig({
   },
 
   // Light-only app (the forced-contrast rules in global.css assume it). With
-  // the color-mode module on, a stored 'dark'/'system' preference — or the
-  // OS setting via 'system' — could still put `.dark` on <html> and flip every
+  // the color-mode module on, a stored 'dark'/'system' preference (or the
+  // OS setting via 'system') could still put `.dark` on <html> and flip every
   // Nuxt UI token. Turning Nuxt UI's colorMode integration off means the
   // module is never registered, so nothing can ever add `.dark`.
   ui: {
     colorMode: false,
     // Nuxt UI's six default colour aliases plus `purple` (mapped to
-    // Tailwind's violet in app.config.ts) — the Lead status "Contacted"
+    // Tailwind's violet in app.config.ts); the Lead status "Contacted"
     // badge. Listing colors replaces the default set, so keep all six.
     theme: {
       colors: ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'purple'],
@@ -95,7 +95,7 @@ export default defineNuxtConfig({
     transpile: ['@vee-validate/rules'],
   },
 
-  // Claude Code keeps agent git worktrees in .claude/worktrees — full copies
+  // Claude Code keeps agent git worktrees in .claude/worktrees: full copies
   // of the repo, node_modules included (~70k files each). Watching them made
   // `pnpm dev` crash in a loop with "EMFILE: too many open files, watch", so
   // neither Nuxt's watcher nor Vite's looks inside .claude.
@@ -117,7 +117,7 @@ export default defineNuxtConfig({
     baseUrl: process.env.NUXT_PUBLIC_SITE_URL,
     defaultLocale: 'th',
     // No route in this app is locale-prefixed (no `/en/...` links/menus
-    // anywhere) — without an explicit strategy, `@nuxtjs/i18n` defaults to
+    // anywhere); without an explicit strategy, `@nuxtjs/i18n` defaults to
     // `prefix_except_default`, whose global route middleware re-derives the
     // active locale from the (always-unprefixed) URL on every navigation,
     // silently resetting a manually-switched locale back to `defaultLocale`

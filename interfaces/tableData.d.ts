@@ -1,4 +1,4 @@
-// A table row can be any domain record (Company, Contact, Deal, ...) — the
+// A table row can be any domain record (Company, Contact, Deal, ...): the
 // table itself only ever accesses fields dynamically by name, so it doesn't
 // need (and shouldn't assume) a concrete shape.
 type TableRowData = Record<string, unknown>
@@ -12,7 +12,7 @@ interface TableDataColumn {
   isSort?: boolean
   type?: string
   // Explanatory text for column headers whose values aren't self-evident
-  // (e.g. abbreviations like MQL/SQL) — rendered as an info icon + UTooltip
+  // (e.g. abbreviations like MQL/SQL): rendered as an info icon + UTooltip
   // next to the label. Omit for self-explanatory columns.
   tooltip?: string
 }

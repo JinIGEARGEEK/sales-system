@@ -107,7 +107,7 @@ const NAV_META: Record<string, { path: string, icon: string }> = {
 }
 
 // The default/unrestricted phrasing used across the locale files whenever a
-// step has no special role limits — anything else describes a real
+// step has no special role limits; anything else describes a real
 // restriction and gets the amber "limited" treatment instead. Two variants:
 // the Sales-pipeline one (Marketing included since 2026-09-23) and the
 // Prospect one, which predates that and names its roles in a different order.
@@ -118,7 +118,7 @@ const isOpenToAllSalesRoles = (restriction: string) =>
 
 // The Production tab renders every step of a topic assigned to it (see
 // topicKeysByTab on the page) even when a specific step's own restriction
-// text says it's off-limits — e.g. projectMilestones' Contract/Quote/Payment
+// text says it's off-limits: e.g. projectMilestones' Contract/Quote/Payment
 // step is "not available to Production." Previously the chip still linked
 // there regardless, contradicting the very text next to it. This only needs
 // to check the Production tab specifically: restriction text is free-form
@@ -128,7 +128,7 @@ const isOpenToAllSalesRoles = (restriction: string) =>
 const isStepBlockedForActiveTab = (step: GuidelineStep) =>
   props.activeTab === 'production' && /not available to Production|ไม่รวม Production/.test(step.restriction ?? '')
 
-// The CRM record types these guidelines talk about — highlighted inline so
+// The CRM record types these guidelines talk about: highlighted inline so
 // they stand out from the surrounding instruction text. Longer phrases must
 // come before the single words they contain (e.g. "Lead Score" before "Lead")
 // so the regex alternation matches the full phrase first.

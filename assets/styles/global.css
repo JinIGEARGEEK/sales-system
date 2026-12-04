@@ -2,14 +2,14 @@
 @import "@nuxt/ui";
 
 /*
- * `scrollbar-hide` — hides the native scrollbar on a scrollable element
+ * `scrollbar-hide`: hides the native scrollbar on a scrollable element
  * across Firefox, IE/legacy Edge, and WebKit/Chromium, while leaving it
  * scrollable (wheel/touch/keyboard scroll all keep working; only the
  * browser-drawn scrollbar chrome is suppressed). For chrome-like scroll
- * containers — a nav panel, a horizontally-scrolling tab strip — where a
+ * containers (a nav panel, a horizontally-scrolling tab strip) where a
  * default scrollbar reads as visual clutter rather than useful affordance.
  * Not meant for scrollable data (tables, long lists) where the scrollbar is
- * itself a signal that more content exists — see usages of this utility for
+ * itself a signal that more content exists: see usages of this utility for
  * the split.
  */
 @utility scrollbar-hide {
@@ -22,7 +22,7 @@
 }
 
 /*
- * `scrollbar-thin` — the app's own scrollbar for scrollable data that should
+ * `scrollbar-thin`: the app's own scrollbar for scrollable data that should
  * keep a visible scrollbar (a wide board, a lane of cards): a slim rounded
  * gray thumb on a transparent track, instead of the browser's default chrome
  * (a white/gray track box that doesn't match the glass panels it sits on).
@@ -54,7 +54,7 @@
 }
 
 /*
- * `scroll-edge-rounded` — for a sideways-scrolling Kanban board's scroller
+ * `scroll-edge-rounded`: for a sideways-scrolling Kanban board's scroller
  * (with useScrollCues' `edgeStyle` on its :style). Overflow clips lanes/zones
  * square where they run past the left/right edge mid-scroll; this masks the
  * scroller to a rounded rect instead, radius `--scroll-edge-radius` (default
@@ -145,12 +145,12 @@ summary {
   --font-family-prompt: "Prompt", sans-serif;
 
   /*
-   * `font-medium` (titles, labels, buttons — ours and Nuxt UI's own) draws
+   * `font-medium` (titles, labels, buttons: ours and Nuxt UI's own) draws
    * Prompt Regular, the same weight as body text: Prompt Medium (500) read
    * too heavy, and Prompt ships only static weights, so there is nothing
    * between 400 and 500 (a 450 would still pick the Medium file).
    * Emphasis comes from size and colour instead. This one value sets the
-   * app's heaviest weight — the title/link tokens in :root follow it.
+   * app's heaviest weight: the title/link tokens in :root follow it.
    */
   --font-weight-medium: 400;
 
@@ -173,11 +173,11 @@ summary {
 
   /*
    * Nuxt UI's runtime color plugin reads app.config's `ui.colors.primary`/
-   * `secondary` ('primary'/'secondary' — self-referencing, since these are
+   * `secondary` ('primary'/'secondary': self-referencing, since these are
    * custom brand colors, not one of Tailwind's built-in palette names) and
    * generates `--ui-color-primary-{shade}: var(--color-primary-{shade})` /
    * `--ui-secondary-{shade}` for each shade at runtime. That lookup needs
-   * these as plain CSS custom properties — declaring them inside `@theme`
+   * these as plain CSS custom properties: declaring them inside `@theme`
    * instead makes Tailwind treat "primary"/"secondary" as inline-sourced
    * theme keys owned by Nuxt UI, and it silently drops this scale rather
    * than emitting it, leaving every `--ui-primary`/`--ui-secondary`-backed
@@ -208,7 +208,7 @@ summary {
   --color-secondary-900: color-mix(in oklab, #E8EBEF 20%, #1F9D6B 80%);
   --color-secondary-950: color-mix(in oklab, #1F9D6B 90%, black 10%);
 
-  /* Accent green — used for "other" non-semantic hover/shadow/gradient tones */
+  /* Accent green: used for "other" non-semantic hover/shadow/gradient tones */
   --color-accent-green: #1F9D6B;
 
   /*
@@ -218,7 +218,7 @@ summary {
    * validate_palette.js (light mode, all 6 checks pass in display order:
    * accent-green, info-toast, warning-hover, chart-violet, success-toast,
    * chart-lost). --color-chart-lost is a hue-shifted rust-red, not
-   * --color-danger-toast — plain green-vs-coral fails CVD separation
+   * --color-danger-toast: plain green-vs-coral fails CVD separation
    * (ΔE 5.5, below the safe floor) when a Won bar sits directly next to a
    * Lost bar in a stage-ordered list, which is exactly how these render.
    */
@@ -229,13 +229,13 @@ summary {
   --color-inverted-primary: #FFFFFF;
   --color-inverted-secondary: color-mix(in oklab, #1B2233 93%, #A9B9EE 7%);
 
-  /* Secondary Color Kit — neutrals carry a blue undertone to match the brand */
+  /* Secondary Color Kit: neutrals carry a blue undertone to match the brand */
   --color-white: #FFFFFF;
   --color-light-gray-1: #F4F7FD;
   --color-light-gray-2: #D7DEF0;
   /*
    * Secondary text color. #5F6B88 (was #7C89A8, ~3.5:1) keeps the same blue
-   * hue but reaches ~5.4:1 on white and ~4.9:1 on --color-content-bg — WCAG AA
+   * hue but reaches ~5.4:1 on white and ~4.9:1 on --color-content-bg; WCAG AA
    * for body-size text. --color-card-border is mixed from this token, so card
    * edges got slightly firmer with it.
    */
@@ -243,14 +243,14 @@ summary {
   --color-dark-gray: #4B5875;
   --color-black: #1B2233;
 
-  /* Sidebar Color Kit — lighter than --color-black but keeps a dark blue/purple tone (tints with primary, not white) */
+  /* Sidebar Color Kit: lighter than --color-black but keeps a dark blue/purple tone (tints with primary, not white) */
   --color-sidebar-bg: color-mix(in oklab, var(--color-black) 93%, var(--color-primary) 7%);
 
   /*
    * Shared row height for the sidebar's brand header (layouts/default.vue's
    * aside brand NuxtLink) and the topbar (layouts/default.vue's <main> header
    * div). Both sit side by side at the top of the app shell and their
-   * border-bottom lines must land on the same pixel row — reference this
+   * border-bottom lines must land on the same pixel row: reference this
    * token via `h-(--layout-header-height)` in both places instead of
    * hardcoding `h-14` twice, so they can't drift out of sync if one changes.
    */
@@ -258,7 +258,7 @@ summary {
 
   /*
    * Authenticated-app content background (layouts/default.vue's <main>). Kept as
-   * its own token — not --color-light-gray-1 — because it's been hand-tuned
+   * its own token (not --color-light-gray-1) because it's been hand-tuned
    * lighter/darker several times on request and shouldn't drag that shared
    * token (used for hover states and progress-bar tracks elsewhere) along with it.
    */
@@ -286,7 +286,7 @@ summary {
 
   /*
    * App-shell background gradient (layouts/default.vue's outer flex wrapper).
-   * <main> is translucent so this shows through everywhere — it's the backdrop
+   * <main> is translucent so this shows through everywhere; it's the backdrop
    * the glass panels (filters, tabs, pipeline lanes) blur/tint against, so it
    * needs real color variation, not just a near-white tint.
    */
@@ -314,8 +314,8 @@ summary {
    * Nuxt UI defaults body text to `--ui-text` (neutral-700, a gray) and
    * headings/emphasized text to `--ui-text-highlighted` (neutral-900, near
    * but not true black). Nothing in this app overrides those, so unstyled
-   * text — including the top bar and page titles, which set no color
-   * class of their own — renders gray instead of black. Force both to the
+   * text (including the top bar and page titles, which set no color
+   * class of their own) renders gray instead of black. Force both to the
    * app's true black on this light-only (no dark mode) design system.
    */
   --ui-text: var(--color-black);
@@ -326,7 +326,7 @@ summary {
    * around it (WCAG 1.4.11): the brand yellow is only ~1.6:1 on white, so
    * light surfaces use the info blue (~5:1 on white, ~4.6:1 on
    * --color-content-bg). The dark sidebar/topbar keep the yellow, which is
-   * what reads there — they opt in with the `.dark-surface` class below,
+   * what reads there; they opt in with the `.dark-surface` class below,
    * which re-points these tokens for everything inside them.
    */
   --color-focus: var(--color-info-toast);
@@ -346,7 +346,7 @@ summary {
    * Text-safe variants of the toast colors. The toast greens/reds are
    * accents (icons, chips, bars) and fall short as text: #07B53B is ~2.9:1
    * and #F17575 ~2.8:1 on white. Use these for any status-colored *text*
-   * (error messages, a healthy/below-target KPI value) — same hues, ≥4.5:1
+   * (error messages, a healthy/below-target KPI value); same hues, ≥4.5:1
    * on white and --color-content-bg.
    */
   --color-success-text: #0A7A2F;
@@ -436,13 +436,13 @@ summary {
 /*
  * Nuxt UI bakes every focus ring/outline into its component classes as
  * `focus-visible:ring-{color}` / `focus-visible:outline-{color}`, and this
- * app's components default to `color="primary"` — a dark navy that barely
+ * app's components default to `color="primary"`; a dark navy that barely
  * stands out against the light backgrounds used throughout. Retarget only
  * the primary-colored ring/outline utilities to --color-focus (blue on
  * light surfaces, yellow inside `.dark-surface`) on focus, instead of touching every component file individually.
  * Scoped to `ring-primary`/`outline-primary` specifically (substring match,
  * so it still catches opacity modifiers like `ring-primary/70`) so that
- * error/success/warning rings — form validation, destructive actions —
+ * error/success/warning rings (form validation, destructive actions)
  * keep their own color and meaning.
  */
 [class*="focus-visible:ring-primary"]:focus-visible,
@@ -478,15 +478,15 @@ summary {
  * tint variants used for soft badges/active nav states), text must be
  * white for contrast. Nuxt UI's own solid-variant buttons/badges already
  * get white text via `text-inverted`, untouched by the black overrides
- * above — this only covers hand-written dark backgrounds in this app's
+ * above; this only covers hand-written dark backgrounds in this app's
  * own templates (current and future).
  */
 /*
- * :not([data-reka-calendar-cell-trigger]) — Reka UI's Calendar day cells carry
+ * :not([data-reka-calendar-cell-trigger]); Reka UI's Calendar day cells carry
  * conditional (variant-prefixed) utilities like `data-[selected]:bg-primary` and
  * `hover:not-data-[selected]:bg-primary/20`. Those only paint a solid background
  * when their condition is active, but this selector matches on the raw class
- * *string*, so it can't tell an active utility from an inactive variant — every
+ * *string*, so it can't tell an active utility from an inactive variant; every
  * day cell was getting forced white text, even unselected ones. Exclude calendar
  * cells and let Nuxt UI's own conditional text classes (already correct) apply.
  */
@@ -564,7 +564,7 @@ summary {
   outline: none;
 }
 
-/* UTabs: the sliding indicator is the active pill (.nav-glow-indicator —
+/* UTabs: the sliding indicator is the active pill (.nav-glow-indicator;
    already absolutely positioned by Nuxt UI, so it anchors its own ::before;
    don't give it a position here), so the active tab's text stays dark on
    its light tint; an inactive tab glows on hover like a nav item. */

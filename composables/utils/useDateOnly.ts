@@ -13,14 +13,14 @@ export const toDateOnly = (value: string | null | undefined): string | null => {
 }
 
 // A date-input value ("YYYY-MM-DD") as local noon: "sometime that day", and
-// safe from slipping to a neighbouring day in any timezone within ±12h —
+// safe from slipping to a neighbouring day in any timezone within ±12h;
 // unlike new Date('YYYY-MM-DD'), which is 00:00 UTC (07:00 in Bangkok).
 export const dateOnlyToLocalNoon = (value: string): Date => {
   const [year, month, day] = value.slice(0, 10).split('-').map(Number)
   return new Date(year!, month! - 1, day!, 12)
 }
 
-// `date` plus `days` calendar days, same local time of day — through
+// `date` plus `days` calendar days, same local time of day: through
 // setDate, so a DST change in between doesn't shift it (unlike adding
 // days × 24h of milliseconds). Doesn't mutate `date`.
 export const addDays = (date: Date, days: number): Date => {
@@ -32,7 +32,7 @@ export const addDays = (date: Date, days: number): Date => {
 // `date` plus `months` calendar months, same local time of day, clamped to
 // the target month's last day: Jan 31 + 1 month is Feb 28 (29 in a leap
 // year), not setMonth's Mar 3 overflow. For a series (monthly installments)
-// always step from the original start — addMonths(start, i) — never from the
+// always step from the original start, addMonths(start, i), never from the
 // previous result, or one short month (Jan 31 → Feb 28) would pull every
 // later date back to the 28th. Doesn't mutate `date`.
 export const addMonths = (date: Date, months: number): Date => {

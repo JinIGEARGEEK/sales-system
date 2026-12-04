@@ -54,7 +54,7 @@ import { GLASS_PANEL_UI } from '~/constants/ui'
 // per-list wrappers (e.g. CompanySizesPanel.vue) now just pick the store
 // and i18n namespace.
 //
-// `store` is any of the option stores — they share this exact shape.
+// `store` is any of the option stores; they share this exact shape.
 // `remove` is a *soft* delete (the API flips `is_active` to false), hence
 // "Deactivate" rather than "Delete" in the UI.
 interface NamedOption {
@@ -80,7 +80,7 @@ const props = defineProps<{
   // saveSuccess/deactivateConfirm/deactivateSuccess/columns.* strings,
   // e.g. 'admin.pipelineConfig.companySizes'.
   i18nPrefix: string
-  // Key (under i18nPrefix) of the header's "Add ..." button label — it
+  // Key (under i18nPrefix) of the header's "Add ..." button label; it
   // differs per list ('addSize', 'addIndustry', 'addSource', ...).
   addLabelKey: string
 }>()

@@ -30,8 +30,8 @@ const props = defineProps<{
   placeholder?: string
   // Pass the record's stored owner on a Deal's edit (PUT) form. A Sales Rep
   // or Marketing user may then only keep that owner or claim the Deal for
-  // themselves — never hand it to someone else or unassign it (the API's
-  // CanSetAssignee, 403 otherwise) — so the choices narrow to those two.
+  // themselves: never hand it to someone else or unassign it (the API's
+  // CanSetAssignee, 403 otherwise), so the choices narrow to those two.
   // Admin/Sales Manager keep the full list. Leave it unset on create forms
   // and where the API applies a different rule (Lead/Prospect PUT checks
   // CanWrite on the new owner instead; Tasks).

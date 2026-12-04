@@ -2,7 +2,7 @@ import { useI18n } from 'vue-i18n'
 import { isAxiosError } from 'axios'
 
 // The API's quote lifecycle (models.CanTransitionQuoteStatus, Review round
-// 2): which stored status may move to which. Rejected is terminal — to
+// 2): which stored status may move to which. Rejected is terminal: to
 // offer something new, duplicate it. Anything else is a 409.
 type StoredQuoteStatus = Exclude<QuoteStatus, 'expired'>
 export const QUOTE_STATUS_TRANSITIONS: Record<StoredQuoteStatus, StoredQuoteStatus[]> = {
@@ -45,7 +45,7 @@ export const quoteFormFieldNames = (items: { key: number }[]) => [...QUOTE_FORM_
 
 export interface QuoteConflict {
   message: string
-  // The saved quote differs from what's on screen — offer a Reload.
+  // The saved quote differs from what's on screen; offer a Reload.
   reload: boolean
 }
 

@@ -68,7 +68,7 @@ const rangeLabel = computed(() => {
 })
 
 // reka-ui's RangeCalendarRoot only manages its own internal start/end state when its bound
-// value is `undefined` ("passive" mode) — passing `null` instead makes it treat the range as
+// value is `undefined` ("passive" mode): passing `null` instead makes it treat the range as
 // externally controlled and immediately read `.start` off that `null`, crashing on open. So
 // "no range yet" must be represented as `undefined` here, never `null`.
 const fromProp = (value: { start: string; end: string } | null): DateRange | undefined => {
@@ -83,11 +83,11 @@ const fromProp = (value: { start: string; end: string } | null): DateRange | und
 // A range calendar needs to hold a mid-selection state (start picked, end not yet) while
 // the user is clicking through it. Binding the calendar directly to a computed derived from
 // props.modelValue would collapse that mid-selection back to empty on every first click,
-// since the parent's value isn't a complete range yet — so a plain local ref holds the
+// since the parent's value isn't a complete range yet; so a plain local ref holds the
 // calendar's live state instead, and only fires the parent update once a range completes.
 const calendarValue = ref<DateRange | undefined>(fromProp(props.modelValue))
 
-// Guard both directions on value equality, not object identity — fromProp()/emit() build a
+// Guard both directions on value equality, not object identity: fromProp()/emit() build a
 // fresh plain object every time, so without this the two watchers would ping-pong forever
 // even when the actual dates haven't changed.
 watch(() => props.modelValue, (value) => {

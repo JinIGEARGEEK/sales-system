@@ -78,7 +78,7 @@ const prospectsStore = useProspectsStore()
 const quotesStore = useQuotesStore()
 
 // Deals/Companies/Contacts/Leads aren't a primary destination for Production
-// (same SALES_PIPELINE_ROLES exclusion as layouts/default.vue's nav) — this
+// (same SALES_PIPELINE_ROLES exclusion as layouts/default.vue's nav); this
 // search bar is the one place that restriction was previously not mirrored,
 // so a Production user could still jump straight into a Deal/Company/Contact
 // via search even though those links are hidden from their sidebar.
@@ -95,7 +95,7 @@ const query = ref('')
 const open = ref(false)
 const rootRef = ref<HTMLElement | null>(null)
 // The results panel below is Teleported to <body> (see template comment), so
-// it's no longer a DOM descendant of rootRef — onClickOutside's containment
+// it's no longer a DOM descendant of rootRef: onClickOutside's containment
 // check needs this second ref too, or a mousedown on a result reads as
 // "outside," closes the panel, and the NuxtLink's click (which fires after
 // mousedown) never lands since the panel's already gone from the DOM.
@@ -106,7 +106,7 @@ const panelRef = ref<HTMLElement | null>(null)
 const inputRef = useTemplateRef<{ inputRef: HTMLInputElement | null }>('inputRef')
 
 // Tracks rootRef's viewport position so the teleported (see template)
-// results panel can be pinned under the input via `position: fixed` — it's
+// results panel can be pinned under the input via `position: fixed`; it's
 // no longer a normal-flow descendant once teleported to <body>, so it can't
 // rely on the input's own layout for placement.
 const dropdownStyle = ref<{ top: string, left: string, width: string }>({ top: '0px', left: '0px', width: '0px' })
@@ -124,7 +124,7 @@ watch(open, (isOpen) => {
 })
 
 // Mouse-only otherwise (the survey that flagged this found zero keyboard
-// entry point at all) — Cmd+K on Mac, Ctrl+K elsewhere, mirroring the
+// entry point at all): Cmd+K on Mac, Ctrl+K elsewhere, mirroring the
 // near-universal "focus search" convention rather than inventing our own key.
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent)
 const shortcutHint = isMac ? '⌘K' : 'Ctrl+K'
@@ -143,7 +143,7 @@ const onGlobalKeydown = (event: KeyboardEvent) => {
 }
 
 // Every group searches the server live as the rep types (useDebouncedSearch)
-// instead of filtering a preloaded-but-capped store cache — fetchAll() is
+// instead of filtering a preloaded-but-capped store cache: fetchAll() is
 // capped at 200 rows, newest-first, per entity (see stores/companies.ts's
 // fetchAll doc for the full explanation), so an older Deal/Company/Contact/
 // Lead/Prospect would otherwise never surface here at all, no matter how
@@ -179,7 +179,7 @@ const prospectSearch = useDebouncedSearch(async (term: string) => {
   return items
 }, { shouldSearch: shouldSearchProspects })
 
-// Quotes by number / reference number (GET /quotes, salesPipelineRoles —
+// Quotes by number / reference number (GET /quotes, salesPipelineRoles:
 // the same gate as Deals, so it shares shouldSearch).
 const quoteSearch = useDebouncedSearch(async (term: string) => {
   const { items } = await quotesStore.search({ search: term, per_page: RESULT_LIMIT })
@@ -196,7 +196,7 @@ watch(query, (value) => {
   prospectSearch.term.value = value
 })
 
-// The Leads group's sublabel needs each visible lead's Company name —
+// The Leads group's sublabel needs each visible lead's Company name:
 // companiesStore.items isn't broadly preloaded anymore, so ensure each
 // result's Company is actually loaded rather than silently showing "-" for
 // one that happens to be older/uncached.
@@ -209,7 +209,7 @@ watch(leadSearch.results, (visibleLeads) => {
 })
 
 const resultGroups = computed(() => {
-  // Not a per-role gate — each group's own search already stays empty unless
+  // Not a per-role gate; each group's own search already stays empty unless
   // its own role check (canSearchSalesPipeline / canSearchProspects) passes,
   // via shouldSearch/shouldSearchProspects above. This only short-circuits
   // once the query itself is too short to search anything, regardless of role.
@@ -288,13 +288,13 @@ onUnmounted(() => {
 /*
  * Same yellow-to-blue gradient ring as pages/admin/guideline.vue's search
  * bar (.guideline-search-card) and the sidebar nav-link treatment in
- * layouts/default.vue — drawn via a mask-clipped ::before since border-color
+ * layouts/default.vue: drawn via a mask-clipped ::before since border-color
  * can't take a gradient. Always on here (this bar has no "stuck"/floating
  * state to gate it behind, unlike guideline's), with the glow intensifying
  * on focus to match guideline's own focus/stuck emphasis.
  *
  * `overflow-hidden` on this element (for the corner-highlight overlay div
- * right below it in the template) doesn't clip this ::before — it's inset:0
+ * right below it in the template) doesn't clip this ::before; it's inset:0
  * with a 1px padding, entirely within bounds already.
  */
 .global-search-glow::before {

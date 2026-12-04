@@ -62,7 +62,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const teamMembersStore = useTeamMembersStore()
 const downloadCsvBlob = useDownloadCsvBlob()
 
-// Marketing's own report — a separate gate from every other report page
+// Marketing's own report: a separate gate from every other report page
 // (MANAGER_ROLES/Admin+Sales Manager only), matching the backend's own
 // prospectReports route group (Admin/Marketing/Sales Manager).
 const { canAccess: canViewReport, guardMounted } = usePageAccess(...PROSPECT_ROLES)

@@ -54,7 +54,7 @@ export const useAttachmentsStore = defineStore('attachments', {
       this.items.push(created)
       return created
     },
-    // Saves what CrmAddAttachmentModal submits — an upload or a link.
+    // Saves what CrmAddAttachmentModal submits; an upload or a link.
     addFromForm (relatedType: AttachmentRelatedType, relatedId: number, payload: AttachmentFormSubmit): Promise<Attachment> {
       return 'file' in payload
         ? this.addFile(relatedType, relatedId, payload.category, payload.file, payload.caption)

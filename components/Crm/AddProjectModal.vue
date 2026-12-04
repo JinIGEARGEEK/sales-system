@@ -21,7 +21,7 @@
             :disable="dealOptions.length === 0"
           />
           <!-- deal_id is immutable after creation (no PATCH field for it), so
-          edit mode shows it read-only rather than hiding it entirely — this
+          edit mode shows it read-only rather than hiding it entirely; this
           was previously the one place capable of showing a Project's linked
           Deal, and it hid that information after creation instead of just
           not letting it be changed. -->
@@ -68,12 +68,12 @@ const { toDateInputValue } = useFormatter()
 const props = defineProps<{
   open: boolean
   // Passing an existing Project switches this into edit mode (prefilled fields,
-  // "Update Project" title) — the parent decides add vs. update on submit based
+  // "Update Project" title); the parent decides add vs. update on submit based
   // on whether it's holding a project reference.
   project?: Project | null
   // Only used for a fresh create (e.g. pre-filling from the originating Deal's title).
   defaultName?: string
-  // Only used for a fresh create — seeds target_end_date from the
+  // Only used for a fresh create; seeds target_end_date from the
   // originating Deal's own expected_close_date (the Deal-Won/Contract-
   // Signed prompts both already know this and have no other date to offer;
   // still just a starting point, not locked to it afterward).
@@ -84,7 +84,7 @@ const props = defineProps<{
   // Overrides the default "Add Project"/"Edit Project" header.
   title?: string
   // When true, a Company field is shown for a fresh create (e.g. the cross-company
-  // Projects list, where there's no company already in context) — an
+  // Projects list, where there's no company already in context): an
   // InputCompanySelect (search-as-you-type against the server, same as every
   // other Company picker in the app) rather than a preloaded list, so the
   // caller no longer needs to hand over its own array. Omitted entirely in
@@ -92,17 +92,17 @@ const props = defineProps<{
   showCompanyPicker?: boolean
   // The fixed company this Project belongs to, when the parent already knows it
   // (e.g. the Company detail page's Projects tab) and so doesn't pass `companies`.
-  // Used only to filter the optional Deal picker below — the parent still decides
+  // Used only to filter the optional Deal picker below: the parent still decides
   // the actual company_id sent on submit via its own defaultCompanyId fallback.
   companyId?: number | null
   // Set when this create is triggered from a Lead/Prospect's inline "+ Add
-  // Project" (CrmBusinessUnitItemField) rather than a Deal's — at that stage
+  // Project" (CrmBusinessUnitItemField) rather than a Deal's; at that stage
   // there's no Deal to link yet (any Deal the Company already has is
   // unrelated to this not-yet-won opportunity), and PO/target-end-date are
   // production-fulfillment details that don't exist yet either. Hides all
   // three; Name/Status/the two "expected" planning dates/Notes stay, since
   // those are still meaningful this early. Never true in edit mode (this
-  // field only ever creates, never edits — see CrmBusinessUnitItemField).
+  // field only ever creates, never edits: see CrmBusinessUnitItemField).
   earlyStage?: boolean
 }>()
 
@@ -114,7 +114,7 @@ const emit = defineEmits<{
 const { hasRole } = useRole()
 // Production's PATCH is rejected server-side (internal/handlers/projects.go's
 // productionAllowedKeys) if the body contains anything beyond status/
-// production_reference — so this role must never even see, let alone submit,
+// production_reference; so this role must never even see, let alone submit,
 // the other fields on an edit.
 const productionEditor = computed(() => hasRole('Production') && !!props.project)
 
@@ -136,7 +136,7 @@ const emptyForm = () => ({
   notes: props.project?.notes ?? '',
 })
 
-// Declared before filterCompanyId below, which reads form.company_id —
+// Declared before filterCompanyId below, which reads form.company_id:
 // filterCompanyId is used inside an immediate watch further down, which
 // evaluates it synchronously right there, so `form` must already exist by
 // then, not just by the time the rest of the script has finished running.
@@ -154,7 +154,7 @@ const filterCompanyId = computed(() => {
 
 // Both the picker (fresh create) and its edit-mode read-only counterpart
 // below hide for Production (never should've seen a Deal link at all) and
-// for earlyStage (no Deal exists yet — see that prop's own doc), on top of
+// for earlyStage (no Deal exists yet: see that prop's own doc), on top of
 // their own distinct project/filterCompanyId conditions.
 const canShowDealInfo = computed(() => !productionEditor.value && !props.earlyStage)
 const showDealField = computed(() => !props.project && canShowDealInfo.value && !!filterCompanyId.value)
@@ -163,13 +163,13 @@ const showLinkedDeal = computed(() => !!props.project?.deal_id && canShowDealInf
 const linkedDealTitle = computed(() => dealsStore.items.find(d => d.id === props.project?.deal_id)?.title ?? `#${props.project?.deal_id}`)
 watch(() => props.project?.deal_id, (dealId) => {
   // dealsStore.fetchAll() (wherever the parent warms it) is capped at 200
-  // rows, newest-first (see stores/companies.ts's fetchAll doc) — ensure
+  // rows, newest-first (see stores/companies.ts's fetchAll doc): ensure
   // this specific Deal is loaded rather than silently showing "#id" for one
   // that happens to be older/uncached.
   if (dealId && !dealsStore.items.some(d => d.id === dealId)) dealsStore.fetchOne(dealId).catch(notifyApiError)
 }, { immediate: true })
 
-// Scoped to filterCompanyId, not the global dealsStore cache — same reason
+// Scoped to filterCompanyId, not the global dealsStore cache; same reason
 // as linkedDealTitle above; this is a real picker, so an older Deal missing
 // here isn't just a display gap, it's one a rep can never actually pick.
 // useScopedFetch guards against a slow request for a previously-selected
@@ -182,13 +182,13 @@ const { result: companyDealResults } = useScopedFetch(
 )
 const dealOptions = computed(() => companyDealResults.value.map(d => ({ label: d.title, value: String(d.id) })))
 
-// Existing Project names to suggest in the creatable name combobox — scoped
+// Existing Project names to suggest in the creatable name combobox: scoped
 // to the current company when one is known, otherwise the full cross-company
 // list (e.g. the standalone Projects page's "Add" flow).
 const projectNameOptions = computed(() => projectsStore.projectNames(filterCompanyId.value))
 
 // A Deal picked before switching companies would otherwise belong to the
-// wrong company and get submitted anyway — clear it so the field always
+// wrong company and get submitted anyway: clear it so the field always
 // reflects only the currently-selected company's deals.
 watch(() => form.company_id, () => {
   form.deal_id = ''
@@ -198,7 +198,7 @@ const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value)
 
 // Awaits the caller's save: Save spins until it lands, the guard turns away
 // a second click, and the dialog stays open (form intact) if the handler
-// resolves `false`/submitFailure() or throws — a submitFailure's 422 fields
+// resolves `false`/submitFailure() or throws; a submitFailure's 422 fields
 // also land on the matching inputs.
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', showApiFieldErrors)
 const onSubmit = guard(async () => {

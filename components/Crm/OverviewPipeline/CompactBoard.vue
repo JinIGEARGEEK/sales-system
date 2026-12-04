@@ -1,8 +1,8 @@
 <template>
   <!-- Compact view: the three zones stacked so the whole funnel fits one
        screen without scrolling sideways. Each lane is its count (and value
-       on Deals) plus one line per record — the company name, else the
-       record's own — which opens the same side panel as a full card. -->
+       on Deals) plus one line per record (the company name, else the
+       record's own) which opens the same side panel as a full card. -->
   <div class="flex flex-col gap-3" data-cy="overview-compact">
     <section
       v-for="zone in zones"

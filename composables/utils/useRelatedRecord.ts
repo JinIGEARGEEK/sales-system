@@ -11,7 +11,7 @@ export const useRelatedRecord = () => {
 
   // None of the three stores' `items` get a blanket preload wherever this
   // composable's callers (dashboard follow-ups widget, all-tasks list) live
-  // — fetchAll()'s cache is capped at 200 rows, newest-first, system-wide
+  //: fetchAll()'s cache is capped at 200 rows, newest-first, system-wide
   // (see stores/companies.ts's fetchAll doc), so a Task/Activity pointing at
   // an older Deal/Contact/Company would otherwise show "-" forever, not just
   // until that record happens to load some other way. fetchOne fixes that;
@@ -44,7 +44,7 @@ export const useRelatedRecord = () => {
       return { relatedLabel: contact?.name || '-', path: `/crm/contacts/${relatedId}` }
     }
     // Previously fell through to the Company branch below for 'prospect' too
-    // (treating relatedId as a company id) — Prospect and Company are
+    // (treating relatedId as a company id); Prospect and Company are
     // separate tables with independent id sequences, so a Prospect-linked
     // task/activity resolved to the wrong record (or a 404) at
     // /crm/companies/:id instead of /crm/prospects/:id.
@@ -53,9 +53,9 @@ export const useRelatedRecord = () => {
       if (!prospect) ensureLoaded(prospectsStore.items, pendingProspects, relatedId, id => prospectsStore.fetchOne(id))
       return { relatedLabel: prospect?.name || '-', path: `/crm/prospects/${relatedId}` }
     }
-    // Same bug class as 'prospect' above, for 'lead' (added for FR-CRM-112 —
+    // Same bug class as 'prospect' above, for 'lead' (added for FR-CRM-112,
     // Tasks bulk-created from a Lead-targeted Campaign carry related_type
-    // 'lead') — Lead and Company are separate tables with independent id
+    // 'lead'), Lead and Company are separate tables with independent id
     // sequences, so without this branch a Lead-linked task resolved to the
     // wrong Company record (or a 404) at /crm/companies/:id.
     if (relatedType === 'lead') {

@@ -35,7 +35,7 @@ const { t } = useI18n()
 
 useHead({ title: t('admin.users.detail.pageTitle') })
 
-// Admin-only page — same page-level guard as pages/admin/users/index.vue.
+// Admin-only page; same page-level guard as pages/admin/users/index.vue.
 const { canAccess, guardMounted } = usePageAccess('Admin')
 
 const route = useRoute()
@@ -66,7 +66,7 @@ const form = reactive({
 })
 
 // Declared before the populate-watch below so its callback can re-baseline
-// the snapshot — otherwise the still-empty initial form would make the page
+// the snapshot; otherwise the still-empty initial form would make the page
 // read as dirty the moment the record loads in.
 const { markClean } = useUnsavedChangesGuard(() => form)
 
@@ -88,7 +88,7 @@ watch(user, (value) => {
 const isSelf = computed(() => user.value?.id === userStore.id)
 
 // Deactivating, or moving to Production, takes the user's open records away:
-// offer a new owner (optional — the result toast says what's left).
+// offer a new owner (optional; the result toast says what's left).
 const reassignTo = ref(KEEP_RECORDS)
 const losesRecords = computed(() => !!user.value && updateLosesRecords(user.value, form))
 

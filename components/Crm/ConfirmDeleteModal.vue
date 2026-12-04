@@ -41,7 +41,7 @@ const emitConfirm = useAwaitableEmit('confirm')
 
 const props = withDefaults(defineProps<{
   open: boolean
-  // Default copy asks "delete <name>?" — pass `body` to override with a
+  // Default copy asks "delete <name>?"; pass `body` to override with a
   // fully custom question for non-delete confirmations (e.g. marking done).
   name?: string
   title?: string
@@ -50,7 +50,7 @@ const props = withDefaults(defineProps<{
   confirmLabel?: string
   confirmColor?: 'error' | 'success' | 'primary' | 'secondary' | 'info' | 'warning' | 'neutral'
   // The record is soft-deleted (Deals, Leads, Companies, Contacts) and can
-  // be restored from /admin/trash — swaps the default "cannot be undone"
+  // be restored from /admin/trash; swaps the default "cannot be undone"
   // copy for "Move to Trash" wording plus a hint that an Admin/Sales
   // Manager can restore it. An explicit title/body/confirmLabel still wins.
   restorable?: boolean
@@ -75,7 +75,7 @@ const emit = defineEmits<{
 }>()
 
 // Focus the confirm button whenever the modal opens so a keyboard/Enter-key
-// user can confirm without reaching for the mouse — matches native dialog
+// user can confirm without reaching for the mouse: matches native dialog
 // expectations (Enter activates the focused/default action).
 const confirmButtonRef = useTemplateRef<{ $el: HTMLElement }>('confirmButtonRef')
 watch(() => props.open, (isOpen) => {

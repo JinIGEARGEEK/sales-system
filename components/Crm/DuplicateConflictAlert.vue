@@ -67,7 +67,7 @@ const { t } = useI18n()
 const props = defineProps<{
   conflict: DuplicateConflict
   entity: 'lead' | 'prospect' | 'contact'
-  // e.g. '/crm/leads' — each id links to `${basePath}/${id}`.
+  // e.g. '/crm/leads'; each id links to `${basePath}/${id}`.
   basePath: string
   // Display name for a matching id when the page already has it loaded.
   nameOf?: (id: number) => string | undefined

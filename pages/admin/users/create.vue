@@ -29,7 +29,7 @@ const { t } = useI18n()
 
 useHead({ title: t('admin.users.create.pageTitle') })
 
-// Admin-only page — same page-level guard as pages/admin/users/index.vue.
+// Admin-only page; same page-level guard as pages/admin/users/index.vue.
 const { canAccess } = usePageAccess('Admin')
 
 const { success } = useNotify()

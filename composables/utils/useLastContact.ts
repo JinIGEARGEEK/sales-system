@@ -11,7 +11,7 @@ type ContactTier = 'fresh' | 'tier1' | 'tier2' | 'tier3'
 export type LastContactColor = 'success' | 'warning' | 'error' | 'neutral'
 
 // Calm on purpose: most companies have never had a logged Activity, so
-// painting "never contacted" (and 90d+) red turned whole lists red — alarm
+// painting "never contacted" (and 90d+) red turned whole lists red; alarm
 // fatigue that hid the genuinely lapsed accounts. Never contacted is neutral
 // (no signal either way), 60–119 days amber, and only 120d+ (dormant) red.
 const TIER_COLOR: Record<ContactTier, LastContactColor> = {

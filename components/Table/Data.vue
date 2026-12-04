@@ -18,7 +18,7 @@
           <USeparator class="mb-2" />
         </div>
         <!-- Compact card per row: a two-column grid of small-label-over-value
-        pairs (the first column — usually the record's name/link — spans the
+        pairs (the first column, usually the record's name/link, spans the
         full width), with the row's checkbox/action menu alongside instead of
         taking a line of their own. Used to be one full-width label/value
         table row per column, which made each card very tall. -->
@@ -71,8 +71,8 @@
         <div v-if="paginatedRows.length === 0">
           <slot name="empty">
             <!-- Both layouts are always in the DOM (CSS toggles which shows),
-            so the mobile copy gets suffixed data-cy hooks — like
-            action-btn-mobile/-desktop — to keep "table-empty" unique. -->
+            so the mobile copy gets suffixed data-cy hooks (like
+            action-btn-mobile/-desktop) to keep "table-empty" unique. -->
             <TableEmpty
               v-bind="emptyStateProps"
               data-cy-suffix="-mobile"
@@ -123,7 +123,7 @@
                   </button>
                   <span v-else>{{ col.label }}</span>
                   <!-- Nuxt UI's Tooltip defaults to a fixed-height, single-line
-                  (`truncate`/`nowrap`) content box, sized for short labels —
+                  (`truncate`/`nowrap`) content box, sized for short labels:
                   a longer explanation (e.g. classificationTooltip's MQL/SQL
                   definitions) has nothing to wrap it, so it lays out as one
                   very long line and runs off narrow/mobile viewports instead
@@ -272,7 +272,7 @@ const prop = defineProps({
     default: 'top',
   },
   // When true, `rows` is assumed to already be just the current page (fetched
-  // server-side) and is rendered as-is — `page`/`perPage` are only used to
+  // server-side) and is rendered as-is; `page`/`perPage` are only used to
   // drive TablePagination's controls/labels. When false (default), `rows` is
   // the full dataset and this component does the page slicing itself, as
   // every existing client-side-paginated caller expects.
@@ -282,7 +282,7 @@ const prop = defineProps({
   },
   // ── Empty state (shown on both the desktop table and mobile cards when
   // there are no rows; a `#empty` slot replaces it entirely) ──
-  // Heading — defaults to the generic "No data".
+  // Heading; defaults to the generic "No data".
   emptyTitle: {
     type: String,
     default: undefined,
@@ -315,7 +315,7 @@ const prop = defineProps({
     default: false,
   },
   // Controlled sort (added 2026-10-01): pass the page's current sort column
-  // `field` ('' = unsorted) and direction — e.g. from useQuerySyncedSort, so
+  // `field` ('' = unsorted) and direction; e.g. from useQuerySyncedSort, so
   // a sort restored from the URL shows on the headers. Left undefined, the
   // table tracks the last clicked header itself, as before.
   sortField: {
@@ -330,7 +330,7 @@ const prop = defineProps({
 
 const { t } = useI18n()
 
-// Fixed row count for the loading skeleton — doesn't need to match `perPage`,
+// Fixed row count for the loading skeleton: doesn't need to match `perPage`,
 // just needs to read as "a table's worth of rows" without layout jumping once
 // real data (any length) replaces it.
 const SKELETON_ROWS = 5
@@ -421,7 +421,7 @@ const actionColumn = computed(() => prop.columns.find(e => e.type === TABLE_CARD
 const hasSelectColumn = computed(() => prop.columns.some(e => e.type === TABLE_CARD_TYPE.SELECTED))
 const mobileDataColumns = computed(() => prop.columns.filter(e => e.type !== TABLE_CARD_TYPE.ACTION && e.type !== TABLE_CARD_TYPE.SELECTED))
 
-// The Action column doesn't carry an explicit `width` on most pages — default
+// The Action column doesn't carry an explicit `width` on most pages: default
 // it to one fixed value so the meatball-menu column looks identical (not
 // 100px on one list page and 120px on another) everywhere it's used. Columns
 // with no width at all (the common case for every non-Action column) get no
@@ -432,7 +432,7 @@ const columnStyle = (col: TableDataColumn): string => {
   return width ? `width: ${width}px` : ''
 }
 
-// `isBorderBottom: true` on an action marks it as the last item in its group —
+// `isBorderBottom: true` on an action marks it as the last item in its group;
 // a divider renders after it (e.g. between "View Detail"/"Edit" and a
 // destructive "Delete"/"Deactivate"). Nuxt UI's UDropdownMenu draws that
 // divider automatically when `items` is an array of groups (array of arrays),
@@ -471,7 +471,7 @@ const onSort = (field: string) => {
   emit('sort', field, innerSortBy.value)
 }
 
-// For the sortable <th>'s aria-sort — only the active sort column reports a
+// For the sortable <th>'s aria-sort; only the active sort column reports a
 // direction; the other sortable columns are "none".
 const ariaSort = (field: string): 'ascending' | 'descending' | 'none' => {
   if (innerField.value !== field) return 'none'
@@ -492,7 +492,7 @@ const onChangePerPage = (value: number) => {
 }
 
 // Esc clears the current selection; Cmd/Ctrl+A selects every row on the
-// current page — only while the table itself (not some unrelated input) has
+// current page; only while the table itself (not some unrelated input) has
 // focus, and only when row selection is actually enabled.
 const onTableKeydown = (event: KeyboardEvent) => {
   if (!prop.isShowSelect) return

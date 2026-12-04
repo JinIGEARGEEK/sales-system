@@ -23,7 +23,7 @@ interface CsvDownloadOptions {
   onError?: (err: unknown) => boolean
 }
 
-// Sibling to useDownloadPdfBlob (composables/utils/usePdfExport.ts) — same
+// Sibling to useDownloadPdfBlob (composables/utils/usePdfExport.ts); same
 // blob-download pattern, just a text/csv MIME type instead of application/pdf,
 // used by the Companies/Contacts/Deals/Products/Projects/Payments "Export CSV"
 // buttons. Resolves true once the file was handed to the browser.

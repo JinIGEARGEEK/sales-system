@@ -26,7 +26,7 @@
 //
 // Display only: the dates flowing through v-model are untouched Gregorian
 // `CalendarDate`s, so the picker still emits a plain Gregorian ISO
-// `YYYY-MM-DD` — nothing about stored values changes.
+// `YYYY-MM-DD`; nothing about stored values changes.
 import { getLocalTimeZone, today } from '@internationalized/date'
 import type { DateValue } from '@internationalized/date'
 import { BUDDHIST_ERA_OFFSET } from '~/composables/utils/useFormatter'
@@ -39,7 +39,7 @@ const { locale } = useI18n()
 const isThai = computed(() => locale.value === 'th')
 
 // Reka's `weekdayFormat: 'short'` in its (English) locale yields these, in
-// weekday order — used as a lookup key to swap in the Thai abbreviation.
+// weekday order; used as a lookup key to swap in the Thai abbreviation.
 const EN_SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const THAI_WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 
@@ -50,7 +50,7 @@ const initialPlaceholder = (): DateValue => {
   return today(getLocalTimeZone())
 }
 
-// The month currently on screen — Reka emits `update:placeholder` whenever
+// The month currently on screen: Reka emits `update:placeholder` whenever
 // the user pages months/years or the selected value moves the view.
 const shownMonth = ref<DateValue>(initialPlaceholder())
 const onPlaceholder = (value: DateValue) => {

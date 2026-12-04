@@ -5,13 +5,13 @@ import { useI18n } from 'vue-i18n'
 // the unsaved-changes guard sees them), renders them with
 // <CrmCustomFieldInputs>, and on save sends:
 //   - create: `custom_fields: customFieldCreateValues(defs, form.custom_fields)`
-//   - update: `custom_fields: customFieldChanges(defs, form.custom_fields)` —
+//   - update: `custom_fields: customFieldChanges(defs, form.custom_fields)`;
 //     every *active* definition's key, null when empty. Retired definitions'
 //     values aren't sent, so the API keeps them (it merges by key).
 // Anything else that PUTs the record (Kanban drag, a one-field edit through
 // fullDealUpdatePayload()) leaves custom_fields out, which keeps them all.
 
-// The Field name an input registers under — matches the API's 422
+// The Field name an input registers under: matches the API's 422
 // `error.fields` key, so useApiFieldErrors lands the error on it.
 export const customFieldName = (key: string) => `custom_fields.${key}`
 

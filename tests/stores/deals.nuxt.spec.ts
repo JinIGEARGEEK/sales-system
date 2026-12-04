@@ -3,11 +3,11 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { makeDeal, apiResponse } from '../factories'
 
 // stores/deals.ts calls useNuxtApp().$api directly (no useFetchApi/useMutateApi
-// wrapper) — mock the auto-imported useNuxtApp composable so every $api.get/
+// wrapper): mock the auto-imported useNuxtApp composable so every $api.get/
 // post/put/patch/delete call in the store resolves against these spies
 // instead of hitting a real backend. mockNuxtImport patches the same
 // auto-import the store itself resolves to, not just this test file's own
-// reference to it — and Nuxt's own internals too (useRouter() reads
+// reference to it; and Nuxt's own internals too (useRouter() reads
 // useNuxtApp().$router while @nuxt/test-utils boots the app), so the mock
 // wraps the real nuxtApp and swaps out only `$api`.
 const mockApi = {
@@ -143,7 +143,7 @@ describe('stores/deals', () => {
 
   // FR-CRM-081: the API keeps every stored custom value when custom_fields is
   // omitted, so a payload built from the record (Kanban drag, one-field edit)
-  // must never carry them — resending a stale copy could overwrite a
+  // must never carry them; resending a stale copy could overwrite a
   // concurrent edit, and an empty object would trip required fields.
   it('fullDealUpdatePayload leaves custom_fields out unless a form passes them', async () => {
     const deal = makeDeal({ id: 7, custom_fields: { budget_code: 'BC-1', seats: 3 } })

@@ -40,7 +40,7 @@ const submitAndClose = useAwaitableSubmit<[CampaignTaskSetupSubmitPayload]>(() =
 defineProps<{
   open: boolean
   // The currently-selected targets (Company/Lead/Contact rows, one or many)
-  // this campaign's Tasks will be created against — the caller (a list
+  // this campaign's Tasks will be created against; the caller (a list
   // page's bulk-selection or a single row/detail-page action) owns the
   // actual selection; this modal just wires them into the shared
   // CampaignTaskSetupForm for its live count + review preview.
@@ -72,7 +72,7 @@ const onUpdateOpen = (value: boolean) => emit('update:open', value)
 
 // Creating a campaign fans out into one Task per target, so Save spins until
 // the caller's @submit settles (a double click can't create the tasks twice),
-// and the modal stays open — keeping what was typed — if the handler reports
+// and the modal stays open (keeping what was typed) if the handler reports
 // failure by returning `false`.
 const { loading, guard } = useSubmitGuard()
 const onSubmit = guard(async (payload: CampaignTaskSetupSubmitPayload) => {

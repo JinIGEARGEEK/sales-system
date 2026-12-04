@@ -37,8 +37,8 @@ export function getApiErrorFields(err: unknown): Record<string, string[]> | unde
   return fields && typeof fields === 'object' ? fields : undefined
 }
 
-// Whether `error.fields[field]` lists `code` — e.g. the Deal Won gate's
-// `{"stage":["requires_signed_contract"]}` (FR-CRM-045) — so a catch block can
+// Whether `error.fields[field]` lists `code`: e.g. the Deal Won gate's
+// `{"stage":["requires_signed_contract"]}` (FR-CRM-045); so a catch block can
 // show a specific, actionable message instead of the generic backend string.
 export function apiErrorHasFieldCode(err: unknown, field: string, code: string): boolean {
   const codes = getApiErrorFields(err)?.[field]
@@ -85,7 +85,7 @@ export function applyApiFieldErrors(
 }
 
 // Whether plugins/axios.ts may navigate away on a 403/404 for this request:
-// an explicit `skipErrorRedirect` wins, else only GETs (a page's own load) do —
+// an explicit `skipErrorRedirect` wins, else only GETs (a page's own load) do;
 // a mutation always just rejects so the form keeps the user's input.
 export function shouldRedirectOnApiError(config?: AxiosRequestConfig): boolean {
   if (config?.skipErrorRedirect !== undefined) return !config.skipErrorRedirect

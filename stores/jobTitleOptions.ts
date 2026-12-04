@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Contact job title/role list
-// (/admin/job-titles) — replaces the previously free-text Contact.role_title
+// (/admin/job-titles): replaces the previously free-text Contact.role_title
 // field as the source of truth for what job titles exist. Delete is a *soft*
 // delete: the DELETE endpoint returns 204 and flips `is_active` to false
 // server-side, so we patch that locally instead of splicing the record out.

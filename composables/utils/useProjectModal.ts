@@ -33,7 +33,7 @@ export const useProjectModal = (defaultCompanyId: number | null | Ref<number | n
     try {
       if (editing.value) {
         // A Production-role edit only carries status/production_reference
-        // (CrmAddProjectModal hides the rest) — passing payload through as-is
+        // (CrmAddProjectModal hides the rest); passing payload through as-is
         // keeps that subset intact rather than assuming every field is present.
         const updated = await projectsStore.update(editing.value.id, payload)
         success(t(updatedMessageKey))
@@ -62,7 +62,7 @@ export const useProjectModal = (defaultCompanyId: number | null | Ref<number | n
 
   // The same save for a caller that opened this modal to fill an unrelated
   // "pick a Project" field elsewhere (e.g. Deal/Lead/Prospect's Business Unit
-  // item select) and selects the Project immediately — `false` on failure,
+  // item select) and selects the Project immediately: `false` on failure,
   // which also keeps the modal open.
   const onSave = async (payload: ProjectModalPayload): Promise<Project | false> => {
     const result = await onSubmit(payload)

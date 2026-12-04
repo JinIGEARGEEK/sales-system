@@ -1,12 +1,12 @@
 import LeaveConfirmModal from '~/components/Crm/LeaveConfirmModal.vue'
 
-// Warns before a create/edit form's state is lost — via in-app navigation
+// Warns before a create/edit form's state is lost: via in-app navigation
 // (Cancel button, back-arrow, clicking away to another page) or leaving/
 // reloading the tab. Nothing in the codebase tracked form dirtiness before
 // this, so every long form (Deal, Lead, Quote, etc.) silently discarded
 // typed-but-unsaved input on any of those paths.
 //
-// `getState` returns whatever the page's form state is — usually `() =>
+// `getState` returns whatever the page's form state is: usually `() =>
 // form` for a single `reactive()` object, or `() => [form, otherRefValue]`
 // when a page tracks extra state outside that object (e.g. a dynamically
 // added-to array of rows). Dirtiness is determined by deep-comparing its
@@ -56,7 +56,7 @@ export const useUnsavedChangesGuard = (getState: () => unknown) => {
   const handleBeforeUnload = (event: BeforeUnloadEvent) => {
     if (!isDirty()) return
     // Modern browsers ignore any custom string and show their own generic
-    // confirmation copy — preventDefault (plus setting returnValue, for
+    // confirmation copy; preventDefault (plus setting returnValue, for
     // older engines that still read it) is what actually triggers the prompt.
     event.preventDefault()
     event.returnValue = ''

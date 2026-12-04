@@ -2,7 +2,7 @@
   <!-- In-app preview of an uploaded PDF/image (useOpenUpload opens it
        through useOverlay, so no page places it). `url` is a blob URL the
        opener revokes once this closes. Download and Open in new tab are
-       plain links to that blob — real clicks, so no pop-up blocker. -->
+       plain links to that blob: real clicks, so no pop-up blocker. -->
   <UModal
     :title="fileName"
     :description="t('crm.components.filePreview.description')"
@@ -19,7 +19,7 @@
           >
         </div>
         <!-- Most phone browsers can't show a PDF inside a page (the frame
-             stays blank) — say so and point at the buttons below instead. -->
+             stays blank): say so and point at the buttons below instead. -->
         <div v-else-if="!canShowPdf" class="flex flex-col items-center gap-2 px-6 py-10 text-center" data-cy="file-preview-pdf-unsupported">
           <UIcon name="material-symbols:picture-as-pdf-outline" class="size-10 text-(--color-gray)" />
           <p class="text-sm text-(--color-dark-gray)">{{ t('crm.components.filePreview.pdfUnsupported') }}</p>

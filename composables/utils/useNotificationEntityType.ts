@@ -53,7 +53,7 @@ export const notificationAlertPath = (alert: AlertLinkFields): string | null => 
 }
 
 // The date a date-based firing is about (renewal date, contract end date),
-// from its dedupe context — 'YYYY-MM-DD', or null for stage/tier contexts.
+// from its dedupe context: 'YYYY-MM-DD', or null for stage/tier contexts.
 export const notificationAlertDate = (alert: Pick<NotificationFiring, 'entity_type' | 'context'>): string | null =>
   alert.entity_type === 'customer_product_renewal' || alert.entity_type === 'contract_expiry'
     ? toDateOnly(alert.context)

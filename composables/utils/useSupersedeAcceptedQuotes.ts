@@ -1,13 +1,13 @@
-// A Deal should have one Accepted Quote — the receivable, the revenue and
+// A Deal should have one Accepted Quote: the receivable, the revenue and
 // the payment defaults all read the latest one (dealReceivable). Before a
 // Quote is accepted while others on the same Deal already are, ask whether
 // to mark those Rejected. Bind `pending` to CrmSupersedeAcceptedQuotesModal
 // and call `decide()` from it.
 //
 // Order matters: the others are rejected FIRST, then the new one accepted,
-// so the Deal never has two Accepted quotes at once — the API enforces one
+// so the Deal never has two Accepted quotes at once; the API enforces one
 // Accepted Quote per Deal with a 409, so there's no "keep them Accepted".
-// A rejection isn't rolled back if the acceptance then fails — the user is
+// A rejection isn't rolled back if the acceptance then fails: the user is
 // told which quotes were rejected instead (acceptAfterResolving).
 export type SupersedeDecision = 'reject' | 'cancel'
 

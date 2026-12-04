@@ -18,7 +18,7 @@ export interface CreateOptions {
 export const createParams = (options: CreateOptions) =>
   options.allowDuplicate ? { params: { allow_duplicate: true } } : undefined
 
-// GET <resourcePath>/:id, upserted into `items` — for a detail page and
+// GET <resourcePath>/:id, upserted into `items`; for a detail page and
 // anything that needs one specific record whether or not it made the capped
 // 200-row fetchAll cache. skipErrorRedirect: a missing record is the detail
 // page's own NotFoundState, not the app-wide error page.
@@ -34,7 +34,7 @@ export const createFetchOneAction = <T extends { id: number }>(resourcePath: str
 
 // POST <resourcePath>/:id/merge (Companies, Contacts): folds the sources into
 // this record. The target comes back updated (filled fields) and the sources
-// — now in Trash — leave `items`. Linked lists elsewhere are stale; callers
+// (now in Trash) leave `items`. Linked lists elsewhere are stale; callers
 // refetch them.
 export const createMergeAction = <T extends { id: number }>(resourcePath: string, parseDates: (item: T) => T) => ({
   async merge (this: { items: T[] }, id: number, sourceIds: number[]): Promise<MergeResult<T>> {
@@ -67,7 +67,7 @@ export const nextId = <T extends { id: number }>(items: T[]): number => Math.max
 
 // Shared by every resource that got a GET :resource/trash + POST :id/restore pair
 // added (Leads, Deals, Companies, Contacts), gated Admin/Sales Manager on the
-// backend. Spread the result into a store's `actions` — the explicit `this`
+// backend. Spread the result into a store's `actions`: the explicit `this`
 // typings below only require the bit of state each action actually touches, so
 // they're satisfied by the full store instance without any other changes to
 // the store.
@@ -94,7 +94,7 @@ export const createTrashActions = <T extends { id: number }>(
   },
 })
 
-// Additionally shared by stores/deals.ts and stores/leads.ts only — Companies and
+// Additionally shared by stores/deals.ts and stores/leads.ts only: Companies and
 // Contacts don't have an `assigned_to` field or bulk-reassign/bulk-tag/bulk-archive
 // endpoints on the backend (only trash/restore), so they use createTrashActions
 // directly instead of this superset.

@@ -376,7 +376,7 @@ export default {
     editTask: 'แก้ไขงาน',
     removeTask: 'ลบงาน',
     removeSuccess: 'ลบงานติดตามสำเร็จ',
-    // Still the bulk Mark done confirm's button (Tasks page) — a single task
+    // Still the bulk Mark done confirm's button (Tasks page); a single task
     // is marked done at once, with an Undo on the toast.
     confirmDoneButton: 'ทำเครื่องหมายว่าเสร็จแล้ว',
     markDoneSuccess: 'ทำเครื่องหมายงานว่าเสร็จแล้วสำเร็จ',
@@ -434,14 +434,14 @@ export default {
     loggedWithFollowUp: 'บันทึกกิจกรรมและเพิ่มงานติดตามสำเร็จ',
     followUpFailed: 'บันทึกกิจกรรมแล้ว แต่เพิ่มงานติดตามไม่สำเร็จ',
   },
-  // components/Crm/ActivityComposer.vue — the inline note box above a
+  // components/Crm/ActivityComposer.vue; the inline note box above a
   // record's activity timeline.
   activityComposer: {
     placeholder: 'เขียนบันทึกกิจกรรม...',
     save: 'บันทึก',
     shortcut: 'Ctrl/⌘ + Enter เพื่อบันทึก',
   },
-  // components/Crm/MentionTextarea.vue — @mention a teammate in a note.
+  // components/Crm/MentionTextarea.vue; @mention a teammate in a note.
   mentionTextarea: {
     hint: "พิมพ์ {'@'} เพื่อกล่าวถึงเพื่อนร่วมทีม ระบบจะแจ้งเตือนผู้นั้น",
     suggestions: 'เพื่อนร่วมทีมที่จะกล่าวถึง',
@@ -550,7 +550,7 @@ export default {
     createAnyway: 'สร้างต่อไป',
     dismiss: 'แก้ไขต่อ',
   },
-  // "Export payments (CSV)" — GET /payments/export.
+  // "Export payments (CSV)"; GET /payments/export.
   paymentsExportModal: {
     title: 'ส่งออกรายการชำระเงิน (CSV)',
     description: 'รายการชำระเงินที่ได้รับในช่วงวันที่ (ตามวันที่ชำระ) เว้นว่างไว้หากไม่ต้องการจำกัด',
@@ -563,7 +563,7 @@ export default {
     invalidRange: 'วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่มต้น',
     invalidFilters: 'ตัวกรองการส่งออกไม่ถูกต้อง',
   },
-  // "Merge duplicates" — POST /companies/:id/merge, POST /contacts/:id/merge.
+  // "Merge duplicates"; POST /companies/:id/merge, POST /contacts/:id/merge.
   mergeDuplicates: {
     open: 'รวมข้อมูลซ้ำ…',
     bulkMerge: 'รวมข้อมูล',

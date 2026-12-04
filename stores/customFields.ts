@@ -1,8 +1,8 @@
 // Admin-defined custom field definitions for Deals, Companies and Contacts
-// (FR-CRM-081) — /admin/custom-fields. List is open to every role (the record
+// (FR-CRM-081): /admin/custom-fields. List is open to every role (the record
 // forms render the active ones); writes are Admin only. Delete is a *soft*
 // delete like the other config lists: DELETE answers 204 and flips is_active
-// server-side, so it's patched locally instead of spliced out — a retired
+// server-side, so it's patched locally instead of spliced out; a retired
 // definition still labels the values records keep for it.
 const parseDates = (def: CustomFieldDefinition): CustomFieldDefinition => ({
   ...def,

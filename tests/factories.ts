@@ -1,7 +1,7 @@
 // Shared test-data builders for `tests/stores/*` and `tests/utils/*` specs.
 // Extracted 2026-09-14: `makeDeal`, `makeContract`, and the paginated-envelope
 // `apiResponse` helper were each hand-copied into 4-5 separate spec files with
-// identical shapes (only the per-test `overrides` differed) — import from
+// identical shapes (only the per-test `overrides` differed); import from
 // here instead of re-declaring a local copy. Add a new shared builder here
 // only once a shape is actually reused by a second spec file; a one-off
 // factory used by a single spec should stay local to it (e.g. `makePayment`,
@@ -64,7 +64,7 @@ export const makeQuote = (overrides: Partial<Quote> = {}): Quote => ({
 } as Quote)
 
 // Wraps `data` in the API's standard paginated envelope, as an Axios-shaped
-// `{ data }` response — pass `extra` to override any envelope field (e.g. a
+// `{ data }` response: pass `extra` to override any envelope field (e.g. a
 // non-default `total`/`page`) for a test that cares about pagination itself.
 export const apiResponse = <T>(data: T, extra: Partial<ApiResponse<T>> = {}): { data: ApiResponse<T> } => ({
   data: {
@@ -80,7 +80,7 @@ export const apiResponse = <T>(data: T, extra: Partial<ApiResponse<T>> = {}): { 
 })
 
 // A rejected API call as axios raises it: `status` plus the backend's
-// `{ error: { code, message, fields } }` envelope — what getApiErrorCode /
+// `{ error: { code, message, fields } }` envelope; what getApiErrorCode /
 // getApiErrorFields / isAxiosError read.
 export const apiError = (status: number, error: { code?: string, message?: string, fields?: Record<string, string[]> }): AxiosError =>
   new AxiosError(error.message ?? 'Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
@@ -91,7 +91,7 @@ export const apiError = (status: number, error: { code?: string, message?: strin
     data: { error: { code: 'ERROR', message: '', ...error } },
   } as AxiosResponse)
 
-// A Company's official-registry (DBD) snapshot — PTT's real entry, trimmed.
+// A Company's official-registry (DBD) snapshot: PTT's real entry, trimmed.
 export const makeRegistry = (overrides: Partial<CompanyRegistry> = {}): CompanyRegistry => ({
   source: 'dbd',
   juristic_id: '0107544000108',

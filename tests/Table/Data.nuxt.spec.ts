@@ -20,7 +20,7 @@ const rows = [
 ]
 
 // The mobile card list (md:hidden) is rendered in the DOM alongside the
-// desktop table — happy-dom doesn't apply the breakpoint — so scope to it.
+// desktop table (happy-dom doesn't apply the breakpoint) so scope to it.
 // Its first checkbox is Select all, then one per row.
 const mobileCheckboxes = (component: Awaited<ReturnType<typeof mountSuspended>>) =>
   component.find('.md\\:hidden').findAll('[role="checkbox"]')

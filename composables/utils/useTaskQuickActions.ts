@@ -2,7 +2,7 @@ import { useI18n } from 'vue-i18n'
 import { addDays } from '~/composables/utils/useDateOnly'
 
 // One-click actions on a task row (CrmTaskList): the done toggle and the
-// due-date snooze. Marking done no longer asks first — it saves at once and
+// due-date snooze. Marking done no longer asks first; it saves at once and
 // the success toast offers an inline Undo that toggles it straight back,
 // which is cheaper than a dialog on every tick (design-system.md §5.7).
 // Bulk Mark done on the Tasks page still confirms with the count.
@@ -24,7 +24,7 @@ export const TASK_SNOOZE_OPTIONS: TaskSnoozeOption[] = ['tomorrow', 'threeDays',
 const SNOOZE_DAYS: Record<TaskSnoozeOption, number> = { tomorrow: 1, threeDays: 3, nextWeek: 7 }
 
 // The new due date, counted from the viewer's LOCAL today (not from the old
-// due date — snoozing an overdue task should land in the future). Pinned to
+// due date: snoozing an overdue task should land in the future). Pinned to
 // local noon, the same "sometime that day" convention as dateOnlyToLocalNoon,
 // so it can't slip into a neighbouring day.
 export const snoozedDueDate = (option: TaskSnoozeOption, now = new Date()): Date => {
@@ -32,7 +32,7 @@ export const snoozedDueDate = (option: TaskSnoozeOption, now = new Date()): Date
   return addDays(todayNoon, SNOOZE_DAYS[option])
 }
 
-// `onChanged` runs after every saved change (toggle, undo, snooze) — e.g. the
+// `onChanged` runs after every saved change (toggle, undo, snooze): e.g. the
 // Tasks page re-reads its due-date groups, since the task may move between them.
 export const useTaskQuickActions = (onChanged?: (id: number) => Promise<void> | void) => {
   const { t } = useI18n()

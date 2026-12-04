@@ -20,7 +20,7 @@ describe('dealReceivable', () => {
     expect(dealReceivable([quote], 0).amount).toBe(356.66)
   })
 
-  it('is exactly the prices of a tax-inclusive quote — VAT not added a second time', () => {
+  it('is exactly the prices of a tax-inclusive quote: VAT not added a second time', () => {
     const quote = makeQuote({ status: 'accepted', items: [{ description: 'x', qty: 1, price: 107000 }], price_type: 'incl_tax', vat_enabled: true, wht_enabled: true, wht_rate: 3 })
     expect(dealReceivable([quote], 0)).toEqual({ amount: 107000, fromQuote: true })
   })

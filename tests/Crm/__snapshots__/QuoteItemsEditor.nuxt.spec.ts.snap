@@ -42,7 +42,7 @@ exports[`QuoteItemsEditor Component Test > renders an item row with its Field-wr
       <!--v-if-->
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_5rem_7rem_5rem]">
         <!-- Not required: a bare product-linked line item (no free-text
-          description) is still a valid row — a blank description just
+          description) is still a valid row; a blank description just
           renders as an empty cell in the exported PDF's line-items table,
           a rep's own responsibility, not something worth blocking Save. -->
         <div class="">
@@ -95,7 +95,7 @@ exports[`QuoteItemsEditor Component Test > renders an item row with its Field-wr
           </div>
         </div>
       </div>
-      <!-- Sanity-check total for this one row — without it a rep has to
+      <!-- Sanity-check total for this one row; without it a rep has to
         scroll to the quote-wide summary below to notice a qty/price/discount
         typo on a single line. -->
       <p class="text-right text-xs text-(--color-gray)">crm.quotes.editor.itemLineTotal: ฿0.00</p>

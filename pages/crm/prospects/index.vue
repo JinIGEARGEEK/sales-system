@@ -4,7 +4,7 @@
     <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.prospects.index.heading') }}</h2>
       <div class="flex flex-wrap items-center gap-3">
-        <!-- View switcher — shared component; see CrmViewModeToggle. -->
+        <!-- View switcher: shared component; see CrmViewModeToggle. -->
         <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.prospects.index.viewKanban')" :list-label="t('crm.prospects.index.viewList')" />
 
         <div class="flex items-center gap-2 border-l border-(--color-light-gray-2) pl-3">
@@ -29,13 +29,13 @@
         </div>
       </div>
     </div>
-    <!-- What a Potential Customer is, and how it differs from a Lead — the two
+    <!-- What a Potential Customer is, and how it differs from a Lead: the two
     are easy to mix up. -->
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="prospects-description">{{ t('crm.prospects.index.description') }}</p>
 
     <!-- One row so the board gets the screen: search stays inline, and
-    status/source/assignee — plus the conversion note and the Admin's stage
-    settings shortcut — live in the Filters dialog. -->
+    status/source/assignee (plus the conversion note and the Admin's stage
+    settings shortcut) live in the Filters dialog. -->
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <div class="min-w-48 flex-1">
         <InputText v-model="search" :placeholder="t('crm.prospects.index.searchPlaceholder')" :aria-label="t('crm.prospects.index.searchPlaceholder')" name="search" />
@@ -181,7 +181,7 @@ const { companyLabelById } = useCompanyName()
 const { notifyApiError } = useApiErrorNotifier()
 const { hasRole } = useRole()
 // Matches the backend's RequireRoles(Admin, Marketing, Sales Manager) gate on
-// /prospects* — a Sales Rep/Production user reaching this URL directly (nav
+// /prospects*: a Sales Rep/Production user reaching this URL directly (nav
 // hides the link, but nothing else blocks it) gets an explicit "no access"
 // state instead of a page whose fetches silently 403.
 const { canAccess, guardMounted } = usePageAccess(...PROSPECT_ROLES)
@@ -194,7 +194,7 @@ const companiesStore = useCompaniesStore()
 const { statusBadgeColor } = useProspectStageColor()
 
 // Bulk reassign/tag/archive endpoints are Admin/Sales Manager only on the
-// backend, same as Leads' — Marketing itself has no bulk access.
+// backend, same as Leads': Marketing itself has no bulk access.
 const canBulkManage = computed(() => hasRole(...MANAGER_ROLES))
 
 // URL-synced (useQuerySyncedRef): the Marketing dashboard tab's status/source
@@ -219,7 +219,7 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
 })
 
 // Status/source/assignee filters are visible and functional in both views
-// now (CrmStatusPill above used to be List-only) — pipelineItems below is
+// now (CrmStatusPill above used to be List-only): pipelineItems below is
 // already derived from the same filteredProspects the List view uses, so
 // Kanban has always technically respected these filters, it just had no
 // visible controls to set them while filters were List-only. A deep link no
@@ -230,7 +230,7 @@ const viewMode = useQuerySyncedRef<'kanban' | 'list'>('view', 'kanban', 0, ['kan
 
 // ── Kanban ─────────────────────────────────────────────────────────────
 // Prospect volume doesn't warrant Deals' per-stage server-paginated bucket
-// machinery — a single fetchAll (capped 200, newest-first, same as Lead
+// machinery: a single fetchAll (capped 200, newest-first, same as Lead
 // cards on the Deals board) is enough; Prospect.status IS the column value
 // directly, no lane-mapping needed (unlike Lead's leadLane() on that board).
 
@@ -253,7 +253,7 @@ const filteredProspects = computed(() => prospectsStore.items.filter((prospect) 
 
 const pipelineItems = computed(() => filteredProspects.value.map(prospect => ({ ...prospect, _type: 'prospect' as const, _lane: prospect.status })))
 
-// companiesStore.fetchAll() above is a capped, point-in-time snapshot — it
+// companiesStore.fetchAll() above is a capped, point-in-time snapshot; it
 // can miss a Prospect's Company outright, same class of gap fixed on every
 // other list/board page. Prospect.company_id is nullable, so skip items with
 // none rather than fetchOne(null).
@@ -270,10 +270,10 @@ const onMove = async (item: Prospect & { _type: 'prospect' }, newStatus: string,
   if (!statusChanged && position === undefined) return
   try {
     // PATCH /prospects/:id/status only ever touches status/position, unlike
-    // the full-record PUT /prospects/:id — no risk of blanking the rest of
+    // the full-record PUT /prospects/:id; no risk of blanking the rest of
     // the record on a drag-move (see prospectsStore.updateStatus's own doc).
     await prospectsStore.updateStatus(item.id, newStatus, position)
-    // A same-status drop is just a within-lane reorder — skip the "moved to
+    // A same-status drop is just a within-lane reorder: skip the "moved to
     // X" toast (misleading when nothing moved between columns).
     if (statusChanged) success(t('crm.prospects.index.prospectStatusUpdated', { status: newStatus }))
   } catch (err) {
@@ -286,7 +286,7 @@ const onSelect = (item: Prospect & { _type: 'prospect' }) => {
 }
 
 // Clicking a lane's own blank space (below its cards, or its empty state)
-// jumps to Create with that lane's status pre-selected — see
+// jumps to Create with that lane's status pre-selected: see
 // pages/crm/prospects/create.vue reading `?status=` off the route query.
 const onAddInColumn = (status: string) => {
   navigateTo({ path: '/crm/prospects/create', query: { status } })
@@ -457,8 +457,8 @@ const onBulkArchive = async () => {
   const ids = [...selectedIds.value]
   try {
     await prospectsStore.bulkArchive(ids)
-    // Notify right after the archive itself succeeds — matching
-    // onBulkReassign/onBulkTag above — rather than after the refetch below,
+    // Notify right after the archive itself succeeds (matching
+    // onBulkReassign/onBulkTag above) rather than after the refetch below,
     // so a refetch failure can't misreport an already-successful archive as
     // a generic error with no success/undo feedback.
     selected.value = []

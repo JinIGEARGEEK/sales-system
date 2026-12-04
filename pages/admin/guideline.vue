@@ -55,7 +55,7 @@ const matchesQuery = (text: string) => text.toLowerCase().includes(normalizedQue
 const stepMatchesQuery = (step: GuidelineStep) =>
   matchesQuery(step.text) || matchesQuery(step.restriction ?? '') || matchesQuery(t(`layout.nav.${step.nav}`))
 
-// Which guideline topics are relevant per role — Production only touches
+// Which guideline topics are relevant per role: Production only touches
 // project delivery milestones; every PROSPECT_ROLES role (Sales Rep/Sales
 // Manager/Admin, and Marketing since its 2026-09-23 Lead/Deal access) sees
 // both the full sales workflow and Prospect intake. Marketing's tab lists
@@ -68,13 +68,13 @@ const topicKeysByTab: Record<string, string[]> = {
   marketing: ['prospectIntake', ...ALL_TOPIC_KEYS],
   production: ['projectMilestones'],
 }
-// Superset of every topic key that exists anywhere, regardless of tab —
+// Superset of every topic key that exists anywhere, regardless of tab;
 // search results should surface a match even if it lives on a tab the
 // reader isn't currently viewing (goToSearchResult below already handles
 // jumping to the right tab for a result outside the current one).
 const EVERY_TOPIC_KEY = [...ALL_TOPIC_KEYS, 'prospectIntake']
 
-// One icon per flow step, keyed by topic — independent of locale text.
+// One icon per flow step, keyed by topic: independent of locale text.
 const flowIconsByTopic: Record<string, string[]> = {
   leadToDeal: ['material-symbols:person-search-outline', 'material-symbols:handshake-outline', 'material-symbols:trophy-outline'],
   subscriptionFollowup: ['material-symbols:autorenew', 'material-symbols:checklist', 'material-symbols:event-repeat-outline'],
@@ -97,11 +97,11 @@ const buildTopic = (key: string): GuidelineTopic => {
 
 const currentTopicKeys = computed(() => topicKeysByTab[activeTab.value] ?? [])
 
-// The page below the search box always browses by role tab — search is a
+// The page below the search box always browses by role tab: search is a
 // separate live-preview dropdown layered on top, not a page replacement.
 const topics = computed<GuidelineTopic[]>(() => currentTopicKeys.value.map(buildTopic))
 
-// Mirrors layouts/default.vue's nav icons/paths — used here only to resolve
+// Mirrors layouts/default.vue's nav icons/paths: used here only to resolve
 // a search result's icon; AdminGuidelineTopicCard keeps its own copy for
 // rendering the step chips themselves.
 const NAV_META: Record<string, { path: string, icon: string }> = {
@@ -116,7 +116,7 @@ const NAV_META: Record<string, { path: string, icon: string }> = {
 }
 
 // The default/unrestricted phrasing used across the locale files whenever a
-// step has no special role limits — used here as the fallback role label for
+// step has no special role limits: used here as the fallback role label for
 // a search result. Every step authored so far (Sales and Marketing alike)
 // always sets its own restriction text explicitly, so this fallback is a
 // last resort, not something that needs a Marketing-specific variant too.

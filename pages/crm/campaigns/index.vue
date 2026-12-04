@@ -98,7 +98,7 @@ const { t } = useI18n()
 
 useHead({ title: t('crm.campaigns.index.pageTitle') })
 
-// Same gating as /crm/tasks — Campaigns are just a bulk-creation entry point
+// Same gating as /crm/tasks: Campaigns are just a bulk-creation entry point
 // for Tasks, so anyone who can see Tasks can see Campaigns.
 const { canAccess, guardMounted } = usePageAccess(...TASK_ROLES)
 

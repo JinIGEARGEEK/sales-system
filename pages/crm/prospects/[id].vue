@@ -212,11 +212,11 @@ const { success, error, warning } = useNotify()
 const { notifyApiError, notifyLoadError } = useApiErrorNotifier()
 const { pending: recordPending, track: trackRecord } = useRecordPending()
 // Matches the backend's RequireRoles(Admin, Marketing, Sales Manager) gate on
-// /prospects* — same reasoning as pages/crm/prospects/index.vue.
+// /prospects*; same reasoning as pages/crm/prospects/index.vue.
 const { canAccess, guardMounted } = usePageAccess(...PROSPECT_ROLES)
 const { hasRole } = useRole()
 // Matches the backend's POST /attachments RBAC (salesPipelineRoles, Marketing
-// included since 2026-09-23) — internal/routes/routes.go. Same role set as
+// included since 2026-09-23): internal/routes/routes.go. Same role set as
 // SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const prospectsStore = useProspectsStore()
@@ -285,11 +285,11 @@ const form = reactive({
 
 // Prospect loads asynchronously (fetched on mount), so the form is
 // (re)populated once the record arrives instead of only at setup time.
-// `hydrating` suppresses the business_unit watcher below during this — same
+// `hydrating` suppresses the business_unit watcher below during this; same
 // pattern as pages/crm/deals/[id]/index.vue and pages/crm/leads/[id].vue.
 // The unsaved-changes guard is re-baselined (markClean) once hydration has
-// settled — in the same nextTick, i.e. after the suppressed business_unit
-// watcher has had its turn — so loading the record never reads as an edit.
+// settled: in the same nextTick, i.e. after the suppressed business_unit
+// watcher has had its turn; so loading the record never reads as an edit.
 const { markClean, dirty } = useUnsavedChangesGuard(() => form)
 let hydrating = false
 const hydrate = (value: Prospect) => {
@@ -347,7 +347,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       tags: parseTags(form.tags),
       notes: form.notes,
     })
-    // Stays on the page after saving — re-baseline so the just-saved values
+    // Stays on the page after saving; re-baseline so the just-saved values
     // aren't still treated as unsaved edits.
     markClean()
     success(t('crm.prospects.detail.updateSuccess'))
@@ -366,7 +366,7 @@ const onConvert = async () => {
     if (converted) converted.converted_lead_id = lead.id
     leadsStore.receiveConverted(lead)
     success(t('crm.prospects.detail.convertSuccess'))
-    // The conversion already happened server-side — a "leave without saving?"
+    // The conversion already happened server-side: a "leave without saving?"
     // prompt at this point couldn't undo it, only strand the user here.
     markClean()
     navigateTo(`/crm/leads/${lead.id}`)

@@ -100,7 +100,7 @@ const stageRows = computed(() => [...prospectStagesStore.items]
   .map(stage => ({
     ...stage,
     flagsBadge: stage.is_disqualified_stage ? t('admin.pipelineConfig.prospectStages.disqualifiedBadge') : '-',
-    // A Disqualified stage is closed, so never stale — no threshold to show.
+    // A Disqualified stage is closed, so never stale; no threshold to show.
     staleDaysLabel: stage.is_disqualified_stage
       ? '-'
       : t('admin.pipelineConfig.staleDaysValue', { days: stage.stale_days ?? DEFAULT_STALE_DAYS })

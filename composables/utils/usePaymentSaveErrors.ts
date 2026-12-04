@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios'
 // Reads a failed POST /deals/:dealId/payments or PUT /payments/:id onto
 // CrmAddPaymentModal's form:
 //   - 422 amount ["exceeds_receivable"]: cash + WHT would pass what the
-//     customer owes — shown on Amount, and `overpaymentPending` turns Save
+//     customer owes; shown on Amount, and `overpaymentPending` turns Save
 //     into "Record anyway", which resends with allow_overpayment: true;
 //   - 422 paid_at: a date after today;
 //   - 422 deal_id: the Deal is Lost (no input for it, so a toast);

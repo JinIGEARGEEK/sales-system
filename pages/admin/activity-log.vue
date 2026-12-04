@@ -96,7 +96,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const auditLogStore = useAuditLogStore()
 const usersStore = useUsersStore()
 
-// GET /audit-log is Admin-only server-side — gate the page to match.
+// GET /audit-log is Admin-only server-side: gate the page to match.
 const { canAccess, guardMounted } = usePageAccess('Admin')
 
 // Known entity_type values written by the backend (internal/utils/bulk.go and
@@ -202,7 +202,7 @@ const detailOpen = ref(false)
 const selectedEntry = ref<AuditLogEntry | null>(null)
 
 // Simple key-by-key diff: union of before/after keys, only the ones whose
-// value actually changed — avoids a heavier diff-viewer dependency.
+// value actually changed; avoids a heavier diff-viewer dependency.
 const displayValue = (value: unknown) => {
   if (value === undefined || value === null || value === '') return '-'
   return typeof value === 'object' ? JSON.stringify(value) : String(value)

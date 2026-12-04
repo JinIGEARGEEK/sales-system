@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 // the page, never typed).
 export const PAYMENTS_EXPORT_FIELDS = ['date_from', 'date_to', 'method'] as const
 
-// Only the filters actually set — no empty `date_from=` on the query.
+// Only the filters actually set; no empty `date_from=` on the query.
 export const paymentsExportQuery = (params: PaymentsExportParams): PaymentsExportParams =>
   Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== '')) as PaymentsExportParams
 
@@ -19,7 +19,7 @@ export const paymentsExportFilename = (params: PaymentsExportParams) => {
 // Downloads GET /payments/export with the shared CSV helper. A date range
 // that ends before it starts is caught here before the request; the API's 422
 // (date_from/date_to/method) goes onto the form's inputs when `setErrors` is
-// given and every field has an input, else one translated toast — never the
+// given and every field has an input, else one translated toast; never the
 // API's English text. Resolves true once the file was downloaded.
 export const usePaymentsExport = () => {
   const { t } = useI18n()

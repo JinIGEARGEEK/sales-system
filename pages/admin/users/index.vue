@@ -97,7 +97,7 @@ const { t } = useI18n()
 
 useHead({ title: t('admin.users.index.pageTitle') })
 
-// Admin-only page — page-level guard paired with <AccessGate> in the
+// Admin-only page: page-level guard paired with <AccessGate> in the
 // template (an explicit "no access" state, not a page full of components
 // whose fetches silently 403); the real security boundary is /users'
 // RequireRoles(Admin) on the backend.
@@ -112,7 +112,7 @@ const userStore = useUserStore()
 const { toReassignTo, notifyRecordsResult, notifyBulkRecordsResult, notifyUserError } = useUserRecordsReassign()
 
 // Kept as a full (up to 1000) background cache purely to resolve the
-// "updated by" column's name below — there's no per-row "updated by name"
+// "updated by" column's name below; there's no per-row "updated by name"
 // field on the list endpoint, so this stays separate from the server-paginated
 // `rows` the table itself renders, same pattern as Contacts' tag-options fetch.
 guardMounted(() => {
@@ -120,7 +120,7 @@ guardMounted(() => {
 })
 
 // URL-synced so a search/filter survives refresh and a back-button return
-// from a user's detail page — see useQuerySyncedRef's own doc comment.
+// from a user's detail page: see useQuerySyncedRef's own doc comment.
 const search = useQuerySyncedRef('search', '', 400)
 const roleFilter = useQuerySyncedRef('role')
 const statusFilter = useQuerySyncedRef('status')
@@ -157,7 +157,7 @@ watch([roleFilter, statusFilter], () => refetchFromStart())
 
 const { isSelectMode, selected, selectedIds, toggleSelectMode } = useBulkSelection<AdminUser>()
 
-// Selection is scoped to the currently visible page — a page/filter change
+// Selection is scoped to the currently visible page: a page/filter change
 // invalidates whatever was selected before it, same as Leads' own list page.
 watch([page, roleFilter, statusFilter], () => { selected.value = [] })
 
@@ -194,7 +194,7 @@ const columns = computed<TableDataColumn[]>(() => [
     actions: [
       { label: t('admin.users.index.actions.viewDetail'), emitName: 'viewDetail', isBorderBottom: false },
       { label: t('admin.users.index.actions.edit'), emitName: 'edit', isBorderBottom: true },
-      // You can't delete yourself (422 on `id`) — another Admin has to.
+      // You can't delete yourself (422 on `id`); another Admin has to.
       { label: t('admin.users.index.actions.delete'), emitName: 'delete', isBorderBottom: false, hideIf: row => row.id === userStore.id },
     ],
   },

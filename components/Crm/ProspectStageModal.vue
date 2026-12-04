@@ -81,7 +81,7 @@ const { form, formRef, validateThenSubmit, loading, guard, guardDismiss } = useM
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
 // "Converted" is a reserved, system-set stage (see ProspectStage's own doc)
-// — the backend rejects it too, but catching it here avoids a round trip
+//: the backend rejects it too, but catching it here avoids a round trip
 // for a mistake that's cheap to catch client-side.
 // Awaits the caller's save: Save spins until it lands, the guard turns away
 // a second click, and the dialog stays open (form intact) if the handler

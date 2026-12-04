@@ -327,7 +327,7 @@ const { t, tm } = useI18n()
 
 useHead({ title: t('leadScoring.guide.title') })
 
-// How many entries a locale list has — rendered with indexed t() keys.
+// How many entries a locale list has: rendered with indexed t() keys.
 const listLength = (key: string) => (tm(key) as unknown[]).length
 
 const goBack = useBackNavigation('/crm/leads')
@@ -370,7 +370,7 @@ const bandRanges = computed(() => leadScoreBandRanges(model.value))
 const example = reactive({ fit: 60, behavior: 90, intent: 45, days: 0 })
 
 // The spec's CTO example: Fit 80, Behavior 90, Intent 75, Recency 100 at the
-// default full points (60/75, 90/100, 45/60) — 84.75.
+// default full points (60/75, 90/100, 45/60); 84.75.
 const loadCtoExample = () => {
   const full = model.value.full_points
   Object.assign(example, {

@@ -1,7 +1,7 @@
 <template>
   <!-- Same card anatomy as the Kanban boards (CrmPipelineBoard + the
   Deals/Leads/Prospects pages' #card slots): title, company, value, then an
-  owner footer — plus this board's review chips. Not draggable here. -->
+  owner footer; plus this board's review chips. Not draggable here. -->
   <button
     type="button"
     class="flex min-h-[104px] w-full cursor-pointer flex-col justify-between rounded-lg border bg-white p-3 text-left transition-opacity focus-visible:ring-2 focus-visible:ring-(--color-focus) focus-visible:outline-none"

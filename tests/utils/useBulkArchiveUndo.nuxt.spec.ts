@@ -12,7 +12,7 @@ vi.mock('vue-i18n', async importOriginal => ({
   }),
 }))
 
-// Capture the toasts (and the Undo action) without the real toast machinery —
+// Capture the toasts (and the Undo action) without the real toast machinery;
 // same approach as tests/utils/useTaskQuickActions.nuxt.spec.ts.
 const { successMock, errorMock, warningMock } = vi.hoisted(() => ({ successMock: vi.fn(), errorMock: vi.fn(), warningMock: vi.fn() }))
 mockNuxtImport('useNotify', () => () => ({ success: successMock, error: errorMock, info: vi.fn(), warning: warningMock, notify: vi.fn() }))
@@ -45,7 +45,7 @@ describe('useBulkArchiveUndo', () => {
     // One reason sentence, not one per skipped row.
     expect(warning.match(/archiveSkipReason\.won_deal_with_money/g)).toHaveLength(1)
 
-    // Undo restores exactly what was archived — never the skipped deal.
+    // Undo restores exactly what was archived; never the skipped deal.
     await successMock.mock.calls[0]![1].onClick()
     expect(restore.mock.calls.map(c => c[0])).toEqual([1, 3])
     expect(refetch).toHaveBeenCalled()

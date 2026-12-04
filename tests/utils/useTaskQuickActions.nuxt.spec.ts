@@ -3,7 +3,7 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { apiResponse } from '../factories'
 import { snoozedDueDate } from '~/composables/utils/useTaskQuickActions'
 
-// useTaskQuickActions / useApiErrorNotifier call useI18n() directly — same
+// useTaskQuickActions / useApiErrorNotifier call useI18n() directly; same
 // mocking approach as tests/utils/useContractGate.nuxt.spec.ts.
 vi.mock('vue-i18n', async importOriginal => ({
   ...await importOriginal<typeof import('vue-i18n')>(),
@@ -11,7 +11,7 @@ vi.mock('vue-i18n', async importOriginal => ({
 }))
 
 // Capture the toasts (and the Undo action) without the real toast machinery.
-// Mocking useNotify — not useNuxtApp — leaves the real $api in place for the
+// Mocking useNotify (not useNuxtApp) leaves the real $api in place for the
 // spyOn below (CLAUDE.md test-mocking guidance).
 const { successMock, errorMock } = vi.hoisted(() => ({ successMock: vi.fn(), errorMock: vi.fn() }))
 mockNuxtImport('useNotify', () => () => ({ success: successMock, error: errorMock, info: vi.fn(), warning: vi.fn(), notify: vi.fn() }))

@@ -38,7 +38,7 @@ export type OpenUploadResult = 'shown' | 'downloaded' | 'missing' | 'failed' | '
 
 // Opens an upload: PDFs and images in an in-app preview (CrmFilePreviewModal,
 // with Download / Open in new tab), anything else downloads under its own
-// name. `opening` is the path being fetched — a list shows a spinner on it,
+// name. `opening` is the path being fetched: a list shows a spinner on it,
 // and a second click meanwhile is ignored ('busy') rather than fetching (and
 // failing) twice. A 404 says the file is no longer on the server ('missing',
 // so a list can offer to upload it again) instead of a generic retry.

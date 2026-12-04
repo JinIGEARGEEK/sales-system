@@ -1,5 +1,5 @@
 <template>
-  <!-- The score model: weights, full points, Recency tiers, decay and bands —
+  <!-- The score model: weights, full points, Recency tiers, decay and bands;
   one full PUT /admin/lead-scoring-model. -->
   <UCard class="mb-4" :ui="GLASS_PANEL_UI" data-cy="lead-score-model-card">
     <template #header>

@@ -3,7 +3,7 @@
     <AccessGate :can-access="canAccess">
       <PageHeader :title="t('crm.campaigns.new.heading')" @back="goBack()" />
 
-      <!-- Simple, non-interactive step indicator — this page is one
+      <!-- Simple, non-interactive step indicator; this page is one
            continuously scrolling form rather than gated wizard steps, so
            the three labels below just orient the reader to the sections
            beneath them. -->
@@ -170,7 +170,7 @@ const { t, locale } = useI18n()
 
 useHead({ title: t('crm.campaigns.new.pageTitle') })
 
-// Same gating as /crm/campaigns and /crm/tasks — this is just a guided
+// Same gating as /crm/campaigns and /crm/tasks; this is just a guided
 // entry point for the same bulk-Task-creation action.
 const { canAccess } = usePageAccess(...TASK_ROLES)
 
@@ -191,7 +191,7 @@ const goBack = useBackNavigation('/crm/campaigns')
 
 // --- Step 1: who to contact -------------------------------------------
 // Company keeps its own dedicated stale-days/won-deal filter (FR-CRM-108
-// targeting); Lead/Contact are a simple name search — no equivalent
+// targeting); Lead/Contact are a simple name search; no equivalent
 // staleness concept defined for them yet (FR-CRM-112).
 const entityTypeOptions = computed<Select[]>(() => [
   { label: t('crm.campaigns.new.step1.entityTypeCompany'), value: 'company' },
@@ -286,12 +286,12 @@ const selectedTargets = computed(() => matchedTargets.value.filter(target => !is
 const excludedCount = computed(() => matchedTargets.value.length - selectedTargets.value.length)
 
 // Capped at the same 200-row per_page ceiling documented on
-// stores/companies.ts's fetchAll (the backend's own hard limit) — fine for
+// stores/companies.ts's fetchAll (the backend's own hard limit): fine for
 // a marketing push, which targets a bounded segment rather than the full
 // customer/lead/contact base.
 //
 // entityType/staleDays/hasWonDealOnly fire this immediately while
-// entitySearch fires it debounced (see below) — two in-flight calls can
+// entitySearch fires it debounced (see below): two in-flight calls can
 // race (e.g. switching entity type right after typing a search), so a
 // request token guards against an older response overwriting a newer one.
 let matchesRequestId = 0
@@ -341,7 +341,7 @@ const fetchMatches = async () => {
 }
 watch([entityType, staleDays, hasWonDealOnly, tag, industry, leadStatus, scoreBand, consent], fetchMatches, { immediate: true })
 // Same manual setTimeout debounce composables/utils/useDebouncedSearch.ts
-// uses elsewhere — this page's search box doubles as a filter for whichever
+// uses elsewhere; this page's search box doubles as a filter for whichever
 // entity is currently selected, rather than owning its own results cache,
 // so it's simpler to debounce inline than to reuse that composable.
 let searchDebounceTimer: ReturnType<typeof setTimeout> | undefined
@@ -369,7 +369,7 @@ const submitting = ref(false)
 
 const { markClean } = useUnsavedChangesGuard(() => [entityType.value, staleDays.value, hasWonDealOnly.value, entitySearch.value, tag.value, industry.value, leadStatus.value, scoreBand.value, consent.value, [...excludedKeys.value], setupForm.value?.form])
 // The setup form mounts after this snapshot is taken (and only once
-// AccessGate lets it render) — re-baseline once its ref resolves so its
+// AccessGate lets it render): re-baseline once its ref resolves so its
 // prefilled defaults don't read as unsaved edits.
 watch(setupForm, () => markClean(), { flush: 'post' })
 

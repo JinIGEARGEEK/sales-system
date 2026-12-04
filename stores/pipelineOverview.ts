@@ -1,4 +1,4 @@
-// Overview Pipeline (FR-CRM-123) — GET /pipeline/overview returns the whole
+// Overview Pipeline (FR-CRM-123): GET /pipeline/overview returns the whole
 // board (summary strip + Prospect/Lead/Deal lanes) in one payload, so this
 // store holds exactly one response. Stage moves themselves still go through
 // each entity's own store (dealsStore.updateStage, leadsStore.updateStatus,

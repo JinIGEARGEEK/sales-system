@@ -1,6 +1,6 @@
 // Single source of truth for the "needs attention" metrics shared by
 // pages/crm/reports/index.vue's own section and the Dashboard's Risk Alerts
-// widget (components/Dashboard/RiskAlerts.vue) — previously the 5-metric
+// widget (components/Dashboard/RiskAlerts.vue): previously the 5-metric
 // catalog (key/path/icon/endpoint) was hand-duplicated across both call
 // sites plus the fetch logic itself; a rename/add/remove had nothing forcing
 // the two to stay in sync. Now both map over ATTENTION_ITEMS and derive
@@ -9,7 +9,7 @@
 //
 // A real Pinia store (not a plain composable) so the counts are fetched once
 // and shared/cached across navigations the same way the rest of the app's
-// domain data is — visiting Dashboard then Reports (or back and forth)
+// domain data is: visiting Dashboard then Reports (or back and forth)
 // reuses the same fetch instead of re-issuing all 5 GETs every time.
 export interface AttentionItem {
   key: string
@@ -35,9 +35,9 @@ export const badgeColor = (count: number | null | undefined) => {
 export const useAttentionCountsStore = defineStore('attentionCounts', {
   state: () => ({
     // Starts every count at null so the badge renders as a loading skeleton
-    // until its request resolves — keeps "not checked yet" visually distinct
+    // until its request resolves; keeps "not checked yet" visually distinct
     // from a genuine zero. A failed request also settles to 0 (treated as
-    // "nothing to flag" rather than stuck loading) — same tradeoff this
+    // "nothing to flag" rather than stuck loading); same tradeoff this
     // logic already made before being shared across two widgets.
     counts: Object.fromEntries(ATTENTION_ITEMS.map(item => [item.key, null])) as Record<string, number | null>,
     fetched: false,

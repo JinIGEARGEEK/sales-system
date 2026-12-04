@@ -39,16 +39,16 @@ export default defineAppConfig({
     tabs: {
       slots: {
         // `shadow-xl` here used to spread a large soft shadow well past the
-        // pill's own bounds — on a thin tab strip (unlike a full UCard,
+        // pill's own bounds; on a thin tab strip (unlike a full UCard,
         // which has real body height to anchor a shadow that size against)
         // it read as a stray hazy gray box sitting under the tabs rather
         // than a shadow. `shadow-sm` keeps the glass-pill look grounded
-        // without that artifact — see design-system.md §2.5 if you touch
+        // without that artifact: see design-system.md §2.5 if you touch
         // this again.
         list: 'bg-white/65 backdrop-blur-2xl border border-white/90 divide-x divide-white/70 shadow-sm',
         // Nuxt UI's default only transitions the indicator's translate/width
         // (not its color) and gives the trigger's text-color a separate,
-        // untimed `transition-colors` — the slide and the color/text change
+        // untimed `transition-colors`; the slide and the color/text change
         // finish at visibly different times. Widen the indicator's
         // transition to include background-color and match both durations
         // so the pill's movement and color settle together.
@@ -65,7 +65,7 @@ export default defineAppConfig({
         footer: 'p-3 sm:p-4',
       },
       // Every outline (default) card gets the app's card border token instead
-      // of Nuxt UI's fainter ring-default — set once here rather than as an
+      // of Nuxt UI's fainter ring-default; set once here rather than as an
       // inline `ring-(--color-card-border)` on each UCard (design-system
       // §2.5.1). GLASS_PANEL_UI cards keep their own `ring-0` + blue border.
       variants: {
@@ -124,7 +124,7 @@ export default defineAppConfig({
       },
     },
     /*
-     * Default unchecked box is just a faint `ring-accented` with no fill —
+     * Default unchecked box is just a faint `ring-accented` with no fill:
      * invisible against this app's translucent glass surfaces (modals,
      * tabs). Give it a solid white fill plus the app's card-border color so
      * it stays visible on any background, glass or opaque.

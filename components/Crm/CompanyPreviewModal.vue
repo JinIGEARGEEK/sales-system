@@ -73,8 +73,8 @@ const emit = defineEmits<{
 const company = computed(() => companiesStore.items.find(c => c.id === props.companyId))
 const loading = ref(false)
 
-// A linked Company may sit past fetchAll's 200-row cache (newest-first) —
-// same fetchOne-on-demand pattern as pages/crm/companies/[id].vue — so it
+// A linked Company may sit past fetchAll's 200-row cache (newest-first)
+// (same fetchOne-on-demand pattern as pages/crm/companies/[id].vue) so it
 // isn't guaranteed to already be in `items` just because a record links to it.
 watch(() => [props.open, props.companyId] as const, async ([isOpen, id]) => {
   if (!isOpen || !id) return

@@ -11,16 +11,16 @@ import type { Ref } from 'vue'
 // It's also two-way the other direction: when route.query[key] changes
 // without this page remounting (browser back/forward between two entries of
 // the same page, or a nav link to the bare list URL while already on it),
-// the ref follows the URL — back to `defaultValue` when the key is absent.
+// the ref follows the URL; back to `defaultValue` when the key is absent.
 //
 // `replace`, not `push`, on purpose: flipping filters shouldn't flood the
 // history stack with one entry per keystroke/click.
 //
-// `debounceMs` (default 0) delays the URL write only — pass the same delay
+// `debounceMs` (default 0) delays the URL write only: pass the same delay
 // as the page's own refetchDebounced (typically 400) for a free-text search
 // field, so the address bar doesn't rewrite on every keystroke.
 //
-// `allowed` (optional) whitelists the values the URL may seed — anything else
+// `allowed` (optional) whitelists the values the URL may seed; anything else
 // (a hand-edited or stale link) falls back to `defaultValue` instead of
 // leaving e.g. a view toggle stuck on a value no branch of the page renders.
 //
@@ -28,7 +28,7 @@ import type { Ref } from 'vue'
 // per app since there's one router) rather than each reading/writing
 // `route.query` independently: two filters changing in the same tick (or a
 // debounced write landing mid-flight of an immediate one) would otherwise
-// race — the second call's `router.replace` reads a `route.query` snapshot
+// race; the second call's `router.replace` reads a `route.query` snapshot
 // that doesn't yet reflect the first call's still-in-flight write, and
 // silently drops it. Queuing merges every pending key into one `replace`
 // instead. The queue is tagged with the page path it was queued for and
@@ -60,7 +60,7 @@ function queuePatch (router: ReturnType<typeof useRouter>, path: string, key: st
 export function useQuerySyncedRef<T extends string = string> (
   key: string,
   // NoInfer: a literal default like 'projects'/'' must not narrow T to that
-  // one literal — T stays `string` unless the caller passes it explicitly
+  // one literal; T stays `string` unless the caller passes it explicitly
   // (e.g. useQuerySyncedRef<'kanban' | 'list'>('view', 'kanban', 0, [...])).
   defaultValue: NoInfer<T> = 'all' as NoInfer<T>,
   debounceMs = 0,
@@ -105,7 +105,7 @@ export function useQuerySyncedRef<T extends string = string> (
 
   watch(() => router.currentRoute.value.query[key], (raw) => {
     // Ignore the query change that comes with navigating away to another
-    // page — resetting filters on the page being left would just fire a
+    // page: resetting filters on the page being left would just fire a
     // pointless refetch on its way out.
     if (router.currentRoute.value.path !== path) return
     const next = parse(raw)

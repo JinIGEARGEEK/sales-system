@@ -113,7 +113,7 @@ onMounted(() => {
   if (prospectsStore.items.length === 0) prospectsStore.fetchAll().catch(notifyApiError)
   if (prospectSourcesStore.items.length === 0) prospectSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
-  // Companies aren't fetched here — InputCompanySelect below loads its own
+  // Companies aren't fetched here: InputCompanySelect below loads its own
   // options and handles creating a new Company on demand.
 })
 
@@ -125,7 +125,7 @@ const form = reactive({
   line_id: '',
   source: '',
   // Pre-selected from the Kanban board's "add in column" click (see
-  // pages/crm/prospects/index.vue's onAddInColumn) — falls back to the
+  // pages/crm/prospects/index.vue's onAddInColumn); falls back to the
   // default 'New' stage when reached any other way (header "+ Add" button,
   // direct nav).
   status: typeof route.query.status === 'string' ? route.query.status : 'New',

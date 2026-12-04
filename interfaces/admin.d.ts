@@ -2,10 +2,10 @@ interface AdminUser extends User {
   id: number
 }
 
-// GET/POST /admin/api-keys, POST /admin/api-keys/:id/revoke — credentials
+// GET/POST /admin/api-keys, POST /admin/api-keys/:id/revoke; credentials
 // for the /open/* external-integration route group (backend's
 // middleware.RequireAPIKey). Admin-only. The raw secret is never persisted
-// or returned again after creation — only key_prefix (enough to tell keys
+// or returned again after creation; only key_prefix (enough to tell keys
 // apart in this list) is stored.
 interface APIKey {
   id: number
@@ -20,7 +20,7 @@ interface APIKey {
   created_at: Date
 }
 
-// GET /audit-log — api-system-spec.md, admin-only, read-only (NFR-007).
+// GET /audit-log: api-system-spec.md, admin-only, read-only (NFR-007).
 interface AuditLogEntry {
   id: number
   entity_type: string
@@ -54,7 +54,7 @@ interface UserOpenRecords extends OpenRecordCounts {
   user_id: number
 }
 
-// PUT /users/:id — the user plus the two fields above, present only when the
+// PUT /users/:id; the user plus the two fields above, present only when the
 // update took the user's records away (deactivation / move to Production).
 interface AdminUserWriteResult {
   user: AdminUser
@@ -62,14 +62,14 @@ interface AdminUserWriteResult {
   reassigned: ReassignedRecords | null
 }
 
-// DELETE /users/:id — 200 { id, open_records, reassigned? }.
+// DELETE /users/:id; 200 { id, open_records, reassigned? }.
 interface UserDeleteResult {
   id: number
   open_records: OpenRecordCounts
   reassigned?: ReassignedRecords | null
 }
 
-// PATCH /users/bulk-deactivate — 200 { open_records: [...], reassigned: [...] }.
+// PATCH /users/bulk-deactivate: 200 { open_records: [...], reassigned: [...] }.
 // bulk-activate answers 204.
 interface UserBulkDeactivateResult {
   open_records: UserOpenRecords[]

@@ -20,7 +20,7 @@ export function getDuplicateConflict(err: unknown): DuplicateConflict | null {
   return { fields, ids }
 }
 
-// "email and phone" / "email" — or "email or phone" when the 409 named
+// "email and phone" / "email"; or "email or phone" when the 409 named
 // neither. Shared by CrmDuplicateConflictAlert and the contacts import's
 // per-row list.
 export function duplicateFieldsLabel(fields: string[], t: (key: string) => string): string {
@@ -30,7 +30,7 @@ export function duplicateFieldsLabel(fields: string[], t: (key: string) => strin
     : t(`${prefix}.emailOrPhone`)
 }
 
-// The vee-validate <Form @submit> handler's second argument — only setErrors
+// The vee-validate <Form @submit> handler's second argument; only setErrors
 // is used here.
 interface SubmitContext {
   setErrors: (errors: Record<string, string>) => void
@@ -41,8 +41,8 @@ interface SubmitContext {
 //   field matched + links to the existing records) and marked on the email/
 //   phone inputs; `createAnyway()` resends with allow_duplicate.
 // - a 422's `error.fields` land on the form's own inputs (useApiFieldErrors,
-//   e.g. an inactive `assigned_to`); anything else — including a 422 field
-//   the form doesn't render — is a toast.
+//   e.g. an inactive `assigned_to`); anything else (including a 422 field
+//   the form doesn't render) is a toast.
 // `create` gets `allowDuplicate` and must throw the axios error on failure.
 // `resetOn` (the email/phone values) clears a stale conflict once edited, so
 // "Create anyway" can't fire for values the server never matched.

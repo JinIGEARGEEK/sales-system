@@ -66,7 +66,7 @@ import TABLE_CARD_TYPE from '~/constants/tableCardType'
 
 // Filters are owned by the parent (pages/crm/deals/index.vue) so the same
 // search/assignee/business-unit/channel inputs drive both this list view and
-// the Kanban board's client-side filtering — this table just turns them into
+// the Kanban board's client-side filtering; this table just turns them into
 // server query params for its own paginated fetch.
 const props = defineProps<{
   search: string
@@ -74,7 +74,7 @@ const props = defineProps<{
   businessUnitFilter: string
   channelFilter: string
   stageFilter?: string
-  // Empty-state copy/CTA forwarded straight to TableData — the parent owns
+  // Empty-state copy/CTA forwarded straight to TableData; the parent owns
   // them (it knows the create route and whether the viewer may create), and
   // `filtered` (any search/filter active) flips TableData into its "no
   // matches" state with a Clear filters button that emits `clearFilters`.
@@ -146,15 +146,15 @@ const {
 
 watch(() => props.search, () => refetchDebounced())
 watch([() => props.assigneeFilter, () => props.businessUnitFilter, () => props.channelFilter, () => props.stageFilter], () => refetchFromStart())
-// Selection is scoped to the currently visible page — a page/filter/sort
+// Selection is scoped to the currently visible page: a page/filter/sort
 // change invalidates whatever was selected before it.
 watch([page, () => buildParams()], () => { selected.value = [] })
 
 // companiesStore.fetchAll() above is a capped, point-in-time snapshot (see
-// its own doc in stores/companies.ts) — it can miss a Deal's Company outright
+// its own doc in stores/companies.ts); it can miss a Deal's Company outright
 // (past the 200-newest cutoff) or simply run before that Company existed.
 // Without this, nameById renders "-" for any such Deal even though
-// company_id is correctly set — same class of bug fixed for Contacts/Leads'
+// company_id is correctly set; same class of bug fixed for Contacts/Leads'
 // own Company column (pages/crm/contacts/index.vue, pages/crm/leads/index.vue).
 watch(rows, (visibleDeals) => {
   for (const deal of visibleDeals) {
@@ -254,8 +254,8 @@ const onBulkArchive = async () => {
   try {
     const titleById = new Map(rows.value.map(d => [d.id, d.title]))
     const result = await dealsStore.bulkArchive(ids)
-    // Notify (and clear selection) right after the archive itself succeeds —
-    // matching onBulkReassign/onBulkTag above — rather than after the refetch
+    // Notify (and clear selection) right after the archive itself succeeds
+    // (matching onBulkReassign/onBulkTag above) rather than after the refetch
     // below, so a refetch failure can't misreport an already-successful
     // archive as a generic error with no success/undo feedback. Undo covers
     // only what the server archived; protected Won deals come back as skipped.
