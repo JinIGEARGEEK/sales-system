@@ -870,6 +870,19 @@ interface Activity {
   // notes keep the readable "@First Last" (useMentions). null on activities
   // logged before mentions existed.
   mentioned_user_ids?: number[] | null
+  // The author's user id — only they may edit it (PUT /activities/:id).
+  created_by_id?: number
+  // When the author last edited it; null if never.
+  edited_at?: Date | null
+}
+
+// PUT /activities/:id — what the author can change. `type` omitted keeps
+// the current one; subject and notes are replaced.
+interface ActivityUpdatePayload {
+  type?: ActivityType
+  subject: string
+  notes: string
+  mentioned_user_ids?: number[]
 }
 
 // What CrmAddActivityModal emits on submit. related_type/related_id are set

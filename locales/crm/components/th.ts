@@ -35,6 +35,10 @@ export default {
   },
   activityTimeline: {
     noActivity: 'ยังไม่มีกิจกรรมที่บันทึกไว้',
+    edit: 'แก้ไข',
+    save: 'บันทึก',
+    edited: 'แก้ไขแล้ว',
+    updated: 'แก้ไขกิจกรรมสำเร็จ',
   },
   confirmDeleteModal: {
     title: 'ยืนยันการลบ',

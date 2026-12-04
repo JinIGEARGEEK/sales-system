@@ -17,13 +17,37 @@
               <span class="font-medium text-(--color-dark-gray)">{{ item.created_by }}</span>
               · {{ activityTypeLabel(item.type) }}
             </p>
-            <span class="shrink-0 text-xs text-(--color-gray)">{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
+            <div class="flex shrink-0 items-center gap-1 text-xs text-(--color-gray)">
+              <span>{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
+              <span v-if="item.edited_at" :title="dateTimeFormat(item.edited_at.toISOString())" data-cy="activity-edited">
+                · {{ t('crm.components.activityTimeline.edited') }}
+              </span>
+              <!-- Only the author edits their own note (the API 403s anyone else). -->
+              <UButton
+                v-if="isMine(item) && editingId !== item.id"
+                icon="material-symbols:edit-outline"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                class="-my-1"
+                :aria-label="t('crm.components.activityTimeline.edit')"
+                data-cy="activity-edit"
+                @click="startEdit(item)"
+              />
+            </div>
           </div>
-          <p v-if="item.subject" class="mt-1 text-sm font-medium">{{ item.subject }}</p>
+          <p v-if="item.subject" class="mt-1 text-sm font-medium wrap-anywhere">{{ item.subject }}</p>
+          <CrmActivityEditor
+            v-if="editingId === item.id"
+            :activity="item"
+            @saved="emit('saved', $event)"
+            @close="editingId = null"
+          />
           <!-- A meeting summary can run to pages — the first 4 lines, then
-               Show more. -->
-          <CrmClampedText v-if="item.notes" class="mt-1">
-            <p class="text-sm whitespace-pre-line" :class="item.subject ? 'text-(--color-gray)' : ''" data-cy="activity-note">
+               Show more. wrap-anywhere: a long link breaks instead of
+               running out of the card. -->
+          <CrmClampedText v-else-if="item.notes" class="mt-1">
+            <p class="text-sm whitespace-pre-line wrap-anywhere" :class="item.subject ? 'text-(--color-gray)' : ''" data-cy="activity-note">
               <CrmMentionText :text="item.notes" :mentioned-user-ids="item.mentioned_user_ids" />
             </p>
           </CrmClampedText>
@@ -40,7 +64,17 @@ const props = defineProps<{
   items: Activity[]
 }>()
 
+const emit = defineEmits<{
+  // After the author edited one (the Lead page reloads its score).
+  saved: [activity: Activity]
+}>()
+
 const { t } = useI18n()
+const userStore = useUserStore()
+// The activity open in CrmActivityEditor, if any.
+const editingId = ref<number | null>(null)
+const startEdit = (item: Activity) => { editingId.value = item.id }
+const isMine = (item: Activity) => !!userStore.id && item.created_by_id === userStore.id
 const { dateTimeFormat } = useFormatter()
 const { activityTypeLabel } = useActivityTypeMeta()
 
