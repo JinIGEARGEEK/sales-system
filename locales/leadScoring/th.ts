@@ -1,4 +1,4 @@
-// Lead Scoring — ดู en.ts
+// Lead Scoring: ดู en.ts
 export default {
   signedPoints: '{points} คะแนน',
   itemTimes: '{name} × {count}',

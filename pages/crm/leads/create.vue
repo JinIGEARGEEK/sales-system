@@ -130,7 +130,7 @@ onMounted(() => {
   leadStagesStore.ensureLoaded().then(() => {
     if (form.status === initialStatus) form.status = leadStagesStore.defaultStatus
   })
-  // Companies aren't fetched here — InputCompanySelect below loads its own
+  // Companies aren't fetched here: InputCompanySelect below loads its own
   // options and handles creating a new Company on demand.
 })
 
@@ -166,7 +166,7 @@ const { markClean } = useUnsavedChangesGuard(() => form)
 
 // A same-email/phone 409 shows CrmDuplicateConflictAlert above (links to the
 // match + "Create anyway"); a 422 (e.g. an inactive assigned_to) lands on the
-// field itself — see useCreateWithDuplicateCheck.
+// field itself: see useCreateWithDuplicateCheck.
 const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDuplicateCheck({
   create: allowDuplicate => leadsStore.add({
     name: form.name,

@@ -171,20 +171,20 @@ const canDelete = computed(() => hasRole(...MANAGER_ROLES))
 onMounted(() => {
   fetch()
   // A full (up to 200) fetch is kept purely to derive the tag filter's option
-  // list below — there's no "distinct tags" endpoint, so this stays separate
+  // list below; there's no "distinct tags" endpoint, so this stays separate
   // from the server-paginated `rows` that the table itself renders.
   if (contactsStore.items.length === 0) contactsStore.fetchAll().catch(notifyApiError)
   runCompanySearch('')
 })
 
 // Query-synced (not a plain ref) so a search/filter set by hand survives a
-// back-button return to this list — see useQuerySyncedRef's own doc comment.
+// back-button return to this list: see useQuerySyncedRef's own doc comment.
 const search = useQuerySyncedRef('search', '', 400)
 const companyFilter = useQuerySyncedRef('company_id')
 const statusFilter = useQuerySyncedRef('status')
 const tagFilter = useQuerySyncedRef('tag')
 
-// Company/tag collapse behind "More filters" below md (CrmMoreFilters) —
+// Company/tag collapse behind "More filters" below md (CrmMoreFilters);
 // this badge count keeps an active hidden filter visible while collapsed.
 const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
   search,
@@ -199,8 +199,8 @@ const onExport = () => downloadCsvBlob('/contacts/export', 'contacts.csv')
 
 // The Company filter searches the server as the rep types instead of
 // filtering a capped preloaded list (companiesStore.fetchAll() is capped at
-// 200 rows, newest-first, and can miss an older Company entirely — see
-// stores/companies.ts's fetchAll doc for the full explanation) — same
+// 200 rows, newest-first, and can miss an older Company entirely, see
+// stores/companies.ts's fetchAll doc for the full explanation), same
 // pattern as components/Input/CompanySelect.vue, just inlined here since
 // this is a filter (with an "All Companies" sentinel option) rather than a
 // plain Company picker.
@@ -248,14 +248,14 @@ const {
 
 watch(search, () => refetchDebounced())
 watch([companyFilter, statusFilter, tagFilter], () => refetchFromStart())
-// Selection is scoped to the currently visible page — a page/filter/sort
+// Selection is scoped to the currently visible page: a page/filter/sort
 // change invalidates whatever was selected before it (same as
 // Companies'/Leads' own list pages).
 watch([page, () => buildParams()], () => { selected.value = [] })
 
 // Companies aren't broadly preloaded anymore (see the filter's own comment
 // above), so the Company column needs each visible page's Contacts' own
-// companies fetched on demand — otherwise nameById would show "-" for any
+// companies fetched on demand; otherwise nameById would show "-" for any
 // Company outside whatever the filter search happened to load.
 watch(rows, (visibleContacts) => {
   for (const contact of visibleContacts) {
@@ -270,7 +270,7 @@ const displayContacts = computed(() => rows.value.map(contact => ({
   companyName: companyLabelById(contact.company_id),
   phone: contact.phone ? phoneFormat(contact.phone) : contact.phone,
   statusBadge: activeBadge(contact.status === 'active', t('crm.contacts.index.statusActive'), t('crm.contacts.index.statusArchived')),
-  // Compact star icon rather than a full text pill — scans faster in a dense
+  // Compact star icon rather than a full text pill; scans faster in a dense
   // table column than "Primary" repeated down the page (see Status.vue's icon
   // branch). `title` isn't rendered visibly here, only as the icon's
   // screen-reader label, so removing the visible pill doesn't also remove

@@ -50,7 +50,7 @@
     </UCard>
 
     <!-- Small, low-emphasis Admin-only shortcut to this board's stage
-    config — sits just above the lanes it configures rather than in the
+    config: sits just above the lanes it configures rather than in the
     header action row, so it reads as "settings for what's below" instead
     of competing with the primary Export/Add actions up top. -->
     <div v-if="viewMode === 'kanban' && hasRole('Admin')" class="mb-2">
@@ -172,28 +172,28 @@ const leadStagesStore = useLeadStagesStore()
 const leadSourcesStore = useLeadSourcesStore()
 
 // Admin-configurable stage/source lists (replaces the previously hardcoded
-// DEAL_STAGE_OPTIONS/CHANNEL_OPTIONS constants) — the Kanban board's columns
+// DEAL_STAGE_OPTIONS/CHANNEL_OPTIONS constants): the Kanban board's columns
 // and this filter both read from the same store.
 const channelFilterOptions = computed(() => [
   { label: t('global.allChannels'), value: 'all' },
   ...leadSourcesStore.activeOptions,
 ])
 
-// Matches the backend's /deals/export RBAC (Admin/Sales Manager) — same
+// Matches the backend's /deals/export RBAC (Admin/Sales Manager); same
 // bulkRoles gate as the Deals bulk-action bar (components/Crm/DealsTable.vue).
 const canExport = computed(() => hasRole(...MANAGER_ROLES))
 const onExport = () => downloadCsvBlob('/deals/export', 'deals.csv')
 
 // The Kanban board no longer loads Deals via dealsStore.fetchAll() (capped at
-// per_page: 200 — would silently truncate columns once Deal volume exceeds
+// per_page: 200; would silently truncate columns once Deal volume exceeds
 // that). Instead each active pipeline stage is fetched as its own bounded,
 // paginated page via dealsStore.fetchList({ stage, ... }), which does NOT
-// touch dealsStore.items/total — kept fully local to this page in
+// touch dealsStore.items/total: kept fully local to this page in
 // `dealStageBuckets` below. Other pages/composables that read
 // dealsStore.items (Deal detail, dropdowns, duplicate-deal checks, Global
 // Search, dashboard, etc.) all guard with `if (dealsStore.items.length === 0)
 // dealsStore.fetchAll()` themselves, so not populating it here doesn't break
-// them — they simply fetch their own copy on demand.
+// them; they simply fetch their own copy on demand.
 const DEALS_PAGE_SIZE = 40
 
 interface DealStageBucket {
@@ -220,12 +220,12 @@ const loadAllStageDeals = async () => {
 }
 
 // Re-fetches every page currently loaded for a stage (1..bucket.page), not
-// just page 1 — a plain `fetchStageDeals(stage, 1)` would silently overwrite
+// just page 1: a plain `fetchStageDeals(stage, 1)` would silently overwrite
 // `bucket.items` with only that first page, discarding any "Load more" pages
 // a user had already fetched for that column. Used after a move/conversion,
 // where we need the column's contents to stay correct without losing state
 // the user had already paged into. Pages are independent requests, fetched
-// in parallel rather than one at a time — order is preserved by `Promise.all`
+// in parallel rather than one at a time: order is preserved by `Promise.all`
 // resolving in input order regardless of completion order.
 const refetchStageDeals = async (stageName: string) => {
   const pagesToRefetch = Math.max(dealStageBuckets.value[stageName]?.page ?? 0, 1)
@@ -339,13 +339,13 @@ const stageFilterOptions = computed(() => [
   ...pipelineStagesStore.activeOptions,
 ])
 
-// Flattens the currently-loaded pages across every stage bucket — this is
+// Flattens the currently-loaded pages across every stage bucket; this is
 // what actually renders on the board, so a column only ever shows up to
 // `DEALS_PAGE_SIZE` (+ any "Load more" pages fetched) Deals at once, never the
 // column's full total.
 const loadedDeals = computed(() => Object.values(dealStageBuckets.value).flatMap(bucket => bucket.items))
 
-// `search` is already applied server-side per stage (see fetchStageDeals) —
+// `search` is already applied server-side per stage (see fetchStageDeals):
 // matching it again here client-side would only re-narrow an already-search-
 // filtered bucket, which is harmless but redundant; left out so this mirrors
 // exactly what the server returned.
@@ -359,7 +359,7 @@ const filteredDeals = computed(() => {
   })
 })
 
-// Leads gained their own business_unit tag alongside Deal's (2026-09-03) —
+// Leads gained their own business_unit tag alongside Deal's (2026-09-03):
 // honor the same Business Unit filter here now. Leads have no channel field
 // though, so channelFilter still only applies to filteredDeals above.
 const filteredLeads = computed(() => {
@@ -373,7 +373,7 @@ const filteredLeads = computed(() => {
   })
 })
 
-// A Lead has no `stage` — this maps its status onto the board's DealStage
+// A Lead has no `stage`; this maps its status onto the board's DealStage
 // lanes by the status's meaning (useLeadStagesStore; Lead statuses are
 // Admin-configurable, so never by name):
 // - disqualified → the lost-flagged column (pipelineStagesStore.lostStageName,
@@ -393,7 +393,7 @@ const leadLane = (lead: Lead): string => {
 
 // Status a Lead should take when dropped directly on one of its own lanes.
 // Dropping past "Qualified" (Proposal Sent/Negotiation) instead triggers
-// a real conversion — see the `else` branch of onMove below. Keyed by the
+// a real conversion: see the `else` branch of onMove below. Keyed by the
 // same lane values leadLane() returns, so the lost-flagged column's key must
 // also track pipelineStagesStore.lostStageName rather than a hardcoded "Lost".
 // With no "Qualified" stage, qualifiedLane is the first lane too; the default
@@ -410,12 +410,12 @@ const pipelineItems = computed(() => [
 ])
 
 // companiesStore.fetchAll() above is a capped, point-in-time snapshot (see
-// its own doc in stores/companies.ts) — it can miss a Deal/Lead's Company
+// its own doc in stores/companies.ts); it can miss a Deal/Lead's Company
 // outright (past the 200-newest cutoff) or simply run before that Company
 // existed. Without this, every companiesStore.nameById(...) call on this page
 // (both the Kanban cards' company label above and the search filter
 // predicates in filteredDeals/filteredLeads) silently renders/matches "-" for
-// any such row even though company_id is correctly set — same class of bug
+// any such row even though company_id is correctly set; same class of bug
 // fixed for Contacts/Leads' own list pages. Leads' company_id is nullable, so
 // skip items with none rather than fetchOne(null).
 watch(pipelineItems, (items) => {
@@ -457,7 +457,7 @@ const onConfirmLostReason = (reason: LostReason) => {
 }
 
 // Dropping a Won/Lost deal on an open stage reopens it (the API sets status
-// open and clears lost_reason) — asked first, like the other hard-to-undo
+// open and clears lost_reason): asked first, like the other hard-to-undo
 // moves on this board.
 const pendingReopen = ref<{ item: Deal & { _type: 'deal' }, newStage: string, position?: number } | null>(null)
 const onConfirmReopen = async () => {
@@ -497,18 +497,18 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
     const updated = await wonDealGuard.updateStage(item.id, newStage as DealStage, { position, lostReason })
     // Explained or dismissed: nothing moved, the card stays where it was.
     if (!updated) return
-    // A same-stage drop is just a within-lane reorder — no stage actually
+    // A same-stage drop is just a within-lane reorder; no stage actually
     // changed, so skip the "moved to X" toast (misleading when nothing
     // moved between columns) and only refetch the one affected bucket.
     if (stageChanged) success(t('crm.deals.index.dealMovedTo', { stage: newStage }))
-    // Board state for Deals lives in `dealStageBuckets`, keyed per stage —
+    // Board state for Deals lives in `dealStageBuckets`, keyed per stage;
     // simplest/safest way to keep both columns correct (including their
     // header totals) after a move is to refetch each affected stage rather
     // than hand-splice the moved card between local arrays. Origin and
     // destination may be the same bucket in edge cases (e.g. two rapid
     // drops), Promise.all still resolves both fine.
     // A drop into Won runs the same hand-off as the detail page's Mark Won
-    // (follow-up task + Create Project prompt) — keyed off the status the
+    // (follow-up task + Create Project prompt): keyed off the status the
     // API resolved, so a renamed Won stage still counts. Not awaited: it
     // reports its own errors, and the board refresh below shouldn't wait on
     // (or be skipped by) it.
@@ -518,7 +518,7 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
       refetchStageDeals(newStage),
     ])
   } catch (err) {
-    // Nothing was mutated optimistically, so there's nothing to roll back —
+    // Nothing was mutated optimistically, so there's nothing to roll back:
     // the card simply stays put in its origin column (the mobile stage
     // select is bound to the card's lane, so it snaps back too).
     notifyStageChangeError(err)
@@ -537,7 +537,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
     if (!statusChanged && position === undefined) return
     try {
       // PATCH /leads/:id/status only ever touches status/position, unlike
-      // the full-record PUT /leads/:id — no risk of blanking the rest of the
+      // the full-record PUT /leads/:id; no risk of blanking the rest of the
       // record on a drag-move (see leadsStore.updateStatus's own doc).
       await leadsStore.updateStatus(lead.id, newStatus, position)
       if (statusChanged) success(t('crm.deals.index.leadStatusUpdated', { status: newStatus }))
@@ -548,7 +548,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
   }
 
   // Dropped on the Won lane: a Won Deal needs a real value and counts as
-  // revenue the moment it exists, so don't auto-create one at value 0 —
+  // revenue the moment it exists, so don't auto-create one at value 0;
   // open the Deal create form prefilled from the Lead with the Won stage
   // (the same ?lead_id= conversion the Lead's own "Convert to Deal" uses).
   // Saving there converts the Lead and runs the Won hand-off.
@@ -559,7 +559,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
 
   try {
     const { deal } = await leadsStore.convert(lead.id, {
-      // company_id is deliberately omitted — the backend's Convert handler
+      // company_id is deliberately omitted: the backend's Convert handler
       // already falls back to the Lead's own company_id when it's absent
       // (internal/handlers/leads.go), unlike assigned_to/channel below,
       // which it takes as-is from this request with no such fallback.
@@ -576,7 +576,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
     dealsStore.receiveConverted(deal)
     // The newly-converted Deal needs to land in this page's own per-stage
     // bucket (dealsStore.receiveConverted only pushes to the global
-    // dealsStore.items cache, which the board no longer reads from) — refetch
+    // dealsStore.items cache, which the board no longer reads from): refetch
     // that stage (preserving any already-loaded pages) so it appears with a
     // correct total.
     await refetchStageDeals(deal.stage)
@@ -584,7 +584,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
     // Unlike the manual "Convert to Deal" button (which routes to
     // /crm/deals/create?lead_id=... and makes value/expected_close_date
     // required before the Deal even exists), a drag-convert creates the Deal
-    // immediately with a placeholder value: 0 — there's no form in the way of
+    // immediately with a placeholder value: 0; there's no form in the way of
     // the drag gesture. Land the rep straight on the new Deal's own edit page
     // right after, where value is a required field front and center, instead
     // of leaving a $0 Deal sitting unnoticed on the board.
@@ -615,7 +615,7 @@ const onSelect = (item: (Deal & { _type: 'deal' }) | (Lead & { _type: 'lead' }))
 }
 
 // Clicking a lane's own blank space always creates a Deal at that stage
-// (never a Lead, even though the lane may currently hold Lead cards too) —
+// (never a Lead, even though the lane may currently hold Lead cards too):
 // see pages/crm/deals/create.vue reading `?stage=` off the route query.
 const onAddInColumn = (stage: string) => {
   navigateTo({ path: '/crm/deals/create', query: { stage } })

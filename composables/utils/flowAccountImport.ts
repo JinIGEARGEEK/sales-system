@@ -1,9 +1,9 @@
 // Parsing for CrmImportContactsModal: a FlowAccount "สมุดรายชื่อ" (address
 // book) export, already read into rows of cells (XLSX sheet_to_json with
-// `header: 1`). Pure — no store or API calls — so the dialog keeps only the
+// `header: 1`). Pure (no store or API calls) so the dialog keeps only the
 // lookups and the create loop.
 
-// Column headers matched by exact text rather than position — tolerant of
+// Column headers matched by exact text rather than position: tolerant of
 // columns being reordered or extra ones being present, since this is a fixed
 // third-party export format we don't control.
 const HEADER_MAP: Record<string, keyof FlowAccountCells> = {
@@ -54,7 +54,7 @@ export interface FlowAccountRow extends FlowAccountCells {
   // 1-based spreadsheet row, for the per-row error list after an import.
   sheetRow: number
   // Validated values for the Company's own tax_id/branch_code/postal_code
-  // columns ('' when the file's value is missing or malformed — that raw
+  // columns ('' when the file's value is missing or malformed; that raw
   // value then goes to notes instead, so nothing is lost and the API's
   // 5-digit checks can't reject the whole row).
   validTaxId: string

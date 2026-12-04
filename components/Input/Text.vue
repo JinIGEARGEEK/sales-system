@@ -49,17 +49,17 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  // Legacy font-size-only tweak (adds `text-sm`) — does NOT change the
+  // Legacy font-size-only tweak (adds `text-sm`); does NOT change the
   // input's height/padding. Prefer `size` for new call sites; `small` is
   // kept only because many existing forms rely on the font-only look
-  // without touching height. Don't pass both on the same input — pair
+  // without touching height. Don't pass both on the same input: pair
   // `size="sm"` with a `text-sm` value already built into that variant.
   small: {
     type: Boolean,
     default: false,
   },
   // Real Nuxt UI size variant (`2xs`|`xs`|`sm`|`md`|`lg`|`xl`), forwarded
-  // to the underlying UInput — controls height/padding as well as font size.
+  // to the underlying UInput; controls height/padding as well as font size.
   size: {
     type: String,
     default: 'md',
@@ -92,14 +92,14 @@ const props = defineProps({
   // composables/utils/thousandsInput.ts), forcing the underlying input to
   // `type="text"` (a native `type="number"` input rejects commas outright,
   // so this can't just be a display-only overlay on top of it). modelValue
-  // itself stays a plain number (or null when empty) either way — only the
+  // itself stays a plain number (or null when empty) either way; only the
   // on-screen text gets the separators, via displayValue/onThousandsInput
   // below, not props.modelValue itself.
   thousands: {
     type: Boolean,
     default: false,
   },
-  // Fraction digits `thousands` mode accepts — 0 (whole numbers) unless the
+  // Fraction digits `thousands` mode accepts; 0 (whole numbers) unless the
   // backend field is a float (e.g. Deal value: :decimals="2").
   decimals: {
     type: Number,
@@ -112,16 +112,16 @@ const emit = defineEmits(['update:model-value'])
 
 // vee-validate's Field slot prop carries its own tracked `value` alongside
 // onBlur/onInput/onChange/onUpdate:modelValue. Spreading it wholesale onto
-// UInput leaks that `value` through as a plain fallthrough attribute — and
+// UInput leaks that `value` through as a plain fallthrough attribute; and
 // since UInput itself binds its native <input> as
 // `:value="modelValue" ... v-bind="{ ...$attrs, ... }"`, that fallthrough
 // attribute wins over UInput's own modelValue-derived value (mergeProps'
 // last-write-wins for plain, non-"on" keys). Normally invisible because
-// field.value and modelValue hold the same thing — but in `thousands` mode
+// field.value and modelValue hold the same thing; but in `thousands` mode
 // modelValue is the plain number while the on-screen text needs commas, so
 // this was silently snapping the displayed value back to the raw digits on
 // every render, and no comma formatting ever showed up. Dropping the key
-// (not just setting it to undefined — mergeProps still applies an explicit
+// (not just setting it to undefined: mergeProps still applies an explicit
 // `undefined`) leaves the onBlur/onInput/onChange handlers untouched.
 // `field`'s slot type is already untyped upstream (vee-validate's Field);
 // typing this any tighter than `any` here would newly surface an unrelated
@@ -146,7 +146,7 @@ const onInput = (event: KeyboardEvent) => {
   }
 }
 
-// Shared gate for BOTH update:model-value listeners in the template above —
+// Shared gate for BOTH update:model-value listeners in the template above;
 // UInput's own, and InputFormField's (fired by vee-validate's Field
 // component whenever its internal onInput handler runs, which happens on
 // every keystroke regardless of `thousands`). In thousands mode,
@@ -154,7 +154,7 @@ const onInput = (event: KeyboardEvent) => {
 // vee-validate's Field tracks its own value from the raw, mid-keystroke DOM
 // string (comma included, e.g. "1,0000"), and forwarding that straight
 // through would hand the parent's v-model a comma-laden string that
-// `v-model.number` can't parse (Number("1,0000") is NaN) — which is what
+// `v-model.number` can't parse (Number("1,0000") is NaN); which is what
 // was silently resetting/dropping digits typed past 999.
 const onUpdateModelValue = (value: unknown) => {
   if (props.thousands) return
@@ -164,7 +164,7 @@ const onUpdateModelValue = (value: unknown) => {
 const displayValue = ref(formatThousands(props.modelValue, props.decimals))
 
 // Resyncs from genuinely external changes (a form reset, a store value
-// loading in after this field already mounted) — while the user is actively
+// loading in after this field already mounted); while the user is actively
 // typing, onThousandsInput below already keeps displayValue current, so
 // this only fires when modelValue changed for some other reason. Gated on
 // `thousands` so every other InputText in the app (the vast majority) isn't
@@ -178,7 +178,7 @@ if (props.thousands) {
 }
 
 // Reformats with separators on every keystroke while preserving cursor
-// position — without the manual re-placement below, inserting a comma
+// position; without the manual re-placement below, inserting a comma
 // ahead of the cursor (or removing one behind it) would otherwise silently
 // snap the cursor to the end of the field on every character typed.
 const onThousandsInput = async (event: Event) => {

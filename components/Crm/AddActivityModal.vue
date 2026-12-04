@@ -53,12 +53,12 @@ const canCreateFollowUp = computed(() => hasRole(...TASK_ROLES))
 const props = defineProps<{
   open: boolean
   // When true, shows a "Relates to" type + record picker and includes
-  // related_type/related_id in the emitted payload — used only by the
+  // related_type/related_id in the emitted payload (used only by the
   // all-activities page (/crm/activities), which has no single record
-  // already in context — mirrors AddTaskModal's own showRelatedPicker. (The
+  // already in context) mirrors AddTaskModal's own showRelatedPicker. (The
   // detail pages log inline with CrmActivityComposer instead.)
   showRelatedPicker?: boolean
-  // Prefills the Relates-to picker (still changeable) — Quick Add passes
+  // Prefills the Relates-to picker (still changeable); Quick Add passes
   // the record the user is looking at or acting on (useQuickAdd).
   defaultRelatedType?: ActivityRelatedType | null
   defaultRelatedId?: number | null
@@ -73,7 +73,7 @@ const emptyForm = () => ({
   // Optional: a plain note unless the user picks call/email/meeting.
   type: 'note' as ActivityType,
   notes: '',
-  // Defaults to today — logging with today's date is the common case,
+  // Defaults to today; logging with today's date is the common case,
   // backdating is just picking an earlier date here.
   date: today(),
   related_type: (props.defaultRelatedType ?? '') as ActivityRelatedType | '',

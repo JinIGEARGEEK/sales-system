@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { apiResponse, makeQuote } from '../factories'
 
-// stores/quotes.ts calls useNuxtApp().$api directly — same mocking approach as
+// stores/quotes.ts calls useNuxtApp().$api directly; same mocking approach as
 // tests/stores/deals.nuxt.spec.ts.
 const mockApi = {
   get: vi.fn(),

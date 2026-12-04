@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-// Revenue Size options — a thin wrapper over the generic OptionListPanel (kept under
+// Revenue Size options: a thin wrapper over the generic OptionListPanel (kept under
 // this name because pages/admin/pipeline-config.vue renders it directly).
 defineProps<{
   loading: boolean

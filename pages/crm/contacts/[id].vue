@@ -236,13 +236,13 @@ const openCampaignModal = () => {
 
 onMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Contact, and
-  // fetchAll's 200-row cache (newest-first) can miss an older one entirely —
+  // fetchAll's 200-row cache (newest-first) can miss an older one entirely;
   // a Contact past that cutoff would otherwise never load here at all.
   trackRecord(contactsStore.items.some(c => c.id === contactId) ? undefined : contactsStore.fetchOne(contactId).catch(notifyLoadError))
-  // Companies aren't preloaded here — InputCompanySelect below searches the
+  // Companies aren't preloaded here (InputCompanySelect below searches the
   // server as the rep types instead of filtering a capped preloaded list
   // (companiesStore.fetchAll() is capped at 200, newest-first, and can miss
-  // an older Company entirely — see api-system-spec.md's NFR-003 note). This
+  // an older Company entirely) see api-system-spec.md's NFR-003 note). This
   // Contact's own Company's Deals are fetched scoped, below, once the
   // Contact itself (and so its company_id) resolves.
   if (jobTitleOptionsStore.items.length === 0) jobTitleOptionsStore.fetchAll().catch(notifyApiError)
@@ -250,7 +250,7 @@ onMounted(() => {
 })
 
 // A Contact row may hold a role_title value that's since been deactivated (or
-// inherited from data written before this feature existed) — keep it
+// inherited from data written before this feature existed): keep it
 // selectable so opening an existing Contact for edit never silently blanks
 // the field, even though it won't appear for new Contacts going forward.
 const roleTitleOptions = computed<Select[]>(() => {
@@ -260,14 +260,14 @@ const roleTitleOptions = computed<Select[]>(() => {
   return [...active, { label: current, value: current }]
 })
 
-// Project has no contact_id of its own — it only relates to a Company (and
-// optionally a Deal) — so "this contact's Projects" means the Projects of
+// Project has no contact_id of its own; it only relates to a Company (and
+// optionally a Deal), so "this contact's Projects" means the Projects of
 // the Company the contact belongs to. Fetched once that company id is known,
 // since the contact itself loads asynchronously.
 const companyDeals = ref<Deal[]>([])
 const fetchCompanyDeals = async (companyId: number) => {
   // Scoped to this Contact's own Company, not a blanket dealsStore.fetchAll()
-  // — that cache is capped at 200 rows, newest-first, system-wide (see
+  //; that cache is capped at 200 rows, newest-first, system-wide (see
   // stores/companies.ts's fetchAll doc), so an older Deal belonging to this
   // Company could otherwise be missing from "linked deals" below even though
   // the Contact page itself loaded fine.
@@ -302,7 +302,7 @@ const dealTitleById = (dealId: number) => companyDeals.value.find(d => d.id === 
 const contactActivity = computed(() => activitiesStore.forRelated('contact', contactId))
 
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager, not
-// Production) — same role set as SALES_PIPELINE_ROLES, so reuse it. Deal
+// Production); same role set as SALES_PIPELINE_ROLES, so reuse it. Deal
 // create is gated to the same roles, so it also shows the Linked Deals card's
 // "Add Deal" button.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))

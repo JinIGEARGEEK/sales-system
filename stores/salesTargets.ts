@@ -1,10 +1,10 @@
 // Real API-backed store for per-quarter/per-year sales targets
-// (/admin/sales-targets, FR-CRM-092) — full row-per-period CRUD, unlike
+// (/admin/sales-targets, FR-CRM-092): full row-per-period CRUD, unlike
 // appSettings.ts's single always-id-1 row. A row here overrides
 // AppSettings.quarterly_sales_target/4 for its specific (year, quarter) in
 // the dashboard's pipeline_coverage_ratio calc; deleting a row just reverts
 // that period back to the flat fallback (a hard delete server-side, unlike
-// PipelineStage's soft is_active flip — nothing else references a row by ID).
+// PipelineStage's soft is_active flip; nothing else references a row by ID).
 const parseDates = (target: SalesTarget): SalesTarget => ({
   ...target,
   created_at: new Date(target.created_at),

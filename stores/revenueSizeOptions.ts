@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Company revenue size list
-// (/admin/revenue-sizes) — replaces the previously free-text
+// (/admin/revenue-sizes): replaces the previously free-text
 // Company.revenue_size field as the source of truth for what revenue sizes
 // exist. Delete is a *soft* delete: the DELETE endpoint returns 204 and flips
 // `is_active` to false server-side, so we patch that locally instead of

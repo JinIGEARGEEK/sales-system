@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable lead/deal source list
-// (/admin/lead-sources) — replaces the previously hardcoded CHANNEL_OPTIONS
+// (/admin/lead-sources): replaces the previously hardcoded CHANNEL_OPTIONS
 // constant as the source of truth for what sources exist (shared by
 // Lead.source and Deal.channel). Delete is a *soft* delete: the DELETE
 // endpoint returns 204 and flips `is_active` to false server-side, so we

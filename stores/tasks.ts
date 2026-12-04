@@ -9,7 +9,7 @@ const parseDates = (task: Task): Task => ({
 
 // PATCH /tasks/:id replaces every editable field (TaskUpdatePayload), so an
 // update() built from a loaded Task resends them all with just `changes`
-// swapped in — same as fullCompanyUpdatePayload() in stores/companies.ts.
+// swapped in; same as fullCompanyUpdatePayload() in stores/companies.ts.
 export const fullTaskUpdatePayload = (task: Task, changes: Partial<TaskUpdatePayload> = {}): TaskUpdatePayload => ({
   title: task.title,
   description: task.description,

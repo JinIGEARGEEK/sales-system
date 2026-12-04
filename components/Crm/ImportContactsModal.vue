@@ -199,7 +199,7 @@ const onFileChange = async (event: Event) => {
     parsedRows.value = result
 
     // Counted per distinct company (tax ID + branch, else name), so a
-    // company repeated across rows — one per contact — counts once.
+    // company repeated across rows (one per contact) counts once.
     const seen = new Set<string>()
     let newCompanies = 0
     let existingCompanies = 0
@@ -231,7 +231,7 @@ const onFileChange = async (event: Event) => {
 
 // Re-entry guard for the sequential create loop below: without it, a double
 // click on Import (or a click while a previous run is still going) starts a
-// second loop that races the first — both see a company as not-yet-existing
+// second loop that races the first; both see a company as not-yet-existing
 // and both create it, leaving duplicates.
 const importing = ref(false)
 
@@ -298,7 +298,7 @@ const onConfirm = async () => {
             // whole Company with only the blanks filled in.
             company = await companiesStore.update(company.id, fullCompanyUpdatePayload(company, changes))
           } catch {
-            // Best-effort — e.g. a size option since deactivated fails the
+            // Best-effort: e.g. a size option since deactivated fails the
             // PUT's validation; keep importing the rest.
           }
         }
@@ -327,7 +327,7 @@ const onConfirm = async () => {
             contactsCreated += 1
           } catch (err) {
             // POST /contacts is a 409 when another Contact (any Company) has
-            // the same email/phone. An import never forces a duplicate in —
+            // the same email/phone. An import never forces a duplicate in:
             // the row is listed so the user can check the existing one.
             const duplicate = getDuplicateConflict(err)
             if (duplicate) {
@@ -342,7 +342,7 @@ const onConfirm = async () => {
       }
     }
   } catch (err) {
-    // A failure mid-loop still leaves whatever was already created — surface
+    // A failure mid-loop still leaves whatever was already created; surface
     // the error, but don't discard the partial progress by closing silently
     // or re-throwing; the modal stays open so the user can see what happened
     // and retry (re-running is safe: findByName/alreadyLinked skip repeats).

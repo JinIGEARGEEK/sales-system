@@ -45,7 +45,7 @@
             ]"
           />
         </button>
-        <!-- Direct page entry — only worth showing once there are enough pages
+        <!-- Direct page entry; only worth showing once there are enough pages
         that clicking through one-at-a-time would actually be tedious. -->
         <UInput
           v-if="props.totalPage > 5"
@@ -112,7 +112,7 @@ const perPageOptions = ref([10, 50, 100])
 const pageJumpInput = ref(String(props.page))
 
 // Remembers the user's last-chosen page size across sessions so a table
-// doesn't reset to 10 rows every time they come back — falls back silently
+// doesn't reset to 10 rows every time they come back: falls back silently
 // if localStorage is unavailable (private mode, etc). Namespaced by route
 // path: this component is mounted by ~30 different tables across the app
 // (Leads, Deals, Contacts, admin panels, reports, ...), and a single shared
@@ -128,7 +128,7 @@ onMounted(() => {
       emit('changePerPage', stored)
     }
   } catch {
-    // localStorage unavailable — just use the default perPage prop.
+    // localStorage unavailable; just use the default perPage prop.
   }
 })
 
@@ -147,7 +147,7 @@ watch(
     try {
       localStorage.setItem(PER_PAGE_STORAGE_KEY, String(value))
     } catch {
-      // Ignore — persistence is a convenience, not a requirement.
+      // Ignore: persistence is a convenience, not a requirement.
     }
   },
 )

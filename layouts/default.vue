@@ -164,7 +164,7 @@
     <main ref="mainRef" class="flex-1 overflow-y-auto bg-(--color-content-bg)/60" :style="{ '--layout-banner-height': `${bannerHeight}px` }">
       <div ref="headerRef" class="dark-surface sticky top-0 z-10 flex h-(--layout-header-height) items-center justify-between gap-3 overflow-hidden border-b border-white/15 bg-(--color-sidebar-bg)/90 px-3 backdrop-blur-2xl md:gap-4 md:px-5">
         <div class="pointer-events-none absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent" />
-        <!-- Mobile menu trigger — lives in-flow in this always-visible bar
+        <!-- Mobile menu trigger: lives in-flow in this always-visible bar
              (rather than a fixed/floating button over the page content, which
              used to overlap whatever heading a page put at its own top-left,
              e.g. the Dashboard's title) so every page gets real top clearance
@@ -193,7 +193,7 @@
             leave-active-class="transition duration-150 ease-in"
             leave-to-class="opacity-0 translate-x-2"
           >
-            <!-- Hidden on mobile — the page's own on-page heading right below
+            <!-- Hidden on mobile: the page's own on-page heading right below
                  already shows this same title, and there's no room to also
                  duplicate it in this narrower bar alongside the menu trigger
                  and search box. -->
@@ -253,7 +253,7 @@ interface MenuItem {
   // (internal/routes/routes.go's RequireRoles) should set this to match.
   // Exception: the sales-pipeline items below (Leads/Deals/Tasks/Companies/
   // Contacts/Tags) are readable by any role at the route level, but exclude
-  // Production anyway — user-story.md §4 is explicit that "Production is not
+  // Production anyway; user-story.md §4 is explicit that "Production is not
   // a full user of this CRM; their only interaction is keeping a Project's
   // status/reference current," so this is a deliberate nav-only UX match to
   // that stated scope, not a security boundary (the backend still allows
@@ -262,8 +262,8 @@ interface MenuItem {
   roles?: Role[]
 }
 
-// A collapsible group of related nav items (currently just "Settings" —
-// Pipeline Config/Staff/API Keys) — everything a plain MenuItem has except
+// A collapsible group of related nav items (currently just "Settings",
+// Pipeline Config/Staff/API Keys), everything a plain MenuItem has except
 // `path` (a group header toggles, it doesn't navigate anywhere itself),
 // plus its own children and a stable `key` the collapsed/expanded state is
 // persisted under (useCollapsedNavGroups). Derived via Omit rather than
@@ -282,11 +282,11 @@ const menuList = computed<MenuEntry[]>(() => {
   const items: MenuEntry[] = [
     { icon: 'material-symbols:monitoring', label: t('layout.nav.salesDashboard'), path: '/', separator: false },
     { icon: 'material-symbols:bar-chart-outline', label: t('layout.nav.reports'), path: '/crm/reports', separator: true, roles: ['Admin', 'Sales Manager'] },
-    // Overview Pipeline (FR-CRM-123) — Prospect, Lead and Deal lanes on one
+    // Overview Pipeline (FR-CRM-123); Prospect, Lead and Deal lanes on one
     // board, for the weekly review; its own group ahead of the per-entity
     // boards it summarizes.
     { icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', separator: true, roles: SALES_PIPELINE_ROLES },
-    // Prospects (§3.1a) — the pre-Lead marketing funnel, in its own group
+    // Prospects (§3.1a); the pre-Lead marketing funnel, in its own group
     // (separator after it) so Marketing's board reads apart from the Sales
     // group below. Gated on its own PROSPECT_ROLES rather than
     // SALES_PIPELINE_ROLES (set-equal today, but separate rules).
@@ -323,7 +323,7 @@ const menuList = computed<MenuEntry[]>(() => {
 
 const { isCollapsed: isGroupCollapsed, toggle: toggleGroup } = useCollapsedNavGroups()
 // A group whose currently-active route lives inside it always renders
-// expanded, regardless of the persisted collapse flag — otherwise landing
+// expanded, regardless of the persisted collapse flag; otherwise landing
 // directly on e.g. /admin/api-keys (a fresh load, a bookmark) would show no
 // nav item highlighted at all, with no visible indication of where you are.
 const isGroupChildActive = (group: MenuGroup) => group.children.some(child => isActive(child.path))
@@ -351,7 +351,7 @@ let titleObserver: IntersectionObserver | null = null
 // lines on narrow viewports) and exposes it as --layout-banner-height on
 // <main>, so any page's own sticky elements (e.g. Dashboard/FilterBar) can
 // add it to their sticky offset instead of assuming just the fixed header
-// height — otherwise they'd float underneath/behind this banner instead of
+// height; otherwise they'd float underneath/behind this banner instead of
 // below it whenever an Admin has a role focus active.
 const bannerRef = ref<HTMLElement | null>(null)
 const bannerHeight = ref(0)

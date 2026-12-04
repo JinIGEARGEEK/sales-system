@@ -1,4 +1,4 @@
-// Real API-backed store, scoped one deal at a time — mirrors stores/quotes.ts.
+// Real API-backed store, scoped one deal at a time: mirrors stores/quotes.ts.
 // Contracts are never hard-deleted from the UI (no remove action exists on the
 // backend), so there's no `remove` action here.
 const parseDates = (contract: Contract): Contract => ({

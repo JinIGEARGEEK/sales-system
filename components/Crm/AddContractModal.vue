@@ -36,7 +36,7 @@
               data-cy="contract-end-date"
             />
             <!-- Beside the field it clears, like the Customer Product
-                 renewal date — the footer holds only Cancel + Save
+                 renewal date: the footer holds only Cancel + Save
                  (ux-ui-guidelines/modal.md). -->
             <UButton v-if="form.end_date" class="mt-1 px-0" variant="link" size="xs" data-cy="contract-clear-end-date" @click="() => { form.end_date = '' }">
               {{ t('crm.contracts.components.addContractModal.clearEndDate') }}
@@ -78,7 +78,7 @@ const emit = defineEmits<{
 const emptyForm = () => ({
   quote_id: (props.record?.quote_id ?? '') as number | '',
   status: 'draft' as ContractStatus,
-  // Date-only 'YYYY-MM-DD' — InputDatePicker's own v-model format, sent as-is.
+  // Date-only 'YYYY-MM-DD'; InputDatePicker's own v-model format, sent as-is.
   end_date: props.record?.end_date ?? '',
 })
 
@@ -90,12 +90,12 @@ const quoteOptions = computed<Select[]>(() => (props.quotes ?? []).map(quote => 
 })))
 
 // Pre-fill the quote link (FR-CRM-047) with the most recently accepted quote,
-// falling back to the most recent quote overall — still changeable via the
+// falling back to the most recent quote overall; still changeable via the
 // select, just not starting blank when there's an obvious default.
 watch(() => props.open, (value) => {
   if (!value || props.record) return
   const quotes = props.quotes ?? []
-  // By id, not array position — the store moves a quote on update.
+  // By id, not array position: the store moves a quote on update.
   const preferred = latestAcceptedQuote(quotes) ?? quotes.reduce<Quote | undefined>((latest, q) => (!latest || q.id > latest.id ? q : latest), undefined)
   if (preferred) form.quote_id = preferred.id
 })

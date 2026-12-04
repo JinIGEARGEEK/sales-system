@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 
 export interface ListFilter {
   ref: Ref<string>
-  // The "no filter" value — `'all'` unless given.
+  // The "no filter" value; `'all'` unless given.
   default?: string | (() => string)
   // Collapsed behind CrmMoreFilters below md; counted by `secondaryCount`.
   secondary?: boolean

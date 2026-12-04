@@ -1,6 +1,6 @@
 <template>
   <!-- With `active` set (true/false) the card is a toggle button with
-  aria-pressed — e.g. the Outstanding Balance aging tiles that filter the
+  aria-pressed: e.g. the Outstanding Balance aging tiles that filter the
   table below; the caller's @click falls through to the button. -->
   <component
     :is="isToggle ? 'button' : linkTag"
@@ -24,7 +24,7 @@
             </slot>
             <UTooltip v-if="tooltip" :text="tooltip">
               <!-- Focusable, so the explanation is reachable by keyboard. Not
-              inside a toggle/link card's own <button>/<a> — nested
+              inside a toggle/link card's own <button>/<a>: nested
               interactive content is invalid there; the label's `title` and
               the card itself carry the meaning. -->
               <button
@@ -38,7 +38,7 @@
               <UIcon v-else name="material-symbols:info-outline" class="size-3 shrink-0 text-(--color-gray)" />
             </UTooltip>
           </div>
-          <!-- While loading, a skeleton instead of the slot — a value computed
+          <!-- While loading, a skeleton instead of the slot: a value computed
           from not-yet-loaded data reads as a real ฿0 / 0%. -->
           <USkeleton v-if="isLoading" class="mt-1.5 mb-1 h-5 w-20" />
           <p v-else class="mt-0.5 text-xl font-medium" :class="valueClass">
@@ -48,7 +48,7 @@
           height even when THIS card has no hint, so it doesn't sit shorter
           than a hint-bearing sibling in the same grid row. Only worth
           turning on for a grid that actually mixes hint and non-hint cards
-          (e.g. PipelineOverview's) — every other caller has zero hint cards
+          (e.g. PipelineOverview's); every other caller has zero hint cards
           at all, so unconditionally reserving the space there would just add
           dead space to every card for no layout benefit. -->
           <p
@@ -78,7 +78,7 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  // Optional Material Symbols icon, shown as a colored chip — pairs a
+  // Optional Material Symbols icon, shown as a colored chip; pairs a
   // color-only health signal (valueClass) with a shape, not just a hue.
   icon: {
     type: String,
@@ -90,7 +90,7 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  // Chip background tint — a light `/15` opacity wash of the icon's hue,
+  // Chip background tint; a light `/15` opacity wash of the icon's hue,
   // matching the pattern already used for status-colored backgrounds.
   iconBgClass: {
     type: String,
@@ -112,7 +112,7 @@ const props = defineProps({
     default: 'text-(--color-gray)',
   },
   // Explains how the value is calculated (e.g. "Sum of open deal value ×
-  // win probability.") — shown via an info icon next to the label rather
+  // win probability."): shown via an info icon next to the label rather
   // than inline, so it doesn't compete with the always-visible hint slot
   // above (used for a dynamic on-track/below-target readout, not the
   // static calculation description).
@@ -120,7 +120,7 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  // Optional deep-link target — when set, the whole card becomes a NuxtLink
+  // Optional deep-link target; when set, the whole card becomes a NuxtLink
   // into the filtered list view this stat summarizes, with a hover
   // affordance; omit to keep the card inert, same as before this prop
   // existed. Mirrors CrmMetricBar's own `to` prop; see useOptionalLink.
@@ -129,7 +129,7 @@ const props = defineProps({
     default: '',
   },
   // Set on every card in a grid where at least one sibling uses the `hint`
-  // slot and at least one doesn't — reserves the hint line's height on
+  // slot and at least one doesn't; reserves the hint line's height on
   // every card so hint-less ones don't sit shorter than their hint-bearing
   // siblings. Leave false (default) for a grid where no card ever has a
   // hint, so those stay compact instead of gaining unused blank space.

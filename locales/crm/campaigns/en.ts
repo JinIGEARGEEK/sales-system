@@ -20,7 +20,7 @@ export default {
       converted: '{count} converted',
     },
   },
-  // Guided, Marketing-facing entry point (pages/crm/campaigns/new.vue) —
+  // Guided, Marketing-facing entry point (pages/crm/campaigns/new.vue);
   // separate copy from crm.companies.index's staleDays*/hasWonDeal* keys,
   // which stay Sales-facing filter labels on the Companies list. See
   // FR-CRM-110/111's "Updated 2026-09-04" addendum in biz_spec/feature-spec.md.

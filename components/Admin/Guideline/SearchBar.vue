@@ -1,11 +1,11 @@
 <template>
   <!-- Sticks below the layout's own sticky header, then turns to glass once it's
        actually floating. The sticky positioning lives on this plain wrapper
-       div rather than on the UCard itself — putting it on a real element this
+       div rather than on the UCard itself: putting it on a real element this
        component owns avoids depending on Vue's scoped-CSS-into-child-root
        propagation reaching through UCard's own internal `tv()` class merging.
        The md+ `top` (header height + --layout-banner-height, 0px unless a
-       role focus is active — this page is reachable while focused into
+       role focus is active; this page is reachable while focused into
        another role) lives in the scoped <style> below on
        .guideline-search-sticky. -->
   <div ref="searchBarSentinelRef" />
@@ -119,7 +119,7 @@ onMounted(() => {
 })
 
 // UCard's root defaults to `overflow-hidden`, which clips the search preview
-// dropdown below it — override that so the dropdown can extend past the card.
+// dropdown below it: override that so the dropdown can extend past the card.
 // The stuck state picks up the same yellow-to-blue gradient ring used on the
 // sidebar nav items (see .guideline-search-card below), instead of a plain
 // blue ring.

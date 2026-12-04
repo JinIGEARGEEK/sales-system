@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// End-to-end smoke tests (e2e/*.e2e.ts — not *.spec.ts, so Vitest doesn't
+// End-to-end smoke tests (e2e/*.e2e.ts; not *.spec.ts, so Vitest doesn't
 // pick them up). They run against the production build (`pnpm build`
 // first) with every /api/v1/* call answered by fixtures inside the test
 // (see e2e/support.ts), so no backend or database is needed.
@@ -14,7 +14,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // 10s, not Playwright's 5s: the first render of a page (the production
   // SPA booting, then its fixture requests) sometimes passed 5s with several
-  // workers on a busy machine — the Deals Kanban setup and Lead Scoring
+  // workers on a busy machine; the Deals Kanban setup and Lead Scoring
   // failed that way while the page was only slow, not broken.
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',

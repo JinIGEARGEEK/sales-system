@@ -1,6 +1,6 @@
 // Where an in-app notification (the top-bar bell) takes you, and its icon.
 //
-// Task reminders open the record's Tasks, mentions its Activity — the Deal
+// Task reminders open the record's Tasks, mentions its Activity: the Deal
 // page's own tab route, the Company page's `?tab=`; Contacts, Leads and
 // Potential Customers show both on their single detail page. A reminder
 // whose Task has no record falls back to the all-tasks list.

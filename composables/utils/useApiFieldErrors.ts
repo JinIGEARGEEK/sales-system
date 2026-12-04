@@ -1,4 +1,4 @@
-// Form-side wrapper around applyApiFieldErrors (useAPI.ts) — the one helper
+// Form-side wrapper around applyApiFieldErrors (useAPI.ts): the one helper
 // for putting a 422's `error.fields` onto a form. One rule:
 //   - every API field the form renders gets its error on its input;
 //   - it returns true only when *every* API field was shown that way, so the
@@ -58,7 +58,7 @@ export const useApiFieldErrors = (): ShowApiFieldErrors => {
 }
 
 // The usual page-form catch built on it: mark what the form renders, and toast
-// the API's message (else the generic one) unless every field was shown —
+// the API's message (else the generic one) unless every field was shown;
 // `catch (err) { showFormErrors(err, setErrors, values) }`.
 export const useApiFormErrors = () => {
   const showFieldErrors = useApiFieldErrors()

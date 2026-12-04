@@ -1,7 +1,7 @@
 import { SALES_PIPELINE_ROLES } from '~/constants/roles'
 
 // Real API-backed store. GET /team-members returns only active users, lightweight
-// {id, name, email, role} — no pagination envelope.
+// {id, name, email, role}; no pagination envelope.
 const toOption = (member: TeamMember) => ({ label: member.name, value: String(member.id) })
 
 // Whether a member may own a Deal/Lead/Prospect/Task: the API's
@@ -17,7 +17,7 @@ export const useTeamMembersStore = defineStore('teamMembers', {
     // Everyone, e.g. for a report filter.
     options: state => state.items.map(toOption),
     // An assignee picker (CrmTeamMemberSelect): only members who may own the
-    // record — see canOwnRecords.
+    // record; see canOwnRecords.
     assigneeOptions: state => state.items.filter(canOwnRecords).map(toOption),
     // A bulk "Reassign to" picker: Unassigned plus assigneeOptions.
     bulkReassignOptions: (state): Select[] => [

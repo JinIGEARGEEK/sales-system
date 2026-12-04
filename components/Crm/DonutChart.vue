@@ -7,7 +7,7 @@
       </div>
     </div>
 
-    <!-- Legend doubles as the direct-label + accessible table-view stand-in — a
+    <!-- Legend doubles as the direct-label + accessible table-view stand-in: a
     donut's own slices can't fit a label once a segment gets thin, so every
     value lives here instead of on the ring itself (dataviz skill's "label
     selectively, never a number on every point" + "legend always present for
@@ -28,15 +28,15 @@
 
 <script setup lang="ts">
 // Generic donut: percent-of-whole segments rendered as a CSS conic-gradient
-// ring (no chart library in this codebase — every existing chart here is
+// ring (no chart library in this codebase; every existing chart here is
 // hand-rolled Tailwind/CSS, e.g. CrmMetricBar/the bar charts on
 // pages/index.vue). A stacked horizontal bar is the dataviz-guideline default
 // for part-to-whole, but a donut was the explicit ask here and reads fine at
-// exactly 3 segments — this component doesn't scale past that without
+// exactly 3 segments; this component doesn't scale past that without
 // revisiting the choice (5+ thin slices is exactly where a donut stops working).
 const props = defineProps<{
   // valueLabel is caller-formatted (e.g. currencyCompact())
-  // rather than derived here — segment values are often money, and this
+  // rather than derived here: segment values are often money, and this
   // component has no formatting opinion of its own. Falls back to a plain
   // toLocaleString() when omitted (e.g. a segment counted in plain units).
   segments: { label: string, value: number, colorVar: string, icon?: string, valueLabel?: string }[]
@@ -50,7 +50,7 @@ const total = computed(() => props.segments.reduce((sum, seg) => sum + seg.value
 
 const totalLabel = computed(() => props.totalLabel ?? String(total.value))
 
-// A 1.5deg gap between segments — the conic-gradient equivalent of the
+// A 1.5deg gap between segments: the conic-gradient equivalent of the
 // skill's "2px surface gap separates touching marks" spacer, since a
 // conic-gradient has no native stroke/gap primitive to draw a true border
 // between arcs.

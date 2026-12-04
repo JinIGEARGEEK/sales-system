@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Prospect stage list
-// (/admin/prospect-stages) — replaces the previously hardcoded
+// (/admin/prospect-stages): replaces the previously hardcoded
 // PROSPECT_STATUS_OPTIONS/PROSPECT_STATUS_COLORS constants as the source of
 // truth for what stages exist. Mirrors stores/pipelineStages.ts, minus the
 // won/lost getters (Prospect stages have no win/loss concept). Delete is a
@@ -16,14 +16,14 @@ export const useProspectStagesStore = defineStore('prospectStages', {
     items: [] as ProspectStage[],
   }),
   getters: {
-    // Kanban/select options — active stages only, in configured sort order.
+    // Kanban/select options; active stages only, in configured sort order.
     activeOptions: (state): Select[] => state.items
       .filter(s => s.is_active)
       .sort((a, b) => a.sort_order - b.sort_order)
       .map(s => ({ label: s.name, value: s.name })),
     byName: state => (name: string) => state.items.find(s => s.name === name),
     // Resolves the actual disqualified-flagged stage's configured `name` (an
-    // Admin can rename it away from the literal "Disqualified") — falls back
+    // Admin can rename it away from the literal "Disqualified"); falls back
     // to the literal name only if no row is flagged yet (e.g. store hasn't
     // loaded), same pattern as usePipelineStagesStore's wonStageName/lostStageName.
     disqualifiedStageName: (state): string => state.items.find(s => s.is_disqualified_stage)?.name ?? 'Disqualified',

@@ -1,6 +1,6 @@
 <template>
   <!-- Nuxt renders this instead of app.vue (no layout, no UApp) after
-  showError()/createError() — e.g. plugins/axios.ts on a page load's 404.
+  showError()/createError(): e.g. plugins/axios.ts on a page load's 404.
   UApp is repeated here so Nuxt UI components get their providers. -->
   <UApp>
     <main class="flex min-h-screen items-center justify-center bg-(--color-content-bg) p-4">

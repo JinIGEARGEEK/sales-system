@@ -19,7 +19,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 // entityLabel is the caller's own crm.<entity>.index.entityLabel translation
-// (Companies/Leads/Contacts each define one) — this bar is shared across
+// (Companies/Leads/Contacts each define one); this bar is shared across
 // all three list pages, so it no longer assumes Companies.
 defineProps<{
   selectedIds: number[]

@@ -1,7 +1,7 @@
 // The generic Company/Contact import (FR-CRM-014, CrmImportMappedModal): any
 // CSV/XLS/XLSX read into rows of cells (XLSX sheet_to_json with `header: 1`),
 // its columns mapped onto Company/Contact fields, each row validated, and the
-// valid rows sent to POST /companies/import/rows. Pure — no store or API
+// valid rows sent to POST /companies/import/rows. Pure; no store or API
 // calls. The validation mirrors the API's (internal/handlers/import_mapped.go
 // validateMappedRow) and uses its error codes, so a row is flagged before
 // upload for the same reason the server would skip it; change both together.
@@ -20,7 +20,7 @@ export const IMPORT_FIELDS = [
 ] as const
 
 export type ImportField = typeof IMPORT_FIELDS[number]
-// A column the user chose not to import. Not '' — Reka's SelectItem rejects
+// A column the user chose not to import. Not '': Reka's SelectItem rejects
 // an empty-string value.
 export const SKIP_COLUMN = 'skip'
 export type ImportColumnTarget = ImportField | typeof SKIP_COLUMN
@@ -58,7 +58,7 @@ const HEADER_ALIASES: Record<ImportField, string[]> = {
 }
 
 // A bare "Name" column is the Company in a company list but the person in a
-// contacts file — decided by whether another column already is the Company.
+// contacts file: decided by whether another column already is the Company.
 const GENERIC_NAME_ALIASES = ['name', 'ชื่อ']
 
 // Substring matches (second pass) run in this order, so "Company Email" is

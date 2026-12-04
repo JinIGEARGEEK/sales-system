@@ -57,7 +57,7 @@ describe('useQuoteTotals', () => {
     expect(totals.grandTotal).toBe(1000)
   })
 
-  // Same cases as the API's TestComputeQuoteTotals_PartsAddUpToTheSatang —
+  // Same cases as the API's TestComputeQuoteTotals_PartsAddUpToTheSatang:
   // unrounded, three lines of 333.333 summed to 999.999 and the excl_tax
   // grand total showed 1,040.00 under parts adding up to 1,039.99.
   it('rounds every part to satang so the shown lines add up to the grand total', () => {

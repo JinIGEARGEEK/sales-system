@@ -4,7 +4,7 @@
          scrolling, but its stuck offset kept ending up wrong relative to
          the layout header (and the role-focus banner, when active),
          landing on top of it instead of below it. Plain in-flow
-         positioning avoids that class of bug outright — it now scrolls
+         positioning avoids that class of bug outright; it now scrolls
          away with the rest of the page like ordinary content. -->
     <div class="mb-6">
       <UCard :ui="filterBarCardUi">

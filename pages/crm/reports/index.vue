@@ -9,7 +9,7 @@
       <!-- Problem-list reports first, each surfacing a live count badge so
            which ones actually need a look is visible without opening every
            card. The section chip repeats the same warm glass tone as every
-           card beneath it — color carries the grouping, the label just
+           card beneath it: color carries the grouping, the label just
            names it. -->
       <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-[rgba(198,158,82,0.35)] bg-[rgba(198,158,82,0.12)] px-3 py-1 backdrop-blur-sm">
         <span class="size-2 rounded-full bg-(--color-warning-hover)" aria-hidden="true" />
@@ -68,7 +68,7 @@
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <NuxtLink v-for="card in analyticsCards" :key="card.path" :to="card.path">
           <!-- Cool glass variant, same treatment as above just a different
-               hue — these are breakdowns to read, not problems to act on. -->
+               hue; these are breakdowns to read, not problems to act on. -->
           <UCard
             class="relative h-full overflow-hidden border border-white/70 bg-linear-to-br from-white/80 to-white/45 ring-1 ring-white/50 ring-inset backdrop-blur-2xl backdrop-saturate-150 transition duration-200 hover:-translate-y-0.5 hover:to-white/60"
             :style="{ boxShadow: '-4px 0 20px -4px rgba(45,114,167,0.65)' }"
@@ -110,11 +110,11 @@ useHead({ title: t('crm.reports.pageTitle') })
 const { canAccess: canViewReports, guardMounted } = usePageAccess(...MANAGER_ROLES)
 
 // "Needs Attention" reports are all a bounded, already-filtered problem list
-// (rows.length is literally "how many need a look") — Lead Source/Customer-
+// (rows.length is literally "how many need a look"): Lead Source/Customer-
 // Product-Status/Win-Loss are breakdowns, not counts of at-risk items, so a
 // badge on them wouldn't mean the same thing and is deliberately left off.
 // Derived from the shared ATTENTION_ITEMS catalog (stores/attentionCounts.ts)
-// — title/description come from `crm.reports.<key>.cardTitle`/`cardDescription`,
+//: title/description come from `crm.reports.<key>.cardTitle`/`cardDescription`,
 // the key doubling as the i18n namespace segment, so this and the Dashboard's
 // Risk Alerts widget can never drift out of sync on which metrics exist.
 const attentionCards = computed(() => ATTENTION_ITEMS.map(item => ({
@@ -129,7 +129,7 @@ const analyticsCards = computed(() => [
   { path: '/crm/reports/lead-source', icon: 'material-symbols:person-search-outline', title: t('crm.reports.leadSource.cardTitle'), description: t('crm.reports.leadSource.cardDescription') },
   { path: '/crm/reports/source-performance', icon: 'material-symbols:query-stats', title: t('crm.reports.sourcePerformance.cardTitle'), description: t('crm.reports.sourcePerformance.cardDescription') },
   { path: '/crm/reports/top-referrers', icon: 'material-symbols:diversity-3-outline', title: t('crm.reports.topReferrers.cardTitle'), description: t('crm.reports.topReferrers.cardDescription') },
-  // Marketing's own report — shown here too since Admin/Sales Manager (who
+  // Marketing's own report; shown here too since Admin/Sales Manager (who
   // can reach this page) are also in PROSPECT_ROLES; Marketing itself never
   // reaches this page at all (this page is MANAGER_ROLES-only), so discovers
   // it instead via the "View Report" button on pages/crm/prospects/index.vue.

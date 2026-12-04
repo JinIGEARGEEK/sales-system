@@ -105,7 +105,7 @@ const stageRows = computed(() => [...pipelineStagesStore.items]
       stage.is_won_stage ? t('admin.pipelineConfig.stages.wonBadge') : '',
       stage.is_lost_stage ? t('admin.pipelineConfig.stages.lostBadge') : '',
     ].filter(Boolean).join(' / ') || '-',
-    // Won/Lost stages are closed, so never stale — no threshold to show.
+    // Won/Lost stages are closed, so never stale; no threshold to show.
     staleDaysLabel: stage.is_won_stage || stage.is_lost_stage
       ? '-'
       : t('admin.pipelineConfig.staleDaysValue', { days: stage.stale_days ?? DEFAULT_STALE_DAYS })

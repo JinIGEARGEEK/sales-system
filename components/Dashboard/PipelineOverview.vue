@@ -3,7 +3,7 @@
     <DashboardSectionHeader :title="t('crm.dashboard.sectionPipelineOverview')" />
 
     <!-- All 9 KPI cards in one grid: lg:grid-cols-3 divides evenly into 3
-         full rows. (Previously split into two 4-col grids — 4 + 5 cards —
+         full rows. (Previously split into two 4-col grids, 4 + 5 cards,
          which always left 3 empty trailing cells in the second row.) -->
     <div class="grid grid-cols-2 gap-2 lg:grid-cols-3">
       <CrmStatCard
@@ -130,7 +130,7 @@ const { t } = useI18n()
 const { currencyCompact } = useFormatter()
 
 const props = defineProps<{
-  // GET /dashboard/summary still pending with nothing loaded yet — every
+  // GET /dashboard/summary still pending with nothing loaded yet; every
   // card shows a skeleton instead of ฿0 / 0%.
   loading?: boolean
   openPipelineValue: number

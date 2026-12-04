@@ -1,8 +1,8 @@
 // Real API-backed store for the Admin-configurable app settings singleton
-// (/admin/settings) — currently just the quarterly sales quota (FR-CRM-058),
+// (/admin/settings): currently just the quarterly sales quota (FR-CRM-058),
 // previously hardcoded in the dashboard summary handler. Unlike
 // pipelineStages/leadSources (row-per-option config), this is a single
-// key-value-style row (always id 1), so there's no add/remove — only
+// key-value-style row (always id 1), so there's no add/remove; only
 // fetchAll (loads the one row) and update (PATCHes it).
 export const useAppSettingsStore = defineStore('appSettings', {
   state: () => ({
@@ -15,14 +15,14 @@ export const useAppSettingsStore = defineStore('appSettings', {
       this.settings = response.data.data
       return this.settings
     },
-    // GET /admin/weekly-digest/preview — Monday's email as it would go out
+    // GET /admin/weekly-digest/preview; Monday's email as it would go out
     // now, without sending it.
     async previewWeeklyDigest (): Promise<WeeklyDigestPreview> {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<WeeklyDigestPreview>>('/admin/weekly-digest/preview')
       return response.data.data
     },
-    // POST /admin/weekly-digest/test — emails the current digest to the
+    // POST /admin/weekly-digest/test; emails the current digest to the
     // signed-in Admin only; returns the address it went to.
     async sendWeeklyDigestTest (): Promise<string> {
       const { $api } = useNuxtApp()

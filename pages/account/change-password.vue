@@ -63,6 +63,6 @@ const { state, loading, submit } = useChangePasswordForm(() => {
 })
 
 // Stays on this page after a successful change (fields reset in place above,
-// no logout/redirect) — so only a half-typed, unsubmitted password prompts.
+// no logout/redirect); so only a half-typed, unsubmitted password prompts.
 const { markClean } = useUnsavedChangesGuard(() => state)
 </script>

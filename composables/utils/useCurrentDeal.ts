@@ -4,7 +4,7 @@
 
 // Module-scoped (not inside the composable function), so it's shared across
 // every call to useCurrentDeal() for the life of the app, not just within
-// one component — the layout and its currently-active child route each call
+// one component: the layout and its currently-active child route each call
 // this composable independently for the same dealId on every page load, and
 // without this both would fire their own GET /deals/:id at once. Reactive so
 // `dealPending` can drive the layout's loading skeleton.
@@ -29,7 +29,7 @@ export const useCurrentDeal = () => {
     dealsStore.fetchOne(dealId).catch(notifyLoadError).finally(() => pendingDealFetches.delete(dealId))
   }
 
-  // True while this Deal's own GET is still in flight — the layout shows
+  // True while this Deal's own GET is still in flight: the layout shows
   // DetailSkeleton instead of "Deal not found" until it settles.
   const dealPending = computed(() => pendingDealFetches.has(dealId))
 

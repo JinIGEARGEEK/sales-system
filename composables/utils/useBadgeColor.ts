@@ -1,6 +1,6 @@
 // Shared helper for the family of per-entity status-badge-color composables
 // (useQuoteStatusColor, useProjectStatusColor, useContractStatusColor,
-// useCustomerProductStatusColor, useLeadStatusColor) — each still keeps its own
+// useCustomerProductStatusColor, useLeadStatusColor); each still keeps its own
 // file/exported name so call sites read as `useXStatusColor()` per the existing
 // per-entity-composable convention, but the repeated status->color switch is
 // now a one-line lookup against a map instead of a duplicated switch block.
@@ -14,7 +14,7 @@ export const badgeColorFromMap = <T extends string>(status: T, map: Partial<Reco
   map[status] ?? 'neutral'
 
 // Display label for a status enum value, read from `global.status.<group>`
-// (en + th) — the companion to badgeColorFromMap, so a badge never prints the
+// (en + th): the companion to badgeColorFromMap, so a badge never prints the
 // raw API value ("accepted", "In Progress"). `keys` maps a value onto its
 // locale key where the two differ (e.g. 'In Progress' -> 'inProgress'); an
 // unknown value (a status the frontend doesn't know yet) falls back to the

@@ -7,15 +7,15 @@ interface UseModalFormOptions {
 }
 
 // Shared boilerplate for the app's "Add X" modals: the form resets to empty
-// whenever the modal opens — not on close — so the next open is always blank
+// whenever the modal opens (not on close) so the next open is always blank
 // regardless of which button triggered it. Also wraps the manual
 // validate-then-submit dance the footer Save button needs, since it lives
 // outside the <Form>'s own slot and vee-validate's Form component doesn't
-// expose submitForm() on its template ref — only validate() and the field setters.
+// expose submitForm() on its template ref; only validate() and the field setters.
 //
 // Unsaved-changes check (added 2026-10-01): the form is snapshotted right
-// after it opens (one tick later, so a caller's own `watch(open)` prefill —
-// e.g. AddContractModal's default quote — is part of the baseline). Wrap the
+// after it opens (one tick later, so a caller's own `watch(open)` prefill;
+// e.g. AddContractModal's default quote: is part of the baseline). Wrap the
 // modal's `update:open` emitter in `guardDismiss(...)`: while the form
 // differs from that snapshot, a close request (Esc, outside click, the ✕,
 // Cancel) asks through the styled CrmLeaveConfirmModal first. A close that
@@ -79,7 +79,7 @@ export const useModalForm = <T extends object>(isOpen: () => boolean, emptyForm:
   }
 
   // Wrap the caller's real submit function with this BEFORE passing it to
-  // both `<Form @submit>` and `validateThenSubmit(...)` — the Form's own
+  // both `<Form @submit>` and `validateThenSubmit(...)`: the Form's own
   // @submit fires directly on Enter-key press, bypassing the footer button
   // (and its click-only loadingAuto) entirely, so the guard has to live on
   // the submit function itself to cover both trigger paths with one `loading`

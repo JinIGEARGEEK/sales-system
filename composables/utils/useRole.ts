@@ -7,7 +7,7 @@ export const useRole = () => {
   const { t } = useI18n()
   const userStore = useUserStore()
 
-  // Reads `effectiveRole`, not `role` — Admin's optional "use as" override
+  // Reads `effectiveRole`, not `role`: Admin's optional "use as" override
   // (stores/user.ts's focusRole) lives here so every existing hasRole()
   // call site reacts to it automatically without a separate code path.
   const hasRole = (...roles: Role[]): boolean => roles.includes(userStore.effectiveRole)

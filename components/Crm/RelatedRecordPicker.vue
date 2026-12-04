@@ -62,10 +62,10 @@
 import { RELATED_TYPE_OPTIONS } from '~/constants/mockData'
 
 // The "Relates To" type + record picker shared by AddTaskModal and
-// AddActivityModal's own showRelatedPicker mode — was ~48 lines of identical
+// AddActivityModal's own showRelatedPicker mode: was ~48 lines of identical
 // template duplicated in both once AddActivityModal needed the exact same
 // UI. `form` is v-model:form-bound to the parent's own reactive() form
-// object (from useModalForm) — defineModel (not a plain prop) since
+// object (from useModalForm); defineModel (not a plain prop) since
 // useRelatedRecordPicker mutates its related_type/related_id fields
 // in-place (clearing related_id on a type change), which vue/no-mutating-props
 // disallows on a plain prop but not on a defineModel ref.
@@ -76,7 +76,7 @@ defineProps<{
   typePlaceholder: string
   recordLabel: string
   recordPlaceholder: string
-  // Only the 'company' branch above is creatable (InputCompanySelect) —
+  // Only the 'company' branch above is creatable (InputCompanySelect);
   // Deal/Contact/Prospect/Lead are search-only (InputAsyncSelect, no create-item
   // support). recordPlaceholder alone would either read select-only for
   // Company or falsely imply creatability for the other three, so this is a

@@ -1,4 +1,4 @@
-// The signed-in user's in-app notifications — the top-bar bell
+// The signed-in user's in-app notifications: the top-bar bell
 // (NotificationBell, api-system-spec.md §7.8): task due/overdue reminders
 // and @mentions. Every endpoint acts on the caller's own rows only.
 //
@@ -34,7 +34,7 @@ export const useNotificationsStore = defineStore('notifications', {
     hasMore: state => state.page < state.totalPage,
   },
   actions: {
-    // The badge — polled, so failures are left to the caller (the bell
+    // The badge; polled, so failures are left to the caller (the bell
     // swallows them: a missed poll just keeps the last count).
     async fetchUnreadCount (): Promise<number> {
       const { $api } = useNuxtApp()

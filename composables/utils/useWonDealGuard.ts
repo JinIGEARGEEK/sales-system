@@ -4,20 +4,20 @@ import WonDealReasonModal from '~/components/Crm/WonDealReasonModal.vue'
 // A Won Deal with money attached (a payment, any installment, or a signed
 // contract) is protected: DELETE /deals/:id and any move out of Won
 // (PUT /deals/:id, PATCH /deals/:id/stage) answer 409 with error.code
-//   - WON_DEAL_PROTECTED — the caller isn't an Admin/Sales Manager, so it
+//   - WON_DEAL_PROTECTED (the caller isn't an Admin/Sales Manager, so it
 //     can't happen at all: we explain why;
-//   - REASON_REQUIRED — a manager can, by retrying with ?reason= (max 500
+//   - REASON_REQUIRED) a manager can, by retrying with ?reason= (max 500
 //     characters, kept in the audit log): we ask for one and retry.
 // `run(action, fn)` calls `fn()` and handles both; `fn(reason)` is the retry.
 // Resolves `fn`'s result, or `null` when nothing happened (explained, or the
-// reason prompt was dismissed) — the caller then reverts anything it showed
+// reason prompt was dismissed): the caller then reverts anything it showed
 // optimistically and skips its success toast. Every other error is rethrown
 // for the caller's usual notifier. `updateStage`/`update`/`remove` are the
 // guarded dealsStore writes (same arguments, minus the reason).
 export const WON_DEAL_PROTECTED = 'WON_DEAL_PROTECTED'
 export const REASON_REQUIRED = 'REASON_REQUIRED'
 
-// 'delete' — DELETE /deals/:id; 'unwin' — a stage/status move out of Won.
+// 'delete' (DELETE /deals/:id; 'unwin') a stage/status move out of Won.
 export type WonDealAction = 'delete' | 'unwin'
 
 // Resolves the reason the manager typed, or null when they dismissed it.

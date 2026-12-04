@@ -14,7 +14,7 @@
 <script setup lang="ts">
 // "From accepted quote Q-…" under a Deal's value while the API keeps that
 // value in step with the Deal's Accepted quote (Deal.value_quote_id), linking
-// to the quote — the place to change the amount. Renders nothing otherwise.
+// to the quote: the place to change the amount. Renders nothing otherwise.
 defineProps<{
   deal: Pick<Deal, 'value_quote_id' | 'value_quote_number'> | null | undefined
 }>()

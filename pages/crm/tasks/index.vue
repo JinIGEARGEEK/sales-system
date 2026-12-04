@@ -160,7 +160,7 @@ const { t } = useI18n()
 useHead({ title: t('crm.tasks.index.pageTitle') })
 
 // Matches TASK_ROLES already used to gate this page's own nav entry
-// (layouts/default.vue) — a role outside it reaching this URL directly
+// (layouts/default.vue): a role outside it reaching this URL directly
 // otherwise got full, ungated access (this page had no guard at all before).
 const { canAccess, guardMounted } = usePageAccess(...TASK_ROLES)
 
@@ -195,7 +195,7 @@ const clearFilters = () => {
   campaignFilter.value = 'all'
 }
 
-// Everything filters server-side now (GET /tasks — search also matches the
+// Everything filters server-side now (GET /tasks: search also matches the
 // linked record's name; business_unit follows the linked Deal/Prospect).
 const buildFilters = () => ({
   search: search.value || undefined,
@@ -235,7 +235,7 @@ watch(search, () => {
   clearTimeout(searchDebounce)
   searchDebounce = setTimeout(fetch, 400)
 })
-// A filter change fetches at once — and supersedes a pending search fetch
+// A filter change fetches at once; and supersedes a pending search fetch
 // (Clear filters resets both in the same tick).
 watch([statusFilter, assigneeFilter, businessUnitFilter, campaignFilter], () => {
   clearTimeout(searchDebounce)
@@ -275,7 +275,7 @@ const onSubmitTask = async (payload: { title: string, description: string, due_d
     notifyApiError(err)
     return submitFailure(err)
   }
-  // Saved already — a failed reload must not keep the dialog open
+  // Saved already; a failed reload must not keep the dialog open
   // (a second Save would create a duplicate).
   await refresh().catch(notifyApiError)
 }
@@ -289,7 +289,7 @@ const onUpdateTask = async (payload: { title: string, description: string, due_d
     notifyApiError(err)
     return submitFailure(err)
   }
-  // Saved already — a failed reload must not keep the dialog open
+  // Saved already; a failed reload must not keep the dialog open
   // (a second Save would create a duplicate).
   await refresh().catch(notifyApiError)
 }
@@ -315,7 +315,7 @@ const onGroupSelection = (groupTasks: Task[], emitted: number[]) => {
   ]
 }
 
-// A filter/search change can drop a selected task out of view entirely —
+// A filter/search change can drop a selected task out of view entirely:
 // clear the selection rather than silently bulk-acting on hidden rows.
 watch([search, statusFilter, assigneeFilter, businessUnitFilter, campaignFilter], () => { selectedIds.value = [] })
 // ...and so can a refresh (e.g. a selected task deleted or moved).

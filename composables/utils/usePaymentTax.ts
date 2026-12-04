@@ -1,7 +1,7 @@
-// Withholding-tax helpers for the Deal's Payments tab — plain functions (no
+// Withholding-tax helpers for the Deal's Payments tab: plain functions (no
 // refs), unit-tested apart from CrmAddPaymentModal.
 
-// Thai WHT on services is most often 3% — the "Fill WHT" default when the
+// Thai WHT on services is most often 3%: the "Fill WHT" default when the
 // Deal has no Accepted Quote saying otherwise.
 export const DEFAULT_WHT_PERCENT = 3
 
@@ -24,7 +24,7 @@ export interface PaymentTaxRates {
 // The rates "Fill WHT" backs out of a payment: the Deal's latest Accepted
 // Quote's WHT rate (when it has WHT on) and VAT (0 when it has VAT off), so
 // a 5% or a no-VAT deal isn't filled as 3% at 7% VAT. Without an Accepted
-// Quote — or one with WHT off — the WHT rate falls back to 3%, and VAT to 7%.
+// Quote (or one with WHT off) the WHT rate falls back to 3%, and VAT to 7%.
 export const paymentTaxRates = (quotes: Pick<Quote, 'id' | 'status' | 'vat_enabled' | 'wht_enabled' | 'wht_rate'>[]): PaymentTaxRates => {
   const accepted = latestAcceptedQuote(quotes)
   if (!accepted) return { whtRate: DEFAULT_WHT_PERCENT, vatRate: VAT_PERCENT }
@@ -38,7 +38,7 @@ export const paymentTaxRates = (quotes: Pick<Quote, 'id' | 'status' | 'vat_enabl
 export const isWhtCertificatePending = (payment: Pick<Payment, 'wht_amount' | 'wht_certificate_received'>) =>
   payment.wht_amount > 0 && !payment.wht_certificate_received
 
-// 1-based installment numbers in due-date order — the API's list is already
-// ordered that way, and its Task titles ("— installment 2") count the same.
+// 1-based installment numbers in due-date order (the API's list is already
+// ordered that way, and its Task titles (") installment 2") count the same.
 export const installmentNumbers = (statuses: PaymentInstallmentStatus[]): Map<number, number> =>
   new Map(statuses.map((s, index) => [s.installment.id, index + 1]))

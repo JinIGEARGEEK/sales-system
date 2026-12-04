@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 
 // useDealStageHistory calls useNuxtApp().$api directly (both for the
-// audit-log fetch and, via teamMembersStore, the team-members fetch) — same
+// audit-log fetch and, via teamMembersStore, the team-members fetch); same
 // mocking approach as tests/stores/deals.nuxt.spec.ts.
 const mockApi = { get: vi.fn() }
 mockNuxtImport('useNuxtApp', original => (...args: unknown[]) => new Proxy(original(...args), {

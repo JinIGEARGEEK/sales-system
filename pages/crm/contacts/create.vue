@@ -96,10 +96,10 @@ const jobTitleOptionsStore = useJobTitleOptionsStore()
 const goBack = useBackNavigation('/crm/contacts')
 
 onMounted(() => {
-  // Companies aren't preloaded here — InputCompanySelect below searches the
+  // Companies aren't preloaded here, InputCompanySelect below searches the
   // server as the rep types instead of filtering a capped preloaded list
   // (companiesStore.fetchAll() is capped at 200, newest-first, and can miss
-  // an older Company entirely — see api-system-spec.md's NFR-003 note).
+  // an older Company entirely, see api-system-spec.md's NFR-003 note).
   if (jobTitleOptionsStore.items.length === 0) jobTitleOptionsStore.fetchAll().catch(notifyApiError)
 })
 
@@ -118,7 +118,7 @@ const { definitions: customFieldDefs } = useCustomFields('contact')
 
 const { markClean } = useUnsavedChangesGuard(() => form)
 
-// Contacts are checked for duplicates across every Company — same flow as
+// Contacts are checked for duplicates across every Company; same flow as
 // pages/crm/leads/create.vue.
 const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDuplicateCheck({
   create: allowDuplicate => contactsStore.add({

@@ -1,4 +1,4 @@
-// Shared "Add to Campaign" plumbing (FR-CRM-112) — every entry point
+// Shared "Add to Campaign" plumbing (FR-CRM-112); every entry point
 // (Companies/Leads/Contacts list bulk-select + row action, and each of
 // their detail pages) needs the same open-modal-then-submit flow: hold the
 // targets the modal was opened with, call campaignsStore.submitCampaignTasks,
@@ -8,11 +8,11 @@
 import { useI18n } from 'vue-i18n'
 
 export const useCampaignTargeting = (
-  // i18n keys for the two possible outcomes — each caller's own
+  // i18n keys for the two possible outcomes; each caller's own
   // crm.<entity>.index.campaignCreateSuccess/campaignAddSuccess, both
   // taking {name, count}.
   successKeys: { create: string, add: string },
-  // Called after a successful submit — e.g. a list page clearing its row
+  // Called after a successful submit; e.g. a list page clearing its row
   // selection. Detail pages (single, always-the-same target) have nothing
   // to clear and can omit this.
   onSuccess?: () => void,

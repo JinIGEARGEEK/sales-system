@@ -1,8 +1,8 @@
-// Installment math for CrmGeneratePaymentScheduleModal — plain functions (no
+// Installment math for CrmGeneratePaymentScheduleModal: plain functions (no
 // refs), kept here so they're unit-tested apart from the modal. The split is
 // done in whole satang: every row but the last is rounded DOWN, and the LAST
 // row absorbs the remainder, so the rows sum to exactly the total and none
-// goes negative (rounding each row up could overshoot — ฿0.10 over 15 rows).
+// goes negative (rounding each row up could overshoot; ฿0.10 over 15 rows).
 // A row can still be 0 when there are more rows than satang; the modal
 // blocks saving that (hasEmptyInstallment).
 
@@ -56,7 +56,7 @@ export const splitByPercentage = (total: number, rows: PercentageSplitInput[]): 
   })
 }
 
-// A split row of ฿0 — more installments than the total has satang. The API
+// A split row of ฿0: more installments than the total has satang. The API
 // rejects a 0 amount, so the modal asks for fewer rows instead.
 export const hasEmptyInstallment = (rows: { amount: number }[]) => rows.some(row => row.amount <= 0)
 

@@ -26,7 +26,7 @@ import { useI18n } from 'vue-i18n'
 
 // Generic add/edit modal for the Admin-configurable name + active lists
 // (Lead/Prospect sources, Industries, Company/Revenue sizes, Job titles,
-// Product categories) — they used to be seven copies of this file differing
+// Product categories); they used to be seven copies of this file differing
 // only in i18n keys. `i18nPrefix` is the locale namespace holding that
 // list's `addTitle`/`editTitle`/`name` strings, e.g.
 // 'admin.pipelineConfig.companySizes'.

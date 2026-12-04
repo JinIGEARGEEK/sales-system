@@ -12,7 +12,7 @@ import {
   leadWeightedTotal,
 } from '~/composables/utils/useLeadScoring'
 
-// Mirrors sales-system-api's internal/scoring tests — the guide's worked
+// Mirrors sales-system-api's internal/scoring tests: the guide's worked
 // example must compute exactly what the API stores.
 describe('useLeadScoring', () => {
   it('normalizes a part against its full points, clamped to 0–100', () => {

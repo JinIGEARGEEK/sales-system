@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable workflow notification rules
-// list (/admin/notification-rules, FR-CRM-100/101/102) — clone of
+// list (/admin/notification-rules, FR-CRM-100/101/102): clone of
 // leadScoringCriteria.ts's pattern. Delete is a *soft* delete: the DELETE
 // endpoint returns 204 and flips `is_active` to false server-side, so we patch
 // that locally instead of splicing the record out.

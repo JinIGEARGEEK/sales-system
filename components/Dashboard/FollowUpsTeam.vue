@@ -153,7 +153,7 @@ defineProps<{
   canViewSalesPipelineWidgets: boolean
   // Deal firings keep their existing shape/link; Company firings (added
   // 2026-09-04, FR-CRM-108) are the one other entity type this widget
-  // renders — link to the Company detail page instead. Icon stays the same
+  // renders; link to the Company detail page instead. Icon stays the same
   // generic one for both; kept as a minimal per-type branch (deal_id present
   // vs. absent) rather than a generic N-entity-type framework since these
   // are still the only two types this widget ever receives.
@@ -175,7 +175,7 @@ defineProps<{
 const alertTitle = (alert: { deal_id?: number, deal_title?: string, company_name?: string }) =>
   alert.deal_id !== undefined ? alert.deal_title : alert.company_name
 
-// "Product Renewal · 15/01/2570 · <rule name>" — the entity type says what
+// "Product Renewal · 15/01/2570 · <rule name>": the entity type says what
 // kind of alert it is (the rule name is Admin free text), and the date-based
 // rules carry the date they're about in their dedupe context.
 const { entityTypeLabel } = useNotificationEntityType()

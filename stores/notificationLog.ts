@@ -1,6 +1,6 @@
-// Real API-backed store for GET /notification-log — recent NotificationRule
+// Real API-backed store for GET /notification-log: recent NotificationRule
 // firings, in-app (dashboard "Recent Alerts" widget). Read-only, no
-// add/update/remove — this mirrors a log, it isn't a resource the frontend
+// add/update/remove; this mirrors a log, it isn't a resource the frontend
 // ever creates or edits.
 const parseDates = (firing: NotificationFiring): NotificationFiring => ({
   ...firing,

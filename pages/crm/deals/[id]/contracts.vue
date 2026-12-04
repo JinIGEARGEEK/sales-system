@@ -146,7 +146,7 @@
       </div>
     </ContainerTemplate>
 
-    <!-- Expired is the hard-to-reverse status move — confirmed first;
+    <!-- Expired is the hard-to-reverse status move: confirmed first;
          cancelling re-renders the select back to the saved status. -->
     <CrmConfirmDeleteModal
       :open="pendingStatusChange !== null"
@@ -159,7 +159,7 @@
     />
 
     <!-- Uploading the signed document locks the contract, end date
-         included — offer to set one first when it's missing. Three
+         included: offer to set one first when it's missing. Three
          outcomes (set it / upload anyway / ✕), so not CrmConfirmDeleteModal. -->
     <UModal
       :open="endDatePromptContract !== null"
@@ -183,7 +183,7 @@
       @update="onUpdateContract"
     />
 
-    <!-- A signed contract usually means the deal is won — offer that next.
+    <!-- A signed contract usually means the deal is won: offer that next.
          Yes runs the full Won hand-off (which includes Create Project); No
          still offers Create Project on its own (FR-CRM-048), so either way
          the rep sees exactly one Project prompt. -->
@@ -223,14 +223,14 @@ const dealContracts = computed(() => contractsStore.forDeal(dealId))
 // been visited yet in this session.
 const dealQuotes = computed(() => quotesStore.forDeal(dealId))
 
-// Same FR-CRM-045 gate as pages/crm/deals/[id]/index.vue's own warning — this
+// Same FR-CRM-045 gate as pages/crm/deals/[id]/index.vue's own warning; this
 // is the tab a rep actually fixes it from, so it gets the same banner.
 // useContractGate also owns the Contracts/AppSettings fetch-on-mount
 // (guarded on already-loaded), so there's nothing left to fetch here beyond
 // Quotes.
 const { showContractGateWarning, contractsPending } = useContractGate(dealId, deal)
 
-// A 409 here means the contract is signed (locked) — likely signed in
+// A 409 here means the contract is signed (locked): likely signed in
 // another tab meanwhile: say so and re-read the list.
 const notifyContractError = (err: unknown) => {
   if (isAxiosError(err) && err.response?.status === 409) {
@@ -265,7 +265,7 @@ const contractRows = computed(() => dealContracts.value.map(contract => ({
   contract,
   signed: contract.status === 'signed',
   expiry: contract.status === 'signed' ? countdownBadge(contract.end_date, EXPIRY_LABEL_KEYS, t) : null,
-  // Read-only, server-derived (Contract.effective_status) — never sent back.
+  // Read-only, server-derived (Contract.effective_status); never sent back.
   lapsed: contract.status === 'signed' && contract.effective_status === 'expired',
 })))
 
@@ -282,7 +282,7 @@ const onUpdateContract = async (changes: { quote_id?: number, end_date: string |
 }
 
 // Signing a Contract (uploading the signed document) is a real "we now have
-// a customer engagement" moment (FR-CRM-048). While the Deal is still open, ask to mark it Won first — the
+// a customer engagement" moment (FR-CRM-048). While the Deal is still open, ask to mark it Won first: the
 // Won hand-off (follow-up task + Create Project) is the layout's shared
 // instance, so its one Create Project modal is reused rather than a second
 // copy opening here. An already-Won (or Lost) Deal just gets Create Project.
@@ -321,7 +321,7 @@ const onAddContract = async (contract: { status: ContractStatus, quote_id?: numb
 
 // The signed-document upload is scoped to a specific Contract (POST /contracts/:id/upload),
 // not the Deal, so the hidden file input's target contract is tracked separately from
-// which button triggered it — mirrors the click-to-open-file-picker pattern used for Quotes.
+// which button triggered it; mirrors the click-to-open-file-picker pattern used for Quotes.
 const pendingContractUploadId = ref<number | null>(null)
 const contractFileInputRef = ref<HTMLInputElement | null>(null)
 

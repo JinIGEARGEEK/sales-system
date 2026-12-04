@@ -39,11 +39,11 @@ interface MergeSource {
 // "Merge", the duplicate-conflict alert). `merge()` resolves the result, or
 // null after it has toasted why it failed:
 //   - success: "N duplicates merged, M linked records moved" (+ which empty
-//     fields were filled), then one warning listing the conflicts — fields
+//     fields were filled), then one warning listing the conflicts; fields
 //     where a source had a different value and this record kept its own;
 //   - 422 source_ids: the selection itself was refused (too many, the target
 //     itself, a different type, …); 404: a picked record no longer exists;
-//     403: not a manager — each in words, never the API's English.
+//     403: not a manager; each in words, never the API's English.
 export const useMergeDuplicates = (entity: MergeEntity) => {
   const { t, te } = useI18n()
   const { success, warning, error } = useNotify()
@@ -101,7 +101,7 @@ export const useMergeDuplicates = (entity: MergeEntity) => {
     }
   }
 
-  // A 404 names the missing ids ("Company not found: 3, 9") — shown by the
+  // A 404 names the missing ids ("Company not found: 3, 9"); shown by the
   // names the dialog already has, in words.
   const missingIds = (err: unknown) => {
     const message = getApiErrorMessage(err, '')
@@ -147,7 +147,7 @@ const useCanMerge = () => {
 }
 
 // A list's bulk "Merge": the selected rows, the first one preselected to stay
-// (the dialog lets the user pick another). `onMerged` reloads the list — the
+// (the dialog lets the user pick another). `onMerged` reloads the list: the
 // sources are in Trash now.
 export const useBulkMerge = <T>(selected: Ref<T[]>, toRecord: (row: T) => MergeRecord) => {
   const canMerge = useCanMerge()
@@ -160,9 +160,9 @@ export const useBulkMerge = <T>(selected: Ref<T[]>, toRecord: (row: T) => MergeR
   return { canMerge, mergeOpen, mergeCandidates, openBulkMerge }
 }
 
-// A detail page's "Merge duplicates…" entry. `?merge=` on the URL opens the dialog on arrival —
+// A detail page's "Merge duplicates…" entry. `?merge=` on the URL opens the dialog on arrival,
 // `?merge=4,9` with those records already picked (the duplicate-conflict
-// alert links here that way) — and is then dropped from the URL.
+// alert links here that way), and is then dropped from the URL.
 export const useDetailMerge = () => {
   const route = useRoute()
   const router = useRouter()

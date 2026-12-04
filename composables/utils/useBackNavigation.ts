@@ -6,7 +6,7 @@
  * from another detail page (e.g. Deal detail -> Company detail). This
  * returns to the real previous in-app page when one exists (via Vue
  * Router's history state), and only falls back to the given list path when
- * there isn't one — direct link, page refresh, or opened in a new tab.
+ * there isn't one: direct link, page refresh, or opened in a new tab.
  */
 export const useBackNavigation = (fallback: string) => {
   const router = useRouter()

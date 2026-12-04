@@ -58,8 +58,8 @@ test.describe('Deals Kanban', () => {
         }
         await json(route, { ...WON_DEAL, stage: body.stage, status: 'open' })
       },
-      // An unconverted Lead lands in the first open stage — here renamed
-      // "Discovery" — not in a lane literally named "Lead".
+      // An unconverted Lead lands in the first open stage (here renamed
+      // "Discovery") not in a lane literally named "Lead".
       'GET /leads': route => json(route, [{ id: 41, name: 'Walk-in Lead', status: 'New', source: 'Website', company_id: 1, assigned_to: null, tags: [], position: 1, classification: 'none', score: 0, created_at: new Date().toISOString() }]),
       'PATCH /deals/31/stage': async (route) => {
         const body = route.request().postDataJSON()

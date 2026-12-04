@@ -367,7 +367,7 @@ export default {
     editTask: 'Edit task',
     removeTask: 'Delete task',
     removeSuccess: 'Task deleted',
-    // Still the bulk Mark done confirm's button (Tasks page) — a single task
+    // Still the bulk Mark done confirm's button (Tasks page); a single task
     // is marked done at once, with an Undo on the toast.
     confirmDoneButton: 'Mark as Done',
     markDoneSuccess: 'Task marked done',
@@ -425,20 +425,20 @@ export default {
     loggedWithFollowUp: 'Activity logged and follow-up task added',
     followUpFailed: "Activity logged, but the follow-up task couldn't be added",
   },
-  // components/Crm/ActivityComposer.vue — the inline note box above a
+  // components/Crm/ActivityComposer.vue; the inline note box above a
   // record's activity timeline.
   activityComposer: {
     placeholder: 'Write an activity note...',
     save: 'Save',
     shortcut: 'Ctrl/⌘ + Enter to save',
   },
-  // components/Crm/MentionTextarea.vue — @mention a teammate in a note.
+  // components/Crm/MentionTextarea.vue; @mention a teammate in a note.
   mentionTextarea: {
     hint: "Type {'@'} to mention a teammate. They get a notification.",
     suggestions: 'Teammates to mention',
     mentioned: 'Will notify: {names}',
   },
-  // Shared by components/Crm/CampaignTaskSetupForm.vue — used both inside
+  // Shared by components/Crm/CampaignTaskSetupForm.vue; used both inside
   // this modal (Companies-list bulk-select path) and inline on
   // pages/crm/campaigns/new.vue's guided page (crm.campaigns.new.* owns
   // that page's own step headings/copy, not this namespace).
@@ -484,7 +484,7 @@ export default {
     quotes: 'Quotes',
   },
   // Shared by the Deals table and Leads list's "toggle bulk-select mode"
-  // button — both used to declare their own copy of this identical pair.
+  // button; both used to declare their own copy of this identical pair.
   tableSelect: {
     selectRows: 'Select',
     cancelSelect: 'Cancel Selection',
@@ -534,7 +534,7 @@ export default {
     createAnyway: 'Create anyway',
     dismiss: 'Keep editing',
   },
-  // "Export payments (CSV)" — GET /payments/export.
+  // "Export payments (CSV)"; GET /payments/export.
   paymentsExportModal: {
     title: 'Export payments (CSV)',
     description: 'Payments received in the date range (by paid date). Leave a date empty for no limit.',
@@ -547,7 +547,7 @@ export default {
     invalidRange: 'The end date must be on or after the start date.',
     invalidFilters: 'These export filters are not valid.',
   },
-  // "Merge duplicates" — POST /companies/:id/merge, POST /contacts/:id/merge.
+  // "Merge duplicates"; POST /companies/:id/merge, POST /contacts/:id/merge.
   mergeDuplicates: {
     open: 'Merge duplicates…',
     bulkMerge: 'Merge',

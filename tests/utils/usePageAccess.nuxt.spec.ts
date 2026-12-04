@@ -3,10 +3,10 @@ import { defineComponent, h } from 'vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 
 // usePageAccess -> useRole() calls useI18n(), which needs the full i18n
-// plugin installed to resolve real translations — not provided by
+// plugin installed to resolve real translations; not provided by
 // mountSuspended's isolated component-mount harness. Same gap and same fix
 // as tests/AccessGate/AccessGate.nuxt.spec.ts (that file's own comment: "no
-// other spec yet exercising an i18n-dependent component to have hit this" —
+// other spec yet exercising an i18n-dependent component to have hit this";
 // this is that other spec). useRole()'s `t` only backs `roleLabel`, which
 // none of these tests call, so the stub's return value doesn't matter here.
 vi.mock('vue-i18n', async importOriginal => ({
@@ -15,8 +15,8 @@ vi.mock('vue-i18n', async importOriginal => ({
 }))
 
 // usePageAccess/guardMounted rely on an active component instance (the watch
-// inside guardMounted needs an effect scope), so — like the composable's own
-// real call sites — these are exercised through a tiny host component
+// inside guardMounted needs an effect scope), so (like the composable's own
+// real call sites) these are exercised through a tiny host component
 // rather than called at the top level of the test.
 const makeHarness = (roles: Role[], onGuard?: () => void) => defineComponent({
   setup() {

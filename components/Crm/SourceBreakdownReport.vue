@@ -1,5 +1,5 @@
 <template>
-  <!-- First load — no rows to show yet, so a skeleton stands in for the
+  <!-- First load; no rows to show yet, so a skeleton stands in for the
   real layout rather than flashing empty-totals cards and an empty list. -->
   <div v-if="isInitialLoading">
     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -28,7 +28,7 @@
     :ui="{ root: 'p-2', icon: 'size-4' }"
   />
 
-  <!-- Refetching (filters changed) with rows already on screen — dim rather
+  <!-- Refetching (filters changed) with rows already on screen: dim rather
   than replace with a skeleton, so the view doesn't jump around. -->
   <div v-else class="transition-opacity" :class="{ 'pointer-events-none opacity-50': loading }">
     <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -82,7 +82,7 @@
 import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR } from '~/constants/ui'
 
 // Shared by every "conversion by source" report (Lead Source, Prospect
-// Source) — same summary + ranked grid + ranked bar-list shape, differing
+// Source); same summary + ranked grid + ranked bar-list shape, differing
 // only in row labels, the drill-down list they link into, and whether the
 // "converted" count means Qualified (Leads) or Converted-to-Lead (Prospects).
 interface SourceBreakdownRow {
@@ -97,7 +97,7 @@ const props = defineProps<{
   loading: boolean
   noDataMessage: string
   // Drill-down target for a row's `to` link, e.g. '/crm/leads' or
-  // '/crm/prospects' — appended with `?source=<row.source>`.
+  // '/crm/prospects': appended with `?source=<row.source>`.
   linkBase: string
   totalLabel: string
   convertedTotalLabel: string
@@ -111,7 +111,7 @@ const props = defineProps<{
 
 const isInitialLoading = computed(() => props.loading && props.rows.length === 0)
 
-// Ranked by volume first (total descending), not raw conversion_rate — a
+// Ranked by volume first (total descending), not raw conversion_rate: a
 // source with 1/1 (100%) would otherwise outrank one with 400/500 (80%)
 // despite the latter being the far more meaningful number for a business
 // reading "which source performs best." conversion_rate only breaks ties

@@ -9,7 +9,7 @@ export const KEEP_RECORDS = 'keep'
 // delete yourself" 422 (PUT: role/status, DELETE: id, bulk: ids).
 const SELF_FIELDS = ['role', 'status', 'id', 'ids']
 
-// Whether a PUT /users/:id takes the user's open records away from them —
+// Whether a PUT /users/:id takes the user's open records away from them;
 // the backend's `losesRecords`: deactivating an active user, or moving an
 // active user out of a role that can own pipeline records (to Production).
 export const updateLosesRecords = (user: Pick<AdminUser, 'is_active' | 'role'>, next: { role: string, status: string }) => {
@@ -44,7 +44,7 @@ export const useUserRecordsReassign = () => {
   const toReassignTo = (value: string | null | undefined) =>
     value && value !== KEEP_RECORDS ? Number(value) : undefined
 
-  // "3 deals, 1 lead, 2 open tasks" — the non-zero counts only.
+  // "3 deals, 1 lead, 2 open tasks": the non-zero counts only.
   const describeCounts = (counts: Partial<OpenRecordCounts>) => (['deals', 'leads', 'prospects', 'tasks'] as const)
     .filter(kind => (counts[kind] ?? 0) > 0)
     .map(kind => t(`admin.users.reassign.counts.${kind}`, counts[kind] ?? 0))
@@ -103,7 +103,7 @@ export const useUserRecordsReassign = () => {
 
   // The edit form: a 422 goes onto its inputs (role/status for the
   // self-change guard, reassign_to for a bad pick, anything else via the
-  // shared apiFieldError codes) — useApiFieldErrors' rule, so it returns true
+  // shared apiFieldError codes); useApiFieldErrors' rule, so it returns true
   // only when every API field had an input and the caller can skip its toast.
   const showFieldErrors = useApiFieldErrors()
   const showUserFieldErrors = (

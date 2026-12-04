@@ -32,7 +32,7 @@
         <slot />
         <!-- Distinguish "still debouncing/awaiting the server" (handled by
         the `loading` spinner above) from "the search actually came back
-        empty" — without this, USelectMenu's default empty copy can flash
+        empty"; without this, USelectMenu's default empty copy can flash
         briefly before results land, reading as a false "no matches". -->
         <template #empty>
           <span class="text-sm text-(--color-dark-gray)">
@@ -48,12 +48,12 @@
 import { useI18n } from 'vue-i18n'
 
 // Generic search-as-you-type picker backed by a caller-supplied server
-// search function — for entities that can be picked but not created inline
+// search function: for entities that can be picked but not created inline
 // (Deal, Contact, Lead), unlike components/Input/CompanySelect.vue, which
 // adds create-on-the-fly. Same rationale as that component: a
 // fetchAll()-based preloaded list (see stores/companies.ts's fetchAll doc
 // for the full explanation) is capped at 200 rows, newest-first, and can
-// silently miss an older record — this searches the server on every
+// silently miss an older record; this searches the server on every
 // keystroke instead. `ignore-filter` tells USelectMenu the results are
 // already server-filtered, so it doesn't additionally hide matches that
 // don't happen to substring-match its own copy of the search term.
@@ -83,7 +83,7 @@ const props = defineProps({
     required: true,
   },
   // Resolves the option for one specific id when it isn't present in the
-  // latest search results — e.g. opening an edit page whose linked record
+  // latest search results; e.g. opening an edit page whose linked record
   // doesn't match whatever's currently typed/browsed. Optional: omit if the
   // caller already guarantees modelValue's label is resolvable some other
   // way (e.g. it's always shown from data already loaded elsewhere).
@@ -100,7 +100,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const selectedOption = ref<Select | null>(null)
 
 // useDebouncedSearch also guards against responses resolving out of order
-// (a slow earlier request landing after a faster later one) — important
+// (a slow earlier request landing after a faster later one): important
 // here since `run('')` below fires immediately on mount alongside whatever
 // the debounce timer schedules from typing.
 const { term, loading: searching, results, run: runSearch } = useDebouncedSearch(

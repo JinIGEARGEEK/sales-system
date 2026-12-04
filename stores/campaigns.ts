@@ -1,5 +1,5 @@
 // Real API-backed store. Campaigns are a batch of Tasks created together
-// against a set of targets (Company/Lead/Contact) — see
+// against a set of targets (Company/Lead/Contact): see
 // interfaces/crm.d.ts's Campaign/CampaignType/CampaignTarget doc. Mirrors
 // stores/tasks.ts' conventions.
 const parseDates = (campaign: Campaign): Campaign => ({
@@ -28,11 +28,11 @@ export const useCampaignsStore = defineStore('campaigns', {
       this.items.push(created)
       return created
     },
-    // Creates one Task per target under the given Campaign — works the same
+    // Creates one Task per target under the given Campaign; works the same
     // whether campaignId is a campaign just created for this call or an
     // existing one already carrying Tasks (that's how "add to an existing
     // campaign" works, no separate action needed). The response isn't
-    // surfaced here — a caller showing those Tasks refetches its own list.
+    // surfaced here: a caller showing those Tasks refetches its own list.
     async bulkCreateTasks (campaignId: number, payload: { targets: { related_type: TaskRelatedType, related_id: number }[], title: string, description: string, due_date: Date, priority: CrmTaskPriority, assigned_to: number | null }): Promise<Task[]> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<Task[]>>(`/campaigns/${campaignId}/tasks`, payload)
@@ -43,7 +43,7 @@ export const useCampaignsStore = defineStore('campaigns', {
       const response = await $api.get<ApiResponse<CampaignProgress>>(`/campaigns/${campaignId}/progress`)
       return response.data.data
     },
-    // Single entry point CampaignTaskSetupForm's submit payload maps onto —
+    // Single entry point CampaignTaskSetupForm's submit payload maps onto;
     // 'new' creates the Campaign first then bulk-creates Tasks against it,
     // 'existing' skips straight to bulk-creating Tasks on the chosen
     // Campaign. Every list/detail-page "Add to Campaign" action should call

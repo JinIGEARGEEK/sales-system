@@ -33,7 +33,7 @@ const { t } = useI18n()
 const props = defineProps<{
   open: boolean
   // Passing an existing Product switches this into edit mode (prefilled
-  // fields, "Edit Product" title) — the parent decides add vs. update on
+  // fields, "Edit Product" title); the parent decides add vs. update on
   // submit based on whether it's holding a product reference.
   product?: Product | null
 }>()
@@ -47,7 +47,7 @@ const productCategoryOptionsStore = useProductCategoryOptionsStore()
 
 // A Product being edited may hold a category value that's since been
 // deactivated (or inherited from data written before this feature existed)
-// — keep it selectable so opening an existing Product for edit never
+//: keep it selectable so opening an existing Product for edit never
 // silently blanks the field, even though it won't appear for new Products
 // going forward.
 const categoryOptions = computed<Select[]>(() => {

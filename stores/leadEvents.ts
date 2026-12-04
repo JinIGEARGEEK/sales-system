@@ -1,5 +1,5 @@
 // Signals recorded against a Lead (email opens, pricing-page visits, demo
-// requests, …) — GET/POST /leads/:id/events, DELETE /leads/:id/events/:eventId.
+// requests, …): GET/POST /leads/:id/events, DELETE /leads/:id/events/:eventId.
 // They feed event-based lead-scoring criteria; every write rescores the Lead
 // server-side, so callers refetch the Lead afterwards.
 export const useLeadEventsStore = defineStore('leadEvents', {

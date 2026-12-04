@@ -1,11 +1,11 @@
-// 'Converted' is a reserved, system-set terminal status — excluded from the
+// 'Converted' is a reserved, system-set terminal status: excluded from the
 // admin-configurable ProspectStage table entirely (see its own doc) and set
 // only by POST /prospects/:id/convert, never chosen directly in the
 // create/edit form or the Kanban board's drop targets.
 export const PROSPECT_CONVERTED_STATUS = 'Converted'
 
 // Prospect statuses are now admin-configurable (ProspectStage,
-// /admin/prospect-stages, stores/prospectStages.ts) — replacing what used to
+// /admin/prospect-stages, stores/prospectStages.ts): replacing what used to
 // be the hardcoded PROSPECT_STATUS_OPTIONS/PROSPECT_STATUS_FORM_OPTIONS/
 // PROSPECT_STATUS_COLORS constants here. Callers now build their columns/
 // filter options from useProspectStagesStore().activeOptions (plus an
@@ -13,7 +13,7 @@ export const PROSPECT_CONVERTED_STATUS = 'Converted'
 // or a filter needs it) instead of importing a fixed list from this file.
 // Status badge coloring moved to composables/utils/useProspectStageColor.ts
 // (a plain function here couldn't resolve a renamed "Disqualified" stage
-// against the store — see that composable's own doc).
+// against the store: see that composable's own doc).
 
 // ── Duplicate detection (mirrors findDuplicateLeads) ─────────────────────
 

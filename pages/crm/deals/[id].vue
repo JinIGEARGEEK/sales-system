@@ -62,7 +62,7 @@
     <NotFoundState v-else :message="t('crm.deals.detail.dealNotFound')" back-to="/crm/deals" />
 
     <!-- Winning triggers the follow-up task and the Create Project prompt and
-         isn't a one-click undo — ask first (§5.7). -->
+         isn't a one-click undo: ask first (§5.7). -->
     <CrmConfirmDeleteModal
       v-model:open="markWonConfirmOpen"
       :title="t('crm.deals.detail.markWonConfirmTitle')"
@@ -83,7 +83,7 @@
       @confirm="onConfirmReopen"
     />
 
-    <!-- The one Create Project prompt for this Deal — the Overview save and
+    <!-- The one Create Project prompt for this Deal: the Overview save and
          the Contracts tab's signed-contract flow reach it through the
          injected useDealWonHandoff instance, so it never opens twice. -->
     <CrmWonHandoffProjectModal :handoff="wonHandoff" />
@@ -107,7 +107,7 @@ const pipelineStagesStore = usePipelineStagesStore()
 const { dealId, deal, dealPending } = useCurrentDeal()
 
 // Always back to the Deals list, not useBackNavigation's "return to actual
-// previous page" behavior — every tab under this detail page (overview,
+// previous page" behavior; every tab under this detail page (overview,
 // quotes, contracts, payments, tasks, activity, attachments) shares this one
 // back arrow, and a rep bouncing between them or arriving via a cross-link
 // from another entity's detail page expects a Deal's back arrow to mean
@@ -121,7 +121,7 @@ onMounted(() => {
 
 // Tab navigation is route-driven: "overview" lives at the base `/crm/deals/:id`
 // route (pages/crm/deals/[id]/index.vue), the rest are their own child routes
-// rendered into <NuxtPage /> above — this file only owns the header + tab bar
+// rendered into <NuxtPage /> above; this file only owns the header + tab bar
 // that persist across all of them.
 const activeTab = computed(() => {
   const segments = route.path.split('/').filter(Boolean)
@@ -154,9 +154,9 @@ const wonHandoff = provideDealWonHandoff()
 const { markWon, promptCreateProject } = wonHandoff
 
 // A Lead dropped into Won on the board lands here with ?won_handoff=1 (the
-// board already created the follow-up task) — offer Create Project once.
+// board already created the follow-up task): offer Create Project once.
 if (route.query[WON_HANDOFF_QUERY] === '1') {
-  // Stripped once mounted — a replace during setup races the navigation
+  // Stripped once mounted: a replace during setup races the navigation
   // that's still landing here and gets dropped.
   const router = useRouter()
   onMounted(() => {

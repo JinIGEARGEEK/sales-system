@@ -1,5 +1,5 @@
 // Mirrors internal/utils/quote_totals.go's ComputeQuoteTotals operation for
-// operation — kept side-by-side commented on both ends so the Quote editor's
+// operation: kept side-by-side commented on both ends so the Quote editor's
 // live total and the exported PDF's totals block can't silently drift apart.
 // Every figure is rounded to satang (roundSatang) as it's produced and the
 // grand total is built from the rounded parts, so the printed lines add up:
@@ -11,7 +11,7 @@
 //   incl_tax      → prices already contain VAT, so it's backed out, never
 //                   added again: taxable = roundSatang(net * 100 / 107),
 //                   vat = roundSatang(net - taxable) (taxable + vat === net)
-//   wht           = whtEnabled ? roundSatang(taxable * whtRate / 100) : 0 — on the pre-VAT amount
+//   wht           = whtEnabled ? roundSatang(taxable * whtRate / 100) : 0; on the pre-VAT amount
 //   grandTotal    = roundSatang(taxable + vat - wht)
 // `taxableAmount` is always pre-VAT: revenue (quoteRevenueAmount) and the
 // receivable (dealReceivable, taxable + vat) both read it from here.
@@ -35,7 +35,7 @@ export interface QuoteTotalsItem {
   discount_percent?: number
 }
 
-// One line's amount after its own discount, rounded to satang — what the
+// One line's amount after its own discount, rounded to satang: what the
 // items editor and the PDF show per row (the API's QuoteLineTotal).
 export const quoteLineTotal = (item: QuoteTotalsItem): number => {
   let lineTotal = item.qty * item.price
@@ -43,7 +43,7 @@ export const quoteLineTotal = (item: QuoteTotalsItem): number => {
   return roundSatang(lineTotal)
 }
 
-// Not a reactive composable in the traditional sense (no refs/lifecycle) —
+// Not a reactive composable in the traditional sense (no refs/lifecycle):
 // named/placed like one anyway so it's auto-imported the same way every
 // other composables/utils/* helper is, instead of needing an explicit import.
 export const useQuoteTotals = (

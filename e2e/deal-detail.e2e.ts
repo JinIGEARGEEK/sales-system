@@ -97,7 +97,7 @@ test.describe('Deal detail', () => {
     await expect(page.locator('[role="combobox"][data-cy="contract-status-6"]')).toHaveCount(0)
     await expect(page.getByTestId('contract-locked-6')).toBeVisible()
     await expect(page.getByTestId('contract-edit-6')).toHaveCount(0)
-    // A lapsed one reads Signed (locked) with Expired beside it — once.
+    // A lapsed one reads Signed (locked) with Expired beside it; once.
     await expect(page.getByTestId('contract-status-7')).toHaveText('Signed')
     await expect(page.getByTestId('contract-effective-status-7')).toHaveText('Expired')
 

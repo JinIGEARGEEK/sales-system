@@ -24,7 +24,7 @@ describe('useSupersedeAcceptedQuotes', () => {
 
   it('reloads the deal\'s quotes but keeps the open quote\'s loaded copy', async () => {
     useQuotesStore().items = [makeQuote({ id: 3, deal_id: 1, status: 'draft', notes: 'local' })]
-    // The store's (reactive) copy — the editor's `quote` computed holds this one.
+    // The store's (reactive) copy; the editor's `quote` computed holds this one.
     const open = useQuotesStore().items[0]
     vi.spyOn(useNuxtApp().$api, 'get').mockResolvedValue(apiResponse([
       makeQuote({ id: 1, deal_id: 1, status: 'accepted' }),

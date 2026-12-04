@@ -4,7 +4,7 @@ import { makeDeal } from '../factories'
 const PRESETS = ['all', 'month', 'quarter', 'year', 'last6', 'last12']
 
 describe('useDatePeriodFilter', () => {
-  // Anchored at 00:30 local on 1 Aug — the UTC date (31 Jul in Bangkok) would
+  // Anchored at 00:30 local on 1 Aug; the UTC date (31 Jul in Bangkok) would
   // put every preset in the wrong month if the range were built off it.
   const anchor = new Date(2026, 7, 1, 0, 30)
   const deals = [makeDeal({ created_at: new Date(2026, 1, 10) }), makeDeal({ id: 2, created_at: anchor })]

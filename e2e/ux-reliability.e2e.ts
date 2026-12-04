@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import { ADMIN, json, mockApi, signIn } from './support'
 
 // Detail pages show a loading skeleton (not "not found") while their record
-// is in flight, and the Log Activity modal waits for its save — optionally
-// creating a follow-up Task on the same record — and stays open on failure.
+// is in flight, and the Log Activity modal waits for its save (optionally
+// creating a follow-up Task on the same record) and stays open on failure.
 const now = new Date().toISOString()
 const CONTACT = { id: 1, name: 'Somchai Jaidee', company_id: 1, role_title: '', email: '', phone: '', tags: [], is_primary: false, created_at: now }
 const COMPANY = { id: 1, name: 'Acme', industry: 'Tech', size: '', revenue_size: '', website: '', tags: [], notes: '', status: 'active', created_at: now, updated_at: now }

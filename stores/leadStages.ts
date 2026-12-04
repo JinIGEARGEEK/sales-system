@@ -7,7 +7,7 @@
 // - is_parked_stage: kept warm for later, not active work (e.g. Nurturing).
 // Delete is a soft deactivate (204, `is_active` flips false server-side).
 //
-// Until the list has loaded — or if the API answers with none — the getters
+// Until the list has loaded (or if the API answers with none) the getters
 // fall back to the seeded defaults, so a page never renders without statuses.
 const parseDates = (stage: LeadStage): LeadStage => ({
   ...stage,
@@ -29,7 +29,7 @@ export const DEFAULT_LEAD_STAGES: LeadStage[] = [
   seeded(5, 'Disqualified', { is_disqualified_stage: true }),
 ]
 
-// A status's meaning — at most one flag is set (the API refuses more).
+// A status's meaning: at most one flag is set (the API refuses more).
 // The one place that turns the flags into a meaning: the Pipeline Config
 // table and form, colours and the getters below all read it.
 export const leadStageMeaning = (stage?: Pick<LeadStage, 'is_qualified_stage' | 'is_disqualified_stage' | 'is_parked_stage'> | null): LeadStageMeaning => {
@@ -51,21 +51,21 @@ export const useLeadStagesStore = defineStore('leadStages', {
   }),
   getters: {
     stages: (state): LeadStage[] => (state.items.length ? state.items : DEFAULT_LEAD_STAGES),
-    // Status pills/selects/lanes — active statuses only, in configured order.
+    // Status pills/selects/lanes; active statuses only, in configured order.
     activeStages (): LeadStage[] {
       return this.stages.filter(s => s.is_active).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id)
     },
     activeOptions (): Select[] {
       return this.activeStages.map(s => ({ label: s.name, value: s.name }))
     },
-    // activeOptions, plus `current` when an Admin has since deactivated it —
+    // activeOptions, plus `current` when an Admin has since deactivated it;
     // so a Lead's select still shows the status it has.
     optionsWith () {
       return (current?: string | null): Select[] => !current || this.activeOptions.some(o => o.value === current)
         ? this.activeOptions
         : [...this.activeOptions, { label: current, value: current }]
     },
-    // A new Lead's status: the first active plain (unflagged) status — the
+    // A new Lead's status: the first active plain (unflagged) status; the
     // same rule the API applies when a create omits status.
     defaultStatus (): string {
       const plain = this.activeStages.find(s => leadStageMeaning(s) === 'normal')

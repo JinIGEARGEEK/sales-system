@@ -6,7 +6,7 @@ vi.mock('vue-i18n', async importOriginal => ({
   useI18n: () => ({ t: (key: string) => key }),
 }))
 
-// A priced Quote with both discounts, VAT and WHT on — only the pre-VAT
+// A priced Quote with both discounts, VAT and WHT on; only the pre-VAT
 // taxable amount should reach the Deal.
 const quote = (overrides: Partial<Quote> = {}) => makeQuote({
   items: [{ description: 'Build', qty: 2, price: 50000, discount_percent: 10 }],

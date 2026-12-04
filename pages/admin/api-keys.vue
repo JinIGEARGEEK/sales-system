@@ -66,7 +66,7 @@ const { t } = useI18n()
 
 useHead({ title: t('admin.apiKeys.index.pageTitle') })
 
-// Admin-only page — same page-level guard + <AccessGate> pairing as
+// Admin-only page; same page-level guard + <AccessGate> pairing as
 // pages/admin/users/index.vue; the real security boundary is
 // /admin/api-keys' RequireRoles(Admin) on the backend.
 const { canAccess, guardMounted } = usePageAccess('Admin')
@@ -95,14 +95,14 @@ guardMounted(() => {
   if (usersStore.items.length === 0) usersStore.fetchAll().catch(notifyApiError)
 })
 
-// A key can act as any active staff User (not just Sales roles) — mirrors
+// A key can act as any active staff User (not just Sales roles): mirrors
 // the backend's own owner.IsActive check on Create, so an inactive account
 // never shows up as a pickable owner.
 const ownerOptions = computed<Select[]>(() => usersStore.items
   .filter(u => u.is_active)
   .map(u => ({ label: `${u.first_name} ${u.last_name}`, value: String(u.id) })))
 
-// A Map, not a per-row `.find()` — this page's own row count is small, but
+// A Map, not a per-row `.find()`; this page's own row count is small, but
 // there's no reason to rescan the full Users array once per row on every
 // recompute when a single id -> name lookup built once does the same job.
 const ownerNameById = computed(() => new Map(usersStore.items.map(u => [u.id, `${u.first_name} ${u.last_name}`])))
@@ -129,7 +129,7 @@ const columns = computed<TableDataColumn[]>(() => [
     field: 'action',
     type: TABLE_CARD_TYPE.ACTION,
     actions: [
-      // Hidden once already revoked — nothing left to do to a dead key.
+      // Hidden once already revoked; nothing left to do to a dead key.
       { label: t('admin.apiKeys.index.revoke'), emitName: 'revoke', isBorderBottom: false, hideIf: row => !row.is_active },
     ],
   },
@@ -149,7 +149,7 @@ const onCreate = async (payload: { name: string, owner_user_id: number }) => {
     notifyApiError(err)
     return false
   }
-  // Saved already — a failed reload must not keep the dialog open
+  // Saved already; a failed reload must not keep the dialog open
   // (a second Save would create a duplicate).
   await fetch().catch(notifyApiError)
 }

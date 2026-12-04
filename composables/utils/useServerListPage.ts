@@ -1,6 +1,6 @@
 // Shared "server-paginated list page" plumbing for the Leads/Contacts/Companies
 // list pages and the Deals table view. Each page still owns its own search/filter
-// refs and column definitions — this only centralizes the repeated bit: page/
+// refs and column definitions; this only centralizes the repeated bit: page/
 // per-page state, an in-flight `loading` flag, and a debounced-on-search refetch
 // that always resets back to page 1 whenever a filter changes (so you never land
 // on an empty "page 3 of 1" after narrowing a search).
@@ -28,7 +28,7 @@ export const useServerListPage = <T>(
 
   const { notifyApiError } = useApiErrorNotifier()
 
-  // The page/per-page the latest fetch() asked for — `null` until the first
+  // The page/per-page the latest fetch() asked for: `null` until the first
   // one, so a URL-driven change before the page's own initial fetch doesn't
   // fire a second request.
   let fetchedPage: number | null = null
@@ -45,7 +45,7 @@ export const useServerListPage = <T>(
       totalPage.value = result.totalPage
     } catch (err) {
       // Every caller (onMounted, page/per-page change, debounced search) invokes
-      // `fetch()` fire-and-forget with no `.catch()` of its own — handle it once
+      // `fetch()` fire-and-forget with no `.catch()` of its own; handle it once
       // here instead of requiring every call site to remember to.
       notifyApiError(err)
     } finally {
@@ -53,7 +53,7 @@ export const useServerListPage = <T>(
     }
   }
 
-  // Any filter/search/sort change should snap back to page 1 — the previous
+  // Any filter/search/sort change should snap back to page 1: the previous
   // page number may no longer exist under the new filter.
   let searchDebounce: ReturnType<typeof setTimeout> | undefined
   let fetchedThisTick = false

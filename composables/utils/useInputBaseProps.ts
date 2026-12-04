@@ -2,7 +2,7 @@
 // Select, Textarea, DatePicker, DateRangePicker). Every wrapper re-declares its
 // own `name`/`rules`/`label`/`dataCy`/`placeholder`/`ariaLabel` (rather than relying on
 // Vue's $attrs fallthrough) because each one explicitly forwards these to the
-// underlying `InputFormField`/`Field` — spread this into `defineProps({ ...})`
+// underlying `InputFormField`/`Field`: spread this into `defineProps({ ...})`
 // to avoid redeclaring the identical boilerplate in every wrapper.
 //
 // `modelValue` is deliberately NOT included here: its type/default differs per

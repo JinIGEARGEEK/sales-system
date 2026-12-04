@@ -106,7 +106,7 @@ const props = defineProps<{
   open: boolean
   // Passing an existing Payment switches this into edit mode (PUT /payments/:id).
   record?: Payment | null
-  // The Deal's installment statuses, in due-date order — the link picker
+  // The Deal's installment statuses, in due-date order; the link picker
   // offers the unpaid ones (plus whichever one the record is already on).
   installments?: PaymentInstallmentStatus[]
   // The Deal's tax rates for "Fill WHT" (paymentTaxRates: its latest
@@ -127,7 +127,7 @@ const whtFillHint = computed(() => {
 const emit = defineEmits<{
   'update:open': [value: boolean]
   // `report` puts an API error onto this form (usePaymentSaveErrors) and
-  // returns true when it did — the parent then skips its own toast.
+  // returns true when it did; the parent then skips its own toast.
   submit: [payment: PaymentPayload, report: PaymentErrorReporter]
 }>()
 
@@ -136,7 +136,7 @@ const NO_INSTALLMENT = 'none'
 
 const emptyForm = () => ({
   amount: props.record?.amount ?? 0,
-  // Defaults to today — most payments are recorded the day they arrive.
+  // Defaults to today: most payments are recorded the day they arrive.
   paid_at: toDateInputValue(props.record ? props.record.paid_at : new Date()),
   method: props.record?.method ?? ('transfer' as PaymentMethod),
   note: props.record?.note ?? '',

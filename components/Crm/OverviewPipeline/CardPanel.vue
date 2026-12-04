@@ -8,8 +8,8 @@
     @update:open="emit('update:open', $event)"
   >
     <!-- #content (not #header/#body/#footer) so the `title`/`description`
-    props above render as a visually-hidden DialogTitle/Description — the
-    dialog's accessible name — while the visible header below keeps its own
+    props above render as a visually-hidden DialogTitle/Description (the
+    dialog's accessible name) while the visible header below keeps its own
     custom layout. The three wrappers reuse Slideover's own header/body/
     footer slot classes, so the look is unchanged. -->
     <template #content>
@@ -172,7 +172,7 @@ const tasksStore = useTasksStore()
 const leadsStore = useLeadsStore()
 const prospectsStore = useProspectsStore()
 
-// The dialog's accessible name/description (rendered visually hidden — the
+// The dialog's accessible name/description (rendered visually hidden: the
 // visible header shows the same facts in its own layout).
 const dialogTitle = computed(() => (props.selection ? props.selection.card.name || `#${props.selection.card.id}` : t('crm.overviewPipeline.panel.dialogTitle')))
 const dialogDescription = computed(() => (props.selection ? `${t(`crm.overviewPipeline.panel.kind.${props.selection.zone}`)} · #${props.selection.card.id}` : undefined))
@@ -251,7 +251,7 @@ const moveTo = async (zone: PipelineOverviewZoneKey, id: number, stage: string, 
 const wonHandoff = useDealWonHandoff()
 const { onDealWon } = wonHandoff
 
-// Moving a Deal into a Lost stage asks why first — the reason is what a
+// Moving a Deal into a Lost stage asks why first: the reason is what a
 // review wants to know about a loss, and the quick-move wouldn't otherwise
 // record one.
 const lostReasonOpen = ref(false)
@@ -289,7 +289,7 @@ const performMove = async (stage: string, reason?: LostReason) => {
     if (wonHandoff) onDealWon(moved)
     // No Undo for a move into Won: the hand-off has already created the
     // kickoff task and opened Create Project, and moving the stage back
-    // wouldn't unwind either — same as a drop into Won on the Deals board,
+    // wouldn't unwind either; same as a drop into Won on the Deals board,
     // which never offers Undo. Moving it back is a deliberate stage change.
     success(t('crm.overviewPipeline.panel.movedTo', { stage }), from === null || wonHandoff
       ? undefined

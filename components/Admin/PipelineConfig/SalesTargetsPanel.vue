@@ -58,11 +58,11 @@ const { toBadge, numberFormat, buddhistYear } = useFormatter()
 const salesTargetsStore = useSalesTargetsStore()
 
 // ── Quarterly sales targets (FR-CRM-092) ──────────────────────────
-// Per-(year, quarter) overrides of the flat quarterly quota above — an
+// Per-(year, quarter) overrides of the flat quarterly quota above: an
 // Admin can pre-set a future quarter's/year's target without waiting for
 // that period to start. A period with no row here just falls back to the
 // quarterly quota card above, divided by 4 (unchanged pre-FR-CRM-092
-// behavior) — see dashboard.go's currentQuarterTarget.
+// behavior): see dashboard.go's currentQuarterTarget.
 
 const targetModalOpen = ref(false)
 const editingTarget = ref<SalesTarget | null>(null)
@@ -103,7 +103,7 @@ const confirmDeleteTarget = async () => {
   closeDeleteTarget()
 }
 
-// A period is "current" when it matches today's calendar year/quarter —
+// A period is "current" when it matches today's calendar year/quarter:
 // badged so the Admin can see at a glance which row is live right now vs.
 // a pre-scheduled future (or leftover past) period.
 const currentPeriod = computed(() => {
@@ -113,7 +113,7 @@ const currentPeriod = computed(() => {
 
 const targetRows = computed(() => salesTargetsStore.sorted.map(target => ({
   ...target,
-  // Buddhist-era year in Thai ("Q3 2569") — display only, `year` stays Gregorian.
+  // Buddhist-era year in Thai ("Q3 2569"): display only, `year` stays Gregorian.
   quarterLabel: `Q${target.quarter} ${buddhistYear(target.year)}`,
   targetValueDisplay: numberFormat(target.target_value),
   periodBadge: (target.year === currentPeriod.value.year && target.quarter === currentPeriod.value.quarter)

@@ -3,7 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import AccessGate from '~/components/AccessGate.vue'
 
 // AccessGate calls useI18n() directly (matching this codebase's convention),
-// which needs the full i18n plugin installed to resolve real translations —
+// which needs the full i18n plugin installed to resolve real translations;
 // not provided by mountSuspended's isolated component-mount harness (there's
 // no other spec yet exercising an i18n-dependent component to have hit this).
 // Mocking here keeps this a focused unit test of AccessGate's own

@@ -22,7 +22,7 @@ export const useTagsStore = defineStore('tags', {
     },
     // Server-paginated fetch used by the Tags list page (search/filter/page all
     // round-trip to GET /tags), same pattern as Leads/Companies/Contacts'
-    // fetchList — deliberately doesn't touch `items` above.
+    // fetchList; deliberately doesn't touch `items` above.
     async fetchList (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<Tag[]>>('/tags', { params })

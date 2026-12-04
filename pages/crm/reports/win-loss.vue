@@ -155,7 +155,7 @@ watch(companyTagFilter, () => {
 const onExport = () => downloadCsvBlob('/reports/win-loss-reasons/export', 'win-loss-reasons.csv', reportParams())
 
 // "won" is a virtual bucket the backend adds alongside the real LostReason
-// values — reuses the same LOST_REASON_OPTIONS labels the Deal detail page's
+// values: reuses the same LOST_REASON_OPTIONS labels the Deal detail page's
 // lost_reason picker already uses (plain hardcoded English, per this
 // codebase's convention for enum-value option lists) rather than a second
 // copy of those labels under a new locale namespace.

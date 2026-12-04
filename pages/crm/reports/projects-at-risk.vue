@@ -96,7 +96,7 @@ watch(companyTagFilter, () => {
 const onExport = () => downloadCsvBlob('/reports/projects-at-risk/export', 'projects-at-risk.csv', reportParams())
 
 // No configurable threshold on this report (unlike Stalled Deals/Contracts
-// Stuck, which escalate relative to their own min_days filter) — every row
+// Stuck, which escalate relative to their own min_days filter); every row
 // here is already overdue by definition, so fixed 30/60-day bands are used
 // instead.
 const rows = computed(() => results.value.map(row => ({
@@ -112,7 +112,7 @@ const rows = computed(() => results.value.map(row => ({
 
 const { page, perPage, totalPage, onChangePage, onChangePerPage } = useTablePagination(() => rows.value.length)
 
-// Project has no dedicated detail page of its own — it's viewed from its
+// Project has no dedicated detail page of its own; it's viewed from its
 // owning Company's Projects tab, same as every other Project link in the app.
 const onViewCompany = (row: ProjectAtRiskRow) => navigateTo(`/crm/companies/${row.company_id}`)
 

@@ -130,7 +130,7 @@ const emptyForm = () => ({
 
 const { form, formRef, validateThenSubmit, showApiFieldErrors, loading, guard, guardDismiss } = useModalForm(() => props.open, emptyForm)
 
-// Keys are lowercase letters, digits and _ (API: ^[a-z][a-z0-9_]{0,49}$) —
+// Keys are lowercase letters, digits and _ (API: ^[a-z][a-z0-9_]{0,49}$);
 // typed characters are folded into that shape as you go.
 const onKeyInput = (value: string | number | null) => {
   form.key = String(value ?? '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 50)

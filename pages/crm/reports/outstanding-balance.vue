@@ -8,7 +8,7 @@
       <template #actions>
         <div class="flex flex-wrap gap-2">
           <ButtonPrimary :label="t('crm.reports.exportCsv')" icon="material-symbols:download" outline @click="onExport" />
-          <!-- Every payment received in a date range (GET /payments/export) —
+          <!-- Every payment received in a date range (GET /payments/export):
                the cash side of this report, for accounting. -->
           <ButtonPrimary
             v-if="canViewReports"
@@ -170,7 +170,7 @@ const paymentsExportOpen = ref(false)
 const totalOutstanding = computed(() => results.value.reduce((sum, row) => sum + row.outstanding_amount, 0))
 const agingSummary = computed(() => summarizeAging(results.value))
 
-// A Deal with no PaymentInstallment schedule defined gets aging: 'none' —
+// A Deal with no PaymentInstallment schedule defined gets aging: 'none';
 // rendered as a plain neutral badge rather than hidden/blank, so the column
 // still reads consistently across every row.
 const agingBadge = (row: OutstandingBalanceRow) => {
@@ -182,14 +182,14 @@ const agingBadge = (row: OutstandingBalanceRow) => {
 const rows = computed(() => results.value
   .filter(row => bucketFilter.value === 'all' || row.aging_bucket === bucketFilter.value)
   .map((row) => {
-    // A date-only field — dateFormat on the bare YYYY-MM-DD can't shift the day.
+    // A date-only field: dateFormat on the bare YYYY-MM-DD can't shift the day.
     const oldestOverdue = toDateOnly(row.oldest_overdue_due_date)
     return {
       ...row,
       company_name: companyName(row.company_name),
       dealValueDisplay: currencyCompact(row.deal_value),
       // Receivable incl. VAT from the latest Accepted Quote, else the (pre-VAT)
-      // deal value — the second line says which, since they aren't comparable.
+      // deal value: the second line says which, since they aren't comparable.
       receivableCell: {
         title: currencyCompact(row.receivable_amount ?? row.deal_value),
         description: row.receivable_source === 'quote'

@@ -140,17 +140,17 @@ onMounted(() => {
 const props = defineProps<{
   // Callers that already know how to link back to the related record (e.g. the
   // all-tasks list or the dashboard widget) can enrich tasks with these before
-  // passing them in — the detail-page call sites just pass plain Task[].
+  // passing them in: the detail-page call sites just pass plain Task[].
   tasks: (Task & { relatedLabel?: string, path?: string, campaignLabel?: string })[]
-  // Bulk-select checkboxes, used only by the all-tasks page — the per-record
+  // Bulk-select checkboxes, used only by the all-tasks page; the per-record
   // Tasks tabs (Deal/Contact/Company detail pages) never pass these.
   selectable?: boolean
   selectedIds?: number[]
-  // Only the all-tasks page passes this — the per-record Tasks tabs load
+  // Only the all-tasks page passes this; the per-record Tasks tabs load
   // their (already-fetched) parent record first, so their own task list is
   // effectively always available by the time this component mounts.
   loading?: boolean
-  // Overrides the default "no follow-ups yet" copy — the all-tasks page has
+  // Overrides the default "no follow-ups yet" copy; the all-tasks page has
   // its own filters (status/assignee/campaign/...) active by default, so an
   // empty result there usually means "nothing matches your filters", not
   // "this record truly has none", which is what the default copy implies.
@@ -159,7 +159,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   // Emitted after a saved done toggle (or its Undo) or snooze, for a caller
-  // that must refresh a server-paged list (the all-tasks page) — the store's
+  // that must refresh a server-paged list (the all-tasks page): the store's
   // cached `items` (the detail pages' Tasks tabs) are updated in place.
   changed: [id: number]
   // Emitted after a successful delete, for a caller that must refresh a
@@ -207,7 +207,7 @@ const onConfirmRemove = async () => {
 // menu moves an open overdue/due-today task's due date (useTaskQuickActions).
 const { toggleDone, snooze } = useTaskQuickActions(id => emit('changed', id))
 
-// Rows with a save in flight — blocks a double-click from toggling twice.
+// Rows with a save in flight: blocks a double-click from toggling twice.
 const busyIds = ref<number[]>([])
 
 const runBusy = async (id: number, action: () => Promise<unknown>) => {

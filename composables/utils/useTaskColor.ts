@@ -4,9 +4,9 @@ import { taskDueBucket } from '~/composables/utils/useTaskGroups'
 // use*StatusColor composables, so every task list (TaskList, the Dashboard's My day and Upcoming Follow-ups) agrees.
 
 // Due-date badge: red only once a pending task is past its due DAY (the
-// Tasks page's Overdue group — taskDueBucket), the primary accent for due
+// Tasks page's Overdue group; taskDueBucket), the primary accent for due
 // today, neutral otherwise (upcoming or done). design-system §5.7: colour
-// means severity — due today isn't an error, but it is today's job.
+// means severity; due today isn't an error, but it is today's job.
 export const taskDueColor = (task: Pick<Task, 'status' | 'due_date'>, now = new Date()): 'error' | 'primary' | 'neutral' => {
   const bucket = taskDueBucket(task, now)
   if (bucket === 'overdue') return 'error'

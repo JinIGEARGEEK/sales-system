@@ -1,15 +1,15 @@
-// Shared by Company and Contact — both are simply active or archived.
+// Shared by Company and Contact; both are simply active or archived.
 type ActiveArchivedStatus = 'active' | 'archived'
-// Admin-configurable (LeadStage, /admin/lead-stages) — any active stage's
+// Admin-configurable (LeadStage, /admin/lead-stages): any active stage's
 // name. Seeded: New, Contacted, Qualified, Nurturing, Disqualified; read a
 // status's meaning from useLeadStagesStore's flags, never its literal name.
 type LeadStatus = string
-// Lead Scoring (FR-CRM-006/007) — server-computed from LeadScoringCriterion rows
+// Lead Scoring (FR-CRM-006/007): server-computed from LeadScoringCriterion rows
 // against the Lead's own fields; 'none' means the score is below the configured
 // lead_scoring_mql_threshold (AppSettings.lead_scoring_mql_threshold), 'sql' is
 // reserved for a Lead that has already converted to a Deal.
 type LeadClassification = 'none' | 'mql' | 'sql'
-// The closed set of things a scoring criterion can check — mirrors the
+// The closed set of things a scoring criterion can check: mirrors the
 // backend's models.LeadScoringFields (see LEAD_SCORING_FIELDS in
 // composables/utils/useLeadScoring.ts for each field's part/match/threshold).
 type LeadScoringCriterionField =
@@ -33,10 +33,10 @@ type LeadEventType =
   | 'pricing_page_visit' | 'demo_request' | 'contact_sales' | 'trial_signup' | 'enterprise_plan_view'
   | 'competitor_comparison_view' | 'integration_docs_view' | 'product_category_search'
   | 'unsubscribe' | 'email_bounced'
-// Workflow Notification Rules (FR-CRM-100/101/102) — the closed set of record
+// Workflow Notification Rules (FR-CRM-100/101/102): the closed set of record
 // types a rule can watch, and who gets notified when it fires. Mirrors the
 // backend's NotificationRule.EntityType/RecipientRole validation.
-// 'company' added 2026-09-04 for dormant-company/upsell targeting — an active
+// 'company' added 2026-09-04 for dormant-company/upsell targeting: an active
 // Company with no Activity logged directly against it in at least
 // threshold_days (FR-CRM-108, mirrors the backend's NotificationRule.EntityType
 // validation).
@@ -44,7 +44,7 @@ type LeadEventType =
 // an Active CustomerProduct's renewal_date / a signed Contract's end_date).
 type NotificationEntityType = 'deal' | 'quote' | 'contract' | 'prospect' | 'company' | 'payment_installment' | 'customer_product_renewal' | 'contract_expiry'
 type NotificationRecipientRole = 'owner' | 'owner_and_managers'
-// Shared by Lead.source and Deal.channel — both describe the same acquisition channel.
+// Shared by Lead.source and Deal.channel; both describe the same acquisition channel.
 type LeadSource = 'Referral' | 'Website' | 'Event' | 'Ads' | 'Other'
 type DealStage = 'Lead' | 'Qualified' | 'Proposal Sent' | 'Negotiation' | 'Won' | 'Lost'
 type DealStatus = 'open' | 'won' | 'lost'
@@ -52,21 +52,21 @@ type DealStatus = 'open' | 'won' | 'lost'
 // entry (e.g. a Prospect/Lead/Deal stage change bumping the linked Company's
 // last-contacted date).
 type ActivityType = 'call' | 'email' | 'meeting' | 'note'
-// 'prospect' added 2026-09-01 for Marketing's pre-Lead funnel (§3.1a) — Task
+// 'prospect' added 2026-09-01 for Marketing's pre-Lead funnel (§3.1a): Task
 // shares this same union (TaskRelatedType below), so Prospects get a Tasks
 // tab for free via the existing polymorphic infra.
-// 'lead' added for FR-CRM-112 (multi-entity Campaign targets) — Tasks
+// 'lead' added for FR-CRM-112 (multi-entity Campaign targets): Tasks
 // bulk-created from a Campaign can now point at a Lead, not just a Company.
 type ActivityRelatedType = 'contact' | 'company' | 'deal' | 'prospect' | 'lead'
 // Admin-configurable via ProspectStage (GET/POST/PATCH/DELETE
-// /admin/prospect-stages) — mirrors PipelineStage, not a fixed enum, so
+// /admin/prospect-stages): mirrors PipelineStage, not a fixed enum, so
 // Prospect.status is typed as a plain string, not this union. 'Converted' is
 // the one reserved exception: it's excluded from the ProspectStage table
 // entirely and set only by POST /prospects/:id/convert, never chosen
-// directly in the create/edit form — see PROSPECT_CONVERTED_STATUS in
+// directly in the create/edit form; see PROSPECT_CONVERTED_STATUS in
 // constants/mockData/prospects.ts.
 // 'expired' is a read-derived value computed server-side (Quote.EffectiveStatus)
-// for display/filtering only — never a value the create/edit status picker sets.
+// for display/filtering only; never a value the create/edit status picker sets.
 type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired'
 type ContractStatus = 'draft' | 'sent' | 'signed' | 'expired'
 type PaymentMethod = 'cash' | 'transfer' | 'card' | 'other'
@@ -96,26 +96,26 @@ type ProjectModalPayload = {
 type PipelineBoardCard = ({ id: number, _type: 'deal', _lane: string } & Deal)
   | ({ id: number, _type: 'lead', _lane: string } & Lead)
   | ({ id: number, _type: 'prospect', _lane: string } & Prospect)
-// Shared by Task.related_type and Activity.related_type — both point at whichever
+// Shared by Task.related_type and Activity.related_type; both point at whichever
 // record (deal, contact, company, prospect, or lead) the follow-up/activity is
 // attached to.
 type TaskRelatedType = ActivityRelatedType
 // Campaign is a batch of Tasks created together against a set of targets
-// (Companies, Leads, or Contacts) — kept as its own union rather than
+// (Companies, Leads, or Contacts): kept as its own union rather than
 // reusing an existing enum since nothing else models "reason a batch of
 // Tasks was created." win_back/upsell target existing Companies (the
 // upsell/account-management team); new_channel is the broader outreach type
 // used when a campaign mixes Lead and Contact targets (the new-channel
-// marketing team) — see FR-CRM-112.
+// marketing team): see FR-CRM-112.
 type CampaignType = 'win_back' | 'upsell' | 'new_channel'
-// A single target a Campaign's Tasks get created against — one Task per
+// A single target a Campaign's Tasks get created against; one Task per
 // entry. 'type' mirrors the Task's own related_type/related_id for that row.
 interface CampaignTarget {
   type: 'company' | 'lead' | 'contact'
   id: number
   name: string
 }
-// Submitted by CampaignTaskSetupForm — 'new' creates a fresh Campaign,
+// Submitted by CampaignTaskSetupForm; 'new' creates a fresh Campaign,
 // 'existing' appends Tasks to one already listed in stores/campaigns.ts.
 type CampaignTaskSetupSubmitPayload =
   | { mode: 'new', name: string, type: CampaignType, title: string, description: string, due_date: Date, priority: CrmTaskPriority, assigned_to: number | null }
@@ -123,7 +123,7 @@ type CampaignTaskSetupSubmitPayload =
 type TagCategory = 'Tier' | 'Industry' | 'Priority'
 type TagStatus = 'active' | 'inactive'
 type LostReason = 'price' | 'timing' | 'competitor' | 'no_budget' | 'other'
-// Commit/Best Case/Pipeline forecast bucket for an open Deal — defaulted
+// Commit/Best Case/Pipeline forecast bucket for an open Deal; defaulted
 // server-side per-stage (Negotiation -> Commit, Proposal Sent -> Best Case,
 // everything else -> Pipeline) but manually overridable, same
 // default/override pattern as probability.
@@ -135,17 +135,17 @@ type CustomerProductBillingCycle = 'monthly' | 'yearly' | 'one_time'
 type AttachmentCategory = 'Quotation' | 'Proposal' | 'Estimation' | 'Plan' | 'Support' | 'Other'
 // Differs from ActivityRelatedType: adds 'project' and 'quote', has no 'contact'.
 // 'quote' added 2026-08-23 for the
-// Quote editor's attachments section (quotation-builder rebuild) — reuses this same
+// Quote editor's attachments section (quotation-builder rebuild): reuses this same
 // generic model, no dedicated Quote-attachments infrastructure.
-// 'prospect' added 2026-09-01 — carried over to 'lead' by
+// 'prospect' added 2026-09-01: carried over to 'lead' by
 // POST /prospects/:id/convert, same as 'lead' is carried to 'deal'.
 type AttachmentRelatedType = 'lead' | 'deal' | 'company' | 'project' | 'quote' | 'prospect'
-// Added 2026-08-23 (quotation-builder rebuild) — 'excl_tax' is the default (7% VAT added on
+// Added 2026-08-23 (quotation-builder rebuild): 'excl_tax' is the default (7% VAT added on
 // top). Since 2026-10-01 'incl_tax' with VAT on backs VAT out of the prices instead of adding
 // it again (see useQuoteTotals / the API's ComputeQuoteTotals).
 type QuotePriceType = 'excl_tax' | 'incl_tax'
 
-// A juristic person's entry in the official registry — today the Department
+// A juristic person's entry in the official registry: today the Department
 // of Business Development's open data (api-system-spec §4 "Official company
 // registry"). Returned by GET /companies/registry-lookup and stored on
 // Company.registry. Dates are plain strings: registered_on is YYYY-MM-DD,
@@ -184,38 +184,38 @@ interface Company {
   tags: string[]
   notes: string
   status: ActiveArchivedStatus
-  // Registered-party details used on Contract PDF exports — optional since most
+  // Registered-party details used on Contract PDF exports; optional since most
   // Companies predate this field and a Contract can still render without them.
   legal_name?: string | null
   address?: string | null
   tax_id?: string | null
-  // Buyer branch ("00000" = head office) and postal code, each 5 digits —
+  // Buyer branch ("00000" = head office) and postal code, each 5 digits;
   // needed on full tax invoices (added 2026-09-27 for the accounting sync).
   // The backend keeps both when a PUT omits them, but the forms send them
   // anyway, like every other field.
   branch_code?: string | null
   postal_code?: string | null
-  // หมวดธุรกิจ — what the company does, in words (≤ 255 chars): the registered
+  // หมวดธุรกิจ; what the company does, in words (≤ 255 chars): the registered
   // objective when filled from the DBD lookup, else free text. Like
   // branch_code, a PUT that omits it keeps the saved value. Added 2026-12-03.
   business_category?: string | null
-  // จังหวัด — free text (the form suggests the 77 provinces); omitted on
+  // จังหวัด; free text (the form suggests the 77 provinces); omitted on
   // update = kept.
   province?: string | null
   // Admin-defined custom field values (FR-CRM-081), keyed by
-  // CustomFieldDefinition.key — always an object from the API. Optional only
+  // CustomFieldDefinition.key; always an object from the API. Optional only
   // so create payloads and test builders needn't carry it.
   custom_fields?: CustomFieldValues
   // The last official-registry (DBD) snapshot, null until someone refreshes
-  // it (POST /companies/:id/registry/refresh). Server-written only — never
+  // it (POST /companies/:id/registry/refresh). Server-written only; never
   // sent on a Company create/PUT. Added 2026-12-03.
   registry?: CompanyRegistry | null
-  // Present only on trash-listing responses (GET /companies/trash) — absent (undefined) elsewhere.
+  // Present only on trash-listing responses (GET /companies/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
   updated_at: Date
   // Server-computed: the most recent company-scoped Activity's created_at
-  // (null if none). Added 2026-09-04 for dormant-company/upsell targeting —
+  // (null if none). Added 2026-09-04 for dormant-company/upsell targeting:
   // the authoritative "last contacted" signal, sent on both list and detail
   // responses. Kept as a raw ISO string (not parsed to Date in the store),
   // same convention as other API-only date fields consumed via
@@ -235,14 +235,14 @@ interface Contact {
   tags: string[]
   status: ActiveArchivedStatus
   // The one Contact per Company a Sales rep should reach first (FR-CRM-012).
-  // Server-enforced at most one per company_id — setting this true on one
+  // Server-enforced at most one per company_id: setting this true on one
   // Contact clears it on every other Contact in the same Company.
   is_primary: boolean
   // Admin-defined custom field values (FR-CRM-081), keyed by
-  // CustomFieldDefinition.key — always an object from the API. Optional only
+  // CustomFieldDefinition.key; always an object from the API. Optional only
   // so create payloads and test builders needn't carry it.
   custom_fields?: CustomFieldValues
-  // Present only on trash-listing responses (GET /contacts/trash) — absent (undefined) elsewhere.
+  // Present only on trash-listing responses (GET /contacts/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
 }
@@ -253,7 +253,7 @@ interface Contact {
 // are filled from them, and the sources go to Trash. `moved` counts what moved
 // per kind (e.g. deals, contacts, activities) plus `total`; `filled` names
 // the target fields that were empty and got a source's value; `conflicts` are
-// fields where a source had a different value — the target kept its own.
+// fields where a source had a different value: the target kept its own.
 interface MergeConflict {
   field: string
   source_id: number
@@ -267,19 +267,19 @@ interface MergeResult<T> {
   conflicts: MergeConflict[]
 }
 
-// stores/companies.ts / stores/contacts.ts update() parameter types — same
+// stores/companies.ts / stores/contacts.ts update() parameter types; same
 // reasoning as LeadUpdatePayload below: PUT /companies/:id and
 // PUT /contacts/:id overwrite these fields unconditionally, so they're
 // required rather than Partial<...>. Optional ones are those the backend keeps
 // when omitted: a Company's status/branch_code/postal_code, and a Contact's
 // status and company_id (0 also means "keep"). custom_fields is optional on
 // all three (Company, Contact, Deal): omitted keeps every stored value, sent
-// merges by key — see CustomFieldChanges.
+// merges by key; see CustomFieldChanges.
 type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code' | 'business_category' | 'province'>> & CustomFieldsUpdate
 type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id' | 'line_id'>> & CustomFieldsUpdate
 
 // ── Custom fields (FR-CRM-081) ───────────────────────────────────
-// Admin-defined extra fields on Deals, Companies and Contacts —
+// Admin-defined extra fields on Deals, Companies and Contacts:
 // GET (every role) / POST / PATCH / DELETE (Admin) /admin/custom-fields.
 // entity, key and type are fixed once created (API 422 "immutable");
 // DELETE deactivates: stored values stay on records, forms stop showing it.
@@ -289,7 +289,7 @@ type CustomFieldType = 'text' | 'long_text' | 'number' | 'date' | 'select' | 'ch
 interface CustomFieldDefinition {
   id: number
   entity: CustomFieldEntity
-  // ^[a-z][a-z0-9_]{0,49}$, unique per entity — the custom_fields map key.
+  // ^[a-z][a-z0-9_]{0,49}$, unique per entity; the custom_fields map key.
   key: string
   label: string
   type: CustomFieldType
@@ -338,10 +338,10 @@ interface TeamMember {
 interface Lead {
   id: number
   name: string
-  // Replaced free-text company_name 2026-08-24 — a real Company FK, same as
+  // Replaced free-text company_name 2026-08-24; a real Company FK, same as
   // Deal.company_id/Contact.company_id. Nullable (unlike Deal/Contact): a
   // Lead can still exist with no company picked, matching company_name's
-  // old optional-ness. Set via InputCompanySelect on the create/edit pages —
+  // old optional-ness. Set via InputCompanySelect on the create/edit pages:
   // picking an existing Company links to it directly; typing a new name
   // creates a real Company (POST /companies) and links to that instead of
   // ever staying a free-text stand-in.
@@ -355,7 +355,7 @@ interface Lead {
   notes: string
   assigned_to: number | null
   tags?: string[] | null
-  // Set once this Lead has been converted into a Deal (see Deal.lead_id) — null until then.
+  // Set once this Lead has been converted into a Deal (see Deal.lead_id); null until then.
   converted_deal_id: number | null
   // Server-computed Lead Scoring (FR-CRM-006/007): score (0–100) = the four
   // 0–100 part scores weighted; score_band is its band (cold…hot or a–d);
@@ -372,7 +372,7 @@ interface Lead {
   marketing_score?: number
   sales_score?: number
   last_engaged_at?: string | null
-  // A rep's manual "Mark Sales Ready" — classification stays 'sql' while set.
+  // A rep's manual "Mark Sales Ready"; classification stays 'sql' while set.
   sales_ready?: boolean
   // Fit inputs for scoring.
   job_title?: string
@@ -381,40 +381,40 @@ interface Lead {
   budget_identified?: boolean
   classification: LeadClassification
   // Set when this Lead originated from a Marketing Prospect via
-  // POST /prospects/:id/convert — null for a Lead created directly. Mirrors
+  // POST /prospects/:id/convert; null for a Lead created directly. Mirrors
   // Deal.lead_id's back-reference to its own originating record.
   prospect_id?: number | null
-  // Mirrors Deal's own business_unit/business_unit_item — a lightweight tag
+  // Mirrors Deal's own business_unit/business_unit_item; a lightweight tag
   // of which Project or Product this Lead is interested in, not a real FK.
   // Carried over to the Deal on conversion (deals/create.vue pre-fills from
   // it), same as channel/source already are.
   business_unit: BusinessUnit | null
   business_unit_item: string | null
-  // Which existing Company or Contact referred this Lead in — optional,
+  // Which existing Company or Contact referred this Lead in; optional,
   // both-or-neither (api-system-spec.md §3). Typically set alongside
   // source: 'Referral', but not enforced to only that source server-side.
   referred_by_type?: 'company' | 'contact' | null
   referred_by_id?: number | null
-  // Orders this Lead's Kanban card within its own status lane only — never
+  // Orders this Lead's Kanban card within its own status lane only; never
   // compared across lanes. Set server-side (see stores/leads.ts's
-  // updateStatus, PATCH /leads/:id/status) — never sent by a create/update form.
+  // updateStatus, PATCH /leads/:id/status); never sent by a create/update form.
   position: number
   // When this Lead entered its current status lane (ISO string). Server-set on
   // create and on every real status change; drives the Overview Pipeline's
   // days-in-stage figures (FR-CRM-123).
   stage_entered_at?: string | null
-  // Present only on trash-listing responses (GET /leads/trash) — absent (undefined) elsewhere.
+  // Present only on trash-listing responses (GET /leads/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
 }
 
 // stores/leads.ts's update() parameter type. PUT /leads/:id overwrites every
 // one of these fields unconditionally from the request body (it isn't a
-// partial-merge PATCH — see leads.go's Update handler) — a field left out of
+// partial-merge PATCH, see leads.go's Update handler), a field left out of
 // the payload doesn't stay unchanged server-side, it gets zeroed out. Every
 // field below is therefore required (not Partial<Lead>) so a call site that
 // forgets one is a compile error, not a card silently losing data at runtime
-// — see the 2026-09-15 Kanban-drag bug in biz_spec/design-system.md §8.
+//: see the 2026-09-15 Kanban-drag bug in biz_spec/design-system.md §8.
 // `classification` is the one deliberate exception: the backend explicitly
 // treats an omitted classification as "leave the current value alone", so
 // it's optional here to match.
@@ -424,7 +424,7 @@ type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | '
   & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id'>>
   & { classification?: LeadClassification }
 
-// The pre-Lead marketing funnel entity (§3.1a) — Marketing works a Prospect,
+// The pre-Lead marketing funnel entity (§3.1a): Marketing works a Prospect,
 // with an optional linked Company (same nullable-FK shape as Lead.company_id),
 // before it's ready to hand off to Sales via Convert. Endpoint/field shape
 // deliberately mirrors Lead one funnel stage earlier.
@@ -436,13 +436,13 @@ interface Prospect {
   phone: string
   // LINE ID (optional); omitted on update = kept.
   line_id?: string | null
-  // A plain string, not LeadSource — Prospect's source list
+  // A plain string, not LeadSource; Prospect's source list
   // (ProspectSourceOption, /admin/prospect-sources) is deliberately separate
   // from Lead/Deal's (LeadSourceOption): Marketing's actual channels (Social
   // Media, LINE OA, Email Campaign, ...) don't overlap well with Sales's
   // lead-capture sources. Added 2026-09-01.
   source: string
-  // A plain string, not a fixed union — Prospect's working stages
+  // A plain string, not a fixed union; Prospect's working stages
   // (ProspectStage, /admin/prospect-stages) are admin-configurable, same as
   // Deal's PipelineStage. 'Converted' is the one reserved value outside that
   // table (see ProspectStage's own doc / PROSPECT_CONVERTED_STATUS).
@@ -450,36 +450,36 @@ interface Prospect {
   notes: string
   assigned_to: number | null
   tags?: string[] | null
-  // Set once this Prospect has been converted into a Lead — null until then.
+  // Set once this Prospect has been converted into a Lead; null until then.
   converted_lead_id: number | null
-  // Mirrors Deal's own business_unit/business_unit_item — a lightweight tag
+  // Mirrors Deal's own business_unit/business_unit_item; a lightweight tag
   // of which Project or Product this Prospect is interested in, not a real
   // FK. Carried over to the Lead automatically on conversion (server-side).
   business_unit: BusinessUnit | null
   business_unit_item: string | null
-  // Orders this Prospect's Kanban card within its own status lane only —
+  // Orders this Prospect's Kanban card within its own status lane only;
   // never compared across lanes. Set server-side (see stores/prospects.ts's
-  // updateStatus, PATCH /prospects/:id/status) — never sent by a create/update form.
+  // updateStatus, PATCH /prospects/:id/status); never sent by a create/update form.
   position: number
   // When this Prospect entered its current status lane (ISO string). Server-set on
   // create and on every real status change; drives the Overview Pipeline's
   // days-in-stage figures (FR-CRM-123).
   stage_entered_at?: string | null
-  // Present only on trash-listing responses (GET /prospects/trash) — absent (undefined) elsewhere.
+  // Present only on trash-listing responses (GET /prospects/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
 }
 
-// stores/prospects.ts's update() parameter type — same reasoning as
+// stores/prospects.ts's update() parameter type; same reasoning as
 // LeadUpdatePayload above: PUT /prospects/:id overwrites every field
 // unconditionally, so every field here is required rather than Partial<Prospect>.
 // Unlike Lead, Prospect's `tags` IS settable directly through this endpoint
-// (see prospectForm on the backend), so it's included and required too — a
+// (see prospectForm on the backend), so it's included and required too: a
 // call site that means "leave tags alone" must pass the record's current
 // `tags` back, not omit the key.
 type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'tags' | 'notes'>> & Partial<Pick<Prospect, 'line_id'>>
 
-// stores/deals.ts's update() parameter type — same reasoning as
+// stores/deals.ts's update() parameter type; same reasoning as
 // LeadUpdatePayload: PUT /deals/:id overwrites every field of the API's
 // dealForm, so all 14 are required. Build one with fullDealUpdatePayload()
 // (stores/deals.ts) from the current record rather than by hand.
@@ -500,28 +500,28 @@ interface Deal {
   business_unit: BusinessUnit | null
   business_unit_item: string | null
   tags?: string[] | null
-  // Set when this Deal was auto-created by converting a Lead — null for Deals created directly.
+  // Set when this Deal was auto-created by converting a Lead; null for Deals created directly.
   lead_id: number | null
   // 0-100 win-probability, defaulted server-side per-stage but manually overridable.
   probability: number | null
   // Required (server-validated) only while stage/status is Lost; cleared once it moves elsewhere.
   lost_reason: LostReason | null
   // Commit/Best Case/Pipeline forecast bucket, defaulted server-side per-stage but
-  // manually overridable — see ForecastCategory's own doc.
+  // manually overridable; see ForecastCategory's own doc.
   forecast_category: ForecastCategory | null
-  // Orders this Deal's Kanban card within its own stage lane only — never
+  // Orders this Deal's Kanban card within its own stage lane only; never
   // compared across lanes. Set server-side (see stores/deals.ts's
-  // updateStage, PATCH /deals/:id/stage) — never sent by a create/update form.
+  // updateStage, PATCH /deals/:id/stage); never sent by a create/update form.
   position: number
   // When this Deal entered its current stage lane (ISO string). Server-set on
   // create and on every real stage change; drives the Overview Pipeline's
   // days-in-stage figures (FR-CRM-123).
   stage_entered_at?: string | null
-  // When the Deal became Won (ISO string), null while it isn't — server-set on
+  // When the Deal became Won (ISO string), null while it isn't; server-set on
   // every move into won, cleared on a reopen. What the dashboard counts "won
   // this period" by. Read-only, never sent.
   won_at?: string | null
-  // The Accepted Quote this Deal's value follows, and its number — server-set,
+  // The Accepted Quote this Deal's value follows, and its number; server-set,
   // read-only, never sent. While set, `value` is that quote's pre-VAT amount
   // and PUT /deals/:id with a different value is 422 value
   // ["synced_from_quote"]; null when no quote is Accepted. Optional only so
@@ -529,15 +529,15 @@ interface Deal {
   value_quote_id?: number | null
   value_quote_number?: string | null
   // Admin-defined custom field values (FR-CRM-081), keyed by
-  // CustomFieldDefinition.key — always an object from the API. Optional only
+  // CustomFieldDefinition.key; always an object from the API. Optional only
   // so create payloads and test builders needn't carry it.
   custom_fields?: CustomFieldValues
-  // Present only on trash-listing responses (GET /deals/trash) — absent (undefined) elsewhere.
+  // Present only on trash-listing responses (GET /deals/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
 }
 
-// An Admin-configurable pipeline stage — GET/POST/PATCH/DELETE /admin/pipeline-stages.
+// An Admin-configurable pipeline stage: GET/POST/PATCH/DELETE /admin/pipeline-stages.
 // Replaces the previously hardcoded DealStage enum as the source of truth for what
 // stages exist; DealStage itself stays a plain string so existing Deal rows keep working.
 interface PipelineStage {
@@ -553,7 +553,7 @@ interface PipelineStage {
   // null = the built-in text for a seeded name, else none.
   description?: string | null
   // Read-only, server-derived (utils.DefaultProbabilityFor): the probability a
-  // Deal entering this stage gets when none is sent — 100 Won, 0 Lost, else
+  // Deal entering this stage gets when none is sent; 100 Won, 0 Lost, else
   // spread 10..90 across the open funnel. The single source for the Deal
   // forms' probability prefill; depends on every open stage, so the store
   // refetches the list after a stage write.
@@ -561,7 +561,7 @@ interface PipelineStage {
   created_at: Date
 }
 
-// An Admin-configurable lead/deal source — GET/POST/PATCH/DELETE /admin/lead-sources.
+// An Admin-configurable lead/deal source: GET/POST/PATCH/DELETE /admin/lead-sources.
 // Replaces the previously hardcoded LeadSource enum shared by Lead.source/Deal.channel.
 interface LeadSourceOption {
   id: number
@@ -570,9 +570,9 @@ interface LeadSourceOption {
   created_at: Date
 }
 
-// An Admin-configurable Prospect (marketing funnel) source — GET/POST/PATCH/
+// An Admin-configurable Prospect (marketing funnel) source: GET/POST/PATCH/
 // DELETE /admin/prospect-sources. Deliberately separate from LeadSourceOption
-// above — see Prospect.source's own comment for why.
+// above: see Prospect.source's own comment for why.
 interface ProspectSourceOption {
   id: number
   name: string
@@ -599,16 +599,16 @@ interface LeadStage {
   created_at: Date
 }
 
-// An Admin-configurable Prospect funnel stage — GET/POST/PATCH/DELETE
+// An Admin-configurable Prospect funnel stage: GET/POST/PATCH/DELETE
 // /admin/prospect-stages. Replaces the previously hardcoded ProspectStatus
 // working-stage enum, mirroring PipelineStage above minus the won/lost
 // flags (Prospect stages are a straight funnel sequence, no win/loss
-// concept) — except is_disqualified_stage, which mirrors is_won_stage/
+// concept): except is_disqualified_stage, which mirrors is_won_stage/
 // is_lost_stage so frontend code (the "Convert to Lead" action's
 // visibility, the status badge color) can resolve the disqualified-
 // equivalent stage without hardcoding the literal name "Disqualified",
 // since an Admin can rename it. 'Converted' is deliberately never a row
-// here — see Prospect.status's own comment.
+// here: see Prospect.status's own comment.
 interface ProspectStage {
   id: number
   name: string
@@ -622,7 +622,7 @@ interface ProspectStage {
   created_at: Date
 }
 
-// An Admin-configurable Company industry option — GET/POST/PATCH/DELETE
+// An Admin-configurable Company industry option: GET/POST/PATCH/DELETE
 // /admin/industries. Replaces the previously hardcoded INDUSTRY_OPTIONS
 // constant as the source of truth for what industries exist.
 interface IndustryOption {
@@ -632,7 +632,7 @@ interface IndustryOption {
   created_at: Date
 }
 
-// An Admin-configurable Company size option — GET/POST/PATCH/DELETE
+// An Admin-configurable Company size option: GET/POST/PATCH/DELETE
 // /admin/company-sizes. Replaces the previously free-text Company.size field.
 interface CompanySizeOption {
   id: number
@@ -641,7 +641,7 @@ interface CompanySizeOption {
   created_at: Date
 }
 
-// An Admin-configurable Company revenue size option — GET/POST/PATCH/DELETE
+// An Admin-configurable Company revenue size option: GET/POST/PATCH/DELETE
 // /admin/revenue-sizes. Replaces the previously free-text Company.revenue_size field.
 interface RevenueSizeOption {
   id: number
@@ -650,7 +650,7 @@ interface RevenueSizeOption {
   created_at: Date
 }
 
-// An Admin-configurable Contact job title/role option — GET/POST/PATCH/DELETE
+// An Admin-configurable Contact job title/role option: GET/POST/PATCH/DELETE
 // /admin/job-titles. Replaces the previously free-text Contact.role_title field.
 interface JobTitleOption {
   id: number
@@ -659,7 +659,7 @@ interface JobTitleOption {
   created_at: Date
 }
 
-// An Admin-configurable Product category option — GET/POST/PATCH/DELETE
+// An Admin-configurable Product category option: GET/POST/PATCH/DELETE
 // /admin/product-categories. Replaces the previously free-text Product.category field.
 interface ProductCategoryOption {
   id: number
@@ -668,7 +668,7 @@ interface ProductCategoryOption {
   created_at: Date
 }
 
-// An Admin-configurable lead-scoring rule — GET/POST/PATCH/DELETE
+// An Admin-configurable lead-scoring rule: GET/POST/PATCH/DELETE
 // /admin/lead-scoring-criteria (FR-CRM-006/007). Each active criterion whose
 // `field` matches a Lead (against `match_value`, where applicable) adds
 // `weight` to that Lead's score server-side; the resulting total is bucketed
@@ -695,7 +695,7 @@ interface LeadScoringCriterion {
 
 // Admin config update() parameter types. Each handler overwrites the required
 // fields here on every PUT (or rejects a request without `name`), and keeps the
-// optional ones when omitted — so, as with LeadUpdatePayload, a call site that
+// optional ones when omitted; so, as with LeadUpdatePayload, a call site that
 // leaves out a required field is a compile error, not a zeroed-out column.
 // OptionUpdatePayload covers the seven name + is_active option lists, which
 // share one backend handler (option_crud.go).
@@ -706,7 +706,7 @@ type ProspectStageUpdatePayload = Pick<ProspectStage, 'name' | 'sort_order' | 'i
 type LeadScoringCriterionUpdatePayload = Pick<LeadScoringCriterion, 'name' | 'field' | 'match_value' | 'weight' | 'threshold' | 'category' | 'track'> & Partial<Pick<LeadScoringCriterion, 'is_active'>>
 
 // GET /leads/scoring-model (every sales pipeline role) / PUT
-// /admin/lead-scoring-model (Admin, full replace — every field required).
+// /admin/lead-scoring-model (Admin, full replace; every field required).
 interface LeadScoreWeights { fit: number, behavior: number, intent: number, recency: number }
 interface LeadRecencyTier { within_days: number, score: number }
 interface LeadScoringModel {
@@ -735,7 +735,7 @@ interface LeadScorePart {
   items: { id: number, name: string, field: LeadScoringCriterionField, match_value: string, weight: number, track: LeadScoreTrack, count: number, points: number }[]
 }
 
-// GET /leads/:id/score-breakdown (FR-CRM-007) — recomputed live.
+// GET /leads/:id/score-breakdown (FR-CRM-007); recomputed live.
 interface LeadScoreBreakdown {
   score: number
   score_exact: number
@@ -750,7 +750,7 @@ interface LeadScoreBreakdown {
   days_since_engaged: number
 }
 
-// A signal recorded against a Lead — GET/POST /leads/:id/events,
+// A signal recorded against a Lead: GET/POST /leads/:id/events,
 // DELETE /leads/:id/events/:eventId (source 'api' = sent via the Open API).
 interface LeadEvent {
   id: number
@@ -763,7 +763,7 @@ interface LeadEvent {
   created_at: string
 }
 
-// An Admin-configurable workflow notification rule — GET/POST/PATCH/DELETE
+// An Admin-configurable workflow notification rule: GET/POST/PATCH/DELETE
 // /admin/notification-rules (FR-CRM-100/101/102). Each active rule watches one
 // entity_type for a stale/at-risk condition (an open Deal sitting in its stage,
 // a Sent Quote nearing its validity date, or a Draft/Sent Contract left unsigned)
@@ -777,7 +777,7 @@ interface NotificationRule {
   recipient_role: NotificationRecipientRole
   is_active: boolean
   // Added 2026-09-27, default true: each firing also creates a Task for the
-  // record's owner — the main alert channel, since email (SMTP) is optional.
+  // record's owner; the main alert channel, since email (SMTP) is optional.
   create_task: boolean
   created_at: Date
 }
@@ -786,17 +786,17 @@ interface NotificationRule {
 // entity_type, threshold_days and recipient_role).
 type NotificationRulePayload = Omit<NotificationRule, 'id' | 'created_at'>
 
-// The Admin-configurable app-wide settings singleton — GET/PATCH /admin/settings.
+// The Admin-configurable app-wide settings singleton: GET/PATCH /admin/settings.
 // Holds the quarterly sales quota (FR-CRM-058) and the annual revenue goal
 // (FR-CRM-091), both previously hardcoded in the dashboard summary handler.
 interface AppSettings extends CompanyProfile {
   id: number
   quarterly_sales_target: number
   annual_revenue_goal: number
-  // MQL threshold for Lead Scoring (FR-CRM-006/007) — a Lead's computed
+  // MQL threshold for Lead Scoring (FR-CRM-006/007); a Lead's computed
   // `score` at or above this value is classified 'mql' rather than 'none'.
   lead_scoring_mql_threshold: number
-  // FR-CRM-045 — "configurable, not hard-enforced by default" (so this
+  // FR-CRM-045; "configurable, not hard-enforced by default" (so this
   // defaults false). Once true, the backend blocks a Deal from moving into
   // Won unless it already has at least one Contract with status Signed.
   require_signed_contract_before_won: boolean
@@ -805,18 +805,18 @@ interface AppSettings extends CompanyProfile {
   // went out (server-set).
   weekly_digest_enabled: boolean
   last_weekly_digest_at: string | null
-  // Neither figure resets itself on a new quarter/year — this is surfaced in
+  // Neither figure resets itself on a new quarter/year; this is surfaced in
   // the Admin config UI as a "last updated" hint so a stale value (e.g. last
   // year's annual goal still sitting there in February) doesn't go unnoticed.
   updated_at: Date
   // Read-only, derived server-side from whether SMTP_HOST is set (never
-  // Admin-settable — there's no UI to change it, just to see it). Task
+  // Admin-settable; there's no UI to change it, just to see it). Task
   // due-date email reminders silently no-op with no SMTP configured; this is
   // the only place that's visible from the app itself.
   smtp_configured: boolean
 }
 
-// Our own company's letterhead on the Quote PDF (FR-CRM-042) — flat fields on
+// Our own company's letterhead on the Quote PDF (FR-CRM-042): flat fields on
 // the AppSettings row. All optional free text ('' = left off the PDF);
 // company_tax_id is stored normalized, company_branch_code is 5 digits or ''.
 interface CompanyProfile {
@@ -836,7 +836,7 @@ interface CompanyProfile {
 // revenue figures on every call and keeps the rest when omitted.
 type AppSettingsUpdatePayload = Pick<AppSettings, 'quarterly_sales_target' | 'annual_revenue_goal'> & Partial<Pick<AppSettings, 'lead_scoring_mql_threshold' | 'require_signed_contract_before_won' | 'weekly_digest_enabled'>> & Partial<CompanyProfile>
 
-// An Admin-configurable target for one specific (year, quarter) period —
+// An Admin-configurable target for one specific (year, quarter) period:
 // GET/POST/PATCH/DELETE /admin/sales-targets, FR-CRM-092. Overrides
 // AppSettings.quarterly_sales_target/4 for its period in the dashboard's
 // pipeline_coverage_ratio calc; a period with no row here just falls back to
@@ -848,7 +848,7 @@ interface SalesTarget {
   // bare int with no compile-time narrowing, and the literal union caused a
   // real typecheck failure at the one call site that actually constructs
   // this shape from a form payload (pages/admin/pipeline-config.vue's
-  // onSubmitTarget) — TS can't narrow a plain `number` down to the literal
+  // onSubmitTarget); TS can't narrow a plain `number` down to the literal
   // union without an explicit assertion. Runtime validity (1-4) is enforced
   // server-side (internal/handlers/sales_targets.go's salesTargetForm.validate).
   quarter: number
@@ -866,17 +866,17 @@ interface Activity {
   related_id: number
   created_by: string
   created_at: Date
-  // Teammates the notes @mention (FR-CRM-034), each notified in-app — the
+  // Teammates the notes @mention (FR-CRM-034), each notified in-app; the
   // notes keep the readable "@First Last" (useMentions). null on activities
   // logged before mentions existed.
   mentioned_user_ids?: number[] | null
-  // The author's user id — only they may edit it (PUT /activities/:id).
+  // The author's user id; only they may edit it (PUT /activities/:id).
   created_by_id?: number
   // When the author last edited it; null if never.
   edited_at?: Date | null
 }
 
-// PUT /activities/:id — what the author can change. `type` omitted keeps
+// PUT /activities/:id; what the author can change. `type` omitted keeps
 // the current one; subject and notes are replaced.
 interface ActivityUpdatePayload {
   type?: ActivityType
@@ -887,7 +887,7 @@ interface ActivityUpdatePayload {
 
 // What CrmAddActivityModal emits on submit. related_type/related_id are set
 // only in its showRelatedPicker mode (the /crm/activities page); followUp only
-// when "Create follow-up task" is ticked — useLogActivity then creates that
+// when "Create follow-up task" is ticked: useLogActivity then creates that
 // Task on the same record after the activity is saved.
 // A note-only activity: the type defaults to 'note' and there's no subject
 // (useLogActivity sends an empty one).
@@ -902,7 +902,7 @@ interface ActivityFormSubmit {
   followUp?: { title: string, due_date: Date }
 }
 
-// One in-app notification (GET /notifications, api-system-spec.md §7.8) —
+// One in-app notification (GET /notifications, api-system-spec.md §7.8):
 // the top-bar bell. Named InAppNotification so it doesn't shadow the DOM's
 // own Notification type.
 type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention'
@@ -928,7 +928,7 @@ interface InAppNotification {
 }
 
 // Frontend-only shape composables/utils/useDealStageHistory.ts maps a raw
-// AuditLogEntry (entity_type=deal, action=stage_changed) into — not a real
+// AuditLogEntry (entity_type=deal, action=stage_changed) into; not a real
 // backend model. Deliberately kept separate from Activity: a stage change is
 // system-recorded audit history, not something a rep logged.
 interface DealStageChangeEntry {
@@ -954,9 +954,9 @@ interface Tag {
 type TagUpdatePayload = Pick<Tag, 'name' | 'category' | 'description'> & Partial<Pick<Tag, 'status'>>
 
 // Editable-row shape used by components/Crm/QuoteItemsEditor.vue and the
-// Quote create/edit pages — a superset of QuoteItem with the UI-only `key`
+// Quote create/edit pages (a superset of QuoteItem with the UI-only `key`
 // (stable v-for identity) and `kind` (explicit scope-vs-product toggle,
-// never sent to the backend — product_id already implies it on submit).
+// never sent to the backend) product_id already implies it on submit).
 interface QuoteItemRow {
   key: number
   description: string
@@ -973,11 +973,11 @@ interface QuoteItem {
   price: number
   // Optional link to the Product catalog. When set, the backend snapshots
   // that Product's current name/price into description/price at save
-  // time (not a live reference) — later Product edits never retroactively
+  // time (not a live reference): later Product edits never retroactively
   // change a saved quote's line item. Left unset, the item is pure free
   // text, exactly as before this field existed.
   product_id?: number | null
-  // 0-100, reduces this item's own line total — independent of Quote's own
+  // 0-100, reduces this item's own line total; independent of Quote's own
   // discount_total below. Added 2026-08-23 (quotation-builder rebuild).
   discount_percent?: number
 }
@@ -987,22 +987,22 @@ interface Quote {
   deal_id: number
   items: QuoteItem[]
   // Generated document number (e.g. "QT2026080004"), assigned once at create
-  // time — never user-edited. Quotes created before this field existed have
+  // time; never user-edited. Quotes created before this field existed have
   // no number. Added 2026-08-23.
   number?: string
   // Free-text narrative for the overall engagement (deliverables/phases/terms)
-  // — separate from each line item's own short description. Optional; shows
+  //; separate from each line item's own short description. Optional; shows
   // as a wrapped paragraph above the line-items table in the exported PDF.
   scope_of_work: string
   validity_date: Date | null
   status: QuoteStatus
   // Set when the quotation is an uploaded PDF (e.g. exported from FlowAccount)
-  // rather than entered line-by-line — `items` stays empty for these.
+  // rather than entered line-by-line: `items` stays empty for these.
   file_name?: string
   file_url?: string
   file_size?: number
   uploaded_at?: Date
-  // All added 2026-08-23 (quotation-builder rebuild) — see useQuoteTotals for
+  // All added 2026-08-23 (quotation-builder rebuild); see useQuoteTotals for
   // how they combine into the totals block, mirroring the backend's
   // utils.ComputeQuoteTotals so the two never disagree.
   reference_number?: string | null
@@ -1016,12 +1016,12 @@ interface Quote {
   notes?: string | null
   internal_notes?: string | null
   // Set only on Quotes created via the PDF-upload flow (never on manually
-  // created ones) — the outcome of best-effort field extraction from a
+  // created ones); the outcome of best-effort field extraction from a
   // FlowAccount export (see api-system-spec.md §7.4's Upload row). 'ok': every
   // field extraction looked for was found and self-consistent. 'partial':
   // some fields were pre-filled, extraction_warnings lists what's missing or
   // suspect (e.g. a recomputed total that doesn't match the PDF's printed
-  // one) — worth a second look before Sending. 'failed': the file is still
+  // one): worth a second look before Sending. 'failed': the file is still
   // attached but didn't look like a FlowAccount export, so nothing was
   // pre-filled. Added 2026-08-23.
   extraction_status?: 'ok' | 'partial' | 'failed' | null
@@ -1033,7 +1033,7 @@ interface Quote {
   revision_no?: number
 }
 
-// A named, deal-independent starting point for a new Quote — see the
+// A named, deal-independent starting point for a new Quote: see the
 // backend's models.QuoteTemplate doc for why it deliberately excludes every
 // deal-specific Quote field (validity_date/reference_number/status/etc.) and
 // has no Update endpoint (delete-and-resave instead).
@@ -1051,14 +1051,14 @@ interface QuoteTemplate {
   created_at: Date
 }
 
-// A Contract attached to a Deal — optionally linked to the Quote it prices from
+// A Contract attached to a Deal: optionally linked to the Quote it prices from
 // (quote_id), tracked through draft/sent/signed/expired, with a signed-document
 // upload replacing e-signature (api-system-spec.md §8.1).
 interface Contract {
   id: number
   deal_id: number
   quote_id: number | null
-  // The stored status — what the Won gate (useContractGate) checks and the
+  // The stored status; what the Won gate (useContractGate) checks and the
   // only status ever sent back.
   status: ContractStatus
   // Read-only, server-derived: 'expired' once a signed contract's end_date has
@@ -1087,7 +1087,7 @@ interface Product {
 }
 
 // Links a Company to a Product it's interested in/using. GET /companies/:id/products
-// is the only way the frontend lists these, and it always merges the Product in —
+// is the only way the frontend lists these, and it always merges the Product in;
 // there's no bare CustomerProduct-without-product response to model separately.
 interface CustomerProduct {
   id: number
@@ -1097,7 +1097,7 @@ interface CustomerProduct {
   start_date: Date
   end_date: Date | null
   source_deal_id: number | null
-  // Renewal fields (added 2026-09-27), informational only — invoicing stays
+  // Renewal fields (added 2026-09-27), informational only; invoicing stays
   // in FlowAccount. renewal_date is date-only, kept as 'YYYY-MM-DD'.
   renewal_date: string | null
   billing_cycle: CustomerProductBillingCycle | null
@@ -1105,7 +1105,7 @@ interface CustomerProduct {
   product: Product
 }
 
-// A summary record only — no sub-resources for tasks/sprints/milestones (api-system-spec.md §8.3).
+// A summary record only; no sub-resources for tasks/sprints/milestones (api-system-spec.md §8.3).
 interface Project {
   id: number
   company_id: number
@@ -1114,7 +1114,7 @@ interface Project {
   status: ProjectStatus
   start_date: Date
   target_end_date: Date | null
-  // Planning estimates set by Sales before work is confirmed — distinct from
+  // Planning estimates set by Sales before work is confirmed; distinct from
   // start_date (record-creation time, not a schedule) and target_end_date
   // (the deadline the projects-at-risk report checks against). Both
   // nullable: unknown until estimated.
@@ -1122,7 +1122,7 @@ interface Project {
   expected_start_date: Date | null
   production_reference: string | null
   notes: string
-  // Only present on rows from GET /projects (the cross-company list) — the
+  // Only present on rows from GET /projects (the cross-company list); the
   // per-company GET /companies/:id/projects doesn't merge this in since the
   // company is already known from context.
   company_name?: string
@@ -1152,7 +1152,7 @@ interface Payment {
 }
 
 // Body for POST /deals/:dealId/payments and PUT /payments/:id (a real
-// partial merge — the modal still sends every field).
+// partial merge; the modal still sends every field).
 interface PaymentPayload {
   amount: number
   paid_at: Date
@@ -1163,7 +1163,7 @@ interface PaymentPayload {
   document_number: string | null
   installment_id: number | null
   // Record a payment that takes cash + WHT past the Deal's receivable (the
-  // API's 422 amount ["exceeds_receivable"] otherwise) — sent only after the
+  // API's 422 amount ["exceeds_receivable"] otherwise); sent only after the
   // user chose "Record anyway".
   allow_overpayment?: boolean
 }
@@ -1179,7 +1179,7 @@ interface PaymentsExportParams {
 }
 
 // A planned installment on a Deal's payment schedule, defined before money
-// actually arrives — distinct from Payment above, which only records money
+// actually arrives: distinct from Payment above, which only records money
 // already received. No status is stored on the row itself; GET
 // /deals/:dealId/payment-installments always returns it wrapped in
 // PaymentInstallmentStatus (api-system-spec.md §7.5a).
@@ -1193,7 +1193,7 @@ interface PaymentInstallment {
 
 type PaymentInstallmentStatusValue = 'paid' | 'partial' | 'overdue' | 'upcoming'
 
-// Server-derived status for one installment — a cumulative "waterfall"
+// Server-derived status for one installment: a cumulative "waterfall"
 // allocation against the Deal's actual Payments (no explicit link between a
 // specific Payment and a specific installment).
 interface PaymentInstallmentStatus {
@@ -1202,7 +1202,7 @@ interface PaymentInstallmentStatus {
   status: PaymentInstallmentStatusValue
 }
 
-// A follow-up/reminder attached to a Deal, Contact, or Company — e.g. "call back
+// A follow-up/reminder attached to a Deal, Contact, or Company: e.g. "call back
 // Thursday" or "send renewal quote". Kept separate from Activity: Activity is a log
 // of things already done, Task is a to-do with a due date that hasn't happened yet.
 interface Task {
@@ -1217,13 +1217,13 @@ interface Task {
   assigned_to: number | null
   created_at: Date
   // Set only for a Task created in bulk from a Campaign (e.g. win-back
-  // outreach across many Companies) — null/undefined for every other Task.
+  // outreach across many Companies): null/undefined for every other Task.
   campaign_id?: number | null
 }
 
 // stores/tasks.ts update() parameter type. PATCH /tasks/:id (despite the verb)
 // overwrites all five fields unconditionally (TaskHandler.Update in
-// sales-system-api), so none is optional — editing one field of a loaded Task
+// sales-system-api), so none is optional; editing one field of a loaded Task
 // goes through fullTaskUpdatePayload(). status has its own toggle endpoint;
 // related_type/related_id are immutable.
 type TaskUpdatePayload = Pick<Task, 'title' | 'description' | 'due_date' | 'priority' | 'assigned_to'>
@@ -1238,7 +1238,7 @@ interface Campaign {
   created_at: Date
 }
 
-// GET /campaigns/:id/progress response — tallies of the Campaign's own Tasks
+// GET /campaigns/:id/progress response; tallies of the Campaign's own Tasks
 // by status, plus how many of the underlying targets have since converted
 // (won a Deal, resolved through the target's own company for Lead/Contact
 // targets) as a result of the outreach.
@@ -1249,7 +1249,7 @@ interface CampaignProgress {
   converted: number
 }
 
-// A file or external link attached to a Lead/Deal/Company/Project — quotations,
+// A file or external link attached to a Lead/Deal/Company/Project: quotations,
 // proposals, estimations, plans, etc. Distinct from Quote's own PDF export and
 // Contract.signed_file_url, which stay purpose-specific (api-system-spec.md §8.6).
 // Exactly one of file_url/external_url is set.
@@ -1276,7 +1276,7 @@ type AttachmentFormSubmit = ({ file: File } | { fileName: string, externalUrl: s
   caption: string | null
 }
 
-// GET /dashboard/summary — api-system-spec.md §9.
+// GET /dashboard/summary: api-system-spec.md §9.
 interface DashboardSummary {
   open_pipeline_value: number
   won_value: number
@@ -1288,7 +1288,7 @@ interface DashboardSummary {
   total_deals_count: number
   forecasted_revenue: number
   // Same probability-weighted formula as forecasted_revenue, split by open
-  // Deals' ForecastCategory — breaks the single blended figure above into
+  // Deals' ForecastCategory; breaks the single blended figure above into
   // three auditable numbers (a Deal with no category counts as Pipeline).
   forecast_by_category: { commit: number, best_case: number, pipeline: number }
   avg_deal_size: number
@@ -1300,13 +1300,13 @@ interface DashboardSummary {
   // Open deals whose expected_close_date is before today (any quarter).
   overdue_pipeline_value: number
   overdue_pipeline_count: number
-  // Open deals with no (readable) expected_close_date — left out of coverage
+  // Open deals with no (readable) expected_close_date; left out of coverage
   // and forecast_trend, reported here so they don't silently disappear.
   undated_pipeline_value: number
   undated_pipeline_count: number
   quarterly_sales_target: number
   // Company-wide annual revenue goal (FR-CRM-091), Admin-configurable via
-  // AppSettings above — annual_revenue_actual is Won Deal value since Jan 1
+  // AppSettings above; annual_revenue_actual is Won Deal value since Jan 1
   // of the current calendar year, ignoring the dashboard's own filter bar
   // (same convention as revenue_trend/forecast_trend below).
   annual_revenue_goal: number
@@ -1314,7 +1314,7 @@ interface DashboardSummary {
   annual_revenue_progress_ratio: number
   // Cumulative Won value by month, Jan through the current month, alongside
   // a straight-line goal_pace (annual_revenue_goal × months-elapsed/12) for
-  // the same point — lets the dashboard chart whether the company is ahead
+  // the same point; lets the dashboard chart whether the company is ahead
   // of or behind pace over the year, not just infer it from today's ratio.
   annual_revenue_trend: { label: string, actual: number, goal_pace: number }[]
   revenue_trend: { label: string, value: number }[]
@@ -1323,7 +1323,7 @@ interface DashboardSummary {
   // dashboard filters applied. Overdue open deals land in the first (current
   // month) point; its `overdue` is that part of `value` (0 on the others).
   // Undated deals are excluded, so the points may sum to less than
-  // forecasted_revenue above — don't present this as the full forecast.
+  // forecasted_revenue above: don't present this as the full forecast.
   forecast_trend: { label: string, value: number, overdue: number }[]
   stage_breakdown: { stage: DealStage, value: number, count: number }[]
   industry_breakdown: { industry: string, win_rate: number, won_count: number }[]
@@ -1332,14 +1332,14 @@ interface DashboardSummary {
   // 2026-09-09**: was always all 3 fixed 60/90/120-day tier objects
   // (possibly empty); now a flat, most-stale-first list filtered by the
   // widget's own `?upsell_min_stale_days` query param (defaults to 60 when
-  // omitted, matching the old tier1 cutoff) — see
+  // omitted, matching the old tier1 cutoff); see
   // UPSELL_STALE_DAYS_OPTIONS/pages/index.vue's upsellMinStaleDays ref. Each
-  // company here is a subset of the full Company shape — only what the
+  // company here is a subset of the full Company shape; only what the
   // widget needs to render a candidate row plus link to its detail page.
   upsell_opportunities: { id: number, name: string, industry: string, last_activity_at: string | null }[]
 }
 
-// GET /dashboard/forecast-accuracy — one row per (year, quarter), oldest
+// GET /dashboard/forecast-accuracy; one row per (year, quarter), oldest
 // first: the last daily ForecastSnapshot taken during that quarter (or the
 // most recent one so far, for the still-open current quarter) paired with
 // its own actual_won_to_date. accuracy_ratio is actual ÷ weighted_forecast

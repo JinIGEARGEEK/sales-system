@@ -12,7 +12,7 @@
           <CardTitle>{{ t('admin.pipelineConfig.relatedConfig.heading') }}</CardTitle>
           <p class="text-sm text-(--color-gray)">{{ t('admin.pipelineConfig.relatedConfig.tagsHint') }}</p>
         </div>
-        <!-- open-in-new (not sell-outline) — this card sits above the tab bar
+        <!-- open-in-new (not sell-outline); this card sits above the tab bar
         and could otherwise read as one more tab, when it actually navigates
         clean away to a whole separate page; the icon signals that at a
         glance instead of relying on the hint text alone. -->
@@ -94,11 +94,11 @@ const route = useRoute()
 
 useHead({ title: t('admin.pipelineConfig.pageTitle') })
 
-// Admin-only page — gated by layouts/default.vue's nav `roles` filter, this
+// Admin-only page: gated by layouts/default.vue's nav `roles` filter, this
 // page's own `canAccess` guard below (paired with <AccessGate> in the
 // template, so a non-Admin who navigates here directly sees an explicit "no
 // access" state instead of a page full of components whose data-fetches
-// silently 403), and — the real security boundary — every underlying
+// silently 403), and (the real security boundary) every underlying
 // /admin/* backend endpoint requiring Admin via RequireRoles.
 const { canAccess, guardMounted } = usePageAccess('Admin')
 
@@ -119,15 +119,15 @@ const jobTitleOptionsStore = useJobTitleOptionsStore()
 const productCategoryOptionsStore = useProductCategoryOptionsStore()
 const customFieldsStore = useCustomFieldsStore()
 
-// Local-state tabs (no child routes, resets to the default on reload) —
+// Local-state tabs (no child routes, resets to the default on reload);
 // same convention as pages/crm/companies/[id].vue/pages/admin/trash.vue,
 // used instead of one long scrolling page of stacked UCards now that this
 // page has grown to 6 config sections. Seeded once from ?tab= (added
 // 2026-09-09) so a "Manage Stages" shortcut button on e.g. Deals/Prospects'
-// own list pages can deep-link straight to the right tab — one-time only,
+// own list pages can deep-link straight to the right tab; one-time only,
 // same as the status-filter deep links elsewhere; switching tabs afterward
 // doesn't rewrite the URL.
-// Single source of truth for tab values — tabItems below derives its labels
+// Single source of truth for tab values: tabItems below derives its labels
 // from this same list instead of re-listing the six values a second time,
 // so adding/renaming a tab can't drift the two lists out of sync (which
 // would otherwise make a deep link silently fall back to 'stages' with no

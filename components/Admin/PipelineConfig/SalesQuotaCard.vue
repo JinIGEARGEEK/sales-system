@@ -25,7 +25,7 @@
         <ButtonPrimary :label="t('admin.pipelineConfig.salesQuota.save')" fit-content :loading="salesQuotaLoading" @click="onSaveSalesQuota" />
       </div>
 
-      <!-- FR-CRM-045 — a Deal-stage policy, not a revenue figure, but
+      <!-- FR-CRM-045: a Deal-stage policy, not a revenue figure, but
       shares this same AppSettings singleton/save flow rather than
       standing up a second Form+submit for one checkbox. -->
       <div class="mt-4 border-t border-(--color-light-gray-2) pt-4">
@@ -54,7 +54,7 @@ const { dateTimeFormat } = useFormatter()
 const appSettingsStore = useAppSettingsStore()
 const { settings: appSettings } = storeToRefs(appSettingsStore)
 // Neither the quarterly quota nor the annual goal resets itself on a new
-// quarter/year — surfacing when it was last touched is the cheapest guard
+// quarter/year; surfacing when it was last touched is the cheapest guard
 // against a stale figure (e.g. last year's annual goal still sitting there
 // in February) going unnoticed. Reactive off the store so it updates the
 // instant a save succeeds, not just on the next page load.
@@ -64,7 +64,7 @@ const salesQuotaUpdatedAt = computed(() => appSettings.value?.updated_at ?? null
 
 // Not a modal (no "reset on reopen" behavior needed here), but reuses
 // useModalForm's formRef typing + validateThenSubmit dance rather than
-// re-declaring the same ref<{ validate }> boilerplate — isOpen is a
+// re-declaring the same ref<{ validate }> boilerplate: isOpen is a
 // constant `false` since the initial value is set once via the store watch
 // below (populated once the page's guardMounted fetch resolves).
 const { form: salesQuotaForm, formRef: salesQuotaFormRef, validateThenSubmit, loading: salesQuotaLoading, guard: guardSalesQuota } = useModalForm(
@@ -73,7 +73,7 @@ const { form: salesQuotaForm, formRef: salesQuotaFormRef, validateThenSubmit, lo
 )
 
 // The page (thin orchestrator) triggers appSettingsStore.fetchAll() as part
-// of its shared guardMounted data-fetch — this just reacts to the store's
+// of its shared guardMounted data-fetch; this just reacts to the store's
 // settings landing (or already being present, e.g. re-mount after a tab
 // switch) to seed the form, mirroring the previous one-shot post-await copy.
 watch(appSettings, (settings) => {

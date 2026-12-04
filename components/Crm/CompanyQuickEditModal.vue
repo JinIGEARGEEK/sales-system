@@ -1,8 +1,8 @@
 <template>
   <!-- Edits a linked Company's general details without leaving the record
        (Potential Customer / Lead detail): name, industry, province, size,
-       revenue, business category, website, address. Everything else — tax
-       ID, tags, status, notes, custom fields — is kept as saved
+       revenue, business category, website, address. Everything else (tax
+       ID, tags, status, notes, custom fields) is kept as saved
        (fullCompanyUpdatePayload; custom_fields omitted = kept) and stays on
        the Company page. -->
   <UModal

@@ -1,5 +1,5 @@
 <template>
-  <!-- An Activity's notes with its @mentions highlighted — only the
+  <!-- An Activity's notes with its @mentions highlighted; only the
   teammates the API recorded as mentioned (mentioned_user_ids), so an
   "@" that notified nobody stays plain text. -->
   <span><template v-for="(segment, index) in segments" :key="index"><span
