@@ -13,10 +13,10 @@
         />
       </div>
 
-      <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <CrmFilterBar class="mb-4">
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <div class="flex-1 sm:min-w-56">
-            <InputText v-model="search" :placeholder="t('crm.activities.index.searchPlaceholder')" name="search" />
+            <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.activities.index.searchPlaceholder')" name="search" />
           </div>
           <CrmMoreFilters :count="secondaryFilterCount">
             <div class="w-full sm:w-48">
@@ -38,7 +38,8 @@
           </CrmMoreFilters>
           <UButton
             v-if="hasActiveFilters"
-            class="self-start"
+            class="self-start sm:self-center"
+            size="sm"
             icon="material-symbols:filter-alt-off-outline"
             variant="outline"
             color="neutral"
@@ -47,7 +48,7 @@
             @click="clearFilters"
           />
         </div>
-      </UCard>
+      </CrmFilterBar>
 
       <TableData
         v-model:page="page"
@@ -82,7 +83,6 @@
 import { useI18n } from 'vue-i18n'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { SALES_PIPELINE_ROLES } from '~/constants/roles'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 import type { ActivityFeedItem } from '~/stores/activities'
 
 const { t } = useI18n()

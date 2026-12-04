@@ -7,10 +7,10 @@
     <UTabs v-model="activeTab" :items="tabItems" class="mb-4" />
 
     <div v-if="activeTab === 'projects'">
-      <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-        <div class="flex flex-col gap-3 sm:flex-row">
+      <CrmFilterBar class="mb-4">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
-            <InputText v-model="search" :placeholder="t('crm.projects.index.searchPlaceholder')" name="search" />
+            <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.projects.index.searchPlaceholder')" name="search" />
           </div>
           <div class="w-full sm:w-48">
             <InputSelect v-model="statusFilter" :options="statusFilterOptions" :placeholder="t('crm.projects.index.statusPlaceholder')" name="statusFilter" />
@@ -18,6 +18,7 @@
           <ButtonPrimary
             v-if="canExport"
             outline
+            size="sm"
             :label="t('crm.projects.index.exportCsv')"
             icon="material-symbols:download"
             @click="onExportProjects"
@@ -26,10 +27,11 @@
             v-if="canManageProjects"
             :label="t('crm.projects.index.addProject')"
             icon="material-symbols:add"
+            size="sm"
             @click="openAddProject"
           />
         </div>
-      </UCard>
+      </CrmFilterBar>
 
       <TableData
         v-model:page="projectPage"
@@ -64,10 +66,10 @@
     </div>
 
     <div v-else-if="activeTab === 'products'">
-      <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-        <div class="flex flex-col gap-3 sm:flex-row">
+      <CrmFilterBar class="mb-4">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
-            <InputText v-model="productSearch" :placeholder="t('admin.products.searchPlaceholder')" name="productSearch" />
+            <InputText v-model="productSearch" icon="material-symbols:search" :placeholder="t('admin.products.searchPlaceholder')" name="productSearch" />
           </div>
           <div class="w-full sm:w-48">
             <InputSelect v-model="productStatusFilter" :options="productStatusFilterOptions" :placeholder="t('admin.products.statusPlaceholder')" name="productStatusFilter" />
@@ -75,6 +77,7 @@
           <ButtonPrimary
             v-if="canExport"
             outline
+            size="sm"
             :label="t('admin.products.exportCsv')"
             icon="material-symbols:download"
             @click="onExportProducts"
@@ -82,10 +85,11 @@
           <ButtonPrimary
             :label="t('admin.products.addProduct')"
             icon="material-symbols:add"
+            size="sm"
             @click="openAddProduct"
           />
         </div>
-      </UCard>
+      </CrmFilterBar>
 
       <TableData
         v-model:page="productPage"
@@ -130,7 +134,6 @@
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES, SALES_PIPELINE_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 

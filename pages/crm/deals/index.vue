@@ -27,10 +27,10 @@
     <!-- What this stage of the funnel is, like the Potential Customers page. -->
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="deals-description">{{ t('crm.deals.index.description') }}</p>
 
-    <UCard class="mb-4" :ui="GLASS_PANEL_UI">
-      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+    <CrmFilterBar class="mb-4">
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-48">
-          <InputText v-model="search" :placeholder="t('crm.deals.index.searchPlaceholder')" name="search" />
+          <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.deals.index.searchPlaceholder')" name="search" />
         </div>
         <div class="w-full sm:w-56">
           <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :placeholder="t('crm.deals.index.assigneePlaceholder')" name="assigneeFilter" />
@@ -47,7 +47,7 @@
           </div>
         </CrmMoreFilters>
       </div>
-    </UCard>
+    </CrmFilterBar>
 
     <!-- Small, low-emphasis Admin-only shortcut to this board's stage
     config: sits just above the lanes it configures rather than in the
@@ -150,7 +150,6 @@ import {
   BUSINESS_UNIT_FILTER_OPTIONS,
   matchesAssigneeFilter,
 } from '~/constants/mockData'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 const leadScoreBadge = useLeadScoreBadge()

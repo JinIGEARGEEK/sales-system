@@ -18,7 +18,7 @@
         :items="props.options"
         :loading="props.loading"
         :disabled="props.disable"
-        :size="props.size"
+        :size="resolvedSize"
         :aria-invalid="errors.length > 0"
         :aria-describedby="errors.length ? errorId : undefined"
         :aria-label="inputAriaLabel(props)"
@@ -64,11 +64,13 @@ const props = defineProps({
   },
   // Real Nuxt UI size variant (`2xs`|`xs`|`sm`|`md`|`lg`|`xl`), forwarded
   // to the underlying USelect; controls height/padding as well as font size.
+  // Empty = the surrounding area's size (INPUT_SIZE_KEY), else 'md'.
   size: {
     type: String,
-    default: 'md',
+    default: '',
   },
 })
 
 const emit = defineEmits(['update:model-value'])
+const resolvedSize = useInputSize(() => props.size)
 </script>

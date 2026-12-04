@@ -8,7 +8,7 @@
         </div>
       </div>
 
-      <UCard class="mb-4" :ui="GLASS_PANEL_UI">
+      <CrmFilterBar class="mb-4">
         <div class="flex flex-wrap items-center gap-2">
           <UIcon name="material-symbols:filter-alt-outline" class="size-4 shrink-0 text-(--color-gray)" />
           <div class="w-full sm:w-48">
@@ -30,13 +30,13 @@
             icon="material-symbols:filter-alt-off-outline"
             variant="outline"
             color="neutral"
-            size="xs"
+            size="sm"
             square
             :aria-label="t('admin.activityLog.clearFilters')"
             @click="clearFilters"
           />
         </div>
-      </UCard>
+      </CrmFilterBar>
 
       <TableData
         v-model:page="page"
@@ -84,7 +84,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
-import { GLASS_PANEL_UI } from '~/constants/ui'
 
 const { t } = useI18n()
 

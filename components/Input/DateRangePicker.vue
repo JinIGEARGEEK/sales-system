@@ -16,7 +16,7 @@
         :placeholder="placeholder || t('global.input.dateRangePlaceholder')"
         :model-value="rangeLabel"
         :disabled="disable"
-        :size="size"
+        :size="resolvedSize"
         :aria-invalid="errors.length > 0"
         :aria-describedby="errors.length ? errorId : undefined"
         :aria-label="inputAriaLabel(props, placeholder || t('global.input.dateRangePlaceholder'))"
@@ -49,13 +49,15 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Empty = the surrounding area's size (INPUT_SIZE_KEY), else 'md'.
   size: {
     type: String,
-    default: 'md',
+    default: '',
   },
 })
 
 const emit = defineEmits(['update:model-value'])
+const resolvedSize = useInputSize(() => props.size)
 
 // The default placeholder (global.input.date*Placeholder) mirrors the
 // Buddhist-era date the field shows.
