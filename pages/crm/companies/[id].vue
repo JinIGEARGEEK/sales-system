@@ -53,7 +53,7 @@
                 <InputText v-model="form.tags" :label="t('crm.companies.detail.tags')" :placeholder="t('crm.companies.detail.tagsPlaceholder')" name="tags" />
                 <InputSelect
                   v-model="form.status"
-                  :options="COMPANY_STATUS_FORM_OPTIONS"
+                  :options="statusOptions"
                   :label="t('crm.companies.detail.status')"
                   name="status"
                   rules="required"
@@ -344,12 +344,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
-import { COMPANY_STATUS_FORM_OPTIONS } from '~/constants/mockData'
 import { THAI_PROVINCES } from '~/constants/thaiProvinces'
 import { SALES_PIPELINE_ROLES } from '~/constants/roles'
 import type { CustomerProductRenewalFields } from '~/stores/customerProducts'
 
 const { t } = useI18n()
+const { formOptions: statusOptions } = useRecordStatusOptions()
 
 useHead({ title: t('crm.companies.detail.pageTitle') })
 

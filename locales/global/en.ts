@@ -152,6 +152,12 @@ const lang = {
       active: 'Active',
       churned: 'Churned',
     },
+    // Companies and Contacts (useRecordStatusOptions).
+    record: {
+      all: 'All Status',
+      active: 'Active',
+      archived: 'Archived',
+    },
   },
 }
 

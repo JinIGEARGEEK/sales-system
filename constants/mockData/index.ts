@@ -2,7 +2,6 @@
 // across the codebase don't need to change: the domain split lives entirely in here.
 export * from './admin'
 export * from './auth'
-export * from './companies'
 export * from './tags'
 export * from './leads'
 export * from './prospects'

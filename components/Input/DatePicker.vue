@@ -8,9 +8,12 @@
     :data-cy="props.dataCy"
     @update:model-value="emit('update:model-value', $event)"
   >
+    <!-- type="text" on purpose: the popover trigger passes type="button"
+    down to its child, and a button-type input never shows its placeholder. -->
     <UPopover>
       <UInput
         :id="fieldId"
+        type="text"
         readonly
         v-bind="omitFieldValue(field)"
         :data-cy="dataCy"

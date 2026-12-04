@@ -7,9 +7,12 @@
     :label="props.label"
     :data-cy="props.dataCy"
   >
+    <!-- type="text" on purpose: the popover trigger passes type="button"
+    down to its child, and a button-type input never shows its placeholder. -->
     <UPopover>
       <UInput
         :id="fieldId"
+        type="text"
         readonly
         v-bind="field"
         :data-cy="dataCy"
