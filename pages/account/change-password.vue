@@ -47,6 +47,12 @@ const { t } = useI18n()
 
 useHead({ title: t('global.auth.changePasswordTitle') })
 
+// Nothing to change while the API only accepts Google sign-in.
+const { load: loadSignInConfig } = useSignInConfig()
+onMounted(async () => {
+  if (!(await loadSignInConfig()).password_login_enabled) await navigateTo('/', { replace: true })
+})
+
 const { state, loading, submit } = useChangePasswordForm(() => {
   state.currentPassword = ''
   state.newPassword = ''

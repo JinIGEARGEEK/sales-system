@@ -1,10 +1,11 @@
 <template>
-  <!-- "Sign in with Google" under the password form. Renders nothing until
-       the API says Google sign-in is on (GOOGLE_CLIENT_ID set), so a
-       deployment without it keeps the plain login page. Google draws the
-       button itself (its branding rules); we only place it. -->
+  <!-- "Sign in with Google", under the password form or on its own when
+       password sign-in is off. Renders nothing until the API says Google
+       sign-in is on (GOOGLE_CLIENT_ID set), so a deployment without it keeps
+       the plain login page. Google draws the button itself (its branding
+       rules); we only place it. -->
   <div v-if="config.enabled" class="relative z-10 flex flex-col gap-3" data-cy="google-signin">
-    <div class="flex items-center gap-3 text-xs text-white/70">
+    <div v-if="config.password_login_enabled" class="flex items-center gap-3 text-xs text-white/70">
       <span class="h-px flex-1 bg-white/25" />
       {{ t('global.auth.or') }}
       <span class="h-px flex-1 bg-white/25" />
@@ -17,7 +18,7 @@
       data-cy="google-signin-button"
     />
     <p v-if="loadFailed" class="text-center text-xs text-white/80" data-cy="google-signin-unavailable">
-      {{ t('global.auth.googleUnavailable') }}
+      {{ t(config.password_login_enabled ? 'global.auth.googleUnavailable' : 'global.auth.googleUnavailableOnly') }}
     </p>
   </div>
 </template>
@@ -32,7 +33,8 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const config = ref<GoogleSignInConfig>({ enabled: false, client_id: '', hosted_domain: '' })
+const { config: loaded, load } = useSignInConfig()
+const config = computed<GoogleSignInConfig>(() => loaded.value ?? { enabled: false, client_id: '', hosted_domain: '', password_login_enabled: true })
 const host = useTemplateRef<HTMLElement>('host')
 const loadFailed = ref(false)
 
@@ -58,7 +60,7 @@ const render = async () => {
 }
 
 onMounted(async () => {
-  config.value = await fetchGoogleSignInConfig()
+  await load()
   emit('config', config.value)
   if (!config.value.enabled) return
   await nextTick()

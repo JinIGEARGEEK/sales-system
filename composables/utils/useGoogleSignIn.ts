@@ -3,13 +3,16 @@
  * token from Google; POST /auth/google verifies it and signs in the existing
  * user with that email (never creates one). GET /auth/google/config says
  * whether it's switched on and gives the OAuth client ID, so the ID lives
- * only in the API's GOOGLE_CLIENT_ID.
+ * only in the API's GOOGLE_CLIENT_ID. The same response says whether email +
+ * password sign-in is on (PASSWORD_LOGIN_ENABLED, off in production).
  */
 
 export interface GoogleSignInConfig {
   enabled: boolean
   client_id: string
   hosted_domain: string
+  /** False when the API only accepts Google: no password form, no password fields. */
+  password_login_enabled: boolean
 }
 
 // The slice of the GIS library this app uses.
@@ -57,14 +60,40 @@ export const loadGoogleIdentity = (): Promise<GoogleIdentity> => {
   return loading
 }
 
-/** GET /auth/google/config; "off" when the API doesn't answer (older API, offline). */
+/**
+ * GET /auth/google/config. Google "off" when the API doesn't answer (older
+ * API, offline); password sign-in stays on unless the API says it's off, so
+ * an older API or a failed request never hides the only way in.
+ */
 export const fetchGoogleSignInConfig = async (): Promise<GoogleSignInConfig> => {
-  const off = { enabled: false, client_id: '', hosted_domain: '' }
+  const off = { enabled: false, client_id: '', hosted_domain: '', password_login_enabled: true }
   try {
     const { data } = await useNuxtApp().$api.get<{ data?: Partial<GoogleSignInConfig> }>('/auth/google/config', { skipErrorRedirect: true })
     const cfg = data?.data
-    return cfg?.enabled === true && cfg.client_id ? { enabled: true, client_id: cfg.client_id, hosted_domain: cfg.hosted_domain ?? '' } : off
+    const password_login_enabled = cfg?.password_login_enabled !== false
+    return cfg?.enabled === true && cfg.client_id
+      ? { enabled: true, client_id: cfg.client_id, hosted_domain: cfg.hosted_domain ?? '', password_login_enabled }
+      : { ...off, password_login_enabled }
   } catch {
     return off
   }
+}
+
+let configRequest: Promise<GoogleSignInConfig> | undefined
+
+/**
+ * The sign-in config, fetched once per page load and shared by the login
+ * page, the sidebar, the Users form and the change-password page.
+ * `passwordLoginEnabled` is true until it has loaded.
+ */
+export const useSignInConfig = () => {
+  const config = useState<GoogleSignInConfig | null>('sign-in-config', () => null)
+  const load = async (): Promise<GoogleSignInConfig> => {
+    if (config.value) return config.value
+    configRequest ??= fetchGoogleSignInConfig()
+    config.value = await configRequest
+    return config.value
+  }
+  const passwordLoginEnabled = computed(() => config.value?.password_login_enabled ?? true)
+  return { config, load, passwordLoginEnabled }
 }

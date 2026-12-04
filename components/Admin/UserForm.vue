@@ -58,7 +58,9 @@
     </div>
     <!-- An Admin resetting their own password here revokes their own session
     (token_version bump), so their own row points at the self-service page. -->
-    <div v-if="isSelf" data-cy="user-form-own-password">
+    <!-- No password fields at all while the API only accepts Google sign-in
+    (it refuses a password then). -->
+    <div v-if="isSelf && passwordLoginEnabled" data-cy="user-form-own-password">
       <p class="mb-1 text-sm font-medium">{{ t('admin.users.ownPassword.label') }}</p>
       <p class="text-xs text-(--color-gray)">{{ t('admin.users.ownPassword.body') }}</p>
       <NuxtLink to="/account/change-password" class="text-sm font-medium text-(--color-primary) hover:underline">
@@ -66,7 +68,7 @@
       </NuxtLink>
     </div>
     <InputPassword
-      v-else
+      v-else-if="!isSelf && passwordLoginEnabled"
       v-model="form.password"
       :label="t('admin.users.form.password')"
       :placeholder="t('admin.users.form.passwordPlaceholder')"
@@ -83,6 +85,9 @@ import { useI18n } from 'vue-i18n'
 import { USER_ROLES } from '~/constants/roles'
 
 const { t } = useI18n()
+
+const { load: loadSignInConfig, passwordLoginEnabled } = useSignInConfig()
+onMounted(loadSignInConfig)
 
 const form = defineModel<{
   first_name: string

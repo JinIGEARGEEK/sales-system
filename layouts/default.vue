@@ -329,8 +329,13 @@ const { isCollapsed: isGroupCollapsed, toggle: toggleGroup } = useCollapsedNavGr
 const isGroupChildActive = (group: MenuGroup) => group.children.some(child => isActive(child.path))
 const isGroupExpanded = (group: MenuGroup) => !isGroupCollapsed(group.key) || isGroupChildActive(group)
 
+// No change-password button while the API only accepts Google sign-in.
+const { load: loadSignInConfig, passwordLoginEnabled } = useSignInConfig()
+onMounted(loadSignInConfig)
 const footerActions = computed(() => [
-  { icon: 'material-symbols:lock-reset', ariaLabel: t('layout.changePassword'), onClick: () => { navigateTo('/account/change-password') }, danger: false },
+  ...(passwordLoginEnabled.value
+    ? [{ icon: 'material-symbols:lock-reset', ariaLabel: t('layout.changePassword'), onClick: () => { navigateTo('/account/change-password') }, danger: false }]
+    : []),
   { icon: 'material-symbols:logout', ariaLabel: t('layout.logout'), onClick: logout, danger: true },
 ])
 
