@@ -10,11 +10,13 @@
       type="button"
       class="nav-glow inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-(--ui-radius) border px-3 text-sm text-(--color-black) cursor-pointer"
       :class="isActive(option)
-        ? 'is-active border-transparent font-medium'
+        ? 'is-active pill-selected border-transparent font-medium'
         : 'border-(--color-light-gray-2) bg-white hover:border-transparent focus-visible:border-transparent'"
       :aria-pressed="isActive(option)"
       @click="emit('update:modelValue', String(option.value))"
     >
+      <!-- The check says "this one" without relying on the tint alone. -->
+      <UIcon v-if="isActive(option)" name="material-symbols:check-rounded" class="-ml-0.5 size-4 shrink-0 text-(--color-primary)" />
       <!-- Optional per-option content (e.g. an icon or count badge); defaults
       to the plain label. -->
       <slot name="option" :option="option" :active="isActive(option)">
