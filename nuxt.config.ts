@@ -95,8 +95,17 @@ export default defineNuxtConfig({
     transpile: ['@vee-validate/rules'],
   },
 
+  // Claude Code keeps agent git worktrees in .claude/worktrees — full copies
+  // of the repo, node_modules included (~70k files each). Watching them made
+  // `pnpm dev` crash in a loop with "EMFILE: too many open files, watch", so
+  // neither Nuxt's watcher nor Vite's looks inside .claude.
+  ignore: ['.claude/**'],
+
   vite: {
     plugins: [],
+    server: {
+      watch: { ignored: ['**/.claude/**'] },
+    },
   },
 
   pinia: {
