@@ -158,7 +158,7 @@
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
-      default-type="new_channel"
+      default-type="lead_nurturing"
       @submit="onSubmitCampaign"
     />
   </div>

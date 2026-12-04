@@ -931,9 +931,18 @@ interface Task {
 Groups Tasks into a named, dated outreach push (e.g. "Q3 2026 win-back") so progress can be tracked as a batch rather than via an ad-hoc Task-title convention. Company targeting builds on the FR-CRM-108 Companies `stale_days`/`has_won_deal` filters. **FR-CRM-112** extended this from Company-only to also target Leads and Contacts, and added `upsell`/`new_channel` campaign types alongside `win_back` — one Marketing team follows up on existing Companies (upsell), another runs outreach across Leads/Contacts/Companies together (new_channel).
 
 ```ts
-type CampaignType = 'win_back' | 'upsell' | 'new_channel'
-// win_back/upsell target existing Companies; new_channel is the broader
-// outreach type used when a campaign mixes Lead and Contact targets.
+type CampaignType =
+  | 'win_back'        // Win-Back (ดึงลูกค้าเก่ากลับมา)
+  | 'upsell'          // Upsell (ขายเพิ่ม)
+  | 'cross_sell'      // Cross-Sell (ขายสินค้าที่เกี่ยวข้อง)
+  | 'renewal'         // Renewal (ต่ออายุ)
+  | 're_engagement'   // Re-Engagement (กระตุ้นลูกค้าที่เงียบหาย)
+  | 'lead_nurturing'  // Lead Nurturing (ติดตามลีด)
+  | 'promotion'       // Promotion (โปรโมชัน)
+  | 'event_follow_up' // Event/Webinar Follow-up (ติดตามหลังงาน)
+  | 'new_channel'     // retired 2026-12-05: accepted and kept on older campaigns, not offered
+// Any type can target any Companies, Leads or Contacts. Wizard defaults:
+// Company win_back, Lead lead_nurturing, Contact re_engagement.
 
 // Every ActivityRelatedType/TaskRelatedType value except deal/prospect is a
 // valid Campaign target — see IsValidCampaignTargetType, internal/models/activity.go.

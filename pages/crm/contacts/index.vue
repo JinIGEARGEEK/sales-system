@@ -136,7 +136,7 @@
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
-      default-type="new_channel"
+      default-type="re_engagement"
       @submit="onSubmitCampaign"
     />
   </div>

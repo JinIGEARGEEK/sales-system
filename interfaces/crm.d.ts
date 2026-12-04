@@ -103,11 +103,20 @@ type TaskRelatedType = ActivityRelatedType
 // Campaign is a batch of Tasks created together against a set of targets
 // (Companies, Leads, or Contacts): kept as its own union rather than
 // reusing an existing enum since nothing else models "reason a batch of
-// Tasks was created." win_back/upsell target existing Companies (the
-// upsell/account-management team); new_channel is the broader outreach type
-// used when a campaign mixes Lead and Contact targets (the new-channel
-// marketing team): see FR-CRM-112.
-type CampaignType = 'win_back' | 'upsell' | 'new_channel'
+// Tasks was created." Any type can target any Companies, Leads or Contacts.
+// The offered list is CAMPAIGN_TYPES (useCampaignTargeting.ts), mirroring the
+// API's ValidCampaignTypes; 'new_channel' was retired on 2026-12-05 and only
+// appears on older campaigns.
+type CampaignType =
+  | 'win_back'
+  | 'upsell'
+  | 'cross_sell'
+  | 'renewal'
+  | 're_engagement'
+  | 'lead_nurturing'
+  | 'promotion'
+  | 'event_follow_up'
+  | 'new_channel'
 // A single target a Campaign's Tasks get created against; one Task per
 // entry. 'type' mirrors the Task's own related_type/related_id for that row.
 interface CampaignTarget {

@@ -101,7 +101,7 @@
             </div>
             <div
               v-if="pickedTargets.size > 0"
-              class="mb-2 flex max-h-32 flex-wrap gap-2 overflow-y-auto scrollbar-thin rounded-lg border border-(--color-primary)/30 bg-(--color-light-gray-1) p-3"
+              class="mb-2 flex max-h-32 flex-wrap gap-2 overflow-y-auto overscroll-contain scrollbar-thin rounded-lg border border-(--color-primary)/30 bg-(--color-light-gray-1) p-3"
               data-cy="campaign-picked-list"
             >
               <button
@@ -172,7 +172,22 @@
               :description="t('crm.campaigns.new.step1.matchCappedBody', { shown: matchedTargets.length })"
               data-cy="campaign-match-capped"
             />
-            <p v-if="!loadingMatches && matchedTargets.length === 0" class="text-sm text-(--color-gray)">
+            <!-- First load: hold the list's full height with placeholder
+            chips, so the page doesn't jump when up to 200 names arrive.
+            A refetch keeps showing the previous names instead. -->
+            <div
+              v-if="loadingMatches && matchedTargets.length === 0"
+              role="status"
+              aria-busy="true"
+              :aria-label="t('global.loading')"
+              data-cy="campaign-matches-skeleton"
+            >
+              <USkeleton class="mb-2 h-4 w-64 max-w-full" />
+              <div class="flex h-48 flex-wrap content-start gap-2 overflow-hidden rounded-lg border border-(--color-light-gray-2) p-3">
+                <USkeleton v-for="(width, n) in SKELETON_CHIP_WIDTHS" :key="n" class="h-6 rounded-md" :class="width" />
+              </div>
+            </div>
+            <p v-else-if="!loadingMatches && matchedTargets.length === 0" class="text-sm text-(--color-gray)">
               {{ t('crm.campaigns.new.step1.noMatches') }}
             </p>
             <template v-else>
@@ -182,7 +197,7 @@
               <!-- Auto: in = gray chip with ×, left out = dashed and struck
               through with +. Manual: picked = dark chip with ✓, not picked =
               white chip with +. -->
-              <div class="flex max-h-48 flex-wrap gap-2 overflow-y-auto scrollbar-thin rounded-lg border border-(--color-light-gray-2) p-3">
+              <div class="flex max-h-48 flex-wrap gap-2 overflow-y-auto overscroll-contain scrollbar-thin rounded-lg border border-(--color-light-gray-2) p-3">
                 <button
                   v-for="target in matchedTargets"
                   :key="targetKey(target)"
@@ -208,6 +223,7 @@
         <CrmCampaignTaskSetupForm
           ref="setupForm"
           :targets="selectedTargets"
+          :loading="selectionMode === 'auto' && loadingMatches"
           :default-type="defaultType"
           :campaign-id-default="campaignIdFromQuery"
           :name-default="defaultCampaignName"
@@ -272,7 +288,8 @@ const entityTypeOptions = computed<Select[]>(() => [
 const entityType = ref<'company' | 'lead' | 'contact'>('company')
 // Only a suggestion: the setup form offers every campaign type for any
 // target, and keeps the user's own pick once they've made one.
-const defaultType = computed<CampaignType>(() => (entityType.value === 'company' ? 'win_back' : 'new_channel'))
+const DEFAULT_TYPE_FOR: Record<typeof entityType.value, CampaignType> = { company: 'win_back', lead: 'lead_nurturing', contact: 're_engagement' }
+const defaultType = computed<CampaignType>(() => DEFAULT_TYPE_FOR[entityType.value])
 // Leftover filters or removed chips would otherwise silently carry over to
 // the next entity type's results.
 watch(entityType, () => {
@@ -355,6 +372,8 @@ const toggleTarget = (target: CampaignTarget) => {
 }
 const addAllBack = () => { excludedKeys.value = new Set() }
 const excludedCount = computed(() => matchedTargets.value.filter(isExcluded).length)
+// Mixed name lengths, so the first-load placeholder reads as a list of names.
+const SKELETON_CHIP_WIDTHS = ['w-24', 'w-32', 'w-20', 'w-28', 'w-36', 'w-24', 'w-16', 'w-32', 'w-28', 'w-20', 'w-24', 'w-36', 'w-20', 'w-28', 'w-32', 'w-24', 'w-16', 'w-28', 'w-36', 'w-20', 'w-24', 'w-32']
 
 // Manual mode: nobody is in until clicked, so entering it the first time
 // shows an empty pick list rather than a copy of the auto match. The picks

@@ -15,6 +15,12 @@ export default {
     type: {
       win_back: 'Win-Back',
       upsell: 'Upsell',
+      cross_sell: 'Cross-Sell',
+      renewal: 'Renewal',
+      re_engagement: 'Re-Engagement',
+      lead_nurturing: 'Lead Nurturing',
+      promotion: 'Promotion',
+      event_follow_up: 'Event/Webinar Follow-up',
       new_channel: 'New Channel',
     },
   },
