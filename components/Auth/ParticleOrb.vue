@@ -119,7 +119,7 @@ const makeRing = (count: number): RingParticle[] => Array.from({ length: count }
   return {
     r,
     angle: Math.random() * Math.PI * 2,
-    omega: 0.55 * (RING_INNER / r) ** 1.5 * (0.9 + Math.random() * 0.2),
+    omega: 0.33 * (RING_INNER / r) ** 1.5 * (0.9 + Math.random() * 0.2),
     lift: (Math.random() - 0.5) * 0.025,
     delay: Math.random(),
     size: Math.random() < 0.06 ? 1.5 + Math.random() : 0.6 + Math.random() * 0.7,
@@ -319,7 +319,7 @@ onMounted(() => {
     springStep(lean.x, target.x * 0.6, dt, 30, 9)
     springStep(lean.y, target.y * 0.5, dt, 30, 9)
     springStep(squeeze, pressed ? 0.86 : 1, dt, 260, 12)
-    springStep(ringSpeed, pointer ? 0.5 + (pointer.x / width) * 1.8 : 1, dt, 80, 20)
+    springStep(ringSpeed, pointer ? 0.5 + (pointer.x / width) * 1.2 : 1, dt, 80, 20)
     springStep(ringSpread, pressed ? 0.3 : 1, dt, 140, 22)
     spin *= Math.exp(-dt * 1.2)
     draw(now, dt)

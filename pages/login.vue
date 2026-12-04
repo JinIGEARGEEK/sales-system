@@ -2,8 +2,9 @@
   <AuthCard title="CRM System" card-class="-translate-y-21">
     <template #background>
       <!-- The card floats inside a turning particle orb with a Saturn-like
-           ring; -84px = the card's -translate-y-21. -->
-      <AuthParticleOrb :offset-y="-84" />
+           ring, centred on the page — a little below the card, which sits
+           84px up (-translate-y-21). -->
+      <AuthParticleOrb />
     </template>
 
     <!-- Shown once the API has said whether password sign-in is on, so a
