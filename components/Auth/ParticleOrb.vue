@@ -1,13 +1,17 @@
 <template>
   <!-- A slowly turning sphere of glowing particles behind the login card
        (pages/login.vue): the card floats inside it, and its rim glows round
-       the card's edges. Drawn on a 2D canvas, no library.
+       the card's edges. A tilted ring of blue and yellow particles orbits it,
+       like Saturn's (inner bands faster, a gap like the Cassini Division).
+       Drawn on a 2D canvas, no library.
        - Entrance: the particles drift in from a scattered cloud.
        - Sway: a slow bob and tilt; each particle breathes and twinkles.
-       - Hover: the orb leans toward the cursor; particles near the cursor
-         are pushed aside.
-       - Press on the background (not the card): it squeezes; drag and let
-         go to throw it into a spin that winds back down.
+       - Hover: the orb and ring lean toward the cursor; particles near the
+         cursor are pushed aside; the further right the cursor, the faster
+         the ring turns.
+       - Press on the background (not the card): the orb squeezes and the
+         ring draws in tight; drag and let go to throw them into a spin that
+         winds back down.
        prefers-reduced-motion draws one still frame. -->
   <canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" data-cy="particle-orb" />
 </template>
@@ -18,15 +22,25 @@ const props = withDefaults(defineProps<{
   // behind a card that is itself moved off centre.
   offsetY?: number
   count?: number
+  ringCount?: number
 }>(), {
   offsetY: 0,
   count: 1600,
+  ringCount: 1500,
 })
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 
 // The login page's blues, plus a little white-hot and violet.
 const PALETTE = ['#bdeeff', '#8fd3ff', '#5fa8ff', '#7f8cff', '#ffffff', '#a5b4ff', '#6ee7f9']
+// The ring: blues, then yellows.
+const RING_BLUES = ['#3b82f6', '#7cb8ff', '#bcdcff']
+const RING_YELLOWS = ['#ffd34d', '#ffe58f', '#ffb938']
+const RING_PALETTE = [...RING_BLUES, ...RING_YELLOWS]
+// Ring radii, in orb radii.
+const RING_INNER = 1.34
+const RING_OUTER = 1.72
+const RING_GAP = [1.53, 1.56] as const
 
 interface Particle {
   // Home on the unit sphere (a shell a little thicker than the surface).
@@ -37,6 +51,20 @@ interface Particle {
   sx: number
   sy: number
   sz: number
+  delay: number
+  size: number
+  color: number
+  phase: number
+}
+
+interface RingParticle {
+  // Distance from the orb's centre (orb radii) and starting angle.
+  r: number
+  angle: number
+  // Angular speed, rad per ring-clock second: inner bands run faster.
+  omega: number
+  // Height above/below the ring plane (orb radii).
+  lift: number
   delay: number
   size: number
   color: number
@@ -77,8 +105,31 @@ const makeParticles = (count: number): Particle[] => {
   })
 }
 
+const makeRing = (count: number): RingParticle[] => Array.from({ length: count }, () => {
+  // Denser toward the middle of the band; none in the gap.
+  let r = 0
+  do {
+    const u = (Math.random() + Math.random()) / 2
+    r = RING_INNER + u * (RING_OUTER - RING_INNER)
+  } while (r > RING_GAP[0] && r < RING_GAP[1])
+  // Blue on the inside fading to yellow on the outside.
+  const toYellow = (r - RING_INNER) / (RING_OUTER - RING_INNER)
+  const yellow = Math.random() < 0.15 + toYellow * 0.7
+  const shade = Math.floor(Math.random() * 3)
+  return {
+    r,
+    angle: Math.random() * Math.PI * 2,
+    omega: 0.55 * (RING_INNER / r) ** 1.5 * (0.9 + Math.random() * 0.2),
+    lift: (Math.random() - 0.5) * 0.025,
+    delay: Math.random(),
+    size: Math.random() < 0.06 ? 1.5 + Math.random() : 0.6 + Math.random() * 0.7,
+    color: yellow ? RING_BLUES.length + shade : shade,
+    phase: Math.random() * Math.PI * 2,
+  }
+})
+
 // One soft glow sprite per colour, drawn once and stamped per particle.
-const makeSprites = () => PALETTE.map((color) => {
+const makeSprites = (palette: string[]) => palette.map((color) => {
   const size = 32
   const sprite = document.createElement('canvas')
   sprite.width = sprite.height = size
@@ -104,8 +155,11 @@ onMounted(() => {
   if (!el || !ctx) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Fewer on a phone, where the card covers most of the orb anyway.
-  const particles = makeParticles(window.innerWidth < 640 ? Math.round(props.count * 0.55) : props.count)
-  const sprites = makeSprites()
+  const share = window.innerWidth < 640 ? 0.55 : 1
+  const particles = makeParticles(Math.round(props.count * share))
+  const ring = makeRing(Math.round(props.ringCount * share))
+  const sprites = makeSprites(PALETTE)
+  const ringSprites = makeSprites(RING_PALETTE)
 
   let width = 0
   let height = 0
@@ -124,6 +178,11 @@ onMounted(() => {
   let pointer: { x: number, y: number } | null = null
   const lean = { x: { value: 0, velocity: 0 }, y: { value: 0, velocity: 0 } }
   const squeeze = { value: 1, velocity: 0 }
+  // Ring: speed (from the cursor's x), how spread its band is (a press
+  // draws it in), and its own clock so a speed change doesn't jump.
+  const ringSpeed = { value: 1, velocity: 0 }
+  const ringSpread = { value: 1, velocity: 0 }
+  let ringClock = 0
   let pressed = false
   let spin = 0 // extra spin from a throw, rad/s; decays
   let yaw = 0
@@ -133,6 +192,19 @@ onMounted(() => {
   let last = start
 
   const radius = () => Math.max(200, Math.min(360, Math.min(width * 0.46, height * 0.38)))
+
+  // A particle near the cursor is pushed aside.
+  const pushAside = (px: number, py: number): [number, number] => {
+    if (!pointer) return [px, py]
+    const dx = px - pointer.x
+    const dy = py - pointer.y
+    const d2 = dx * dx + dy * dy
+    const reach = 110
+    if (d2 >= reach * reach || d2 < 0.01) return [px, py]
+    const d = Math.sqrt(d2)
+    const push = (1 - d / reach) ** 2 * 34
+    return [px + (dx / d) * push, py + (dy / d) * push]
+  }
 
   const draw = (now: number, dt: number) => {
     const t = (now - start) / 1000
@@ -175,22 +247,7 @@ onMounted(() => {
       x = tx
 
       const scale = focal / (focal - z * R)
-      let px = cx + x * R * scale
-      let py = cy + y * R * scale
-
-      // Pushed aside near the cursor.
-      if (pointer) {
-        const dx = px - pointer.x
-        const dy = py - pointer.y
-        const d2 = dx * dx + dy * dy
-        const reach = 110
-        if (d2 < reach * reach && d2 > 0.01) {
-          const d = Math.sqrt(d2)
-          const push = (1 - d / reach) ** 2 * 34
-          px += (dx / d) * push
-          py += (dy / d) * push
-        }
-      }
+      const [px, py] = pushAside(cx + x * R * scale, cy + y * R * scale)
 
       // Front brighter than back; the middle dimmer, so text over it
       // stays readable; a slow twinkle.
@@ -203,6 +260,51 @@ onMounted(() => {
       const size = p.size * scale * (6 + depth * 4)
       ctx.globalAlpha = alpha
       ctx.drawImage(sprites[p.color]!, px - size / 2, py - size / 2, size, size)
+    }
+
+    // The ring: each particle orbits in the ring plane, which is tipped
+    // toward the viewer (pitch) and tilted (roll) like Saturn's.
+    ringClock += dt * (ringSpeed.value + spin * 0.6)
+    const ringPitch = -0.2 + lean.y.value * 0.6 + (reduced ? 0 : Math.sin(t * 0.45) * 0.03)
+    const ringRoll = -0.2 + lean.x.value * 0.3 + (reduced ? 0 : Math.sin(t * 0.31) * 0.02)
+    const rp = Math.cos(ringPitch)
+    const rsp = Math.sin(ringPitch)
+    const rr = Math.cos(ringRoll)
+    const rsr = Math.sin(ringRoll)
+    const ringEnter = reduced ? 1 : t - 0.9
+    const mid = (RING_INNER + RING_OUTER) / 2
+    // Pulled in to stay on screen on a narrower window, but never into the
+    // orb (on a phone it runs off the sides instead); a flatter perspective
+    // than the orb's so its near side doesn't balloon.
+    const ringR = R * Math.min(1, Math.max(0.9, (width * 0.48) / (R * RING_OUTER)))
+    const ringFocal = ringR * 8
+    for (const p of ring) {
+      const k = easeOutCubic((ringEnter - p.delay * 0.9) / 1.1)
+      if (k <= 0) continue
+      // Sweeps out from the orb on the way in.
+      const r = (mid + (p.r - mid) * ringSpread.value) * (0.7 + 0.3 * k)
+      const a = p.angle + p.omega * ringClock
+      let x = Math.cos(a) * r
+      let y = p.lift * ringSpread.value
+      let z = Math.sin(a) * r
+      const ty = y * rp - z * rsp
+      z = y * rsp + z * rp
+      y = ty
+      const tx = x * rr - y * rsr
+      y = x * rsr + y * rr
+      x = tx
+
+      const scale = ringFocal / (ringFocal - z * ringR)
+      const [px, py] = pushAside(cx + x * ringR * scale, cy + y * ringR * scale)
+      const depth = Math.min(1, Math.max(0, (z + RING_OUTER) / (2 * RING_OUTER)))
+      // The far side dims where the orb is in front of it.
+      const hidden = z < 0 && Math.hypot(px - cx, py - cy) < R ? 0.25 : 1
+      const twinkle = reduced ? 1 : 0.7 + 0.3 * Math.sin(t * 1.7 + p.phase * 3)
+      const alpha = k * (0.3 + 0.7 * depth) * hidden * twinkle
+      if (alpha < 0.02) continue
+      const size = p.size * scale * (5 + depth * 4)
+      ctx.globalAlpha = alpha
+      ctx.drawImage(ringSprites[p.color]!, px - size / 2, py - size / 2, size, size)
     }
     ctx.globalAlpha = 1
     ctx.globalCompositeOperation = 'source-over'
@@ -217,6 +319,8 @@ onMounted(() => {
     springStep(lean.x, target.x * 0.6, dt, 30, 9)
     springStep(lean.y, target.y * 0.5, dt, 30, 9)
     springStep(squeeze, pressed ? 0.86 : 1, dt, 260, 12)
+    springStep(ringSpeed, pointer ? 0.5 + (pointer.x / width) * 1.8 : 1, dt, 80, 20)
+    springStep(ringSpread, pressed ? 0.3 : 1, dt, 140, 22)
     spin *= Math.exp(-dt * 1.2)
     draw(now, dt)
     frame = requestAnimationFrame(tick)

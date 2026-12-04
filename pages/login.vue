@@ -1,106 +1,9 @@
 <template>
   <AuthCard title="CRM System" card-class="-translate-y-21">
     <template #background>
-      <!-- The card floats inside a turning particle orb; -84px = the card's
-           -translate-y-21. -->
+      <!-- The card floats inside a turning particle orb with a Saturn-like
+           ring; -84px = the card's -translate-y-21. -->
       <AuthParticleOrb :offset-y="-84" />
-      <!-- shared glass-logo def, rendered once and reused via <use> below -->
-      <svg width="0" height="0" class="absolute" aria-hidden="true">
-        <defs>
-          <linearGradient id="glassLogoFill" x1="15%" y1="0%" x2="85%" y2="100%">
-            <stop offset="0%" stop-color="#eaf3ff" stop-opacity="0.9" />
-            <stop offset="45%" stop-color="#7ea6ec" stop-opacity="0.55" />
-            <stop offset="100%" stop-color="#22397d" stop-opacity="0.32" />
-          </linearGradient>
-          <linearGradient id="glassLogoHighlight" x1="0%" y1="0%" x2="100%" y2="70%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5" />
-            <stop offset="30%" stop-color="#ffffff" stop-opacity="0.12" />
-            <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
-          </linearGradient>
-          <filter id="glassLogoShadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#02081f" flood-opacity="0.3" />
-          </filter>
-          <mask id="glassLogoMaskLeft" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="230">
-            <rect x="0" y="0" width="400" height="230" fill="black" />
-            <rect x="10" y="20" width="180" height="190" rx="50" fill="white" />
-            <path
-              d="M77,65 L195,65 L195,136 L145,136 L145,143 A22,22 0 0 1 123,165 L77,165 A22,22 0 0 1 55,143 L55,87 A22,22 0 0 1 77,65 Z"
-              fill="black"
-            />
-          </mask>
-          <mask id="glassLogoMaskRight" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="230">
-            <rect x="0" y="0" width="400" height="230" fill="black" />
-            <rect x="210" y="20" width="180" height="190" rx="50" fill="white" />
-            <path
-              d="M323,65 L205,65 L205,136 L255,136 L255,143 A22,22 0 0 0 277,165 L323,165 A22,22 0 0 0 345,143 L345,87 A22,22 0 0 0 323,65 Z"
-              fill="black"
-            />
-          </mask>
-          <!-- two open "G"-shaped brackets facing each other, bridged by a center bar -->
-          <symbol id="glassLinkLogo" viewBox="0 0 400 230">
-            <g filter="url(#glassLogoShadow)">
-              <rect x="10" y="20" width="180" height="190" rx="50" fill="url(#glassLogoFill)" mask="url(#glassLogoMaskLeft)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.55" />
-              <rect x="10" y="20" width="180" height="190" rx="50" fill="url(#glassLogoHighlight)" mask="url(#glassLogoMaskLeft)" style="mix-blend-mode:screen" />
-
-              <rect x="210" y="20" width="180" height="190" rx="50" fill="url(#glassLogoFill)" mask="url(#glassLogoMaskRight)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.55" />
-              <rect x="210" y="20" width="180" height="190" rx="50" fill="url(#glassLogoHighlight)" mask="url(#glassLogoMaskRight)" style="mix-blend-mode:screen" />
-
-              <rect x="120" y="94" width="160" height="42" rx="21" fill="url(#glassLogoFill)" stroke="#ffffff" stroke-width="1" stroke-opacity="0.55" />
-              <rect x="120" y="94" width="160" height="42" rx="21" fill="url(#glassLogoHighlight)" style="mix-blend-mode:screen" />
-            </g>
-          </symbol>
-        </defs>
-      </svg>
-
-      <svg viewBox="0 0 400 230" class="absolute -top-6 -left-10 w-64 opacity-45 -rotate-12"><use href="#glassLinkLogo" /></svg>
-      <svg viewBox="0 0 400 230" class="absolute top-[6%] -right-12 w-72 opacity-40 rotate-6"><use href="#glassLinkLogo" /></svg>
-      <svg viewBox="0 0 400 230" class="absolute -bottom-8 -left-12 w-72 opacity-45 rotate-3"><use href="#glassLinkLogo" /></svg>
-      <svg viewBox="0 0 400 230" class="absolute -bottom-10 right-[4%] w-60 opacity-40 -rotate-6"><use href="#glassLinkLogo" /></svg>
-
-      <!-- hub icon shape (matching the CRM System header icon), glowing: one at the card's top-left corner, a smaller one at the right side -->
-      <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1600 1000" preserveAspectRatio="none">
-        <defs>
-          <filter id="traceGlow" x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="3" />
-          </filter>
-
-          <g id="hubIcon">
-            <!-- spokes from center to each outer node -->
-            <line x1="0" y1="0" x2="0" y2="-100" stroke="#bdeeff" stroke-width="6" stroke-linecap="round" filter="url(#traceGlow)" opacity="0.85" />
-            <line x1="0" y1="0" x2="0" y2="-100" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="0" x2="95.1" y2="-30.9" stroke="#bdeeff" stroke-width="6" stroke-linecap="round" filter="url(#traceGlow)" opacity="0.85" />
-            <line x1="0" y1="0" x2="95.1" y2="-30.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="0" x2="58.8" y2="80.9" stroke="#bdeeff" stroke-width="6" stroke-linecap="round" filter="url(#traceGlow)" opacity="0.85" />
-            <line x1="0" y1="0" x2="58.8" y2="80.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="0" x2="-58.8" y2="80.9" stroke="#bdeeff" stroke-width="6" stroke-linecap="round" filter="url(#traceGlow)" opacity="0.85" />
-            <line x1="0" y1="0" x2="-58.8" y2="80.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-            <line x1="0" y1="0" x2="-95.1" y2="-30.9" stroke="#bdeeff" stroke-width="6" stroke-linecap="round" filter="url(#traceGlow)" opacity="0.85" />
-            <line x1="0" y1="0" x2="-95.1" y2="-30.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
-
-            <!-- outer nodes -->
-            <circle cx="0" cy="-100" r="8" fill="#eaffff" filter="url(#traceGlow)" opacity="0.9" />
-            <circle cx="0" cy="-100" r="4" fill="#ffffff" />
-            <circle cx="95.1" cy="-30.9" r="8" fill="#eaffff" filter="url(#traceGlow)" opacity="0.9" />
-            <circle cx="95.1" cy="-30.9" r="4" fill="#ffffff" />
-            <circle cx="58.8" cy="80.9" r="8" fill="#eaffff" filter="url(#traceGlow)" opacity="0.9" />
-            <circle cx="58.8" cy="80.9" r="4" fill="#ffffff" />
-            <circle cx="-58.8" cy="80.9" r="8" fill="#eaffff" filter="url(#traceGlow)" opacity="0.9" />
-            <circle cx="-58.8" cy="80.9" r="4" fill="#ffffff" />
-            <circle cx="-95.1" cy="-30.9" r="8" fill="#eaffff" filter="url(#traceGlow)" opacity="0.9" />
-            <circle cx="-95.1" cy="-30.9" r="4" fill="#ffffff" />
-
-            <!-- center node -->
-            <circle cx="0" cy="0" r="14" fill="#eaffff" filter="url(#traceGlow)" opacity="0.95" />
-            <circle cx="0" cy="0" r="7" fill="#ffffff" />
-          </g>
-        </defs>
-
-        <!-- larger hub, top-left of the card, ~20% dipping into the corner -->
-        <use href="#hubIcon" transform="translate(615, 190) scale(0.6)" />
-
-        <!-- smaller hub, right side of the card, between vertical center and bottom, ~20% dipping into the edge -->
-        <use href="#hubIcon" transform="translate(1020, 505) scale(0.38)" />
-      </svg>
     </template>
 
     <!-- Shown once the API has said whether password sign-in is on, so a
@@ -134,6 +37,16 @@
     <p v-if="noSignIn" class="relative z-10 text-center text-sm text-white/80" data-cy="sign-in-unavailable">
       {{ t('global.auth.signInUnavailable') }}
     </p>
+    <a
+      href="https://www.igeargeek.com"
+      target="_blank"
+      rel="noopener"
+      class="relative z-10 mt-6 ml-auto flex w-fit items-center gap-2 text-xs text-white/70 transition-colors hover:text-white"
+      data-cy="powered-by"
+    >
+      {{ t('global.auth.poweredBy') }}
+      <img src="/images/igeargeek-logo.png" alt="I GEAR GEEK" class="h-5 w-auto rounded-sm">
+    </a>
   </AuthCard>
 </template>
 

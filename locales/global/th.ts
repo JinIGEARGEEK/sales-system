@@ -39,6 +39,7 @@ export default {
     loginFailed: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
     or: 'หรือ',
     loginWithGoogle: 'เข้าสู่ระบบด้วย Google',
+    poweredBy: 'Powered by',
     googleUnavailable: 'โหลดปุ่มเข้าสู่ระบบด้วย Google ไม่ได้ ใช้อีเมลและรหัสผ่าน หรือโหลดหน้าใหม่',
     googleNotRegistered: 'บัญชี Google นี้ยังไม่มีบัญชีในระบบ CRM กรุณาติดต่อผู้ดูแลระบบให้เพิ่มในหน้าผู้ใช้งาน',
     googleWrongDomain: 'เข้าสู่ระบบได้เฉพาะบัญชี Google ของ {domain} เท่านั้น',
