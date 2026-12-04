@@ -15,6 +15,26 @@ export const CAMPAIGN_TYPES: CampaignType[] = [
   'win_back', 'upsell', 'cross_sell', 'renewal', 're_engagement', 'lead_nurturing', 'promotion', 'event_follow_up',
 ]
 
+// The type a new campaign starts on for each kind of target. Only a
+// suggestion: every type stays selectable for any target (the API doesn't
+// tie the two together).
+export const CAMPAIGN_DEFAULT_TYPE: Record<CampaignTarget['type'], CampaignType> = {
+  company: 'win_back',
+  lead: 'lead_nurturing',
+  contact: 're_engagement',
+}
+
+// The most people one campaign run takes: the list APIs' per_page ceiling,
+// which is also as many as the wizard can load to pick from.
+export const CAMPAIGN_MAX_TARGETS = 200
+
+// The type filter's choices: every offered type, plus any retired one
+// (new_channel) an existing campaign still has, so those stay findable.
+export const campaignFilterTypes = (campaigns: Pick<Campaign, 'type'>[]): CampaignType[] => [
+  ...CAMPAIGN_TYPES,
+  ...new Set(campaigns.map(campaign => campaign.type).filter(type => !CAMPAIGN_TYPES.includes(type))),
+]
+
 export const useCampaignTargeting = (
   // i18n keys for the two possible outcomes; each caller's own
   // crm.<entity>.index.campaignCreateSuccess/campaignAddSuccess, both

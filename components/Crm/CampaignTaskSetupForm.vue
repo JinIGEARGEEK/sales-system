@@ -113,9 +113,11 @@
       >
         <USkeleton v-for="n in 12" :key="n" class="h-5 rounded-md" :class="n % 3 === 0 ? 'w-32' : n % 2 === 0 ? 'w-20' : 'w-24'" />
       </div>
-      <div v-else class="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto overscroll-contain rounded-lg border border-(--color-light-gray-2) p-3">
+      <!-- The first 20 names, the rest behind "Show N more": a badge per
+      person for up to 200 people made the wizard janky. -->
+      <div v-else class="mt-2 flex max-h-40 flex-wrap items-center gap-2 overflow-y-auto overscroll-contain rounded-lg border border-(--color-light-gray-2) p-3" data-cy="campaign-review-list">
         <UBadge
-          v-for="target in targets"
+          v-for="target in visibleTargets"
           :key="`${target.type}-${target.id}`"
           color="neutral"
           variant="subtle"
@@ -124,6 +126,15 @@
         >
           {{ target.name }}
         </UBadge>
+        <UButton
+          v-if="hiddenTargetCount > 0"
+          size="xs"
+          variant="link"
+          class="p-0"
+          :label="allTargetsShown ? t('crm.campaigns.new.step1.showFewer') : t('crm.campaigns.new.step1.showAllPicked', { count: hiddenTargetCount })"
+          data-cy="campaign-review-more"
+          @click="toggleTargetsShown"
+        />
       </div>
     </div>
   </div>
@@ -151,10 +162,9 @@ const props = withDefaults(defineProps<{
   // component only displays the count/names and builds the rest of the
   // submit payload around them.
   targets: CampaignTarget[]
-  // The type a new campaign starts on: the caller's best guess for its
-  // targets (win_back for Companies, lead_nurturing for Leads, re_engagement for Contacts). Every
-  // type stays selectable. Marketing decides what a campaign is for, not the
-  // kind of record it targets (the API doesn't tie the two together either).
+  // The type a new campaign starts on: CAMPAIGN_DEFAULT_TYPE for the
+  // caller's targets. Every type stays selectable. Marketing decides what a
+  // campaign is for, not the kind of record it targets.
   defaultType: CampaignType
   // Start in "Add to existing campaign" with this campaign picked. The
   // Campaigns list's "Add people" action links here with it.
@@ -236,6 +246,7 @@ const dueDateDisplay = computed(() => (form.due_date ? dateFormat(form.due_date)
 const assignedToName = computed(() => teamMembersStore.nameById(form.assigned_to ? Number(form.assigned_to) : null))
 
 const sendable = computed(() => campaignSendableTargets(props.targets))
+const { visible: visibleTargets, hiddenCount: hiddenTargetCount, expanded: allTargetsShown, toggle: toggleTargetsShown } = useShowMore(() => props.targets, 20)
 const optedOut = computed(() => props.targets.filter(target => target.opted_out))
 
 const submit = () => {

@@ -147,7 +147,7 @@
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
-      default-type="win_back"
+      :default-type="CAMPAIGN_DEFAULT_TYPE.company"
       @submit="onSubmitCampaign"
     />
   </div>

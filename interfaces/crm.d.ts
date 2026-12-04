@@ -117,6 +117,10 @@ type CampaignType =
   | 'promotion'
   | 'event_follow_up'
   | 'new_channel'
+// How the campaign wizard picks its audience (useCampaignAudience): 'auto' =
+// everyone the filters match minus names left out, 'manual' = only the names
+// clicked in.
+type CampaignAudienceMode = 'auto' | 'manual'
 // A single target a Campaign's Tasks get created against; one Task per
 // entry. 'type' mirrors the Task's own related_type/related_id for that row.
 interface CampaignTarget {

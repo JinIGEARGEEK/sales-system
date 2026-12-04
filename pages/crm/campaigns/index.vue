@@ -130,10 +130,7 @@ const ALL_TYPES = 'all'
 const typeFilter = ref(ALL_TYPES)
 const typeFilterOptions = computed<Select[]>(() => [
   { label: t('crm.campaigns.index.allTypes'), value: ALL_TYPES },
-  // Plus a retired type (new_channel) while an older campaign still has it,
-  // so those stay findable.
-  ...[...CAMPAIGN_TYPES, ...new Set(campaignsStore.items.map(campaign => campaign.type).filter(type => !CAMPAIGN_TYPES.includes(type)))]
-    .map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
+  ...campaignFilterTypes(campaignsStore.items).map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
 ])
 const visibleCampaigns = computed(() => {
   const term = search.value.trim().toLowerCase()
