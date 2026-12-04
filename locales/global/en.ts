@@ -42,6 +42,7 @@ const lang = {
     loginSuccess: 'Logged in',
     loginFailed: 'Invalid email or password.',
     or: 'or',
+    loginWithGoogle: 'Login with Google',
     googleUnavailable: "Google sign-in couldn't load. Use your email and password, or reload the page.",
     googleNotRegistered: 'This Google account has no CRM account yet. Ask an Admin to add you in Users.',
     googleWrongDomain: 'Only {domain} Google accounts can sign in',
