@@ -38,7 +38,7 @@
 
     <UCard class="mb-4" :ui="GLASS_PANEL_UI">
       <div class="flex flex-col gap-3">
-        <!-- Lead status (New/Contacted/Qualified/Disqualified) only filters
+        <!-- Lead status (Admin-configurable, useLeadStagesStore) only filters
         the Active scope — a converted Lead's status is frozen at conversion
         (see leadStatusColor's own note) so it's not a useful filter once
         you're looking at the Converted tab. -->
@@ -255,8 +255,8 @@ const buildParams = () => ({
   assigned_to: assigneeFilter.value !== 'all' ? assigneeFilter.value : undefined,
   exclude_converted: scopeFilter.value === 'active' ? true : undefined,
   only_converted: scopeFilter.value === 'converted' ? true : undefined,
-  // No column picked: group by status (New → Contacted → Qualified →
-  // Disqualified, newest first within each) — the list's default order.
+  // No column picked: group by status (the configured status order, newest
+  // first within each) — the list's default order.
   sort: sortField.value ? `${sortDir.value === 'desc' ? '-' : ''}${SORT_FIELD_MAP[sortField.value] || sortField.value}` : 'status',
 })
 

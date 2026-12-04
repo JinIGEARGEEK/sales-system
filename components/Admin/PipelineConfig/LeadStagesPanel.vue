@@ -103,10 +103,8 @@ const confirmDeactivateStage = async () => {
 }
 
 const meaningLabel = (stage: LeadStage) => {
-  if (stage.is_qualified_stage) return t('admin.pipelineConfig.leadStages.meanings.qualified')
-  if (stage.is_parked_stage) return t('admin.pipelineConfig.leadStages.meanings.parked')
-  if (stage.is_disqualified_stage) return t('admin.pipelineConfig.leadStages.meanings.disqualified')
-  return '-'
+  const meaning = leadStageMeaning(stage)
+  return meaning === 'normal' ? '-' : t(`admin.pipelineConfig.leadStages.meanings.${meaning}`)
 }
 
 const stageRows = computed(() => [...leadStagesStore.items]

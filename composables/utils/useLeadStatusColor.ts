@@ -11,6 +11,11 @@ const SEEDED_COLOR: Record<string, BadgeColor> = {
   Nurturing: 'warning',
   Disqualified: 'error',
 }
+const MEANING_COLOR: Record<Exclude<LeadStageMeaning, 'normal'>, BadgeColor> = {
+  qualified: 'success',
+  parked: 'warning',
+  disqualified: 'error',
+}
 const CUSTOM_PALETTE: BadgeColor[] = ['info', 'purple', 'neutral']
 
 export const useLeadStatusColor = () => {
@@ -18,9 +23,8 @@ export const useLeadStatusColor = () => {
 
   const leadStatusColor = (status: LeadStatus): BadgeColor => {
     const row = leadStagesStore.byName(status)
-    if (row?.is_qualified_stage) return 'success'
-    if (row?.is_disqualified_stage) return 'error'
-    if (row?.is_parked_stage) return 'warning'
+    const meaning = leadStageMeaning(row)
+    if (meaning !== 'normal') return MEANING_COLOR[meaning]
     if (SEEDED_COLOR[status]) return badgeColorFromMap(status, SEEDED_COLOR)
     if (row) return CUSTOM_PALETTE[row.id % CUSTOM_PALETTE.length]!
     return 'neutral'

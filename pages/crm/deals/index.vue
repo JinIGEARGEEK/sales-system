@@ -373,19 +373,15 @@ const filteredLeads = computed(() => {
   })
 })
 
-// A Lead has no `stage` — this maps its status onto the board's DealStage lanes:
-// New/Contacted share the "Lead" column, Qualified gets its own column, and
-// Disqualified lands in the lost-flagged column alongside real lost Deals (see
-// the card badge). The "Lost" column is resolved through the PipelineStage
-// row's is_lost_stage flag (via pipelineStagesStore.lostStageName, same store
-// added for the Mark Won fix) instead of the literal name "Lost", since an
-// Admin can rename that stage. New/Contacted Leads go in the first open stage
-// by sort order (pipelineStagesStore.firstOpenStageName — seeded "Lead", but
-// renameable, so not the literal name). A Qualified Lead goes in the stage
-// named "Qualified" when it exists, else the first open stage too. Lead
-// statuses are Admin-configurable too, so a Lead's lane comes from its
-// status's qualified/disqualified flag (useLeadStagesStore), not its name;
-// it's coincidence that the default Deal stage shares the name "Qualified".
+// A Lead has no `stage` — this maps its status onto the board's DealStage
+// lanes by the status's meaning (useLeadStagesStore; Lead statuses are
+// Admin-configurable, so never by name):
+// - disqualified → the lost-flagged column (pipelineStagesStore.lostStageName,
+//   not the literal "Lost"), alongside real lost Deals (see the card badge);
+// - qualified → the Deal stage named "Qualified" when it exists, else the
+//   first open stage (it's coincidence the default Deal stage shares the name);
+// - anything else (New, Contacted, parked, Admin-added) → the first open stage
+//   by sort order (pipelineStagesStore.firstOpenStageName, seeded "Lead").
 const qualifiedLane = computed(() => (pipelineStagesStore.activeOptions.some(o => o.value === 'Qualified')
   ? 'Qualified'
   : pipelineStagesStore.firstOpenStageName))

@@ -264,12 +264,7 @@ const { t } = useI18n()
 const { leadStatusColor } = useLeadStatusColor()
 // Admin-configurable statuses; a Lead on a since-deactivated one keeps it listed.
 const leadStagesStore = useLeadStagesStore()
-const statusOptions = computed<Select[]>(() => {
-  const current = form.status
-  return !current || leadStagesStore.activeOptions.some(o => o.value === current)
-    ? leadStagesStore.activeOptions
-    : [...leadStagesStore.activeOptions, { label: current, value: current }]
-})
+const statusOptions = computed(() => leadStagesStore.optionsWith(form.status))
 
 useHead({ title: t('crm.leads.detail.pageTitle') })
 

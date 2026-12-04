@@ -38,6 +38,19 @@ describe('stores/leadStages', () => {
     expect(store.defaultStatus).toBe('Fresh')
   })
 
+  it('turns flags into one meaning, and keeps a deactivated status selectable for the Lead that has it', () => {
+    expect(leadStageMeaning(stage(1, 'A', 0, { is_parked_stage: true }))).toBe('parked')
+    expect(leadStageMeaning(null)).toBe('normal')
+    expect(isReservedLeadStageName(' converted ')).toBe(true)
+
+    const store = useLeadStagesStore()
+    store.items = [stage(1, 'New', 0), stage(2, 'Retired', 1, { is_active: false })]
+    expect(store.meaningOf('Gone')).toBe('normal')
+    expect(store.optionsWith('New').map(o => o.value)).toEqual(['New'])
+    expect(store.optionsWith('Retired').map(o => o.value)).toEqual(['New', 'Retired'])
+    expect(store.optionsWith('').map(o => o.value)).toEqual(['New'])
+  })
+
   it('loads once for readers, and keeps the defaults if the request fails', async () => {
     const store = useLeadStagesStore()
     const get = vi.spyOn(useNuxtApp().$api, 'get').mockRejectedValue(new Error('offline'))

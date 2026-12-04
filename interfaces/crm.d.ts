@@ -580,6 +580,25 @@ interface ProspectSourceOption {
   created_at: Date
 }
 
+// A LeadStage's meaning, from its flags (leadStageMeaning, stores/leadStages.ts).
+type LeadStageMeaning = 'normal' | 'qualified' | 'parked' | 'disqualified'
+
+interface LeadStage {
+  id: number
+  name: string
+  sort_order: number
+  is_active: boolean
+  // A status has at most one of these; qualified and disqualified belong to
+  // one status each (the API moves the flag), parked to any number.
+  is_qualified_stage: boolean
+  is_disqualified_stage: boolean
+  is_parked_stage: boolean
+  // Overview Pipeline stale threshold in days; null means the default (14).
+  stale_days?: number | null
+  description?: string | null
+  created_at: Date
+}
+
 // An Admin-configurable Prospect funnel stage — GET/POST/PATCH/DELETE
 // /admin/prospect-stages. Replaces the previously hardcoded ProspectStatus
 // working-stage enum, mirroring PipelineStage above minus the won/lost
@@ -590,21 +609,6 @@ interface ProspectSourceOption {
 // equivalent stage without hardcoding the literal name "Disqualified",
 // since an Admin can rename it. 'Converted' is deliberately never a row
 // here — see Prospect.status's own comment.
-interface LeadStage {
-  id: number
-  name: string
-  sort_order: number
-  is_active: boolean
-  // At most one each; the three are mutually exclusive (see stores/leadStages.ts).
-  is_qualified_stage: boolean
-  is_disqualified_stage: boolean
-  is_parked_stage: boolean
-  // Overview Pipeline stale threshold in days; null means the default (14).
-  stale_days?: number | null
-  description?: string | null
-  created_at: Date
-}
-
 interface ProspectStage {
   id: number
   name: string
