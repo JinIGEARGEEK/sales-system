@@ -31,6 +31,8 @@
               color="neutral"
               :variant="activeFilterCount ? 'soft' : 'outline'"
               icon="material-symbols:filter-list"
+              class="nav-glow"
+              :class="{ 'is-active': activeFilterCount || filtersOpen }"
               :label="t('crm.overviewPipeline.filters.button')"
               :aria-expanded="filtersOpen"
               data-cy="overview-filters-toggle"
@@ -67,6 +69,8 @@
             :icon="compact ? 'material-symbols:view-kanban-outline' : 'material-symbols:view-agenda-outline'"
             :label="compact ? t('crm.overviewPipeline.boardView') : t('crm.overviewPipeline.compactView')"
             :aria-pressed="compact"
+            class="nav-glow"
+            :class="{ 'is-active': compact }"
             data-cy="overview-view-toggle"
             @click="toggleCompact"
           />

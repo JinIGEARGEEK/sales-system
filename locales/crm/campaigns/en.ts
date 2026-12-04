@@ -46,7 +46,7 @@ export default {
       searchPlaceholder: 'Search by name...',
       matchCount: '{count} match',
       matchCountLoading: 'Finding matches...',
-      noMatches: 'No matches yet — try different filters.',
+      noMatches: 'No matches yet. Try different filters.',
       matchCappedTitle: 'Only the first {shown} of {total} will get a follow-up task',
       matchCappedBody: 'A campaign takes up to {shown} at a time. Narrow the filters or search, then run another campaign for the rest.',
     },

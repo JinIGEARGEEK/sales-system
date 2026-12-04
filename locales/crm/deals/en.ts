@@ -83,7 +83,7 @@ export default {
       moveTo: 'Move to {stage}',
     },
     logActivity: 'Log Activity',
-    stageChangedKeptEdits: 'Stage updated to {stage} — your other unsaved edits are kept',
+    stageChangedKeptEdits: 'Stage updated to {stage}. Your other unsaved edits are kept',
     markWonConfirmTitle: 'Mark this deal as Won?',
     markWonConfirmBody: '"{title}" moves to the Won stage. A kickoff follow-up task is created, and you\'ll be offered a Project for it.',
     // Deal value kept in step with its Accepted quote by the API (value_quote_id).

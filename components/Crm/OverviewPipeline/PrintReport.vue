@@ -43,7 +43,7 @@
             <td v-if="zone.key === 'deal'" class="border border-(--color-light-gray-2) px-2 py-1 text-right tabular-nums">{{ currencyCompact(lane.value) }}</td>
             <td class="border border-(--color-light-gray-2) px-2 py-1">
               <span v-for="(card, index) in lane.cards.slice(0, 5)" :key="card.id">
-                {{ index > 0 ? ' · ' : '' }}{{ card.name || '—' }}<template v-if="zone.key === 'deal'"> ({{ currencyCompact(card.value) }})</template>, {{ daysInStage(card) }}d
+                {{ index > 0 ? ' · ' : '' }}{{ card.name || '-' }}<template v-if="zone.key === 'deal'"> ({{ currencyCompact(card.value) }})</template>, {{ daysInStage(card) }}d
               </span>
               <span v-if="lane.count > 5" class="text-(--color-dark-gray)"> · +{{ numberFormat(lane.count - 5) }}</span>
             </td>

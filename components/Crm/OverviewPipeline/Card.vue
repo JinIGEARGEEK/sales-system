@@ -14,7 +14,7 @@
     @click="emit('select')"
   >
     <div class="w-full">
-      <p class="line-clamp-2 text-sm font-medium">{{ card.name || '—' }}</p>
+      <p class="line-clamp-2 text-sm font-medium">{{ card.name || '-' }}</p>
       <p v-if="card.company_name" class="mt-1 truncate text-xs text-(--color-gray)" :title="card.company_name">{{ card.company_name }}</p>
     </div>
 

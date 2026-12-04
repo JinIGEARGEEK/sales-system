@@ -65,7 +65,7 @@
                 {{ t('crm.overviewPipeline.compactMore', { count: numberFormat(lane.count - lane.cards.length) }) }}
               </NuxtLink>
             </li>
-            <li v-if="lane.count === 0" class="px-2 py-0.5 text-xs text-(--color-gray)">—</li>
+            <li v-if="lane.count === 0" class="px-2 py-0.5 text-xs text-(--color-gray)">-</li>
           </ul>
         </div>
       </div>
@@ -93,5 +93,5 @@ const { laneHeader, laneBody, laneBorder, laneLabel, laneSubtitle, zoneLabel, zo
 
 // The line shows the company; hovering names the record too.
 const lineTitle = (card: PipelineOverviewCard) =>
-  (card.company_name && card.company_name !== card.name ? `${card.company_name} — ${card.name}` : card.name)
+  (card.company_name && card.company_name !== card.name ? `${card.company_name} · ${card.name}` : card.name)
 </script>

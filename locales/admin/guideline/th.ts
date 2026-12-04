@@ -31,7 +31,7 @@ export default {
         },
         {
           nav: 'deals',
-          text: 'มอบหมาย Deal ให้ Sales Rep ที่รับผิดชอบและกำหนด Stage ใน Pipeline — จุดนี้คือจุดส่งต่ออย่างเป็นทางการ',
+          text: 'มอบหมาย Deal ให้ Sales Rep ที่รับผิดชอบและกำหนด Stage ใน Pipeline จุดนี้คือจุดส่งต่ออย่างเป็นทางการ',
           restriction: 'Sales Manager และ Admin เป็นผู้มอบหมาย/โยกย้าย; Sales Rep ดำเนินการ Deal ที่ได้รับมอบหมาย',
         },
         {
@@ -81,12 +81,12 @@ export default {
         {
           nav: 'projects',
           text: 'อัปเดตสถานะ Milestone ตามความคืบหน้า',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin และ Production — Production อัปเดตได้เฉพาะสถานะ/ข้อมูลอ้างอิง',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin และ Production (Production อัปเดตได้เฉพาะสถานะ/ข้อมูลอ้างอิง)',
         },
         {
           nav: 'deals',
           text: 'เปิดแท็บ Contract, Quote และ Payment ของ Deal เพื่อออกแผนการชำระเงินที่ตกลงกัน แล้วติดตาม Payment Milestone แต่ละงวดตั้งแต่ออกใบแจ้งหนี้จนเก็บเงินได้',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin — ไม่รวม Production',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin (ไม่รวม Production)',
         },
         {
           nav: 'projects',
@@ -124,7 +124,7 @@ export default {
     },
     prospectIntake: {
       title: 'รับ Potential Customer → ส่งต่อเป็น Lead',
-      description: 'ช่องทางการตลาดของทีม Marketing ก่อนเข้าสู่ขั้นตอน Lead — ดูแล Potential Customer ใหม่จนพร้อมขาย แล้วแปลงเป็น Lead เพื่อให้ทีมขายรับช่วงต่อได้ทันที',
+      description: 'ช่องทางการตลาดของทีม Marketing ก่อนเข้าสู่ขั้นตอน Lead ดูแล Potential Customer ใหม่จนพร้อมขาย แล้วแปลงเป็น Lead เพื่อให้ทีมขายรับช่วงต่อได้ทันที',
       flow: ['Potential Customer', 'Lead'],
       steps: [
         {
@@ -151,10 +151,10 @@ export default {
     },
   },
   roleFocus: {
-    salesRep: 'ดูแล Lead, Deal, Subscription และ Project ที่ได้รับมอบหมาย — นี่คือขั้นตอนการทำงานประจำวันของคุณ',
+    salesRep: 'ดูแล Lead, Deal, Subscription และ Project ที่ได้รับมอบหมาย นี่คือขั้นตอนการทำงานประจำวันของคุณ',
     salesManager: 'ทำได้ทุกอย่างเหมือน Sales Rep เพิ่มเติมด้วยมุมมอง Pipeline ของทั้งทีม การมอบหมาย Deal ใหม่ และตรวจสอบการต่ออายุ/Upsell',
     admin: 'มองเห็นทุกขั้นตอนการทำงานทั้งหมด พร้อมตั้งค่า Pipeline Stage ฟิลด์ข้อมูล และ Product Catalog ที่ขั้นตอนด้านล่างต้องใช้',
-    marketing: 'ดูแลช่องทาง Potential Customer ก่อนเข้าสู่ขั้นตอน Lead — ทำงานกับ Potential Customer จนพร้อมขาย แล้วแปลงเป็น Lead ไม่มีสิทธิ์เข้าถึง Lead/Deal/Quote/Contract/Payment',
-    production: 'ดูเฉพาะขั้นตอนการส่งมอบงานด้านล่าง — อัปเดตสถานะและข้อมูลอ้างอิงของ Project ที่ได้รับมอบหมาย',
+    marketing: 'ดูแลช่องทาง Potential Customer ก่อนเข้าสู่ขั้นตอน Lead ทำงานกับ Potential Customer จนพร้อมขาย แล้วแปลงเป็น Lead ไม่มีสิทธิ์เข้าถึง Lead/Deal/Quote/Contract/Payment',
+    production: 'ดูเฉพาะขั้นตอนการส่งมอบงานด้านล่าง อัปเดตสถานะและข้อมูลอ้างอิงของ Project ที่ได้รับมอบหมาย',
   },
 }

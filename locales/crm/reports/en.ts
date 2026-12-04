@@ -137,7 +137,7 @@ export default {
     cardDescription: 'See why deals are won or lost, broken down by lost reason.',
     pageTitle: 'Win/Loss Reasons',
     heading: 'Win/Loss Reasons',
-    subheading: 'Closed deals grouped by outcome — won, or the reason a deal was lost.',
+    subheading: 'Closed deals grouped by outcome: won, or the reason a deal was lost.',
     filterDateRange: 'Date Range',
     filterSalesRep: 'Sales Rep',
     allSalesReps: 'All Sales Reps',
@@ -179,7 +179,7 @@ export default {
   },
   outstandingBalance: {
     cardTitle: 'Outstanding Balance',
-    cardDescription: 'Won deals that still owe money — who owes what.',
+    cardDescription: 'Won deals that still owe money: who owes what.',
     pageTitle: 'Outstanding Balance',
     exportPayments: 'Export payments (CSV)',
     heading: 'Outstanding Balance',
@@ -229,7 +229,7 @@ export default {
   },
   quotesExpiringSoon: {
     cardTitle: 'Quotes Expiring Soon',
-    cardDescription: 'Sent quotes whose validity date is coming up — follow up before they lapse.',
+    cardDescription: 'Sent quotes whose validity date is coming up. Follow up before they lapse.',
     pageTitle: 'Quotes Expiring Soon',
     heading: 'Quotes Expiring Soon',
     subheading: 'Sent quotes whose validity date falls within the selected window.',
@@ -316,8 +316,8 @@ export default {
     latestActualLabel: 'Actual Won So Far',
     asOf: 'As of {date}',
     accuracyLabel: 'Accuracy',
-    accuracyHint: 'Actual ÷ Forecast — closer to 100% is more accurate.',
-    noData: 'No forecast snapshots yet — the daily snapshot job builds this history over time.',
+    accuracyHint: 'Actual ÷ Forecast. Closer to 100% is more accurate.',
+    noData: 'No forecast snapshots yet. The daily snapshot job builds this history over time.',
     byQuarter: 'By Quarter',
     periodLabel: 'Q{quarter} {year}',
     columns: {

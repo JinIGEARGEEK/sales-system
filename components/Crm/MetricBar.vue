@@ -57,5 +57,5 @@ const { linkTag, linkTo } = useOptionalLink(toRef(props, 'to'))
 // Shared by both the label and the bar's UTooltip — hovering either one
 // surfaces the same text, so this is computed once rather than repeating
 // the fallback expression at each call site.
-const tooltipText = computed(() => props.tooltip || `${props.label} — ${props.percent}%`)
+const tooltipText = computed(() => props.tooltip || `${props.label}: ${props.percent}%`)
 </script>

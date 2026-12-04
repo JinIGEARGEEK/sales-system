@@ -27,7 +27,7 @@ export default {
     downloadPdf: 'Download as PDF',
     linkedQuote: 'Linked to Quote #{id}',
     noLinkedQuote: 'No linked quote',
-    signedLocked: 'Signed — locked. Its status, linked quote and end date can\'t change; add further files as Attachments.',
+    signedLocked: 'Signed and locked. Its status, linked quote and end date can\'t change; add further files as Attachments.',
     lockedConflict: 'This contract is signed and locked, so it can\'t be changed. The list has been refreshed.',
     signedViaUploadHint: 'A contract becomes Signed when you upload the signed document.',
     endDateBeforeUploadTitle: 'Set the end date first?',

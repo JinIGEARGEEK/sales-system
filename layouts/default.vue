@@ -92,7 +92,7 @@
             <template v-if="isMenuGroup(menuItem)">
               <button
                 type="button"
-                class="sidebar-nav-link flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-xs text-white"
+                class="nav-glow flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-xs text-white"
                 :class="{ 'is-active font-medium': isGroupChildActive(menuItem) }"
                 :aria-expanded="isGroupExpanded(menuItem)"
                 :aria-controls="`nav-group-desktop-${menuItem.key}`"
@@ -111,7 +111,7 @@
                   v-for="child in menuItem.children"
                   :key="child.path"
                   :to="child.path"
-                  class="sidebar-nav-link flex items-center gap-3 rounded-lg px-3 py-1.5 text-xs text-white"
+                  class="nav-glow flex items-center gap-3 rounded-lg px-3 py-1.5 text-xs text-white"
                   :class="{ 'is-active font-medium': isActive(child.path) }"
                 >
                   <UIcon :name="child.icon" class="size-5 shrink-0" />
@@ -122,7 +122,7 @@
             <NuxtLink
               v-else
               :to="menuItem.path"
-              class="sidebar-nav-link flex items-center gap-3 rounded-lg px-3 py-1.5 text-xs text-white"
+              class="nav-glow flex items-center gap-3 rounded-lg px-3 py-1.5 text-xs text-white"
               :class="{ 'is-active font-medium': isActive(menuItem.path) }"
             >
               <UIcon :name="menuItem.icon" class="size-5 shrink-0" />
@@ -403,51 +403,3 @@ const isActive = (path: string) => {
   return route.path.startsWith(path)
 }
 </script>
-
-<style scoped>
-/*
- * Sidebar nav item glow: a 1px yellow-to-blue gradient ring drawn via a
- * mask-clipped pseudo-element (border-color can't take a gradient), plus a
- * soft glass tint + glow on hover/focus/active. Kept scoped to this layout
- * since it's the only place this treatment is used.
- */
-.sidebar-nav-link {
-  position: relative;
-  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.sidebar-nav-link::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.9), rgba(96, 165, 250, 0.9));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-}
-
-.sidebar-nav-link:hover,
-.sidebar-nav-link:focus-visible {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(96, 165, 250, 0.14));
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25), 0 0 18px rgba(96, 165, 250, 0.25);
-}
-
-.sidebar-nav-link:hover::before,
-.sidebar-nav-link:focus-visible::before,
-.sidebar-nav-link.is-active::before {
-  opacity: 1;
-}
-
-.sidebar-nav-link.is-active {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.1), rgba(96, 165, 250, 0.1));
-}
-
-.sidebar-nav-link:focus-visible {
-  outline: none;
-}
-</style>

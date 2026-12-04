@@ -52,8 +52,10 @@ export default defineAppConfig({
         // finish at visibly different times. Widen the indicator's
         // transition to include background-color and match both durations
         // so the pill's movement and color settle together.
-        indicator: 'transition-[translate,width,background-color] duration-300 ease-out',
-        trigger: 'transition-colors duration-300 ease-out',
+        // nav-glow-indicator / nav-glow-tab (global.css): the sidebar's
+        // gradient ring + tint for the active tab, a tint on hover.
+        indicator: 'nav-glow-indicator transition-[translate,width,background-color] duration-300 ease-out',
+        trigger: 'nav-glow-tab transition-colors duration-300 ease-out',
       },
     },
     card: {
