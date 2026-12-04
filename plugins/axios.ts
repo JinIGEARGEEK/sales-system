@@ -66,7 +66,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     // Auth endpoints report 401 for bad credentials / expired sessions, not for
     // "you got logged out mid-app" — let callers (e.g. the login form) handle
     // those directly instead of force-redirecting away from the request itself.
-    const isAuthRequest = (error.config?.url || '').includes('/auth/login')
+    // A refused sign-in (password or Google) is not an expired session.
+    const isAuthRequest = /\/auth\/(login|google)\b/.test(error.config?.url || '')
     if (error.response?.status === 401 && !isAuthRequest) {
       // Otherwise the user is silently bounced to a blank login form with no
       // explanation for why their in-progress work just vanished, and has no
