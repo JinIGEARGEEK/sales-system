@@ -100,7 +100,9 @@
       </svg>
     </template>
 
-    <Form class="relative z-10 flex flex-col gap-3" @submit="onSubmit">
+    <!-- Shown once the API has said whether password sign-in is on, so a
+         Google-only deployment doesn't flash the form first. -->
+    <Form v-if="showPasswordForm" class="relative z-10 flex flex-col gap-3" data-cy="password-login" @submit="onSubmit">
       <InputText
         v-model="state.email"
         :label="t('global.auth.emailLabel')"
@@ -125,7 +127,10 @@
       </button>
     </Form>
 
-    <AuthGoogleSignInButton class="mt-4" :busy="loading" @config="googleDomain = $event.hosted_domain" @credential="onGoogleCredential" />
+    <AuthGoogleSignInButton :class="showPasswordForm ? 'mt-4' : ''" :busy="loading" @config="googleDomain = $event.hosted_domain" @credential="onGoogleCredential" />
+    <p v-if="noSignIn" class="relative z-10 text-center text-sm text-white/80" data-cy="sign-in-unavailable">
+      {{ t('global.auth.signInUnavailable') }}
+    </p>
   </AuthCard>
 </template>
 
@@ -158,6 +163,12 @@ const redirectTarget = computed(() => {
   return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : '/'
 })
 
+// Password sign-in is off in production: Google only.
+const { config: signInConfig, load: loadSignInConfig, passwordLoginEnabled } = useSignInConfig()
+onMounted(loadSignInConfig)
+const showPasswordForm = computed(() => signInConfig.value !== null && passwordLoginEnabled.value)
+const noSignIn = computed(() => signInConfig.value !== null && !signInConfig.value.enabled && !passwordLoginEnabled.value)
+
 const state = reactive({
   email: '',
   password: '',
@@ -179,7 +190,14 @@ const onSubmit = guard(async () => {
 
     const response = await post({ email: state.email, password: state.password })
     await startSession(response.data)
-  } catch {
+  } catch (err) {
+    // A page loaded before password sign-in was turned off: say so and
+    // leave only Google.
+    if (getApiErrorCode(err) === 'PASSWORD_LOGIN_DISABLED') {
+      if (signInConfig.value) signInConfig.value = { ...signInConfig.value, password_login_enabled: false }
+      error(t('global.auth.passwordLoginDisabled'))
+      return
+    }
     error(t('global.auth.loginFailed'))
   }
 })
