@@ -1,6 +1,9 @@
 <template>
   <AuthCard title="CRM System" card-class="-translate-y-21">
     <template #background>
+      <!-- The card floats inside a turning particle orb; -84px = the card's
+           -translate-y-21. -->
+      <AuthParticleOrb :offset-y="-84" />
       <!-- shared glass-logo def, rendered once and reused via <use> below -->
       <svg width="0" height="0" class="absolute" aria-hidden="true">
         <defs>
