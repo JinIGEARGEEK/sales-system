@@ -136,7 +136,7 @@
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
-      :type-options="['new_channel']"
+      default-type="new_channel"
       @submit="onSubmitCampaign"
     />
   </div>
@@ -345,5 +345,5 @@ const { createCampaignOpen, campaignTargets, openCampaignModal: openCampaignModa
   { create: 'crm.contacts.index.campaignCreateSuccess', add: 'crm.contacts.index.campaignAddSuccess' },
   clearSelection,
 )
-const openCampaignModal = (contacts: Contact[]) => openCampaignModalFor(contacts.map(contact => ({ type: 'contact', id: contact.id, name: contact.name })))
+const openCampaignModal = (contacts: Contact[]) => openCampaignModalFor(contacts.map(contact => ({ type: 'contact', id: contact.id, name: contact.name, opted_out: contact.marketing_consent === false })))
 </script>

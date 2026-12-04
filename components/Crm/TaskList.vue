@@ -30,7 +30,27 @@
           :aria-label="t('crm.components.taskList.selectTask')"
           @update:model-value="toggleSelect(task.id)"
         />
+        <!-- An open campaign follow-up asks how it went on the way to done
+        (feeds the campaign's response rate); "Just mark done" skips it. -->
+        <UDropdownMenu
+          v-if="asksOutcome(task)"
+          :items="outcomeItems(task)"
+          :content="{ align: 'start' }"
+        >
+          <UButton
+            icon="material-symbols:radio-button-unchecked"
+            :label="t('crm.components.taskList.markDone')"
+            trailing-icon="material-symbols:expand-more"
+            color="neutral"
+            variant="subtle"
+            size="xs"
+            class="shrink-0"
+            :loading="busyIds.includes(task.id)"
+            data-cy="task-toggle-done"
+          />
+        </UDropdownMenu>
         <UButton
+          v-else
           :icon="task.status === 'done' ? 'material-symbols:check-circle' : 'material-symbols:radio-button-unchecked'"
           :label="t(task.status === 'done' ? 'crm.components.taskList.markPending' : 'crm.components.taskList.markDone')"
           :color="task.status === 'done' ? 'success' : 'neutral'"
@@ -60,6 +80,15 @@
             {{ teamMembersStore.nameById(task.assigned_to) }}
           </p>
         </div>
+        <UBadge
+          v-if="task.status === 'done' && task.outcome"
+          :color="REACHED_TASK_OUTCOMES.includes(task.outcome) ? 'success' : 'neutral'"
+          variant="subtle"
+          class="shrink-0"
+          data-cy="task-outcome-badge"
+        >
+          {{ t(`crm.components.taskList.outcome.${task.outcome}`) }}
+        </UBadge>
         <UBadge v-if="task.campaignLabel" color="info" variant="subtle" icon="material-symbols:campaign-outline" class="shrink-0">
           {{ task.campaignLabel }}
         </UBadge>
@@ -124,7 +153,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { taskDueBucket } from '~/composables/utils/useTaskGroups'
-import { TASK_SNOOZE_OPTIONS } from '~/composables/utils/useTaskQuickActions'
+import { REACHED_TASK_OUTCOMES, TASK_OUTCOMES, TASK_SNOOZE_OPTIONS } from '~/composables/utils/useTaskQuickActions'
 
 const { t } = useI18n()
 const { dateFormat } = useFormatter()
@@ -221,6 +250,21 @@ const runBusy = async (id: number, action: () => Promise<unknown>) => {
 }
 
 const onToggleClick = (task: Task) => runBusy(task.id, () => toggleDone(task))
+
+const asksOutcome = (task: Task) => task.status === 'pending' && !!task.campaign_id
+
+const outcomeItems = (task: Task) => [
+  [{ type: 'label' as const, label: t('crm.components.taskList.outcomeMenuTitle') }],
+  TASK_OUTCOMES.map(outcome => ({
+    label: t(`crm.components.taskList.outcome.${outcome}`),
+    onSelect: () => runBusy(task.id, () => toggleDone(task, outcome)),
+  })),
+  [{
+    label: t('crm.components.taskList.outcomeSkip'),
+    icon: 'material-symbols:check',
+    onSelect: () => runBusy(task.id, () => toggleDone(task)),
+  }],
+]
 
 const isSnoozable = (task: Task) => ['overdue', 'today'].includes(taskDueBucket(task))
 

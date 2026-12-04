@@ -14,6 +14,7 @@
         <UBadge v-if="lead.sales_ready" size="sm" color="success" variant="outline" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
           {{ t('crm.leads.detail.salesReadyBadge') }}
         </UBadge>
+        <CrmMarketingConsent entity="lead" :record="lead" />
 
         <template #actions>
           <div class="flex flex-wrap gap-2">
@@ -242,7 +243,7 @@
       <CrmCreateCampaignModal
         v-model:open="createCampaignOpen"
         :targets="campaignTargets"
-        :type-options="['new_channel']"
+        default-type="new_channel"
         @submit="onSubmitCampaign"
       />
 
@@ -334,7 +335,7 @@ const { createCampaignOpen, campaignTargets, onSubmitCampaign, openCampaignModal
   { create: 'crm.leads.index.campaignCreateSuccess', add: 'crm.leads.index.campaignAddSuccess' },
 )
 const openCampaignModal = () => {
-  if (lead.value) openCampaignModalFor([{ type: 'lead', id: lead.value.id, name: lead.value.name }])
+  if (lead.value) openCampaignModalFor([{ type: 'lead', id: lead.value.id, name: lead.value.name, opted_out: lead.value.marketing_consent === false }])
 }
 
 const onConvertToDeal = () => {

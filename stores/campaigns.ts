@@ -7,6 +7,10 @@ const parseDates = (campaign: Campaign): Campaign => ({
   created_at: new Date(campaign.created_at),
 })
 
+// The targets that actually get a task: everyone except Leads/Contacts who
+// opted out of marketing (PDPA). POST /campaigns/:id/tasks skips them too.
+export const campaignSendableTargets = (targets: CampaignTarget[]) => targets.filter(target => !target.opted_out)
+
 export const useCampaignsStore = defineStore('campaigns', {
   state: () => ({
     items: [] as Campaign[],
@@ -17,7 +21,9 @@ export const useCampaignsStore = defineStore('campaigns', {
   actions: {
     async fetchAll (): Promise<Campaign[]> {
       const { $api } = useNuxtApp()
-      const response = await $api.get<ApiResponse<Campaign[]>>('/campaigns')
+      // per_page: the API defaults to 20, which hid older campaigns from the
+      // list and from "Add to existing campaign". 200 is its ceiling.
+      const response = await $api.get<ApiResponse<Campaign[]>>('/campaigns', { params: { per_page: 200 } })
       this.items = response.data.data.map(parseDates)
       return this.items
     },
@@ -55,7 +61,7 @@ export const useCampaignsStore = defineStore('campaigns', {
       if (!campaign) throw new Error('Campaign not found')
 
       await this.bulkCreateTasks(campaign.id, {
-        targets: targets.map(target => ({ related_type: target.type, related_id: target.id })),
+        targets: campaignSendableTargets(targets).map(target => ({ related_type: target.type, related_id: target.id })),
         title: payload.title,
         description: payload.description,
         due_date: payload.due_date,

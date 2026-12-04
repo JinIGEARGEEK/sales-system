@@ -78,6 +78,7 @@ export const useProspectsStore = defineStore('prospects', {
       this.items = this.items.filter(p => p.id !== id)
     },
     ...createFetchOneAction<Prospect>('/prospects', parseDates),
+    ...createConsentAction<Prospect>('/prospects'),
     ...createBulkResourceActions<Prospect>('/prospects', parseDates),
     async convert (id: number, payload: { company_id?: number, contact_id?: number, lead?: { assigned_to?: number | null } }): Promise<{ lead: Lead, company: Company, contact: Contact }> {
       const { $api } = useNuxtApp()

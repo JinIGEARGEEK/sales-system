@@ -47,6 +47,22 @@ export const createMergeAction = <T extends { id: number }>(resourcePath: string
   },
 })
 
+// PUT <resourcePath>/:id/consent (Leads, Prospects, Contacts): records
+// marketing consent and patches only those fields onto the cached record, in
+// place. A detail form being edited keeps its unsaved changes (its watcher
+// isn't deep), the same way companiesStore.refreshRegistry patches `registry`.
+export const createConsentAction = <T extends { id: number } & MarketingConsentFields>(resourcePath: string) => ({
+  async updateConsent (this: { items: T[] }, id: number, agreed: boolean): Promise<MarketingConsentFields> {
+    const { $api } = useNuxtApp()
+    const response = await $api.put<ApiResponse<T>>(`${resourcePath}/${id}/consent`, { marketing_consent: agreed, source: 'crm' })
+    const { marketing_consent, consent_updated_at, consent_source, unsubscribed_at } = response.data.data
+    const consent = { marketing_consent, consent_updated_at, consent_source, unsubscribed_at }
+    const existing = this.items.find(item => item.id === id)
+    if (existing) Object.assign(existing, consent)
+    return consent
+  },
+})
+
 export const nextId = <T extends { id: number }>(items: T[]): number => Math.max(0, ...items.map(item => item.id)) + 1
 
 // Shared by every resource that got a GET :resource/trash + POST :id/restore pair

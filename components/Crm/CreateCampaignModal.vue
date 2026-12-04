@@ -10,7 +10,9 @@
         ref="setupForm"
         :active="open"
         :targets="targets"
-        :type-options="typeOptions"
+        :default-type="defaultType"
+        :due-date-default="defaultDueDate"
+        :assigned-to-default="defaultAssignedTo"
         @submit="onSubmit"
       />
     </template>
@@ -43,15 +45,26 @@ defineProps<{
   // actual selection; this modal just wires them into the shared
   // CampaignTaskSetupForm for its live count + review preview.
   targets: CampaignTarget[]
-  // Which CampaignType values a new campaign from here may use; see
-  // CampaignTaskSetupForm's own doc.
-  typeOptions: CampaignType[]
+  // The type a new campaign from here starts on. See CampaignTaskSetupForm's own doc.
+  defaultType: CampaignType
 }>()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
   submit: [payload: CampaignTaskSetupSubmitPayload]
 }>()
+
+// Same starting values as the Start a Campaign page: due in a week,
+// assigned to whoever is creating it. Re-read on each open (the form resets
+// to its defaults then), so "a week from today" stays current.
+const { toDateInputValue } = useFormatter()
+const userStore = useUserStore()
+const defaultDueDate = computed(() => {
+  const due = new Date()
+  due.setDate(due.getDate() + 7)
+  return toDateInputValue(due)
+})
+const defaultAssignedTo = computed(() => (userStore.id ? String(userStore.id) : ''))
 
 const setupForm = ref<{ submit: () => void } | null>(null)
 

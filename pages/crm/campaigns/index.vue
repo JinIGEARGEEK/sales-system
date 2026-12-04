@@ -39,9 +39,21 @@
       </div>
 
       <div v-else class="flex flex-col gap-3">
-        <ContainerTemplate v-for="campaign in campaignsStore.items" :key="campaign.id">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="w-full sm:w-72">
+            <InputText v-model="search" :placeholder="t('crm.campaigns.index.searchPlaceholder')" name="campaignSearch" data-cy="campaign-search" />
+          </div>
+          <CrmStatusPill v-model="typeFilter" :options="typeFilterOptions" data-cy="campaign-type-filter" />
+        </div>
+        <p class="text-xs text-(--color-gray)">{{ t('crm.campaigns.results.hint') }}</p>
+
+        <p v-if="visibleCampaigns.length === 0" class="py-6 text-center text-sm text-(--color-gray)" data-cy="campaigns-no-results">
+          {{ t('crm.campaigns.index.noResults') }}
+        </p>
+
+        <ContainerTemplate v-for="campaign in visibleCampaigns" :key="campaign.id">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
               <NuxtLink :to="`/crm/tasks?campaign_id=${campaign.id}`" class="text-base font-medium hover:underline" :data-cy="`campaign-link-${campaign.id}`">
                 {{ campaign.name }}
               </NuxtLink>
@@ -49,24 +61,29 @@
                 {{ t(`crm.campaigns.index.type.${campaign.type}`) }} · {{ dateFormat(campaign.created_at) }}
               </p>
             </div>
-
-            <div v-if="progressFor(campaign.id)" class="flex flex-col items-start gap-1 sm:items-end">
-              <div class="flex flex-wrap items-center gap-2">
-                <UBadge color="neutral" variant="subtle">{{ t('crm.campaigns.index.progress.total', { count: progressFor(campaign.id)!.total }) }}</UBadge>
-                <UBadge color="success" variant="subtle">{{ t('crm.campaigns.index.progress.done', { count: progressFor(campaign.id)!.done }) }}</UBadge>
-                <UBadge color="warning" variant="subtle">{{ t('crm.campaigns.index.progress.pending', { count: progressFor(campaign.id)!.pending }) }}</UBadge>
-                <UBadge color="info" variant="subtle">{{ t('crm.campaigns.index.progress.converted', { count: progressFor(campaign.id)!.converted }) }}</UBadge>
-              </div>
-              <p class="text-xs text-(--color-gray)">{{ t('crm.campaigns.index.convertedHint') }}</p>
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <ButtonPrimary
+                outline
+                small
+                fit-content
+                icon="material-symbols:person-add-outline"
+                :label="t('crm.campaigns.index.addPeople')"
+                :data-cy="`campaign-add-people-${campaign.id}`"
+                @click="navigateTo({ path: '/crm/campaigns/new', query: { campaign_id: campaign.id } })"
+              />
+              <ButtonPrimary
+                outline
+                small
+                fit-content
+                icon="material-symbols:checklist"
+                :label="t('crm.campaigns.index.viewTasks')"
+                @click="navigateTo(`/crm/tasks?campaign_id=${campaign.id}`)"
+              />
             </div>
-            <USkeleton v-else class="h-6 w-48" />
           </div>
 
-          <UProgress
-            v-if="progressFor(campaign.id)"
-            class="mt-3"
-            :model-value="progressPercent(progressFor(campaign.id)!)"
-          />
+          <CrmCampaignResults v-if="progressFor(campaign.id)" class="mt-4" :progress="progressFor(campaign.id)!" />
+          <USkeleton v-else class="mt-4 h-24 w-full" />
         </ContainerTemplate>
       </div>
     </AccessGate>
@@ -102,6 +119,20 @@ guardMounted(async () => {
   }
 })
 
+// Client-side: the list is one fetch of up to 200 rows, so filtering in
+// place keeps the progress already loaded for each card.
+const search = ref('')
+const typeFilter = ref('')
+const typeFilterOptions = computed<Select[]>(() => [
+  { label: t('crm.campaigns.index.allTypes'), value: '' },
+  ...(['win_back', 'upsell', 'new_channel'] as const).map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
+])
+const visibleCampaigns = computed(() => {
+  const term = search.value.trim().toLowerCase()
+  return campaignsStore.items.filter(campaign =>
+    (!typeFilter.value || campaign.type === typeFilter.value)
+    && (!term || campaign.name.toLowerCase().includes(term)))
+})
+
 const progressFor = (campaignId: number): CampaignProgress | undefined => progressByCampaign.value[campaignId]
-const progressPercent = (progress: CampaignProgress) => (progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100))
 </script>

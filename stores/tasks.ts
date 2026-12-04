@@ -89,9 +89,14 @@ export const useTasksStore = defineStore('tasks', {
       await $api.delete(`/tasks/${id}`)
       this.items = this.items.filter(task => task.id !== id)
     },
-    async toggleDone (id: number): Promise<Task> {
+    // outcome only applies when this call marks the task done (a campaign
+    // follow-up's "How did it go?"); omitted = no body, as before.
+    async toggleDone (id: number, outcome?: TaskOutcome): Promise<Task> {
       const { $api } = useNuxtApp()
-      const response = await $api.patch<ApiResponse<Task>>(`/tasks/${id}/toggle`)
+      const url = `/tasks/${id}/toggle`
+      const response = outcome
+        ? await $api.patch<ApiResponse<Task>>(url, { outcome })
+        : await $api.patch<ApiResponse<Task>>(url)
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(t => t.id === id)
       if (index !== -1) this.items[index] = updated

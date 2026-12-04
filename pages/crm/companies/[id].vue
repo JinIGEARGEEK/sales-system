@@ -322,7 +322,7 @@
       <CrmCreateCampaignModal
         v-model:open="createCampaignOpen"
         :targets="campaignTargets"
-        :type-options="['win_back', 'upsell']"
+        default-type="win_back"
         @submit="onSubmitCampaign"
       />
 

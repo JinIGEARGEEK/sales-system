@@ -90,6 +90,7 @@ export const useContactsStore = defineStore('contacts', {
       this.items = this.items.filter(c => c.id !== id)
     },
     ...createFetchOneAction<Contact>('/contacts', parseDates),
+    ...createConsentAction<Contact>('/contacts'),
     ...createMergeAction<Contact>('/contacts', parseDates),
     ...createTrashActions<Contact>('/contacts', parseDates),
   },

@@ -14,7 +14,6 @@
             data-cy="campaign-name-input"
           />
           <InputSelect
-            v-if="typeOptions.length > 1"
             v-model="form.type"
             :options="typeSelectOptions"
             :label="t('crm.components.createCampaignModal.campaignType')"
@@ -87,11 +86,32 @@
 
     <div>
       <CardTitle v-if="reviewHeading" class="mb-2">{{ reviewHeading }}</CardTitle>
+      <!-- PDPA: people who opted out of marketing stay listed (struck
+      through) but get no task; the API leaves them out as well. -->
+      <UAlert
+        v-if="optedOut.length > 0"
+        class="mb-2"
+        :color="sendable.length === 0 ? 'error' : 'warning'"
+        variant="subtle"
+        icon="material-symbols:unsubscribe-outline"
+        :title="t(sendable.length === 0 ? 'crm.components.createCampaignModal.allOptedOutTitle' : 'crm.components.createCampaignModal.optedOutTitle', { count: optedOut.length })"
+        :description="optedOut.map(target => target.name).join(', ')"
+        data-cy="campaign-opted-out-alert"
+      />
       <p class="text-sm text-(--color-black)">
-        {{ t('crm.components.createCampaignModal.reviewSummary', { count: targets.length, date: dueDateDisplay, name: assignedToName }) }}
+        {{ t('crm.components.createCampaignModal.reviewSummary', { count: sendable.length, date: dueDateDisplay, name: assignedToName }) }}
       </p>
       <div class="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-lg border border-(--color-light-gray-2) p-3">
-        <UBadge v-for="target in targets" :key="`${target.type}-${target.id}`" color="neutral" variant="subtle">{{ target.name }}</UBadge>
+        <UBadge
+          v-for="target in targets"
+          :key="`${target.type}-${target.id}`"
+          color="neutral"
+          variant="subtle"
+          :class="target.opted_out ? 'text-(--color-gray) line-through' : ''"
+          :icon="target.opted_out ? 'material-symbols:unsubscribe-outline' : undefined"
+        >
+          {{ target.name }}
+        </UBadge>
       </div>
     </div>
   </div>
@@ -100,6 +120,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { TASK_PRIORITY_OPTIONS } from '~/constants/mockData'
+
+const CAMPAIGN_TYPES: CampaignType[] = ['win_back', 'upsell', 'new_channel']
 
 const { t } = useI18n()
 const { dateFormat } = useFormatter()
@@ -119,12 +141,14 @@ const props = withDefaults(defineProps<{
   // component only displays the count/names and builds the rest of the
   // submit payload around them.
   targets: CampaignTarget[]
-  // Which CampaignType values 'new' mode may create against; the caller
-  // decides based on what entity/team is creating the campaign (e.g.
-  // Companies offers win_back + upsell, Leads/Contacts offer only
-  // new_channel). The type select only renders when there's an actual
-  // choice to make; a single-value list is applied silently.
-  typeOptions: CampaignType[]
+  // The type a new campaign starts on: the caller's best guess for its
+  // targets (win_back for Companies, new_channel for Leads/Contacts). Every
+  // type stays selectable. Marketing decides what a campaign is for, not the
+  // kind of record it targets (the API doesn't tie the two together either).
+  defaultType: CampaignType
+  // Start in "Add to existing campaign" with this campaign picked. The
+  // Campaigns list's "Add people" action links here with it.
+  campaignIdDefault?: number
   // Mirrors useModalForm's `isOpen` semantics: flipping this false→true
   // resets the form to its defaults. A modal host passes its own `open`
   // prop through; a full-page host (new.vue, mounted once) can leave the
@@ -141,6 +165,7 @@ const props = withDefaults(defineProps<{
   reviewHeading?: string
 }>(), {
   active: true,
+  campaignIdDefault: undefined,
   nameDefault: '',
   dueDateDefault: '',
   assignedToDefault: '',
@@ -168,14 +193,14 @@ const existingCampaignOptions = computed<Select[]>(() =>
   campaignsStore.items.map(c => ({ label: c.name, value: String(c.id) })),
 )
 const typeSelectOptions = computed<Select[]>(() =>
-  props.typeOptions.map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
+  CAMPAIGN_TYPES.map(type => ({ label: t(`crm.campaigns.index.type.${type}`), value: type })),
 )
 
 const emptyForm = () => ({
-  mode: 'new' as 'new' | 'existing',
+  mode: (props.campaignIdDefault ? 'existing' : 'new') as 'new' | 'existing',
   name: props.nameDefault,
-  type: (props.typeOptions[0] ?? 'win_back') as CampaignType,
-  campaignId: '',
+  type: props.defaultType,
+  campaignId: props.campaignIdDefault ? String(props.campaignIdDefault) : '',
   title: '',
   description: '',
   priority: 'medium' as CrmTaskPriority,
@@ -185,22 +210,23 @@ const emptyForm = () => ({
 
 const { form, formRef, validateThenSubmit } = useModalForm(() => props.active, emptyForm)
 
-// useModalForm only re-runs emptyForm() on an isOpen false→true transition:
-// fine for modal hosts (open toggles each use), but pages/crm/campaigns/new.vue
-// mounts this component once and leaves `active` permanently true while the
-// caller's typeOptions changes live (switching the Who-to-contact entity
-// type). Without this, form.type stays pinned to whatever it was on first
-// mount even after typeOptions no longer includes it: e.g. still 'win_back'
-// after switching from Companies to Leads: with no visible way to fix it
-// since the type select only renders when there's more than one option.
-watch(() => props.typeOptions, (options) => {
-  if (!options.includes(form.type)) form.type = options[0] ?? 'win_back'
+// useModalForm only re-runs emptyForm() on an isOpen false to true
+// transition, but pages/crm/campaigns/new.vue mounts this once and changes
+// defaultType live as the Who-to-contact target switches. Follow it, so the
+// suggested type tracks the targets until the user picks one themselves.
+watch(() => props.defaultType, (next, previous) => {
+  if (form.type === previous) form.type = next
 })
 
 const dueDateDisplay = computed(() => (form.due_date ? dateFormat(form.due_date) : '-'))
 const assignedToName = computed(() => teamMembersStore.nameById(form.assigned_to ? Number(form.assigned_to) : null))
 
+const sendable = computed(() => campaignSendableTargets(props.targets))
+const optedOut = computed(() => props.targets.filter(target => target.opted_out))
+
 const submit = () => {
+  // Nobody left to contact: the alert above already says so.
+  if (sendable.value.length === 0) return
   validateThenSubmit(() => {
     const common = {
       title: form.title,

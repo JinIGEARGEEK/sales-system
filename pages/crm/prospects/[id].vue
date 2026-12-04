@@ -5,6 +5,7 @@
       <PageHeader :title="prospect.name" @back="goBack()">
         <UBadge :color="statusBadgeColor(prospect.status)" variant="subtle">{{ prospect.status }}</UBadge>
         <UBadge v-for="tag in prospect.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
+        <CrmMarketingConsent entity="prospect" :record="prospect" />
 
         <template #actions>
           <div class="flex flex-wrap gap-2">

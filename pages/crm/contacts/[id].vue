@@ -4,6 +4,7 @@
       <PageHeader :title="contact.name" @back="goBack()">
         <UBadge v-if="contact.is_primary" color="primary" variant="subtle">{{ t('crm.contacts.detail.primaryBadge') }}</UBadge>
         <UBadge v-for="tag in contact.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
+        <CrmMarketingConsent entity="contact" :record="contact" />
         <template #actions>
           <div class="flex flex-wrap gap-2">
             <ButtonPrimary
@@ -184,7 +185,7 @@
     <CrmCreateCampaignModal
       v-model:open="createCampaignOpen"
       :targets="campaignTargets"
-      :type-options="['new_channel']"
+      default-type="new_channel"
       @submit="onSubmitCampaign"
     />
 
@@ -231,7 +232,7 @@ const { createCampaignOpen, campaignTargets, onSubmitCampaign, openCampaignModal
   { create: 'crm.contacts.index.campaignCreateSuccess', add: 'crm.contacts.index.campaignAddSuccess' },
 )
 const openCampaignModal = () => {
-  if (contact.value) openCampaignModalFor([{ type: 'contact', id: contact.value.id, name: contact.value.name }])
+  if (contact.value) openCampaignModalFor([{ type: 'contact', id: contact.value.id, name: contact.value.name, opted_out: contact.value.marketing_consent === false }])
 }
 
 onMounted(() => {
