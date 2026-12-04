@@ -243,7 +243,7 @@
       <CrmCreateCampaignModal
         v-model:open="createCampaignOpen"
         :targets="campaignTargets"
-        default-type="lead_nurturing"
+        :default-type="CAMPAIGN_DEFAULT_TYPE.lead"
         @submit="onSubmitCampaign"
       />
 
