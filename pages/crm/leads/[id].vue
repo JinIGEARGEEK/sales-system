@@ -189,7 +189,7 @@
           <!-- A logged call/email/meeting changes the score server-side
                (Behavior and Recency), so the Lead reloads after a save. -->
           <CrmActivityComposer v-if="canManageLead" related-type="lead" :related-id="leadId" :success-message="t('crm.leads.detail.addActivitySuccess')" @saved="refreshLead" />
-          <CrmActivityTimeline :items="leadActivity" />
+          <CrmActivityTimeline :items="leadActivity" @saved="refreshLead" />
         </UCard>
         <UCard>
           <template #header>

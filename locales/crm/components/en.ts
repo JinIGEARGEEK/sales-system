@@ -35,6 +35,10 @@ export default {
   },
   activityTimeline: {
     noActivity: 'No activity logged yet.',
+    edit: 'Edit',
+    save: 'Save',
+    edited: 'edited',
+    updated: 'Activity updated',
   },
   confirmDeleteModal: {
     title: 'Confirm Delete',

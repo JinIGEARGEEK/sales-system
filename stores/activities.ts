@@ -23,6 +23,7 @@ export interface ActivityFeedItem {
 const parseDates = (activity: Activity): Activity => ({
   ...activity,
   created_at: new Date(activity.created_at),
+  edited_at: activity.edited_at ? new Date(activity.edited_at) : null,
 })
 
 export const useActivitiesStore = defineStore('activities', {
@@ -77,6 +78,15 @@ export const useActivitiesStore = defineStore('activities', {
       const created = parseDates(response.data.data)
       this.items.push(created)
       return created
+    },
+    // Author only (the API 403s anyone else); replaces the cached copy so
+    // every timeline showing it updates.
+    async update (id: number, changes: ActivityUpdatePayload): Promise<Activity> {
+      const { $api } = useNuxtApp()
+      const response = await $api.put<ApiResponse<Activity>>(`/activities/${id}`, changes)
+      const updated = parseDates(response.data.data)
+      this.items = this.items.map(a => (a.id === id ? updated : a))
+      return updated
     },
     async remove (id: number) {
       const { $api } = useNuxtApp()
