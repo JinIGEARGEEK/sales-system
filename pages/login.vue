@@ -124,6 +124,8 @@
         {{ loading ? t('global.loading') : t('global.auth.signIn') }}
       </button>
     </Form>
+
+    <AuthGoogleSignInButton class="mt-4" :busy="loading" @config="googleDomain = $event.hosted_domain" @credential="onGoogleCredential" />
   </AuthCard>
 </template>
 
@@ -142,7 +144,9 @@ useHead({ title: t('global.auth.signIn') })
 const { setAccessToken } = useAuth()
 const { success, error } = useNotify()
 const userStore = useUserStore()
-const { post } = useMutateApi<{ access_token: string, user: User }, { email: string, password: string }>('/auth/login')
+type LoginResponse = { access_token: string, user: User }
+const { post } = useMutateApi<LoginResponse, { email: string, password: string }>('/auth/login')
+const { post: postGoogle } = useMutateApi<LoginResponse, { credential: string }>('/auth/google')
 
 // Session-expiry redirects (plugins/axios.ts) land here with `?redirect=` so
 // the user goes back to what they were doing instead of always to '/'. Only
@@ -174,12 +178,32 @@ const onSubmit = guard(async () => {
     }
 
     const response = await post({ email: state.email, password: state.password })
-    setAccessToken(response.data.access_token)
-    userStore.setUser(response.data.user)
-    success(t('global.auth.loginSuccess'))
-    await navigateTo(redirectTarget.value)
+    await startSession(response.data)
   } catch {
     error(t('global.auth.loginFailed'))
+  }
+})
+
+const startSession = async (data: LoginResponse) => {
+  setAccessToken(data.access_token)
+  userStore.setUser(data.user)
+  success(t('global.auth.loginSuccess'))
+  await navigateTo(redirectTarget.value)
+}
+
+// Sign in with Google: the API matches the Google account's email to an
+// existing user (it never creates one) — say which rule refused it.
+const googleDomain = ref('')
+const onGoogleCredential = guard(async (credential: string) => {
+  try {
+    const response = await postGoogle({ credential })
+    await startSession(response.data)
+  } catch (err) {
+    const code = getApiErrorCode(err)
+    if (code === 'GOOGLE_ACCOUNT_NOT_REGISTERED') error(t('global.auth.googleNotRegistered'))
+    else if (code === 'GOOGLE_DOMAIN_NOT_ALLOWED') error(t('global.auth.googleWrongDomain', { domain: googleDomain.value || 'company' }))
+    else if (getApiErrorStatus(err) === 401 && getApiErrorMessage(err, '') === 'Account is inactive') error(t('global.auth.accountInactive'))
+    else error(t('global.auth.googleFailed'))
   }
 })
 </script>

@@ -57,4 +57,18 @@ describe('plugins/axios error redirects', () => {
     expect(push).not.toHaveBeenCalled()
     expect(useError().value).toBeFalsy()
   })
+
+  it('treats a refused sign-in (password or Google) as a failed login, not an expired session', async () => {
+    const push = vi.spyOn(useRouter(), 'push').mockResolvedValue(undefined)
+    localStorage.setItem('access_token', 'keep-me')
+    $api.defaults.adapter = answerWith(401)
+    await expect($api.post('/auth/login', {})).rejects.toBeInstanceOf(AxiosError)
+    await expect($api.post('/auth/google', { credential: 'x' })).rejects.toBeInstanceOf(AxiosError)
+    expect(push).not.toHaveBeenCalled()
+    expect(localStorage.getItem('access_token')).toBe('keep-me')
+
+    await expect($api.get('/deals')).rejects.toBeInstanceOf(AxiosError)
+    expect(push).toHaveBeenCalledWith(expect.objectContaining({ path: '/login' }))
+    localStorage.removeItem('access_token')
+  })
 })
