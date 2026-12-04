@@ -12,6 +12,9 @@ window.google = { accounts: { id: {
     button.type = 'button'
     button.textContent = 'Sign in with Google (' + options.locale + ')'
     button.setAttribute('data-cy', 'fake-google-button')
+    // Google's button is options.width wide and 40px tall, like the real one.
+    button.style.width = options.width + 'px'
+    button.style.height = '40px'
     button.onclick = () => window.__gis.callback({ credential: 'fake-id-token' })
     parent.appendChild(button)
   },
@@ -39,7 +42,13 @@ test('signs in with Google and lands on the app', async ({ page }) => {
     },
     'GET /auth/me': route => json(route, ADMIN),
   })
-  await page.getByTestId('fake-google-button').click()
+  // Our glass face shows the label; Google's (near-invisible) button lies
+  // over it, so a click anywhere on the face reaches Google.
+  const face = page.getByTestId('google-signin-face')
+  await expect(face).toHaveText('Login with Google')
+  await expect(page.getByTestId('fake-google-button')).toBeAttached()
+  const box = (await face.boundingBox())!
+  await page.mouse.click(box.x + box.width * 0.85, box.y + box.height / 2)
   await expect(page).not.toHaveURL(/\/login/)
   expect(posts).toEqual([{ credential: 'fake-id-token' }])
   expect(await page.evaluate(() => localStorage.getItem('access_token'))).toBe('google-token')
