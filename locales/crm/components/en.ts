@@ -335,6 +335,10 @@ export default {
     email: 'Send email',
     line: 'Open LINE chat',
   },
+  clampedText: {
+    showMore: 'Show more',
+    showLess: 'Show less',
+  },
   attachmentList: {
     missing: 'This file is no longer on the server.',
     uploadAgain: 'Upload again',

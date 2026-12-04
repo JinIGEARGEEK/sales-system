@@ -335,6 +335,10 @@ export default {
     email: 'ส่งอีเมล',
     line: 'เปิดแชท LINE',
   },
+  clampedText: {
+    showMore: 'ดูเพิ่มเติม',
+    showLess: 'ย่อ',
+  },
   attachmentList: {
     missing: 'ไม่พบไฟล์นี้บนเซิร์ฟเวอร์แล้ว',
     uploadAgain: 'อัปโหลดใหม่',
