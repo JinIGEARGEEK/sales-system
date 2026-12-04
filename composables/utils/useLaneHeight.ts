@@ -3,7 +3,7 @@ import type { MaybeRefOrGetter } from 'vue'
 export const LANE_HEIGHT_MIN = 360
 export const LANE_HEIGHT_MAX = 575
 
-// The lane height for a given lane top (in page coordinates) — the room left
+// The lane height for a given lane top (in page coordinates): the room left
 // down to the viewport's bottom edge minus `bottomGap`, clamped to
 // [min, max]. Pure, so it's unit-tested on its own.
 export const fitLaneHeight = (
@@ -20,7 +20,7 @@ export const fitLaneHeight = (
  * clamped to [min, max] (360–575px). On a short screen it stops at `min` and
  * the page scrolls; on a tall one it stops at `max`.
  *
- * `target` must be reactive (a template ref, or a getter over one) — a board
+ * `target` must be reactive (a template ref, or a getter over one): a board
  * whose lanes render after mount (the Overview Pipeline waits for its data)
  * is measured as soon as the element appears. The page's scroll container
  * is observed from then on, so content above the board changing height (a
@@ -50,7 +50,7 @@ export const useLaneHeight = (
     height.value = fitLaneHeight(top, window.innerHeight, options)
   }
 
-  // (Re)observes the scroll container's children once the target exists —
+  // (Re)observes the scroll container's children once the target exists;
   // not at mount, when a data-driven board may not have rendered yet.
   let observer: ResizeObserver | undefined
   const observe = (el: HTMLElement | null | undefined) => {

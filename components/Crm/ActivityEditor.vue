@@ -1,7 +1,7 @@
 <template>
   <!-- Edits one of the user's own activities in place on the timeline
        (CrmActivityTimeline): its type and note, with @mentions like the
-       composer. Only the author gets here — the API 403s anyone else. A
+       composer. Only the author gets here: the API 403s anyone else. A
        teammate newly @mentioned is notified; one already mentioned isn't. -->
   <Form
     ref="formRef"

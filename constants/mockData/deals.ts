@@ -1,4 +1,4 @@
-// Per-stage colors for the Kanban board — used by CrmPipelineBoard as the
+// Per-stage colors for the Kanban board: used by CrmPipelineBoard as the
 // fallback color for any of the hardcoded/seeded stage names below.
 export const DEAL_STAGE_COLORS: Record<DealStage, string> = {
   Lead: '#5B5FE9',
@@ -12,11 +12,11 @@ export const DEAL_STAGE_COLORS: Record<DealStage, string> = {
 // A stage's default probability and the status it implies come from the
 // pipeline stage config (usePipelineStagesStore's defaultProbability/
 // statusForStage, backed by the API's PipelineStage.default_probability and
-// is_won_stage/is_lost_stage) — not a table here, which drifted from the
+// is_won_stage/is_lost_stage); not a table here, which drifted from the
 // server's funnel-position defaults.
 
 // Mirrors the backend's StageDefaultForecastCategory (internal/models/deal.go)
-// — prefills Deal.forecast_category per-stage, always manually overridable.
+//: prefills Deal.forecast_category per-stage, always manually overridable.
 const STAGE_DEFAULT_FORECAST_CATEGORY: Record<DealStage, ForecastCategory> = {
   Lead: 'Pipeline',
   Qualified: 'Pipeline',

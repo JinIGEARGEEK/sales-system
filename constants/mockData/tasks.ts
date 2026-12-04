@@ -12,7 +12,7 @@ export const TASK_PRIORITY_OPTIONS: Select[] = [
   { label: 'High', value: 'high' },
 ]
 
-// A pending task due before the viewer's local today — the same boundary as
+// A pending task due before the viewer's local today: the same boundary as
 // the Tasks page's Overdue group (useTaskGroups' taskDueBucket), so a task due
 // today is never "overdue" on one screen and "today" on another.
 export const isTaskOverdue = (task: Pick<Task, 'status' | 'due_date'>, now: Date = new Date()) =>

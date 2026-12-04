@@ -39,11 +39,11 @@
             </NuxtLink>
           </div>
           <InputDatePicker v-if="!record" v-model="form.start_date" :label="t('crm.components.addCustomerProductModal.startDate')" name="start_date" />
-          <!-- end_date is only ever settable via PATCH /customer-products/:id (edit mode) —
+          <!-- end_date is only ever settable via PATCH /customer-products/:id (edit mode);
                api-system-spec.md §8.2 doesn't accept it on the create endpoint, so showing
                it during create would silently discard whatever the rep typed in. -->
           <InputDatePicker v-if="record" v-model="form.end_date" :label="t('crm.components.addCustomerProductModal.endDate')" name="end_date" />
-          <!-- Renewal (informational — invoicing stays in FlowAccount, charged
+          <!-- Renewal (informational: invoicing stays in FlowAccount, charged
                via a Contract). An Active record with a renewal date feeds the
                "Product renewal coming up" notification rule. -->
           <div class="rounded-lg border border-sky-300 bg-sky-50 p-3">
@@ -101,10 +101,10 @@ const props = defineProps<{
   open: boolean
   products: Product[]
   // Fixed company this record belongs to (the Company detail page's Products
-  // tab) — used only to filter the optional Deal picker below, same role as
+  // tab); used only to filter the optional Deal picker below, same role as
   // AddProjectModal's `companyId` prop.
   companyId?: number | null
-  // Passing an existing record switches this into edit mode — product and its
+  // Passing an existing record switches this into edit mode; product and its
   // originating Deal are immutable after creation (internal/handlers/products.go's
   // UpdateCustomerProduct: only status/end_date can change), so both show as
   // read-only there.
@@ -131,7 +131,7 @@ const productOptions = computed(() => props.products.map(p => ({ label: p.name, 
 const dealsStore = useDealsStore()
 const { notifyApiError } = useApiErrorNotifier()
 
-// Scoped to props.companyId, not the global dealsStore cache — fetchAll()
+// Scoped to props.companyId, not the global dealsStore cache: fetchAll()
 // (wherever the parent warms it) is capped at 200 rows, newest-first (see
 // stores/companies.ts's fetchAll doc), so an older Deal belonging to this
 // Company could otherwise never appear in this picker at all. useScopedFetch
@@ -156,7 +156,7 @@ const emptyForm = () => ({
   source_deal_id: '',
   start_date: toDateInputValue(new Date()),
   end_date: props.record?.end_date ? toDateInputValue(props.record.end_date) : '',
-  // Already 'YYYY-MM-DD' (date-only) — InputDatePicker's own v-model format.
+  // Already 'YYYY-MM-DD' (date-only); InputDatePicker's own v-model format.
   renewal_date: props.record?.renewal_date ?? '',
   billing_cycle: props.record?.billing_cycle ?? NO_BILLING_CYCLE,
   // '' = blank (the thousands input itself emits null when cleared).

@@ -155,7 +155,7 @@ watch(salesRepFilter, () => {
 
 const onExport = () => downloadCsvBlob('/reports/quotes-expiring-soon/export', 'quotes-expiring-soon.csv', reportParams())
 
-// Days remaining until the quote's validity_date — the inverse of the other
+// Days remaining until the quote's validity_date: the inverse of the other
 // day-based reports (fewer days left = more urgent), so severity escalates
 // as this counts DOWN toward zero rather than up: reuses severityColor by
 // feeding it "days already elapsed of the window" instead of days left.

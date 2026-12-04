@@ -4,7 +4,7 @@ import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios'
 
 // Drives the real `$api` instance (plugins/axios.ts) with an adapter that
 // answers every request with `status`, so the response interceptor itself
-// is what's under test — not a re-implementation of it.
+// is what's under test; not a re-implementation of it.
 const answerWith = (status: number): AxiosAdapter => (config: InternalAxiosRequestConfig) =>
   Promise.reject(new AxiosError('Request failed', 'ERR_BAD_REQUEST', config, null, {
     status, statusText: '', headers: {}, config, data: { error: { code: 'X', message: 'nope' } },

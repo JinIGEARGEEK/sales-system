@@ -8,7 +8,7 @@ export function useConfirmedStatusChange<S extends string, T extends { id: numbe
   confirmStatuses: readonly S[]
   // Persists the change (and toasts success); a throw is reported and reverts the select.
   save: (record: T, status: S) => Promise<unknown>
-  // Reports a failed save — defaults to the API's message (notifyApiError);
+  // Reports a failed save; defaults to the API's message (notifyApiError);
   // pass one to translate entity-specific errors (e.g. quote 409s).
   notifyError?: (err: unknown) => void
 }) {
@@ -19,7 +19,7 @@ export function useConfirmedStatusChange<S extends string, T extends { id: numbe
   const resetKey = ref(0)
 
   // InputSelect can report one pick twice (its own USelect and the wrapping
-  // vee-validate Field both emit update:model-value) — collapse that into one save/confirm.
+  // vee-validate Field both emit update:model-value); collapse that into one save/confirm.
   const inFlight = new Map<number, S>()
 
   const run = async (record: T, status: S) => {

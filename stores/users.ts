@@ -45,7 +45,7 @@ export const useUsersStore = defineStore('users', {
     },
     // Server-paginated fetch used by the Users list page (search/filter/page
     // all round-trip to GET /users), same pattern as Leads/Companies/Contacts'
-    // fetchList — deliberately doesn't touch `items` above (that cache stays
+    // fetchList; deliberately doesn't touch `items` above (that cache stays
     // the "up to 200, everything" list the updated-by name lookup relies on).
     async fetchList (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()

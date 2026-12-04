@@ -82,7 +82,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const tagsStore = useTagsStore()
 
 // Query-synced (not a plain ref) so a search/filter set by hand survives a
-// back-button return to this list — see useQuerySyncedRef's own doc comment.
+// back-button return to this list: see useQuerySyncedRef's own doc comment.
 const search = useQuerySyncedRef('search', '', 400)
 const categoryFilter = useQuerySyncedRef('category')
 const statusFilter = useQuerySyncedRef('status')

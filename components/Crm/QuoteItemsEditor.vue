@@ -45,7 +45,7 @@
         />
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_5rem_7rem_5rem]">
           <!-- Not required: a bare product-linked line item (no free-text
-          description) is still a valid row — a blank description just
+          description) is still a valid row; a blank description just
           renders as an empty cell in the exported PDF's line-items table,
           a rep's own responsibility, not something worth blocking Save. -->
           <InputTextarea
@@ -76,7 +76,7 @@
             rules="min_value:0|max_value:100"
           />
         </div>
-        <!-- Sanity-check total for this one row — without it a rep has to
+        <!-- Sanity-check total for this one row; without it a rep has to
         scroll to the quote-wide summary below to notice a qty/price/discount
         typo on a single line. -->
         <p class="text-right text-xs text-(--color-gray)">
@@ -107,7 +107,7 @@ const items = defineModel<QuoteItemRow[]>({ required: true })
 // add up exactly to the quote-wide subtotal below them.
 const lineTotal = (item: QuoteItemRow) => quoteLineTotal(item)
 
-// Optional Product picker per line item — additive on top of the existing
+// Optional Product picker per line item: additive on top of the existing
 // free-text flow, not a replacement for it. Selecting a product just
 // prefills description/price (still editable afterward); leaving it unset
 // ("none") behaves exactly as before this field existed.
@@ -121,7 +121,7 @@ const activeProductOptions = computed(() => productsStore.items
   .map(p => ({ label: p.name, value: String(p.id) })))
 
 // A line item's product_id can end up pointing at a Product that's since
-// been deactivated — keep it selectable so an existing Quote never silently
+// been deactivated: keep it selectable so an existing Quote never silently
 // blanks the field. Mirrors pages/crm/companies/[id].vue's industryOptions/
 // companySizeOptions/revenueSizeOptions pattern, applied per-item since
 // different rows can each reference a different deactivated Product.
@@ -148,7 +148,7 @@ const removeItemRow = (index: number) => {
   items.value = items.value.filter((_, i) => i !== index)
 }
 
-// Switching back to "scope" drops any product link — a scope row has no
+// Switching back to "scope" drops any product link: a scope row has no
 // Product picker visible at all, so a stale product_id must not silently
 // ride along to submit. Switching to "product" leaves description/price as
 // they are until a Product is actually picked below.

@@ -2,7 +2,7 @@
   <!-- An InputTextarea with @mention suggestions (FR-CRM-034). Typing "@"
   offers teammates; picking one writes "@First Last " into the note. The
   ids to notify are derived from the text at save time (mentionedIdsIn), so
-  a mention deleted before saving notifies nobody — see useMentions.ts. -->
+  a mention deleted before saving notifies nobody: see useMentions.ts. -->
   <div
     ref="rootRef"
     class="relative"
@@ -94,7 +94,7 @@ const rootRef = ref<HTMLElement | null>(null)
 const query = ref<{ start: number, query: string } | null>(null)
 const activeIndex = ref(0)
 
-// Anyone active can be mentioned (Production too — they read Projects'
+// Anyone active can be mentioned (Production too; they read Projects'
 // activity), except yourself: the API never notifies the author.
 const mentionable = computed(() => teamMembersStore.items.filter(m => m.id !== userStore.id))
 const candidates = computed(() => (query.value ? filterMentionCandidates(mentionable.value, query.value.query) : []))

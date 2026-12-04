@@ -1,6 +1,6 @@
 <template>
   <!-- Rendered programmatically through Nuxt UI's useOverlay() by
-       useUnsavedChangesGuard (not placed in any page template) — the
+       useUnsavedChangesGuard (not placed in any page template): the
        OverlayProvider inside <UApp> binds `v-model:open` and listens for
        `close`, which resolves the guard's pending promise. Dismissing via
        Escape/overlay-click resolves it with `undefined`, i.e. "stay". -->

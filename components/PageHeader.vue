@@ -14,7 +14,7 @@
         <p class="text-sm text-(--color-gray)">{{ subtitle }}</p>
       </div>
       <h2 v-else class="max-w-full truncate text-xl font-medium">{{ title }}</h2>
-      <!-- Badges, status pills, popovers — whatever a caller wants next to the title. -->
+      <!-- Badges, status pills, popovers: whatever a caller wants next to the title. -->
       <slot />
     </div>
     <slot name="actions" />
@@ -34,7 +34,7 @@ defineProps<{
 }>()
 
 // Caller owns the actual navigation (most pages' own `goBack` from
-// useBackNavigation, a couple with a bespoke `navigateTo` target instead) —
+// useBackNavigation, a couple with a bespoke `navigateTo` target instead);
 // this component only renders the button and reports the click.
 const emit = defineEmits<{ back: [] }>()
 </script>

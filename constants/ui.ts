@@ -1,5 +1,5 @@
 // Shared glass-panel look for filter bars across list pages (Leads/Deals/Companies/
-// Contacts/Tags/Users/Activity Log/Dashboard) — centralized so the 8 call sites can't
+// Contacts/Tags/Users/Activity Log/Dashboard): centralized so the 8 call sites can't
 // drift out of sync the way the ad-hoc per-page classes did before.
 // Border tint matches the sidebar nav item's active/focus blue glow
 // (layouts/default.vue's `.sidebar-nav-link.is-active`/`:focus-visible` ring,
@@ -8,7 +8,7 @@ export const GLASS_PANEL_UI = { root: 'bg-white/65 backdrop-blur-2xl border bord
 
 // Fixed categorical color order for chart bars / stat-card icon chips that
 // need to distinguish several same-shaped items (pipeline stages, lead
-// sources, industries) — validated together (light mode, all 6 checks pass)
+// sources, industries): validated together (light mode, all 6 checks pass)
 // via the dataviz skill's validate_palette.js. Never cycle past this list; a
 // 5th+ item should fall back to CHART_FALLBACK_COLOR rather than reusing a hue.
 export const CHART_CATEGORICAL_COLORS = [
@@ -21,7 +21,7 @@ export const CHART_FALLBACK_COLOR = { bar: 'bg-(--color-gray)/50', iconClass: 't
 
 // Raw CSS-var equivalents of the palette above, for contexts that need a
 // literal color value (e.g. inside `color-mix()`) rather than a Tailwind
-// utility class — same order, so picking "index i" gives the same hue
+// utility class; same order, so picking "index i" gives the same hue
 // either way. See PipelineBoard.vue's custom-stage coloring.
 export const CHART_CATEGORICAL_COLOR_VARS = [
   'var(--color-accent-green)',

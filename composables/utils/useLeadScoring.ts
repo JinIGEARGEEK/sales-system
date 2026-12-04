@@ -1,9 +1,9 @@
 import { useI18n } from 'vue-i18n'
 
-// Lead Scoring (FR-CRM-006/007) — shared metadata and math for the Admin
+// Lead Scoring (FR-CRM-006/007): shared metadata and math for the Admin
 // scoring settings, the Lead badges/breakdown and the Lead Scoring guide
 // (pages/crm/lead-scoring.vue). Mirrors sales-system-api's
-// models/lead_scoring.go and internal/scoring — keep them in step.
+// models/lead_scoring.go and internal/scoring: keep them in step.
 //
 //   Score (0–100) = Fit × w_fit + Behavior × w_behavior + Intent × w_intent + Recency × w_recency
 //   Fit/Behavior/Intent part = clamp(round(points ÷ full points × 100), 0, 100)
@@ -202,7 +202,7 @@ export const useLeadScoreBadge = () => {
 }
 
 // Human-readable text for a criterion ("Source is Referral", "Requested demo
-// — every time", "No activity for 30+ days", …) and event-type names.
+//; every time", "No activity for 30+ days", …) and event-type names.
 export const useLeadScoringLabels = () => {
   const { t } = useI18n()
   const eventLabel = (type: string) => (type in LEAD_EVENT_TYPES ? t(`leadScoring.events.${type}`) : type)

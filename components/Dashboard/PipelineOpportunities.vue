@@ -6,7 +6,7 @@
       <div class="lg:col-span-3">
         <!-- Pipeline by Stage / Sales Funnel / Outcome Split used to be 3
         separate stacked cards (2 of them in their own full-width row below
-        this one) — merged into one card with tabs since all three are just
+        this one): merged into one card with tabs since all three are just
         different views of the same stage_breakdown data, and a rep only
         ever looks at one view at a time. Cuts this section from 4 cards
         across 2 rows down to 2 cards in 1 row. -->
@@ -84,7 +84,7 @@
           <div v-if="upsellCandidates.length === 0" class="py-6 text-center text-sm text-(--color-gray)">
             {{ t('crm.dashboard.noUpsellCandidates') }}
           </div>
-          <!-- Capped + scrollable rather than left to grow unbounded — this
+          <!-- Capped + scrollable rather than left to grow unbounded; this
           card sits next to the tabbed card above, whose height now varies by
           tab (a long stage list vs. a fixed-size chart), so this list must
           not force the row taller than whichever tab happens to be active. -->
@@ -136,7 +136,7 @@ const tabItems = computed(() => [
 ])
 
 // Per-tab icon/color/hint in one lookup rather than 3 separate parallel
-// computeds — keeps each tab's presentation together instead of spread
+// computeds: keeps each tab's presentation together instead of spread
 // across the file.
 const TAB_META: Record<AnalyticsTab, { icon: string, iconBg: string, iconColor: string, hint: string }> = {
   funnel: { icon: 'material-symbols:filter-alt-outline', iconBg: 'bg-(--color-info-toast)/15', iconColor: 'text-(--color-info-toast)', hint: '' },

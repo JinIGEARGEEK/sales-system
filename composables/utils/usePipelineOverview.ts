@@ -41,7 +41,7 @@ const startOfWeek = (d: Date) => {
   return day
 }
 
-// Inclusive YYYY-MM-DD bounds for a preset, in the viewer's local time —
+// Inclusive YYYY-MM-DD bounds for a preset, in the viewer's local time:
 // exactly what GET /pipeline/overview's date_from/date_to expect. "This …"
 // presets run up to today, not to the end of the week/month/quarter.
 export const overviewPeriodRange = (preset: OverviewPeriodPreset, now = new Date()): OverviewDateRange => {
@@ -113,7 +113,7 @@ export const cardMatchesHighlight = (
   return highlight === 'moved' ? moved : moved && card.direction === 'backward'
 }
 
-// A zone's open (non-terminal) record count and value — the figures its
+// A zone's open (non-terminal) record count and value: the figures its
 // header, the "Jump to" chips and the open-pipeline share bars all use.
 export const zoneOpenTotals = (zone: PipelineOverviewZone) => {
   let count = 0
@@ -127,7 +127,7 @@ export const zoneOpenTotals = (zone: PipelineOverviewZone) => {
 }
 
 // The spread of stale thresholds across every open (non-terminal) lane on
-// the board — what the "Stale" tooltip quotes, since each stage can carry
+// the board: what the "Stale" tooltip quotes, since each stage can carry
 // its own CRM Settings value. A lane reporting 0/absent falls back to the
 // default, exactly as isStaleCard does. `null` when there are no open lanes
 // yet (e.g. before the first load), so the caller can quote the default.

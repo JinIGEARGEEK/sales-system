@@ -4,8 +4,8 @@ declare module 'axios' {
   interface AxiosRequestConfig {
     // Whether a 403/404 answer may navigate away from the current page (403 →
     // home, 404 → the error page). Defaults to "skip" for POST/PUT/PATCH/
-    // DELETE — a failed form submit must stay put with the form intact and let
-    // the caller's catch show the message — and to "redirect" for GET, which
+    // DELETE (a failed form submit must stay put with the form intact and let
+    // the caller's catch show the message) and to "redirect" for GET, which
     // is almost always the page's own load. Set `skipErrorRedirect: true` on
     // a GET that isn't (a picker lookup, a background widget) to just reject.
     // See shouldRedirectOnApiError in composables/utils/useAPI.ts.
@@ -23,7 +23,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
   const loadingStore = useLoadingStore()
   // useNotify() (built on Nuxt's context-based useState()) is safe to call
-  // here in the plugin body. vue-i18n's useI18n() is NOT — it requires
+  // here in the plugin body. vue-i18n's useI18n() is NOT; it requires
   // getCurrentInstance() (a component's setup()), which a Nuxt plugin never
   // has; calling it here throws synchronously ("Must be called at the top of
   // a `setup` function") and aborts this entire plugin before `$api` is ever
@@ -64,7 +64,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   }, (error) => {
     loadingFinished()
     // Auth endpoints report 401 for bad credentials / expired sessions, not for
-    // "you got logged out mid-app" — let callers (e.g. the login form) handle
+    // "you got logged out mid-app": let callers (e.g. the login form) handle
     // those directly instead of force-redirecting away from the request itself.
     // A refused sign-in (password or Google) is not an expired session.
     const isAuthRequest = /\/auth\/(login|google)\b/.test(error.config?.url || '')
@@ -74,7 +74,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       // way back to where they were once they sign back in.
       // The stale token MUST be cleared before navigating: middleware/auth.global.ts
       // treats any present token as "authenticated" and immediately bounces an
-      // authenticated visit to '/login' back to '/' — without this, the redirect
+      // authenticated visit to '/login' back to '/'; without this, the redirect
       // below would be undone instantly (and ?redirect= lost) by that guard.
       removeAccessToken()
       warning(t('global.sessionExpired'))
@@ -83,7 +83,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     } else if (error.response?.status === 403 && shouldRedirectOnApiError(error.config)) {
       router.push('/')
     } else if (error.response?.status === 404 && shouldRedirectOnApiError(error.config)) {
-      // Nuxt's own error page (error.vue) — there's no /error404 route.
+      // Nuxt's own error page (error.vue); there's no /error404 route.
       showError({ statusCode: 404 })
     }
     // Always reject (even after triggering a redirect above) so callers' own

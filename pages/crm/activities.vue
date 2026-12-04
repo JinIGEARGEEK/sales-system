@@ -90,7 +90,7 @@ const { t } = useI18n()
 useHead({ title: t('crm.activities.index.pageTitle') })
 
 // Matches SALES_PIPELINE_ROLES already used to gate this page's own nav
-// entry (layouts/default.vue) — same guard pattern as pages/crm/tasks/index.vue.
+// entry (layouts/default.vue); same guard pattern as pages/crm/tasks/index.vue.
 const { canAccess, guardMounted } = usePageAccess(...SALES_PIPELINE_ROLES)
 
 const { dateTimeFormat, toBadge } = useFormatter()
@@ -106,7 +106,7 @@ const leadsStore = useLeadsStore()
 const { resolveRelated } = useRelatedRecord()
 
 // Query-synced (not a plain ref) so a search/filter set by hand survives a
-// back-button return to this list — see useQuerySyncedRef's own doc comment.
+// back-button return to this list: see useQuerySyncedRef's own doc comment.
 const search = useQuerySyncedRef('search', '', 400)
 const typeFilter = useQuerySyncedRef('type')
 const relatedTypeFilter = useQuerySyncedRef('related_type')
@@ -128,7 +128,7 @@ const typeFilterOptions = computed<Select[]>(() => [
 // Ordered by funnel stage (Prospect -> Lead -> Deal) rather than alphabetically,
 // so the options a rep reaches for most while triaging follow-ups (the earlier
 // funnel stages) sort first, with the two reference-only record types
-// (Company/Contact — never a funnel stage themselves) trailing after.
+// (Company/Contact; never a funnel stage themselves) trailing after.
 const relatedTypeFilterOptions = computed<Select[]>(() => [
   { label: t('crm.activities.index.allRelatedTypes'), value: 'all' },
   { label: t('crm.activities.index.relatedTypeProspect'), value: 'prospect' },
@@ -140,7 +140,7 @@ const relatedTypeFilterOptions = computed<Select[]>(() => [
 
 // Server-side paging/filtering/search (GET /activities?include_stage_changes=true):
 // real Activities and Deal stage-change history (audit log) come back as one
-// interleaved, newest-first feed — previously both were pulled whole (capped
+// interleaved, newest-first feed; previously both were pulled whole (capped
 // at 200 each) and merged/filtered/paged client-side.
 const buildParams = () => ({
   search: search.value || undefined,
@@ -191,8 +191,8 @@ const displayRows = computed(() => rows.value.map((row) => {
   return {
     ...row,
     subject: isStageChange ? stageChangeSubject(row) : activityHeadline(row),
-    // Distinct neutral "Stage Change" badge — never shares a color/label
-    // with a real ActivityType — so these read as system-recorded history.
+    // Distinct neutral "Stage Change" badge (never shares a color/label
+    // with a real ActivityType) so these read as system-recorded history.
     typeBadge: isStageChange
       ? toBadge(t('crm.activities.index.stageChangeType'), 'neutral')
       : toBadge(activityTypeLabel(row.type as ActivityType), activityTypeBadgeColor(row.type as ActivityType)),
@@ -218,7 +218,7 @@ const addActivityOpen = ref(false)
 const onSubmitActivity = async (payload: ActivityFormSubmit) => {
   if (!payload.related_type || !payload.related_id) return false
   const saved = await logActivity(payload.related_type, payload.related_id, payload, t('crm.activities.index.addActivitySuccess'))
-  // Saved already — a failed reload must not keep the dialog open
+  // Saved already; a failed reload must not keep the dialog open
   // (a second Save would create a duplicate).
   if (saved === true) await fetch().catch(notifyApiError)
   return saved

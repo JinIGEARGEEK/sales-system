@@ -29,7 +29,7 @@
 import { setLocale as setVeeValidateLocale } from '@vee-validate/i18n'
 
 // Deliberately relies on Nuxt's auto-imported `useI18n` (no explicit
-// `import { useI18n } from 'vue-i18n'`) — only the module-augmented
+// `import { useI18n } from 'vue-i18n'`); only the module-augmented
 // composable exposes a real `setLocale`, which persists the choice (cookie)
 // and is what keeps the locale from reverting on the next navigation. A
 // plain `locale.value = lang` assignment only changes the in-memory ref;
@@ -38,7 +38,7 @@ import { setLocale as setVeeValidateLocale } from '@vee-validate/i18n'
 const { locale, setLocale } = useI18n()
 
 // `glass` renders a blue glass-light chip instead of the default
-// currentColor-tinted pill — used on dark/glass surfaces like the sidebar.
+// currentColor-tinted pill: used on dark/glass surfaces like the sidebar.
 const { glass = false } = defineProps<{ glass?: boolean }>()
 
 const glassStyle = (lang: string) => {

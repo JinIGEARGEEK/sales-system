@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Company size list
-// (/admin/company-sizes) — replaces the previously free-text Company.size
+// (/admin/company-sizes): replaces the previously free-text Company.size
 // field as the source of truth for what sizes exist. Delete is a *soft*
 // delete: the DELETE endpoint returns 204 and flips `is_active` to false
 // server-side, so we patch that locally instead of splicing the record out.

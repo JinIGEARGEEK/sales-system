@@ -79,7 +79,7 @@ const loading = ref(false)
 // quarter for the headline stat cards is simply the last item.
 const latestQuarter = computed(() => quarters.value.at(-1) ?? null)
 
-// Within 15 points of 100% counts as "accurate" — forecasting is inherently
+// Within 15 points of 100% counts as "accurate": forecasting is inherently
 // approximate, this isn't meant to be a pass/fail line, just a quick visual cue.
 const isAccurate = (q: ForecastAccuracyQuarter) => Math.abs(q.accuracy_ratio - 1) <= 0.15
 

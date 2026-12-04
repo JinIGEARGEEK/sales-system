@@ -40,7 +40,7 @@
 import { useI18n } from 'vue-i18n'
 import { PAYMENT_METHOD_OPTIONS } from '~/constants/mockData'
 
-// "Export payments (CSV)" with a paid-date range and method — GET
+// "Export payments (CSV)" with a paid-date range and method: GET
 // /payments/export (Admin/Sales Manager). `params` adds fixed filters from
 // the opener (deal_id / company_id). A 422 (date_to before date_from, a
 // malformed date) goes onto the date inputs and the dialog stays open.

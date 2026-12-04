@@ -1,6 +1,6 @@
 <template>
   <!-- Replaces the dashboard's former "Pipeline by Stage" bar chart, which
-  duplicated the Overview Pipeline page — a compact pointer there instead.
+  duplicated the Overview Pipeline page: a compact pointer there instead.
   Only rendered for a role that can open that page (SALES_PIPELINE_ROLES). -->
   <NuxtLink
     to="/crm/overview-pipeline"

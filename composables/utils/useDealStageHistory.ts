@@ -1,5 +1,5 @@
 // Surfaces Deal pipeline stage-change history (from the audit log) as
-// read-only reference context alongside manually-logged Activities — the
+// read-only reference context alongside manually-logged Activities: the
 // two are deliberately separate backend concepts (Activity = a rep logging
 // a call/email/meeting; AuditLogEntry = the system recording a field
 // change), but reps asked to see stage-change history "in Activities" too.
@@ -9,7 +9,7 @@
 // can see to exactly this: entity_type=deal, action=stage_changed. Calling
 // it any other way as a non-Admin silently gets the same restricted result
 // regardless of the params sent, so this composable only ever needs to pass
-// entity_id (optional) and paging — reassignment history and every other
+// entity_id (optional) and paging: reassignment history and every other
 // entity type stay behind the Admin-only audit viewer.
 export const useDealStageHistory = () => {
   const { $api } = useNuxtApp()

@@ -1,4 +1,4 @@
-// Real API-backed store. GET /audit-log is Admin-only and append-only —
+// Real API-backed store. GET /audit-log is Admin-only and append-only;
 // there are no write actions here (NFR-007), just server-paginated reads
 // with entity_type/entity_id/actor_id/date_from/date_to filters.
 const parseDates = (entry: AuditLogEntry): AuditLogEntry => ({

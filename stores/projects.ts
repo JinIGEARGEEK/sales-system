@@ -1,5 +1,5 @@
 // Real API-backed store, scoped one company at a time. Projects are a summary
-// record only — no sub-resources for tasks/sprints/milestones (api-system-spec.md §8.3).
+// record only; no sub-resources for tasks/sprints/milestones (api-system-spec.md §8.3).
 const parseDates = (project: Project): Project => ({
   ...project,
   start_date: new Date(project.start_date),
@@ -18,7 +18,7 @@ export const useProjectsStore = defineStore('projects', {
     forCompany: state => (companyId: number) => state.items.filter(p => p.company_id === companyId),
     forDeal: state => (dealId: number) => state.items.find(p => p.deal_id === dealId),
     // Deduped, sorted list of previously-used Project names, optionally scoped
-    // to one company — feeds AddProjectModal's creatable name combobox so reps
+    // to one company; feeds AddProjectModal's creatable name combobox so reps
     // can reuse an existing name or type a new one.
     projectNames: state => (companyId?: number | null) => [...new Set(
       state.items
@@ -27,7 +27,7 @@ export const useProjectsStore = defineStore('projects', {
     )].sort(),
   },
   actions: {
-    // GET /projects — the cross-company list (each row carries `company_name`),
+    // GET /projects; the cross-company list (each row carries `company_name`),
     // as opposed to fetchForCompany's single-company GET /companies/:id/projects.
     async fetchAll (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()

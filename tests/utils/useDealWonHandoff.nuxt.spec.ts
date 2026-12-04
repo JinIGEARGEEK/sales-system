@@ -87,7 +87,7 @@ describe('useDealWonHandoff', () => {
     const { onDealWon, onCreateProject } = useDealWonHandoff()
     await onDealWon(makeDeal({ id: 42, company_id: 3, title: 'Warehouse system', status: 'won' }), { wasWon: true })
     // CrmAddProjectModal hides its Deal picker in the hand-off, so its
-    // create payload carries deal_id: null — that must not unlink the deal.
+    // create payload carries deal_id: null; that must not unlink the deal.
     await onCreateProject({ status: 'Not Started', production_reference: null, name: 'Warehouse system', notes: '', deal_id: null })
 
     const projectPost = postSpy.mock.calls.find(([url]) => String(url).includes('/projects'))

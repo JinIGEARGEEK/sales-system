@@ -1,8 +1,8 @@
 <template>
-  <!-- One joined segmented control, not two standalone buttons — kept
+  <!-- One joined segmented control, not two standalone buttons: kept
        visually distinct from whatever action buttons sit next to it so it
        doesn't read as a third/fourth action in the row. Shared by every
-       Kanban/List page (Deals, Prospects) — previously copy-pasted between
+       Kanban/List page (Deals, Prospects): previously copy-pasted between
        them; keep this the single place that markup lives. -->
   <div class="flex items-center gap-0.5 rounded-full bg-(--color-light-gray-1) p-1">
     <UTooltip :text="kanbanLabel">

@@ -3,8 +3,8 @@ import { DEAL_STAGE_COLORS, PROSPECT_CONVERTED_STATUS } from '~/constants/mockDa
 import { CHART_CATEGORICAL_COLOR_VARS } from '~/constants/ui'
 
 // Stage column colors and short descriptions shared by every stage-lane
-// board — CrmPipelineBoard (the Deals/Leads/Prospects Kanbans) and the
-// Overview Pipeline (FR-CRM-123) — so a stage looks the same wherever it
+// board: CrmPipelineBoard (the Deals/Leads/Prospects Kanbans) and the
+// Overview Pipeline (FR-CRM-123), so a stage looks the same wherever it
 // appears. Moved here from PipelineBoard.vue.
 //
 // Every function takes an optional `entity`. Stage names repeat across
@@ -23,7 +23,7 @@ export const usePipelineStageColors = () => {
 
   const FALLBACK_COLOR = 'var(--color-primary)'
 
-  // Column titles (column.label) stay in English regardless of locale — they're the
+  // Column titles (column.label) stay in English regardless of locale; they're the
   // DealStage display names. Only this short description underneath is translated.
   const STAGE_DESCRIPTION_KEYS: Record<DealStage, string> = {
     Lead: 'lead',
@@ -84,12 +84,12 @@ export const usePipelineStageColors = () => {
   const WON_COLOR = '#00C875'
   const LOST_COLOR = '#E2445C'
   // Legacy default colors, kept as a fallback for Prospect's four seeded stage
-  // names + the reserved "Converted" status (not a droppable column — see
-  // pages/crm/prospects/index.vue — but still needs a color in case a
+  // names + the reserved "Converted" status (not a droppable column, see
+  // pages/crm/prospects/index.vue, but still needs a color in case a
   // converted Prospect briefly renders before its card is removed from the
   // board). A custom Admin-added Prospect stage has no per-stage color field
   // (ProspectStage, unlike PipelineStage, has no won/lost-style flag to key
-  // off either — Prospect stages are a straight funnel sequence), so it falls
+  // off either: Prospect stages are a straight funnel sequence), so it falls
   // through to FALLBACK_COLOR, same as an in-between (non-Won/Lost) custom
   // Deal stage already does below.
   const DEFAULT_PROSPECT_STAGE_COLORS: Record<string, string> = {
@@ -101,7 +101,7 @@ export const usePipelineStageColors = () => {
   }
 
   // Admin-added custom stages have no color field of their own (neither
-  // PipelineStage nor ProspectStage stores one — see stores/pipelineStages.ts/
+  // PipelineStage nor ProspectStage stores one: see stores/pipelineStages.ts/
   // prospectStages.ts), so without this every non-won/lost/disqualified custom
   // stage rendered as one flat FALLBACK_COLOR, indistinguishable from any other
   // custom stage on the same board. Hashing the stage's own `id` into the same
@@ -112,14 +112,14 @@ export const usePipelineStageColors = () => {
   // picker, or a second hand-picked palette to keep in sync with the chart one.
   // Unlike that palette's own "never cycle past 4, 5th+ collapses to fallback"
   // rule (meant for a simultaneously-visible legend/chart), cycling here is
-  // harmless — two custom stages sharing a color is a soft, rare degradation
+  // harmless: two custom stages sharing a color is a soft, rare degradation
   // (most pipelines have only a couple of custom stages), not a legend
   // ambiguity, so this indexes with modulo instead of falling back past 4.
   const colorForStageId = (id: number) => CHART_CATEGORICAL_COLOR_VARS[id % CHART_CATEGORICAL_COLOR_VARS.length]
 
   // Prefers the hardcoded DEAL_STAGE_COLORS/DEFAULT_PROSPECT_STAGE_COLORS maps
   // (kept for each board's default columns' exact existing look), then checks
-  // prospectStagesStore *before* pipelineStagesStore — a Prospect lane's value
+  // prospectStagesStore *before* pipelineStagesStore: a Prospect lane's value
   // is never a Deal stage, but the two admin-configurable tables have no
   // shared namespace, so if a custom Prospect stage happened to share a name
   // with a custom Deal stage (e.g. both renamed to "Follow Up"), checking
@@ -178,11 +178,11 @@ export const usePipelineStageColors = () => {
     if (entity === 'prospect') return prospectColor(value) ?? FALLBACK_COLOR
     if (entity === 'deal') return dealColor(value) ?? FALLBACK_COLOR
     // Name-only: default Deal stage colors first, then Prospect (hand-picked,
-    // Converted, config), then Deal config — the original order.
+    // Converted, config), then Deal config; the original order.
     return DEAL_STAGE_COLORS[value as DealStage] ?? prospectColor(value) ?? dealColor(value) ?? FALLBACK_COLOR
   }
 
-  // Tint recipes for a lane of a given base color — exposed so a lane with
+  // Tint recipes for a lane of a given base color: exposed so a lane with
   // no stage of its own (the Overview's "Other stage", drawn gray) matches
   // every stage lane's look without re-deriving these mixes.
   const headerTintOf = (color: string) => `color-mix(in srgb, ${color} 80%, transparent)`
@@ -190,7 +190,7 @@ export const usePipelineStageColors = () => {
 
   const getColumnHeaderTint = (value: string, entity?: StageEntity) => headerTintOf(getColumnColor(value, entity))
 
-  // A strong, saturated glass tint (not the old barely-there 14% wash) — each
+  // A strong, saturated glass tint (not the old barely-there 14% wash); each
   // lane should read as its own colored panel at a glance, not a near-white
   // card with a faint hint of hue. Kept slightly translucent (88%) so the
   // backdrop-blur still shows some glass-through effect against the page.

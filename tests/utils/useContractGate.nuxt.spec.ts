@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { makeDeal, makeContract } from '../factories'
 
 // useContractGate -> useApiErrorNotifier() calls useI18n(), which needs the
-// full i18n plugin (not provided by a plain composable call in this test) —
+// full i18n plugin (not provided by a plain composable call in this test);
 // same mocking approach as tests/AccessGate/AccessGate.nuxt.spec.ts and
 // tests/utils/usePageAccess.nuxt.spec.ts. The gate logic itself never calls
 // `t`, so the stub's return value doesn't matter here.
@@ -14,7 +14,7 @@ vi.mock('vue-i18n', async importOriginal => ({
 // contractsStore.fetchForDeal / appSettingsStore.fetchAll both go through
 // useNuxtApp().$api. Unlike tests/stores/deals.nuxt.spec.ts, this composable
 // also (via useApiErrorNotifier -> useNotify) calls useToast(), which itself
-// resolves the real useNuxtApp() internally — replacing the whole
+// resolves the real useNuxtApp() internally: replacing the whole
 // useNuxtApp() auto-import (mockNuxtImport) breaks that call too, since Nuxt
 // core resolves the same mocked module. So instead this spies on the *real*
 // app's already-provided $api instance methods directly, leaving the rest of

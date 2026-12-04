@@ -1,7 +1,7 @@
 // @mentions in Activity notes (FR-CRM-034).
 //
-// Format: the note keeps plain, readable text — "@First Last", the
-// teammate's name exactly as GET /team-members gives it — and the save sends
+// Format: the note keeps plain, readable text ("@First Last", the
+// teammate's name exactly as GET /team-members gives it) and the save sends
 // the mentioned teammates' ids alongside as `mentioned_user_ids`. The API
 // notifies each id whose "@name" is still in the note (api-system-spec.md
 // §7.2), so deleting a mention from the text before saving un-mentions it.
@@ -44,7 +44,7 @@ export const insertMention = (text: string, start: number, caret: number, name: 
 }
 
 // Walks every "@" in text and, at each, takes the longest member name
-// written right after it — so "@Ann Leeson" mentions Ann Leeson, not also
+// written right after it; so "@Ann Leeson" mentions Ann Leeson, not also
 // Ann Lee. Case-insensitive, no word boundary after the name (Thai text runs
 // straight on: "@สมชาย ใจดีครับ"), mirroring the API's check.
 const scanMentions = <T extends MentionMember>(text: string, members: T[], onMatch: (member: T, at: number, length: number) => void) => {

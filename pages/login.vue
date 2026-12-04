@@ -2,7 +2,7 @@
   <AuthCard title="CRM System" card-class="-translate-y-21">
     <template #background>
       <!-- The card floats inside a turning particle orb with a Saturn-like
-           ring, centred on the page — a little below the card, which sits
+           ring, centred on the page: a little below the card, which sits
            84px up (-translate-y-21). -->
       <AuthParticleOrb />
     </template>
@@ -127,7 +127,7 @@ const startSession = async (data: LoginResponse) => {
 }
 
 // Sign in with Google: the API matches the Google account's email to an
-// existing user (it never creates one) — say which rule refused it.
+// existing user (it never creates one); say which rule refused it.
 const googleDomain = ref('')
 const onGoogleCredential = guard(async (credential: string) => {
   try {

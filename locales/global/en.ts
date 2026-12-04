@@ -11,7 +11,7 @@ const lang = {
   previous: 'Previous',
   next: 'Next',
   backToHome: 'Back To Home',
-  // error.vue — Nuxt's error page (a page load's 404, an unexpected crash).
+  // error.vue; Nuxt's error page (a page load's 404, an unexpected crash).
   errorPage: {
     notFoundTitle: 'Page not found',
     notFoundMessage: 'The page or record you are looking for does not exist or has been removed.',
@@ -28,7 +28,7 @@ const lang = {
   scrollLeftLanes: 'Scroll left to see more lanes',
   scrollRightLanes: 'Scroll right to see more lanes',
   goToStageSetting: 'Go to stage setting',
-  // Shared default for <AccessGate> — pages/crm/reports/*.vue pass their own
+  // Shared default for <AccessGate>; pages/crm/reports/*.vue pass their own
   // more specific accessDeniedTitle/Message instead of these; admin-only
   // pages (Trash, Activity Log, Pipeline Config, Users) use these defaults.
   noAccessTitle: 'Access restricted',
@@ -123,7 +123,7 @@ const lang = {
   draftFound: 'We found a draft you didn\'t finish. Restore it?',
   draftRestore: 'Restore draft',
   // Display labels for record statuses, shared by every badge, select and
-  // table cell that shows one — read through the use*StatusColor composables'
+  // table cell that shows one; read through the use*StatusColor composables'
   // *StatusLabel()/*StatusOptions, never printed as the raw enum value.
   status: {
     quote: {

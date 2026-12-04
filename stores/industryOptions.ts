@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Company industry list
-// (/admin/industries) — replaces the previously hardcoded INDUSTRY_OPTIONS
+// (/admin/industries): replaces the previously hardcoded INDUSTRY_OPTIONS
 // constant as the source of truth for what industries exist. Delete is a
 // *soft* delete: the DELETE endpoint returns 204 and flips `is_active` to
 // false server-side, so we patch that locally instead of splicing the

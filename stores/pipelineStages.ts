@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable pipeline stage list
-// (/admin/pipeline-stages) — replaces the previously hardcoded
+// (/admin/pipeline-stages): replaces the previously hardcoded
 // DEAL_STAGE_OPTIONS/DEAL_STAGE_COLORS constants as the source of truth for
 // what stages exist and how the Kanban board colors them. Delete is a *soft*
 // delete: the DELETE endpoint returns 204 and flips `is_active` to false
@@ -14,14 +14,14 @@ export const usePipelineStagesStore = defineStore('pipelineStages', {
     items: [] as PipelineStage[],
   }),
   getters: {
-    // Kanban/select options — active stages only, in configured sort order.
+    // Kanban/select options; active stages only, in configured sort order.
     activeOptions: (state): Select[] => state.items
       .filter(s => s.is_active)
       .sort((a, b) => a.sort_order - b.sort_order)
       .map(s => ({ label: s.name, value: s.name })),
     byName: state => (name: string) => state.items.find(s => s.name === name),
     // Resolves the actual won/lost-flagged stage's configured `name` (an Admin
-    // can rename these away from the literal "Won"/"Lost") — falls back to the
+    // can rename these away from the literal "Won"/"Lost"); falls back to the
     // literal name only if no row is flagged yet (e.g. store hasn't loaded),
     // matching the same store-then-fallback pattern as useDealStageColor.ts.
     wonStageName: (state): string => state.items.find(s => s.is_won_stage)?.name ?? 'Won',
@@ -36,7 +36,7 @@ export const usePipelineStagesStore = defineStore('pipelineStages', {
     // counts; the seeded literal name only before the row has loaded.
     isWonStage: state => (name: string): boolean => state.items.find(s => s.name === name)?.is_won_stage ?? name === 'Won',
     isLostStage: state => (name: string): boolean => state.items.find(s => s.name === name)?.is_lost_stage ?? name === 'Lost',
-    // The status a Deal takes in this stage — mirrors the backend's
+    // The status a Deal takes in this stage: mirrors the backend's
     // resolveDealStatus for a Won/Lost-flagged stage.
     statusForStage (): (name: string) => DealStatus {
       return (name: string) => {
@@ -47,7 +47,7 @@ export const usePipelineStagesStore = defineStore('pipelineStages', {
     },
     // The server's default probability for this stage (PipelineStage.
     // default_probability), or null when the row (or the field) isn't
-    // loaded — send null then and the API applies the same default itself.
+    // loaded: send null then and the API applies the same default itself.
     defaultProbability: state => (name: string): number | null =>
       state.items.find(s => s.name === name)?.default_probability ?? null,
   },

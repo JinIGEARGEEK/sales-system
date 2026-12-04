@@ -39,7 +39,7 @@ const { t } = useI18n()
 
 const props = defineProps<{
   selectedIds: number[]
-  // The signed-in Admin's own row is in the selection — the API refuses
+  // The signed-in Admin's own row is in the selection; the API refuses
   // deactivating yourself (422 on `ids`), so Deactivate is disabled.
   selfSelected?: boolean
 }>()

@@ -187,14 +187,14 @@ const teamMembersStore = useTeamMembersStore()
 const usersStore = useUsersStore()
 const auditLogStore = useAuditLogStore()
 
-// Admin/Sales Manager only (FR-CRM-025/M-8) — GET /audit-log hard-restricts
+// Admin/Sales Manager only (FR-CRM-025/M-8): GET /audit-log hard-restricts
 // everyone else server-side to stage_changed entries only (see
 // internal/handlers/auditlog.go's List), so a Sales Rep would never get
 // reassigned/bulk_reassigned entries back anyway; this just avoids the
 // doomed request and hides the section for them.
 const canViewOwnerHistory = computed(() => hasRole('Admin', 'Sales Manager'))
 
-// Colors the Probability progress bar by simple magnitude thresholds — not
+// Colors the Probability progress bar by simple magnitude thresholds; not
 // stage-derived like forecastCategoryColor, since a rep can freely override
 // this number away from its stage default. A neutral→green scale, never red:
 // a low probability is an early-stage deal, not an error state.
@@ -211,14 +211,14 @@ const { dealId, deal } = useCurrentDeal()
 const valueFromQuote = computed(() => Boolean(deal.value?.value_quote_id))
 const linkedProject = computed(() => projectsStore.forDeal(dealId))
 
-// FR-CRM-045's Won gate — surfaced here proactively (instead of only as a
+// FR-CRM-045's Won gate: surfaced here proactively (instead of only as a
 // generic 422 toast after the fact) so a rep sees it before trying to move
 // Stage to Won at all. Shared with the Contracts tab (useContractGate) so
 // the rule can't drift between the two.
 const { showContractGateWarning } = useContractGate(dealId, deal)
 
 // Targeted fetchOne for this Deal's own Company/Contact, not a blanket
-// fetchAll() — those stores' fetchAll caches are capped at 200 rows,
+// fetchAll(); those stores' fetchAll caches are capped at 200 rows,
 // newest-first (see stores/companies.ts's fetchAll doc), so an older
 // Company/Contact linked to this Deal could otherwise never resolve here
 // even though the Deal itself loaded fine. Deal loads asynchronously
@@ -236,7 +236,7 @@ onMounted(() => {
   if (canViewOwnerHistory.value) {
     if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
     // usersStore.fetchAll() hits the Admin-only /users endpoint (see
-    // TestRBAC_RouteGates) — only call it as Admin, or a Sales Manager
+    // TestRBAC_RouteGates); only call it as Admin, or a Sales Manager
     // viewing this page would hit a 403 here, which the app's axios
     // interceptor turns into a hard redirect away from this very page.
     // actorName() below falls back to teamMembersStore for a Sales Manager.
@@ -245,7 +245,7 @@ onMounted(() => {
     // admin/activity-log.vue list view). This call wants every audit-log row
     // for one Deal so client-side filtering below doesn't miss older
     // reassignments once other action types (updated/stage_changed/etc.) push
-    // them past row 20 — there's no server-side `action` filter to narrow this
+    // them past row 20; there's no server-side `action` filter to narrow this
     // to just reassignments (api-system-spec.md §8.5), so bump the bound
     // instead, same 200-row convention used elsewhere for "fetch it all" cases.
     auditLogStore.fetchAll({ entity_type: 'deal', entity_id: dealId, per_page: 200 }).catch(notifyApiError)
@@ -261,7 +261,7 @@ const ownerHistory = computed(() => auditLogStore.items
 const actorName = (actorId: number) => {
   const user = usersStore.items.find(u => u.id === actorId)
   if (user) return `${user.first_name} ${user.last_name}`
-  // usersStore is never populated for a Sales Manager (see onMounted above) —
+  // usersStore is never populated for a Sales Manager (see onMounted above);
   // teamMembersStore (the non-Admin-only /team-members endpoint) covers the
   // same active-staff names instead, just without inactive users.
   const member = teamMembersStore.items.find(m => m.id === actorId)
@@ -269,7 +269,7 @@ const actorName = (actorId: number) => {
 }
 
 // Deal loads asynchronously (useCurrentDeal), so
-// company_id isn't known yet at onMounted — fetch this company's projects once
+// company_id isn't known yet at onMounted: fetch this company's projects once
 // the deal resolves.
 watch(deal, (value) => {
   if (value) projectsStore.fetchForCompany(value.company_id).catch(notifyApiError)
@@ -278,13 +278,13 @@ watch(deal, (value) => {
 const { companyLabelById, isUnnamed: isUnnamedCompany } = useCompanyName()
 const linkedCompany = computed(() => deal.value ? companiesStore.items.find(c => c.id === deal.value!.company_id) : undefined)
 // A Company converted from a Prospect with no linked company has an empty
-// name (backend convert.go) — show a muted placeholder instead of a blank link.
+// name (backend convert.go); show a muted placeholder instead of a blank link.
 const companyNameBlank = computed(() => Boolean(linkedCompany.value) && isUnnamedCompany(linkedCompany.value!.name))
 const companyName = computed(() => companyLabelById(deal.value?.company_id))
 const contactName = computed(() => deal.value ? contactsStore.items.find(c => c.id === deal.value!.contact_id)?.name || '-' : '-')
 
 // Provided by the detail layout (pages/crm/deals/[id].vue), which owns the
-// Create Project modal — saving Stage = Won here runs the same hand-off as
+// Create Project modal: saving Stage = Won here runs the same hand-off as
 // the header's Mark Won.
 const { onDealWon } = injectDealWonHandoff()
 
@@ -305,7 +305,7 @@ const form = reactive({
 })
 
 // Re-baselined (markClean) once each loaded Deal has been hydrated into the
-// form below, and after every successful save — the snapshot taken here is
+// form below, and after every successful save: the snapshot taken here is
 // usually the still-empty pre-load form.
 const { markClean, isDirty, dirty } = useUnsavedChangesGuard(() => form)
 const { info } = useNotify()
@@ -324,13 +324,13 @@ const formNonStageFields = () => JSON.stringify([form.title, form.value, form.ex
 
 // Deal loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time. `hydrating` suppresses
-// the business_unit/stage watchers below during this — otherwise setting
+// the business_unit/stage watchers below during this; otherwise setting
 // business_unit/stage here would immediately wipe/re-default fields set a
 // couple lines later.
 //
 // The same Deal changing underneath an edited form (the header's stage
 // stepper / Mark Won / Mark Lost, added 2026-10-01) only takes the stage and
-// its derived fields, so typed-but-unsaved edits elsewhere survive — and the
+// its derived fields, so typed-but-unsaved edits elsewhere survive; and the
 // form stays dirty, so leaving still asks.
 let hydrating = false
 let hydratedId: number | null = null
@@ -386,7 +386,7 @@ const businessUnitItemOptions = useBusinessUnitItemOptions(
 )
 
 // Re-derives probability's default whenever stage changes manually (not during
-// hydration) — still freely editable afterwards. lost_reason only makes sense
+// hydration); still freely editable afterwards. lost_reason only makes sense
 // while Lost, so it's cleared once the stage moves elsewhere. forecast_category
 // gets the same reset-to-new-stage-default treatment, still freely editable
 // afterwards too.
@@ -400,7 +400,7 @@ watch(() => form.stage, (newStage) => {
 })
 
 const { loading, guard } = useSubmitGuard()
-// The inputs above, by name — where a 422's `fields` can be shown.
+// The inputs above, by name: where a 422's `fields` can be shown.
 const DEAL_FORM_FIELDS = ['title', 'value', 'stage', 'probability', 'forecast_category', 'expected_close_date', 'assigned_to', 'business_unit', 'lost_reason']
 // Saving a Won deal with money attached into another stage: explained, or a
 // manager gives a reason and the save is retried (useWonDealGuard).

@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Prospect source list
-// (/admin/prospect-sources) — Marketing's own funnel-source taxonomy,
+// (/admin/prospect-sources): Marketing's own funnel-source taxonomy,
 // deliberately separate from stores/leadSources.ts's list (see
 // ProspectSourceOption's doc in interfaces/crm.d.ts for why). Mirrors
 // stores/leadSources.ts exactly otherwise, including the soft-delete

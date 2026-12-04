@@ -11,7 +11,7 @@ const { leaveGuards, overlayAnswer, openCalls } = vi.hoisted(() => ({
 }))
 
 mockNuxtImport('onBeforeRouteLeave', () => (guard: () => unknown) => { leaveGuards.push(guard) })
-// Called outside a component here — no-op the beforeunload wiring's hooks.
+// Called outside a component here; no-op the beforeunload wiring's hooks.
 mockNuxtImport('onMounted', () => () => {})
 mockNuxtImport('onBeforeUnmount', () => () => {})
 mockNuxtImport('useOverlay', () => () => ({

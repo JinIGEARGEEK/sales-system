@@ -1,6 +1,6 @@
 <template>
   <!-- Moving a Won/Lost deal to an open stage reopens it (the API sets status
-       open and clears lost_reason) — asked first. Open while both `deal` and
+       open and clears lost_reason): asked first. Open while both `deal` and
        `stage` are set; dismissing emits `cancel` and nothing moves. -->
   <CrmConfirmDeleteModal
     :open="Boolean(deal && stage)"

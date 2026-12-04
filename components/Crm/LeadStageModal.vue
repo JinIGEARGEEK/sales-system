@@ -91,7 +91,7 @@ const { form, formRef, validateThenSubmit, showApiFieldErrors, loading, guard, g
 
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
-// "Converted" is reserved (isReservedLeadStageName) — the API rejects it
+// "Converted" is reserved (isReservedLeadStageName): the API rejects it
 // too, but it's cheap to catch here. A 422 (name taken, too long) is marked
 // on its input.
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', err => showApiFieldErrors(err))

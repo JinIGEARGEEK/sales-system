@@ -309,7 +309,7 @@ const toggleCompact = () => {
   try {
     localStorage.setItem(COMPACT_KEY, compact.value ? '1' : '0')
   } catch {
-    // Storage blocked — the switch still works for this visit.
+    // Storage blocked; the switch still works for this visit.
   }
 }
 
@@ -318,7 +318,7 @@ const toggleCollapse = (zone: PipelineOverviewZoneKey) => {
   try {
     localStorage.setItem(COLLAPSED_KEY, JSON.stringify(collapsed.value))
   } catch {
-    // Storage blocked (private mode etc.) — the toggle still works for this visit.
+    // Storage blocked (private mode etc.); the toggle still works for this visit.
   }
 }
 

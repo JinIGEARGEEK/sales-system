@@ -17,10 +17,10 @@
 
         <template #actions>
           <div class="flex flex-wrap gap-2">
-            <!-- FR-CRM-007's manual "sales-ready" override — the only classification
+            <!-- FR-CRM-007's manual "sales-ready" override: the only classification
             a rep can set directly; mql/none stay entirely score-driven. Both this
             and Convert to Deal are Sales-pipeline actions (backend-enforced too,
-            PUT/convert on /leads/:id — see internal/routes/routes.go). Marketing
+            PUT/convert on /leads/:id; see internal/routes/routes.go). Marketing
             has had them too since 2026-09-23; Production can still reach this
             page read-only via a direct link, without these buttons. -->
             <ButtonPrimary
@@ -65,7 +65,7 @@
         <Form @submit="onSave">
           <!-- Save heads its own section, inside the <Form> so every field's
           rules run before the PUT. Hidden (not left to 403 on submit) for a
-          read-only viewer (Production, via a direct link) — same
+          read-only viewer (Production, via a direct link); same
           canManageLead gate as Mark SQL/Convert to Deal above. -->
           <div class="mb-4 flex items-center justify-between gap-3">
             <CardTitle>{{ t('crm.leads.detail.infoHeading') }}</CardTitle>
@@ -280,7 +280,7 @@ const leadSourcesStore = useLeadSourcesStore()
 const goBack = useBackNavigation('/crm/leads')
 
 // Matches the backend's POST /attachments RBAC (Admin/Sales Rep/Sales Manager,
-// not Production) — internal/routes/routes.go. Same role set as
+// not Production): internal/routes/routes.go. Same role set as
 // SALES_PIPELINE_ROLES, so reuse it rather than re-listing the same roles.
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 // Matches the backend's PUT/convert RBAC on /leads/:id (same SALES_PIPELINE_ROLES
@@ -296,13 +296,13 @@ const { showScore } = useLeadScoreVisibility(() => (lead.value ? [lead.value] : 
 const scoreBadge = useLeadScoreBadge()
 
 // A logged activity/event or a Sales Ready toggle rescored the Lead
-// server-side — reload it (the score popover refetches on the change).
+// server-side: reload it (the score popover refetches on the change).
 const refreshLead = () => { leadsStore.fetchOne(leadId).catch(() => {}) }
 
 onMounted(() => {
   leadStagesStore.ensureLoaded()
   // fetchOne, not fetchAll: this page only ever needs this one Lead, and
-  // fetchAll's 200-row cache (newest-first) can miss an older one entirely —
+  // fetchAll's 200-row cache (newest-first) can miss an older one entirely;
   // a Lead past that cutoff would otherwise never load here at all.
   trackRecord(leadsStore.items.some(l => l.id === leadId) ? undefined : leadsStore.fetchOne(leadId).catch(notifyLoadError))
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
@@ -312,7 +312,7 @@ onMounted(() => {
 
 // A Lead converted from a Prospect (POST /prospects/:id/convert) may carry a
 // source value that isn't one of Lead's own configured LeadSourceOption rows
-// (e.g. "LINE OA") — Prospect and Lead deliberately have separate source
+// (e.g. "LINE OA"): Prospect and Lead deliberately have separate source
 // lists. Keep it selectable here rather than silently blanking the field,
 // same pattern as pages/crm/contacts/[id].vue's roleTitleOptions.
 const sourceOptions = computed<Select[]>(() => {
@@ -390,7 +390,7 @@ const { markClean, dirty } = useUnsavedChangesGuard(() => form)
 // Lead loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time. `hydrating` (a ref,
 // so it can also be passed reactively as CrmReferredByField's pause-clearing
-// prop) suppresses the business_unit watcher below during this — otherwise
+// prop) suppresses the business_unit watcher below during this; otherwise
 // setting business_unit/referred_by_type here would immediately wipe
 // business_unit_item/referred_by_id set alongside them, same pattern as
 // pages/crm/deals/[id]/index.vue.
@@ -471,7 +471,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
 })
 
 // FR-CRM-007's manual Sales Ready mark (classification stays "sql" while it's
-// set, whatever the score). Sends the whole form like Save — PUT overwrites.
+// set, whatever the score). Sends the whole form like Save: PUT overwrites.
 const onSetSalesReady = async (salesReady: boolean) => {
   if (!lead.value) return
   try {

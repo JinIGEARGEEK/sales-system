@@ -56,7 +56,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-// Tax ID / Branch Code / Postal Code — the Thai tax-invoice buyer fields,
+// Tax ID / Branch Code / Postal Code: the Thai tax-invoice buyer fields,
 // shared by the Company create and detail forms. Renders as bare grid items
 // (no wrapper) so it drops into the parent form's two-column grid: Tax ID and
 // the #tax-id-action cell beside it, the duplicate warning, then Branch Code

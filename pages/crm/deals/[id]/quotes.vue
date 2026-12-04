@@ -48,7 +48,7 @@
               <UBadge v-if="!quote.file_name" :color="quoteStatusBadgeColor(quote.status)" variant="subtle">{{ quoteStatusLabel(quote.status) }}</UBadge>
               <!-- Uploaded (PDF) quotes have no structured-items editor page of
               their own (pages/crm/quotes/[id].vue is items-only), so this is
-              the only place their status can move past Draft — offering only
+              the only place their status can move past Draft: offering only
               the moves the API allows from the saved status. -->
               <InputSelect
                 v-else
@@ -151,7 +151,7 @@
     </ContainerTemplate>
 
     <!-- Accepted/Rejected record the customer's decision and are hard
-         to walk back — confirmed first; cancelling re-renders the select back
+         to walk back: confirmed first; cancelling re-renders the select back
          to the saved status. -->
     <CrmConfirmDeleteModal
       :open="pendingStatusChange !== null"
@@ -272,7 +272,7 @@ const saveQuoteStatus = async (quote: Quote, status: QuoteStatus) => {
 }
 
 // Accepting while another quote on this Deal is already Accepted asks
-// whether to reject those first — that question replaces the generic
+// whether to reject those first; that question replaces the generic
 // confirm (it confirms the acceptance too); otherwise the usual flow.
 const supersede = useSupersedeAcceptedQuotes()
 const onQuoteStatusPick = async (quote: Quote, status: QuoteStatus) => {

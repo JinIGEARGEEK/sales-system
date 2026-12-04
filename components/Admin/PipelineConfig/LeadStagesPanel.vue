@@ -51,7 +51,7 @@ import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { GLASS_PANEL_UI } from '~/constants/ui'
 import { OVERVIEW_STALE_DAYS as DEFAULT_STALE_DAYS } from '~/composables/utils/usePipelineOverview'
 
-// Admin CRUD for the Lead status list (/admin/lead-stages) — the same shape
+// Admin CRUD for the Lead status list (/admin/lead-stages): the same shape
 // as ProspectStagesPanel, plus each status's meaning (qualified / parked /
 // disqualified), which the rest of the app reads instead of the name.
 defineProps<{
@@ -112,7 +112,7 @@ const stageRows = computed(() => [...leadStagesStore.items]
   .map(stage => ({
     ...stage,
     meaningLabel: meaningLabel(stage),
-    // A Disqualified status is closed, so never stale — no threshold to show.
+    // A Disqualified status is closed, so never stale; no threshold to show.
     staleDaysLabel: stage.is_disqualified_stage
       ? '-'
       : t('admin.pipelineConfig.staleDaysValue', { days: stage.stale_days ?? DEFAULT_STALE_DAYS })

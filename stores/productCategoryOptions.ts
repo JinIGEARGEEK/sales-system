@@ -1,5 +1,5 @@
 // Real API-backed store for the Admin-configurable Product category list
-// (/admin/product-categories) — replaces the previously free-text Product.category
+// (/admin/product-categories): replaces the previously free-text Product.category
 // field as the source of truth for what categories exist. Delete is a *soft*
 // delete: the DELETE endpoint returns 204 and flips `is_active` to false
 // server-side, so we patch that locally instead of splicing the record out.

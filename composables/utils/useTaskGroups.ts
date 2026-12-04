@@ -2,21 +2,21 @@
 // Upcoming (pending tasks) and Done, each fetched as its OWN server query
 // (GET /tasks with due_from/due_before bounds) and paged independently with
 // "Show more". Grouping within one server-sorted page would be wrong once
-// there's more than one page — a group's count header would only reflect the
+// there's more than one page (a group's count header would only reflect the
 // rows that happened to land on the current page, and "Today" could be split
-// across pages — so every group asks the server for its own rows and total.
+// across pages) so every group asks the server for its own rows and total.
 
 export type TaskGroupKey = 'overdue' | 'today' | 'upcoming' | 'done'
 
 export const TASK_GROUP_PAGE_SIZE = 10
 
-// The backend's per-page ceiling (utils.Pagination) — a refresh that re-reads
+// The backend's per-page ceiling (utils.Pagination): a refresh that re-reads
 // everything a group has loaded so far never asks for more than this.
 const MAX_PER_PAGE = 200
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
-// The viewer's local today/tomorrow midnights — "today" is the viewer's day,
+// The viewer's local today/tomorrow midnights: "today" is the viewer's day,
 // not the server's (the bounds go over the wire as UTC instants).
 export const taskDayBounds = (now = new Date()) => {
   const today = startOfDay(now)
@@ -49,7 +49,7 @@ export const taskGroupQuery = (key: TaskGroupKey, now = new Date()): Record<stri
   }
 }
 
-// Which group a single task falls in — the same boundaries as
+// Which group a single task falls in: the same boundaries as
 // taskGroupQuery, for TaskList's due-date badge color (red only for
 // overdue, primary for today) wherever a task list is shown.
 export const taskDueBucket = (task: Pick<Task, 'status' | 'due_date'>, now = new Date()): TaskGroupKey => {
@@ -88,7 +88,7 @@ export const useTaskGroups = (
     upcoming: emptyGroup(),
     done: emptyGroup(),
   })
-  // True until the first full fetch lands — drives the page skeleton.
+  // True until the first full fetch lands; drives the page skeleton.
   const initialLoading = ref(true)
 
   // Bumped on every filter-driven refetch so a slow response for an older
@@ -112,7 +112,7 @@ export const useTaskGroups = (
     }
   }
 
-  // Every shown group from page 1 — on mount and whenever a filter changes.
+  // Every shown group from page 1: on mount and whenever a filter changes.
   const fetch = async () => {
     const gen = ++generation
     for (const key of Object.keys(groups) as TaskGroupKey[]) {

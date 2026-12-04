@@ -1,7 +1,7 @@
 <template>
   <!-- A soft, glowing take on Google's four-colour "G" for the login
        button: each segment is a gradient (pink-red, orange, teal-green,
-       cyan-blue), drawn twice — a blurred copy underneath for the feathered
+       cyan-blue), drawn twice; a blurred copy underneath for the feathered
        halo, then the stroke itself. Gradient/filter ids come from useId()
        so two logos on one page can't share them. -->
   <svg viewBox="0 0 100 100" aria-hidden="true">

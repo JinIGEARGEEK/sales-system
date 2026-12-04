@@ -41,7 +41,7 @@
           <p class="truncate text-xs text-(--color-gray)">{{ dateFormat(attachment.created_at) }}</p>
           <!-- Under the name on a phone, where the row has no room for it. -->
           <UBadge color="neutral" variant="subtle" size="sm" class="mt-1 sm:hidden">{{ t(`crm.components.attachmentList.categories.${categoryKey(attachment.category)}`) }}</UBadge>
-          <!-- The file is gone from storage (a 404) — say so, and let whoever
+          <!-- The file is gone from storage (a 404): say so, and let whoever
                may delete it put a new copy in its place. -->
           <div v-if="missing.has(attachment.id)" class="mt-1.5 flex flex-wrap items-center gap-2" data-cy="attachment-missing">
             <span class="flex items-center gap-1 text-xs text-(--color-dark-gray)">
@@ -111,11 +111,11 @@ defineProps<{
   attachments: Attachment[]
 }>()
 
-// Mirrors the backend's DELETE /attachments/:id check exactly — CanWrite(c,
+// Mirrors the backend's DELETE /attachments/:id check exactly; CanWrite(c,
 // &attachment.UploadedByID) in internal/handlers/attachments.go: Admin/Sales
 // Manager can delete any attachment, anyone else only the one they uploaded.
 // Previously the button rendered for every role on every attachment
-// (Production included), so most clicks 403'd — this hides it instead.
+// (Production included), so most clicks 403'd; this hides it instead.
 const canDelete = (attachment: Attachment) => hasRole('Admin', 'Sales Manager') || attachment.uploaded_by === userStore.id
 
 const emit = defineEmits<{

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { makeDeal, apiResponse } from '../factories'
 
 // useWonFollowUpTask itself calls useI18n() directly, and useApiErrorNotifier
-// does too — same mocking approach as tests/utils/useContractGate.nuxt.spec.ts.
+// does too; same mocking approach as tests/utils/useContractGate.nuxt.spec.ts.
 // `t` just needs to echo the key back so wonFollowUpTaskTitle can be asserted.
 vi.mock('vue-i18n', async importOriginal => ({
   ...await importOriginal<typeof import('vue-i18n')>(),
@@ -10,7 +10,7 @@ vi.mock('vue-i18n', async importOriginal => ({
 }))
 
 // tasksStore.add goes through useNuxtApp().$api, and useNotify (called on
-// success below) needs the real useNuxtApp/useToast machinery intact — same
+// success below) needs the real useNuxtApp/useToast machinery intact; same
 // spy-on-the-real-instance approach as tests/utils/useContractGate.nuxt.spec.ts
 // (mocking the whole useNuxtApp() auto-import breaks useToast's own internal
 // call to it).

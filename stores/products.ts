@@ -1,4 +1,4 @@
-// Real API-backed store for the fixed product catalog. There's no real delete —
+// Real API-backed store for the fixed product catalog. There's no real delete:
 // Deactivate flips is_active: false server-side (api-system-spec.md §8.2).
 export const useProductsStore = defineStore('products', {
   state: () => ({

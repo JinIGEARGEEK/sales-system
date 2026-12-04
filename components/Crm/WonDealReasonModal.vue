@@ -49,7 +49,7 @@ const onConfirm = () => {
 }
 
 // The footer sits outside the <Form>, so validate by hand (required, ≤ 500
-// characters — the API's own cap on ?reason=) before closing with it.
+// characters: the API's own cap on ?reason=) before closing with it.
 const onConfirmClick = async () => {
   const result = await formRef.value?.validate()
   if (result?.valid) onConfirm()

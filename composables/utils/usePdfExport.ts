@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n'
 
-// Shared by the Deal detail's Quotes and Contracts sub-pages — both upload
+// Shared by the Deal detail's Quotes and Contracts sub-pages; both upload
 // flows accept the same file type/size, and both "Download PDF" buttons hit
 // export-pdf endpoints that return a raw PDF byte stream, not JSON, so the
 // file needs to be fetched as a blob via $api (to carry the same Authorization

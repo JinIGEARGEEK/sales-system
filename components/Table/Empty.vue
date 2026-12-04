@@ -31,7 +31,7 @@ import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 // The empty state TableData renders (on both its desktop table and mobile
-// card layouts) when there are no rows — see TableData's `empty*` /
+// card layouts) when there are no rows: see TableData's `empty*` /
 // `filtered` props for what each one means.
 const props = withDefaults(defineProps<{
   title?: string
@@ -42,7 +42,7 @@ const props = withDefaults(defineProps<{
   // Filters/search are active: "nothing matches" copy plus a Clear filters
   // button instead of the "nothing here yet" copy and create CTA.
   filtered?: boolean
-  // Appended to the data-cy hooks ("table-empty", "table-empty-action") —
+  // Appended to the data-cy hooks ("table-empty", "table-empty-action");
   // TableData passes '-mobile' for its mobile-layout copy.
   dataCySuffix?: string
 }>(), {

@@ -72,7 +72,7 @@ const emptyForm = () => ({
 const { form, formRef, validateThenSubmit, loading, guard, guardDismiss } = useModalForm(() => props.open, emptyForm)
 
 // The year field shows/accepts the Buddhist-era year (2569), matching how
-// dates read everywhere else — but form.year (and the submitted payload)
+// dates read everywhere else; but form.year (and the submitted payload)
 // always stays the Gregorian year the API stores.
 const displayYear = computed({
   get: (): number | string => {

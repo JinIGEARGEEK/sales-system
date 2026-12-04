@@ -1,4 +1,4 @@
-// Lead Scoring is optional (FR-CRM-006) — with no active criteria every Lead
+// Lead Scoring is optional (FR-CRM-006): with no active criteria every Lead
 // scores 0, and a "0" badge is just noise. Admins can read the criteria list
 // (GET /admin/lead-scoring-criteria is adminOnly), so for them the score also
 // shows whenever any criterion is active. A Lead with a score or a manual

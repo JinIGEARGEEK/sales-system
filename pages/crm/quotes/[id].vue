@@ -65,7 +65,7 @@
       />
 
       <!-- Only right after landing here from Create Quote's own "Step 1 of 2"
-      (pages/crm/quotes/create.vue navigates here with ?continue=1) — closes
+      (pages/crm/quotes/create.vue navigates here with ?continue=1): closes
       the loop on that page's step label so it's clear this editor is step 2
       of the same flow, not a separate page the rep ended up on by mistake.
       Never shown again once the query param is stripped below, including on
@@ -80,7 +80,7 @@
       />
 
       <!-- Only for Quotes created via PDF upload (extraction_status is unset
-      for every manually-created Quote) — see interfaces/crm.d.ts's Quote
+      for every manually-created Quote): see interfaces/crm.d.ts's Quote
       docblock and api-system-spec.md §7.4's Upload row. 'partial' still
       pre-filled what it could; 'failed' pre-filled nothing, so the fields
       below are exactly as blank as an upload always left them before this
@@ -112,7 +112,7 @@
         <div class="lg:col-span-3">
           <ContainerTemplate>
             <Form ref="formRef" @submit="onSave">
-              <!-- Read-only, derived from the parent Deal — never duplicated
+              <!-- Read-only, derived from the parent Deal; never duplicated
               as new Quote fields, same rule already established for
               Company/Contact on FR-CRM-046 (the Quote form doesn't need to
               re-store what's already implicit via deal_id). -->
@@ -142,7 +142,7 @@
               </div>
 
               <!-- Status offers only the moves the API allows from the saved
-              one (allowedQuoteStatuses) — and is the one thing an
+              one (allowedQuoteStatuses); and is the one thing an
               Accepted/Rejected quote still lets you change. -->
               <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
@@ -161,7 +161,7 @@
 
               <!-- A disabled <fieldset> disables every control inside it
               (inputs, selects, checkboxes, add/remove buttons): an
-              Accepted/Rejected quote is fully read-only (`locked`) — the API
+              Accepted/Rejected quote is fully read-only (`locked`); the API
               refuses any change but its status with a 409. -->
               <fieldset class="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2" :disabled="locked" data-cy="quote-details-fieldset">
                 <InputText v-model="form.reference_number" :label="t('crm.quotes.editor.referenceNumber')" :placeholder="t('crm.quotes.editor.referenceNumberPlaceholder')" name="reference_number" />
@@ -186,7 +186,7 @@
                 <CrmQuoteItemsEditor v-model="items" />
               </fieldset>
 
-              <!-- Discount/VAT/WHT toggles + the live totals breakdown —
+              <!-- Discount/VAT/WHT toggles + the live totals breakdown:
               mirrors utils.ComputeQuoteTotals on the backend exactly (see
               useQuoteTotals) so this and the exported PDF never disagree. -->
               <fieldset class="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2" :disabled="locked">
@@ -277,7 +277,7 @@ useHead({ title: t('crm.quotes.detail.pageTitle') })
 
 const route = useRoute()
 const router = useRouter()
-// Captured once before the query param is stripped below — read directly off
+// Captured once before the query param is stripped below: read directly off
 // the initial route rather than a reactive route.query lookup, since the
 // whole point is to notice only the landing from Create Quote's redirect,
 // not any subsequent state.
@@ -308,10 +308,10 @@ const quote = computed(() => quotesStore.items.find(q => q.id === quoteId) ?? nu
 const deal = computed(() => quote.value ? dealsStore.items.find(d => d.id === quote.value!.deal_id) ?? null : null)
 const company = computed(() => deal.value ? companiesStore.items.find(c => c.id === deal.value!.company_id) ?? null : null)
 const contact = computed(() => deal.value ? contactsStore.items.find(c => c.id === deal.value!.contact_id) ?? null : null)
-// Projects are created downstream of a Deal (typically after Won/Signed —
-// FR-CRM-048/068), not picked at Quote-creation time, so this is a read-only
+// Projects are created downstream of a Deal (typically after Won/Signed
+// (FR-CRM-048/068), not picked at Quote-creation time, so this is a read-only
 // display of whichever Project already links back to this Quote's Deal (if
-// any), not a selectable field — there's no project_id on Quote to store a
+// any), not a selectable field) there's no project_id on Quote to store a
 // pick in, and adding one wasn't part of this rebuild's scope.
 const dealProject = computed(() => deal.value ? projectsStore.items.find(p => p.deal_id === deal.value!.id) ?? null : null)
 
@@ -325,7 +325,7 @@ const loadQuoteAndDeal = async () => {
     return false
   }
   // Targeted fetchOne for this Quote's own Deal/Company/Contact, not a blanket
-  // fetchAll() — those stores' fetchAll caches are capped at 200 rows,
+  // fetchAll(); those stores' fetchAll caches are capped at 200 rows,
   // newest-first (see stores/companies.ts's fetchAll doc), so an older
   // Deal/Company/Contact linked to this Quote could otherwise never resolve
   // here even though the Quote itself loaded fine.
@@ -357,7 +357,7 @@ const PRICE_TYPE_OPTIONS: Select[] = [
   { label: t('crm.quotes.editor.priceTypeInclTax'), value: 'incl_tax' },
 ]
 
-// Not a modal (no "reset on reopen" behavior needed — this is an edit page,
+// Not a modal (no "reset on reopen" behavior needed; this is an edit page,
 // populated once below from the loaded Quote), but reuses useModalForm's
 // formRef typing + validateThenSubmit dance anyway, same as
 // pages/admin/pipeline-config.vue's salesQuotaForm: the Save button lives
@@ -385,20 +385,20 @@ let nextItemKey = 0
 const items = ref<QuoteItemRow[]>([])
 
 // Tracks both the header fields and the line items. Re-baselined (markClean)
-// at the end of each populate below — the snapshot taken here is the still-
-// empty form — and after every successful in-place save/send, so neither
+// at the end of each populate below (the snapshot taken here is the still-
+// empty form) and after every successful in-place save/send, so neither
 // loading the Quote nor saving it ever reads as an unsaved edit.
 const { markClean } = useUnsavedChangesGuard(() => [form, items.value])
 
 // Populate the form/items from the loaded Quote exactly once it's
-// available — this is an edit page, not a create form, so there's no
+// available; this is an edit page, not a create form, so there's no
 // "reset on open" concern (useModalForm's pattern doesn't apply here).
 watch(quote, (value) => {
   if (!value) return
   form.scope_of_work = value.scope_of_work
   form.validity_date = value.validity_date ? toDateInputValue(value.validity_date) : ''
   // 'expired' is read-derived (the API's EffectiveStatus: a Sent quote past
-  // its validity date), never a value PUT accepts — edit it as the Sent it's
+  // its validity date), never a value PUT accepts; edit it as the Sent it's
   // stored as. The header badge still shows Expired.
   form.status = storedQuoteStatus(value.status)
   form.reference_number = value.reference_number ?? ''
@@ -428,13 +428,13 @@ const totals = computed(() => useQuoteTotals(items.value, form.discount_total, f
 // breakdown shows the pre-VAT amount and the VAT it contains.
 const vatIncluded = computed(() => form.vat_enabled && form.price_type === 'incl_tax')
 
-// An Accepted or Rejected Quote is final — the Deal's receivable and revenue
+// An Accepted or Rejected Quote is final: the Deal's receivable and revenue
 // come from the Accepted one, and the API refuses (409) any change to either
 // but an allowed status move (Accepted → Rejected). To revise it, duplicate
 // it. Keyed on the saved status.
 const locked = computed(() => !!quote.value && isQuoteLocked(quote.value.status))
 
-// "Revision of QT…" — the root's number when it's loaded (the Deal's quotes
+// "Revision of QT…": the root's number when it's loaded (the Deal's quotes
 // are fetched below once this one turns out to be a revision).
 const revisionOfLabel = computed(() => {
   const rootId = quote.value?.revision_of_id
@@ -509,7 +509,7 @@ const onSave = guard(async () => {
 
 const onSaveClick = () => validateThenSubmit(onSave)
 
-// Copies the SAVED quote — unsaved edits here stay behind (the leave guard
+// Copies the SAVED quote: unsaved edits here stay behind (the leave guard
 // still asks before navigating to the copy).
 const { duplicatingId, duplicateQuote } = useDuplicateQuote()
 
@@ -535,14 +535,14 @@ const onSaveTemplate = async ({ name }: { name: string }) => {
   }
 }
 
-// "Send to Customer" is kept separate from the generic Save button —
+// "Send to Customer" is kept separate from the generic Save button:
 // transitioning a Quote to `sent` is a one-way, customer-facing action (once
 // sent, this Quote is presumably in the customer's inbox) and deserves its
 // own confirmation rather than being one more field a rep can silently flip
 // via the Status dropdown + Save.
 const canSend = computed(() => quote.value?.status === 'draft')
 // Same useConfirmGate composable as Prospect/Lead detail's own Convert
-// confirmation — a single already-known record on a detail page, not a
+// confirmation: a single already-known record on a detail page, not a
 // list-row target to track (that's useDeleteConfirm's case instead).
 const { open: sendConfirmOpen, request: requestSend, close: closeSendConfirm } = useConfirmGate()
 const onSendClick = () => validateThenSubmit(requestSend)

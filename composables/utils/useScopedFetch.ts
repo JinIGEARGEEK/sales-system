@@ -1,5 +1,5 @@
 // Fetches dependent data whenever `key` changes (e.g. a company_id driving
-// that company's own Contacts/Deals list) — guards against the fetch for an
+// that company's own Contacts/Deals list): guards against the fetch for an
 // older key resolving *after* a newer one's and overwriting it with stale
 // data (a real risk here: nothing stops a slow request for the previously
 // selected Company from finishing after a fast one for the newly selected

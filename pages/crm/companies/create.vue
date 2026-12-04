@@ -288,7 +288,7 @@ const onSubmit = guard(async (values: Record<string, unknown>, { setErrors }: Su
 
     success(t('crm.companies.create.createSuccess'))
     // A contact whose email/phone matches an existing one (in any Company)
-    // is a 409 now — say so, rather than a vague "couldn't be added".
+    // is a 409 now: say so, rather than a vague "couldn't be added".
     const rejected = results.filter(r => r.status === 'rejected')
     const duplicateNames = contactRows
       .filter((_, i) => { const r = results[i]; return r?.status === 'rejected' && getDuplicateConflict(r.reason) })

@@ -34,7 +34,7 @@ const { t } = useI18n()
 
 withDefaults(defineProps<{
   // How many of the slotted (collapsible) filters currently hold a non-default
-  // value — shown as a badge on the toggle so an active hidden filter isn't
+  // value: shown as a badge on the toggle so an active hidden filter isn't
   // invisible while collapsed.
   count?: number
 }>(), { count: 0 })

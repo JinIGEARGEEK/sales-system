@@ -1,6 +1,6 @@
 <template>
   <!-- The top-bar bell (FR-CRM-032/034): the signed-in user's own in-app
-  notifications — task due/overdue reminders and @mentions — with an unread
+  notifications (task due/overdue reminders and @mentions) with an unread
   badge, opening a slideover list. The company runs without SMTP, so this is
   where alerts reach people (api-system-spec.md §7.8). -->
   <div class="relative">
@@ -120,7 +120,7 @@ const headline = (item: InAppNotification) => {
     case 'task_overdue':
       return t('layout.notifications.taskOverdue', { title: item.title })
     case 'mention': {
-      // Most activities have no subject: then just "Ann mentioned you" — the
+      // Most activities have no subject: then just "Ann mentioned you"; the
       // record's name is already the row's second line.
       const actor = item.actor_name || t('layout.notifications.someone')
       return item.title?.trim()
@@ -131,7 +131,7 @@ const headline = (item: InAppNotification) => {
 }
 
 // The badge: polled every minute while the tab is visible, and at once when
-// it becomes visible again. A failed poll keeps the last count silently —
+// it becomes visible again. A failed poll keeps the last count silently:
 // a toast every minute while offline would be noise.
 const POLL_MS = 60_000
 const pollUnread = () => {

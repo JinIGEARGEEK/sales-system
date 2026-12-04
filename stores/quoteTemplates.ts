@@ -1,4 +1,4 @@
-// Real API-backed store for Quote Templates — deliberately minimal (no
+// Real API-backed store for Quote Templates: deliberately minimal (no
 // Update; see interfaces/crm.d.ts's QuoteTemplate doc). Not paginated:
 // GET /quote-templates returns the full list directly (expected to stay
 // small), so unlike most stores here there's no per_page param to send.

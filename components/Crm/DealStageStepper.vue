@@ -37,7 +37,7 @@
 import { useI18n } from 'vue-i18n'
 
 // The Deal header's clickable stage strip (pages/crm/deals/[id].vue): picking
-// a stage emits `select` — the page does the move through the narrow
+// a stage emits `select`; the page does the move through the narrow
 // PATCH /deals/:id/stage, with the lost-reason prompt for a Lost stage and
 // the Won hand-off for a Won one, exactly like the Kanban board.
 const props = defineProps<{

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// useSubmitGuard -> useApiErrorNotifier() calls useI18n() — same mocking
+// useSubmitGuard -> useApiErrorNotifier() calls useI18n(); same mocking
 // approach as tests/utils/useContractGate.nuxt.spec.ts. Only the
 // no-own-try/catch fallback path below ever reaches `t`.
 vi.mock('vue-i18n', async importOriginal => ({
@@ -29,7 +29,7 @@ describe('useSubmitGuard', () => {
     const run = guard(fn)
 
     const first = run()
-    run() // ignored — loading is already true
+    run() // ignored: loading is already true
     expect(fn).toHaveBeenCalledTimes(1)
     resolveFn()
     await first

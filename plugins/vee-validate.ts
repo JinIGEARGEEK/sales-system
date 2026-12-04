@@ -28,7 +28,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   defineRule('tax_id', (value: string) => !value || isValidThaiTaxId(value))
 
   // An amount above zero. A `thousands` InputText hands the validator its
-  // formatted text ("250,000"), which min_value reads as NaN — strip the
+  // formatted text ("250,000"), which min_value reads as NaN: strip the
   // separators first.
   defineRule('positive_amount', (value: unknown) => Number(String(value ?? '').replace(/,/g, '')) > 0)
 })

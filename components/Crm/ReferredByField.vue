@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-// Shared "which existing Company or Contact referred this Lead in" field —
+// Shared "which existing Company or Contact referred this Lead in" field;
 // only rendered while source === 'Referral'. Extracted once this exact
 // type-select + conditional Company/Contact-picker + clear-on-change shape
 // needed to appear on both pages/crm/leads/create.vue and [id].vue, same
@@ -53,7 +53,7 @@ const idModel = defineModel<string>('id', { default: '' })
 
 // idModel stays a plain string (matching every other InputSelect/
 // InputAsyncSelect-bound form field the parent form carries), while
-// InputCompanySelect/InputAsyncSelect want a number — same proxy shape as
+// InputCompanySelect/InputAsyncSelect want a number; same proxy shape as
 // useRelatedRecordPicker's own relatedRecordId.
 const idNumberProxy = computed<number | null>({
   get: () => idModel.value ? Number(idModel.value) : null,
@@ -77,7 +77,7 @@ watch(typeModel, () => {
   idModel.value = ''
 })
 
-// Only shown while source === 'Referral' (see template) — clear both fields
+// Only shown while source === 'Referral' (see template): clear both fields
 // if a rep picks a referrer, then changes their mind about the source, so a
 // stale referrer can't silently persist against a non-referral Lead.
 watch(() => props.source, (source) => {

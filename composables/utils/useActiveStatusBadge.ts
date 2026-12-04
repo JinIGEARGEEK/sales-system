@@ -1,4 +1,4 @@
-// One colour rule for every on/off record-status badge — Company/Contact
+// One colour rule for every on/off record-status badge: Company/Contact
 // active vs archived, Tag/User/Product/option-list/stage/rule active vs
 // inactive, API key active vs revoked: active is `success`, the off state is
 // `neutral` (it isn't an error). Labels stay per entity and are passed in,

@@ -38,7 +38,7 @@ export const useActivitiesStore = defineStore('activities', {
     // Server-paginated cross-entity feed for the /crm/activities page: real
     // Activities plus Deal stage-change history, interleaved, filtered,
     // sorted and paged server-side (GET /activities?include_stage_changes=true).
-    // Does NOT touch `items` — feed rows aren't all real Activities, and a
+    // Does NOT touch `items`: feed rows aren't all real Activities, and a
     // filtered page merged into the cache would leak into detail-page
     // timelines' `forRelated`.
     async fetchFeed (params?: Record<string, unknown>) {
@@ -57,7 +57,7 @@ export const useActivitiesStore = defineStore('activities', {
       const { $api } = useNuxtApp()
       // Pre-existing bug fixed alongside fetchAll's above: per_page above 200
       // silently resets to the backend's 20-row default (utils.Pagination in
-      // sales-system-api) rather than clamping up to 200 — a record with
+      // sales-system-api) rather than clamping up to 200; a record with
       // more than 20 logged activities had its timeline silently truncated.
       const response = await $api.get<ApiResponse<Activity[]>>('/activities', {
         params: { related_type: relatedType, related_id: relatedId, per_page: 200 },

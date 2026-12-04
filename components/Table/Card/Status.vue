@@ -6,7 +6,7 @@
     >
       -
     </div>
-    <!-- Compact icon-only variant (e.g. a "Primary" flag star) — set
+    <!-- Compact icon-only variant (e.g. a "Primary" flag star): set
     `items.icon` instead of `items.title` when a full text pill would be
     noisier than useful in a dense table column. `items.title` still carries
     the accessible name (screen-reader-only) so removing the visible text
@@ -25,7 +25,7 @@
         {{ props.items.title }}
       </UBadge>
       <!-- Optional second line for a related record's own live status (e.g. a
-      converted Lead's linked Deal outcome) — kept visually subordinate to the
+      converted Lead's linked Deal outcome): kept visually subordinate to the
       badge above it so it reads as context, not a second status of its own. -->
       <span
         v-if="props.items.caption"
@@ -52,10 +52,10 @@ const ICON_COLOR_CLASS = {
   neutral: 'text-(--color-gray)',
 }
 
-// Same palette as the icon variant above, just a darker neutral — a caption
+// Same palette as the icon variant above, just a darker neutral: a caption
 // is body text sitting on a light card background, where the icon's lighter
 // gray reads as too faint.
-// Success/error captions use the text-safe variants (global.css) — the toast
+// Success/error captions use the text-safe variants (global.css): the toast
 // accents are under 4.5:1 as text.
 const CAPTION_COLOR_CLASS = {
   ...ICON_COLOR_CLASS,

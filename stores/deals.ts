@@ -1,4 +1,4 @@
-// Real API-backed store. Deal delete is a *soft* delete — DELETE /deals/:id sets
+// Real API-backed store. Deal delete is a *soft* delete: DELETE /deals/:id sets
 // deleted_at and splices the record out of `items`, but it stays recoverable via
 // GET /deals/trash + POST /deals/:id/restore (see trashItems below).
 const parseDates = (deal: Deal): Deal => ({
@@ -11,7 +11,7 @@ const parseDates = (deal: Deal): Deal => ({
 // PUT /deals/:id replaces every mapped field (CLAUDE.md, design-system.md §8)
 // and Deal has no narrow "edit these fields" endpoint, so every update()
 // resends the whole current record with just `changes` swapped in. The one
-// list of those fields — DealUpdatePayload makes a missing one a compile error.
+// list of those fields: DealUpdatePayload makes a missing one a compile error.
 // custom_fields is deliberately left out: the API keeps every stored custom
 // value when the key is omitted (a Kanban drag or a one-field edit must never
 // wipe them); only a form rendering CrmCustomFieldInputs passes it in `changes`.
@@ -35,7 +35,7 @@ export const fullDealUpdatePayload = (deal: Deal, changes: Partial<DealUpdatePay
 
 // Only single-deal responses (GET/PUT/PATCH /deals/:id) carry
 // value_quote_number; a list row whose value follows a quote leaves it out.
-// True for such a row — the "From accepted quote Q-…" hint needs a re-read
+// True for such a row: the "From accepted quote Q-…" hint needs a re-read
 // (useCurrentDeal) unless keepValueQuoteNumber below can fill it in.
 export const lacksValueQuoteNumber = (deal: Deal) => Boolean(deal.value_quote_id) && deal.value_quote_number === undefined
 
@@ -48,7 +48,7 @@ const keepValueQuoteNumber = (deal: Deal, loaded: Deal[]): Deal => {
 }
 
 // The trailing axios-config argument carrying the override reason as
-// ?reason=, or nothing at all — a call without one sends exactly what it
+// ?reason=, or nothing at all: a call without one sends exactly what it
 // always did.
 const reasonParams = (reason?: string): [] | [{ params: { reason: string } }] => (reason ? [{ params: { reason } }] : [])
 
@@ -83,9 +83,9 @@ export const useDealsStore = defineStore('deals', {
     },
     // Server-paginated fetch used by the Deals list (table) view and by
     // search-as-you-type pickers/search boxes. Deliberately does NOT touch
-    // `items`/`total`/`page` above — those stay the "up to 200, newest-first"
+    // `items`/`total`/`page` above (those stay the "up to 200, newest-first"
     // cache that fetchAll() populates (capped by the backend's own per-page
-    // ceiling — see stores/companies.ts's fetchAll for the full explanation).
+    // ceiling) see stores/companies.ts's fetchAll for the full explanation).
     async fetchList (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<Deal[]>>('/deals', { params })
@@ -96,7 +96,7 @@ export const useDealsStore = defineStore('deals', {
         totalPage: response.data.total_page,
       }
     },
-    // Loads a single Deal by id directly (GET /deals/:id) — for the Deal
+    // Loads a single Deal by id directly (GET /deals/:id); for the Deal
     // detail page (useCurrentDeal) and anything else that needs one specific
     // Deal regardless of whether it made fetchAll's capped 200-row cache.
     // Upserts into `items` so every getter/computed built over `items`
@@ -119,7 +119,7 @@ export const useDealsStore = defineStore('deals', {
       return created
     },
     // Folds in a Deal returned by POST /leads/:id/convert (raw, unparsed dates)
-    // — used by both the pipeline board's drag-to-convert and the manual
+    //; used by both the pipeline board's drag-to-convert and the manual
     // "Convert to Deal" form, so this state update only needs to be right once.
     receiveConverted (deal: Deal): Deal {
       const parsed = parseDates(deal)
@@ -127,7 +127,7 @@ export const useDealsStore = defineStore('deals', {
       return parsed
     },
     // `reason` (here, updateStage and remove): a manager's ?reason= for
-    // un-winning or deleting a Won Deal with money attached — the API
+    // un-winning or deleting a Won Deal with money attached; the API
     // answers 409 REASON_REQUIRED without it (useWonDealGuard asks for it).
     async update (id: number, changes: DealUpdatePayload, reason?: string): Promise<Deal> {
       const { $api } = useNuxtApp()
@@ -138,7 +138,7 @@ export const useDealsStore = defineStore('deals', {
       return updated
     },
     // position is the Kanban board's own computed drop-index within the
-    // destination stage lane (PipelineBoard.vue) — omitted for the mobile
+    // destination stage lane (PipelineBoard.vue): omitted for the mobile
     // dropdown-move, which has no drag geometry to compute one from; the
     // backend then auto-appends to the end of the destination lane instead.
     // lostReason is optional (the Kanban drag doesn't collect one); when sent

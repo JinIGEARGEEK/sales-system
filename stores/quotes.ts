@@ -1,7 +1,7 @@
 // Real API-backed store, scoped one deal at a time. Quotes are hard-deleted
 // server-side, and only Drafts can be deleted (409 otherwise). PDF export
 // (GET /quotes/:id/export-pdf) is called directly via useDownloadPdfBlob from
-// pages/crm/deals/[id]/quotes.vue — there's no local state it would update.
+// pages/crm/deals/[id]/quotes.vue; there's no local state it would update.
 const parseDates = (quote: Quote): Quote => ({
   ...quote,
   validity_date: quote.validity_date ? new Date(quote.validity_date) : null,
@@ -9,7 +9,7 @@ const parseDates = (quote: Quote): Quote => ({
   issue_date: quote.issue_date ? new Date(quote.issue_date) : null,
 })
 
-// The full editable payload PUT /quotes/:id accepts — every field added by
+// The full editable payload PUT /quotes/:id accepts; every field added by
 // the quotation-builder rebuild, matching quoteForm on the backend.
 export interface QuoteUpdatePayload {
   items: QuoteItem[]
@@ -28,7 +28,7 @@ export interface QuoteUpdatePayload {
   internal_notes: string | null
 }
 
-// A GET /quotes row — the Quote plus its parent Deal's title.
+// A GET /quotes row: the Quote plus its parent Deal's title.
 export type QuoteSearchResult = Quote & { deal_title: string }
 
 export const useQuotesStore = defineStore('quotes', {
@@ -40,7 +40,7 @@ export const useQuotesStore = defineStore('quotes', {
   },
   actions: {
     // `keepId`: leave that Quote's already-loaded copy (same object) in place
-    // — the editor page's open Quote, whose form a fresh copy would reset.
+    //; the editor page's open Quote, whose form a fresh copy would reset.
     async fetchForDeal (dealId: number, keepId?: number) {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<Quote[]>>(`/deals/${dealId}/quotes`)
@@ -73,7 +73,7 @@ export const useQuotesStore = defineStore('quotes', {
       await $api.delete(`/quotes/${id}`)
       this.items = this.items.filter(q => q.id !== id)
     },
-    // PUT /quotes/:id — the Quote editor's full save. Merges the response
+    // PUT /quotes/:id; the Quote editor's full save. Merges the response
     // into `items`, so the Deal's other loaded quotes stay.
     async update (id: number, payload: QuoteUpdatePayload): Promise<Quote> {
       const { $api } = useNuxtApp()
@@ -82,14 +82,14 @@ export const useQuotesStore = defineStore('quotes', {
       this.items = [...this.items.filter(q => q.id !== id), updated]
       return updated
     },
-    // Status-only transition for an uploaded (file-based) Quote — it has no
+    // Status-only transition for an uploaded (file-based) Quote; it has no
     // items/scope_of_work editor of its own (pages/crm/quotes/[id].vue is
     // structured-items only), but PUT /quotes/:id still requires the full
     // payload, so this rebuilds it from the already-loaded Quote rather than
     // asking the caller to know every other field.
     //
     // An Accepted/Rejected quote is read-only: its PUT carries only
-    // `{ status }` (the API's documented status-only body) — resending the
+    // `{ status }` (the API's documented status-only body); resending the
     // rest could read as a change (e.g. a date re-serialized differently)
     // and be refused with a 409.
     async updateStatus (id: number, status: QuoteStatus): Promise<Quote> {
@@ -119,7 +119,7 @@ export const useQuotesStore = defineStore('quotes', {
         internal_notes: quote.internal_notes ?? null,
       })
     },
-    // POST /quotes/:id/duplicate — a new Draft on the same Deal with the
+    // POST /quotes/:id/duplicate; a new Draft on the same Deal with the
     // original's items/terms, a fresh QT number and today's issue date
     // (validity shifted by the original's gap). Pushed into `items` so the
     // Deal's quote list already has it.
@@ -130,7 +130,7 @@ export const useQuotesStore = defineStore('quotes', {
       this.items = [...this.items.filter(q => q.id !== created.id), created]
       return created
     },
-    // GET /quotes?search= (added 2026-10-01) — searches every Quote the
+    // GET /quotes?search= (added 2026-10-01); searches every Quote the
     // caller can see by number / reference_number / parent Deal title, for
     // the global search bar. Doesn't touch `items` (results span Deals).
     async search (params: { search: string, per_page?: number, page?: number }) {
@@ -143,7 +143,7 @@ export const useQuotesStore = defineStore('quotes', {
         totalPage: response.data.total_page,
       }
     },
-    // Loads a single Quote by id directly (not scoped to a known Deal) —
+    // Loads a single Quote by id directly (not scoped to a known Deal);
     // used by pages/crm/quotes/[id].vue, reached by URL/link rather than
     // via a Deal's already-fetched quote list.
     // skipErrorRedirect: a missing record is the detail page's own

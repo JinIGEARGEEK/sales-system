@@ -1,7 +1,7 @@
 <template>
   <!-- Long text (an activity's meeting summary) shown as its first `lines`
        lines; "Show more" expands it in place, "Show less" folds it back.
-       The toggle appears only when the text really is longer — measured
+       The toggle appears only when the text really is longer: measured
        (scrollHeight past the clamped height) rather than guessed from a
        character count, so line breaks and Thai text count correctly. -->
   <div>

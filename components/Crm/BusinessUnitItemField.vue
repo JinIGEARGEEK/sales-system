@@ -22,7 +22,7 @@
   </div>
 
   <!-- No Company picked on the parent form yet (companyId is nullable here,
-  unlike the Company/Contact detail pages' own Projects tabs) — fall back to
+  unlike the Company/Contact detail pages' own Projects tabs): fall back to
   the same Company picker the standalone cross-company Projects page uses,
   instead of forcing the rep to cancel out and pick a Company on this form
   first just to create a Project. -->
@@ -42,13 +42,13 @@ const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: string
-  // The Business Unit currently selected on the parent form — the "+ create"
+  // The Business Unit currently selected on the parent form; the "+ create"
   // button only makes sense (and only renders) for 'Project'; a Product
   // comes from the Admin-managed catalog, not ad hoc creation here.
   businessUnit: string
   companyId: number | null
   options: Select[]
-  // Forwarded to CrmAddProjectModal's own `earlyStage` — set by the Lead/
+  // Forwarded to CrmAddProjectModal's own `earlyStage`; set by the Lead/
   // Prospect create+edit forms (not the Deal ones) since a Project created
   // this early has no Deal to link and no production details yet either.
   // See that prop's own doc for exactly what it hides.
@@ -65,7 +65,7 @@ const modelValueProxy = computed({
 })
 
 // This field only ever creates a Project (never edits one), so the
-// composable's edit-path message key is unreachable here — same key passed
+// composable's edit-path message key is unreachable here; same key passed
 // for both is fine.
 const { open: addProjectOpen, openAdd: openAddProjectModal, onSave: onSaveProject } = useProjectModal(
   computed(() => props.companyId),
@@ -74,7 +74,7 @@ const { open: addProjectOpen, openAdd: openAddProjectModal, onSave: onSaveProjec
 )
 
 // Selects the newly-created Project immediately, same as picking an existing
-// one from the dropdown — closes the loop on "create it right from here"
+// one from the dropdown: closes the loop on "create it right from here"
 // instead of leaving the rep to reopen the (now-updated) dropdown and pick it.
 const onSubmitProject = async (payload: {
   status: ProjectStatus

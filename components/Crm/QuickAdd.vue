@@ -36,7 +36,7 @@ import { SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 
 // Topbar "+" next to Global Search: log an activity or add a task from any
 // page, picking the record in the modal's own Relates-to picker (the same
-// mode /crm/activities and /crm/tasks use). Gated like those two pages —
+// mode /crm/activities and /crm/tasks use). Gated like those two pages:
 // Activities to SALES_PIPELINE_ROLES, Tasks to TASK_ROLES. Shift+A / Shift+T
 // open them directly (prefilled with the detail page's record, see useQuickAdd); Nuxt UI's defineShortcuts ignores them while typing in
 // an input, so a capital letter in a form never triggers one.

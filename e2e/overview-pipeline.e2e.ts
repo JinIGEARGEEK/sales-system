@@ -3,7 +3,7 @@ import { ADMIN, json, mockApi, signIn } from './support'
 import { overviewFixture } from './fixtures/overview'
 
 // The toast's Undo action. Not getByRole: while the panel (a modal
-// slideover) is open, everything outside it — the toaster included — is
+// slideover) is open, everything outside it (the toaster included) is
 // aria-hidden, so a role query would never find it and a "no Undo"
 // assertion would pass vacuously.
 const undoButton = (page: Page) => page.locator('button', { hasText: /^Undo$/ })

@@ -1,6 +1,6 @@
 <template>
   <!-- `title` (not a custom #header slot) so the dialog gets an accessible
-  name — a screen reader announces the question, not just "dialog". -->
+  name: a screen reader announces the question, not just "dialog". -->
   <UModal :open="open" :title="t('crm.components.lostReasonModal.title')" @update:open="emit('update:open', $event)">
     <template #body>
       <InputSelect
@@ -32,7 +32,7 @@
 import { useI18n } from 'vue-i18n'
 import { LOST_REASON_OPTIONS } from '~/constants/mockData'
 
-// Asks why a Deal was lost before it moves into a Lost stage — shared by the
+// Asks why a Deal was lost before it moves into a Lost stage: shared by the
 // Overview Pipeline's side panel and the Deals Kanban drag, since the reason
 // is what a review wants to know about a loss and a quick-move wouldn't
 // otherwise record one. The caller does the move on `confirm`; closing

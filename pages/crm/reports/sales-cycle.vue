@@ -152,7 +152,7 @@ const roundDays = (row: SalesCycleBucketRow) => ({ ...row, avg_days: Math.round(
 
 const byStageRows = computed(() => (report.value?.by_stage ?? []).map(roundDays))
 const bySourceRows = computed(() => (report.value?.by_source ?? []).map(roundDays))
-// by_rep's `key` is a Sales Rep user id (as a string) — resolved to a display
+// by_rep's `key` is a Sales Rep user id (as a string): resolved to a display
 // name here rather than on the backend, same "id in, name via the frontend
 // store" convention used by every other report/badge in this codebase.
 const byRepRows = computed(() => (report.value?.by_rep ?? []).map(row => ({

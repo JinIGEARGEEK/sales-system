@@ -88,7 +88,7 @@
           </p>
         </div>
 
-        <!-- Preview — a formula output the rep can sanity-check before
+        <!-- Preview: a formula output the rep can sanity-check before
         submitting, not a per-row editable list (that's what the "Add
         Installment" one-at-a-time flow is for). -->
         <div v-if="form.mode === 'equal' && equalPreview.length > 0" class="mt-4">
@@ -173,7 +173,7 @@ const { form, formRef, validateThenSubmit, loading, guard, guardDismiss } = useM
 
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
-// The rounded total — what's checked against the limit is what gets split.
+// The rounded total: what's checked against the limit is what gets split.
 const scheduleTotal = computed(() => roundSatang(Number(form.totalAmount) || 0))
 
 const equalPreview = computed(() => {

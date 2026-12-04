@@ -1,4 +1,4 @@
-// Real API-backed store. Mirrors stores/leads.ts one funnel stage earlier —
+// Real API-backed store. Mirrors stores/leads.ts one funnel stage earlier:
 // Prospect delete is also a *soft* delete, recoverable via trash/restore.
 const parseDates = (prospect: Prospect): Prospect => ({
   ...prospect,
@@ -28,7 +28,7 @@ export const useProspectsStore = defineStore('prospects', {
       this.page = response.data.page
       return this.items
     },
-    // Server-paginated fetch — see stores/leads.ts's fetchList for why this
+    // Server-paginated fetch; see stores/leads.ts's fetchList for why this
     // deliberately does NOT touch `items`/`total`/`page` above.
     async fetchList (params?: Record<string, unknown>) {
       const { $api } = useNuxtApp()
@@ -57,11 +57,11 @@ export const useProspectsStore = defineStore('prospects', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
-    // Kanban board's own narrow move endpoint (status+position only) — unlike
+    // Kanban board's own narrow move endpoint (status+position only); unlike
     // update() above, this never risks blanking the rest of the record, so
     // the board's drag-move no longer needs to resend the Prospect's full
     // state. position is the board's own computed drop-index within the
-    // destination status lane (PipelineBoard.vue) — omitted for the mobile
+    // destination status lane (PipelineBoard.vue): omitted for the mobile
     // dropdown-move, which the backend then auto-appends to the end of the
     // destination lane.
     async updateStatus (id: number, status: string, position?: number): Promise<Prospect> {

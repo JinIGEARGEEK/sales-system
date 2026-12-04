@@ -1,4 +1,4 @@
-// Lead Scoring — shared by the guide page (pages/crm/lead-scoring.vue), the
+// Lead Scoring: shared by the guide page (pages/crm/lead-scoring.vue), the
 // Lead score badge/breakdown/signals and the CRM Settings scoring panel.
 export default {
   signedPoints: '{points} pts',

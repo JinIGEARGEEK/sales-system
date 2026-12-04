@@ -1,4 +1,4 @@
-// Thailand's 77 provinces (Bangkok + 76), in Thai alphabetical order — the
+// Thailand's 77 provinces (Bangkok + 76), in Thai alphabetical order: the
 // Company form's province suggestions. The field also takes any other name
 // (InputCombobox creates it), so this list is only a convenience.
 export const THAI_PROVINCES: readonly string[] = [

@@ -1,4 +1,4 @@
-// GET /reports/top-referrers — one row per referrer (an existing Company or
+// GET /reports/top-referrers; one row per referrer (an existing Company or
 // Contact, per Lead.referred_by_type/referred_by_id, FR-CRM-119), how many
 // Leads they referred, how many became Deals, how many of those were Won,
 // and total Won revenue (FR-CRM-121).
@@ -12,7 +12,7 @@ interface TopReferrerRow {
   won_revenue: number
 }
 
-// GET /reports/lead-source-conversion — one row per Lead source.
+// GET /reports/lead-source-conversion; one row per Lead source.
 interface LeadSourceConversionRow {
   source: LeadSource
   total: number
@@ -20,7 +20,7 @@ interface LeadSourceConversionRow {
   conversion_rate: number
 }
 
-// GET /reports/prospect-source-conversion — Marketing's own funnel report,
+// GET /reports/prospect-source-conversion: Marketing's own funnel report,
 // one row per Prospect source. "Converted" mirrors LeadSourceConversionRow's
 // "qualified": Prospect.Status === 'Converted', set only by
 // POST /prospects/:id/convert.
@@ -31,7 +31,7 @@ interface ProspectSourceConversionRow {
   conversion_rate: number
 }
 
-// GET /dashboard/prospect-summary — Marketing's own dashboard tab (added
+// GET /dashboard/prospect-summary: Marketing's own dashboard tab (added
 // 2026-09-03, FR-CRM-107). source_breakdown reuses ProspectSourceConversionRow
 // exactly (backend computes both from the same fetchProspectSourceConversion).
 interface ProspectDashboardSummary {
@@ -43,7 +43,7 @@ interface ProspectDashboardSummary {
   source_breakdown: ProspectSourceConversionRow[]
 }
 
-// GET /dashboard/lead-summary — Sales tab's own Lead stats widget.
+// GET /dashboard/lead-summary: Sales tab's own Lead stats widget.
 // source_breakdown reuses LeadSourceConversionRow exactly (backend computes
 // both from the same fetchLeadSourceConversion used by
 // GET /reports/lead-source-conversion), so any Lead Source configured in
@@ -58,7 +58,7 @@ interface LeadDashboardSummary {
   source_breakdown: LeadSourceConversionRow[]
 }
 
-// GET /reports/customers-by-product-status — one row per Company/Product link.
+// GET /reports/customers-by-product-status; one row per Company/Product link.
 interface CustomerByProductStatusRow {
   company_id: number
   company_name: string
@@ -67,7 +67,7 @@ interface CustomerByProductStatusRow {
   start_date: string
 }
 
-// GET /reports/win-loss-reasons — one row per outcome. `reason` is either
+// GET /reports/win-loss-reasons; one row per outcome. `reason` is either
 // "won" (every Won deal collapses into this one bucket) or a LostReason
 // value (FR-CRM-093).
 interface WinLossReasonRow {
@@ -76,7 +76,7 @@ interface WinLossReasonRow {
   value: number
 }
 
-// GET /reports/stalled-deals — open Deals with no logged Activity for at
+// GET /reports/stalled-deals: open Deals with no logged Activity for at
 // least `min_days` (FR-CRM-094). last_activity_at falls back to the Deal's
 // created_at when it has no Activity at all.
 interface StalledDealRow {
@@ -90,7 +90,7 @@ interface StalledDealRow {
   days_stalled: number
 }
 
-// GET /reports/outstanding-balance — Won Deals that still owe money
+// GET /reports/outstanding-balance: Won Deals that still owe money
 // (FR-CRM-095). Changed 2026-09-27: the receivable is the most recent Accepted
 // Quote's taxable_amount + VAT (after discounts, before WHT), falling back to
 // deal_value when there's no Accepted Quote; WHT deducted by the customer
@@ -117,7 +117,7 @@ interface OutstandingBalanceRow {
   aging_bucket: import('../composables/utils/useAgingSummary').AgingBucket
 }
 
-// GET /reports/source-performance (FR-CRM-005, added 2026-09-27) — Lead
+// GET /reports/source-performance (FR-CRM-005, added 2026-09-27): Lead
 // source through to Won revenue. `direct_*` counts Won Deals with no
 // originating Lead, grouped by the Deal's channel (the row's `source`).
 interface SourcePerformanceRow {
@@ -131,7 +131,7 @@ interface SourcePerformanceRow {
   direct_won_value: number
 }
 
-// GET /reports/quotes-expiring-soon — Sent quotes whose validity_date falls
+// GET /reports/quotes-expiring-soon: Sent quotes whose validity_date falls
 // within the next `within_days` (FR-CRM-096).
 interface QuoteExpiringSoonRow {
   quote_id: number
@@ -142,7 +142,7 @@ interface QuoteExpiringSoonRow {
   total_value: number
 }
 
-// GET /reports/contracts-stuck — Draft/Sent contracts unsigned for at least
+// GET /reports/contracts-stuck: Draft/Sent contracts unsigned for at least
 // `min_days` (FR-CRM-097).
 interface ContractStuckRow {
   contract_id: number
@@ -154,7 +154,7 @@ interface ContractStuckRow {
   days_in_status: number
 }
 
-// GET /reports/projects-at-risk — Projects past target_end_date that
+// GET /reports/projects-at-risk: Projects past target_end_date that
 // aren't Completed or Cancelled (FR-CRM-098).
 interface ProjectAtRiskRow {
   project_id: number
@@ -166,11 +166,11 @@ interface ProjectAtRiskRow {
   days_overdue: number
 }
 
-// GET /reports/sales-cycle — average time-in-stage and total sales-cycle
+// GET /reports/sales-cycle: average time-in-stage and total sales-cycle
 // length, broken out by pipeline stage / Sales Rep / Lead source (FR-CRM-099,
 // extending FR-CRM-057's single running average). `key` is the stage name,
 // the Sales Rep's user id (as a string), or the Lead source name depending on
-// which bucket array it's in — this endpoint returns all three breakdowns of
+// which bucket array it's in; this endpoint returns all three breakdowns of
 // the same underlying stage-transition data, not three separate reports.
 interface SalesCycleBucketRow {
   key: string
@@ -186,7 +186,7 @@ interface SalesCycleReport {
   closed_deal_count: number
 }
 
-// GET /notification-log — recent NotificationRule firings, in-app (FR-CRM-100/
+// GET /notification-log: recent NotificationRule firings, in-app (FR-CRM-100/
 // 101/102's previously email-only notifications). Scoped server-side per
 // viewer (a Sales Rep only sees firings for Deals they own).
 interface NotificationFiring {
@@ -196,7 +196,7 @@ interface NotificationFiring {
   // deal_id/deal_title are present for 'deal'/'quote'/'contract' firings;
   // prospect_id/prospect_name for 'prospect' firings (added 2026-09-03,
   // FR-CRM-107); company_id/company_name for 'company' firings (added
-  // 2026-09-04, FR-CRM-108) — additive fields, not a rename, so existing
+  // 2026-09-04, FR-CRM-108); additive fields, not a rename, so existing
   // Deal/Quote/Contract consumers (the dashboard's Recent Alerts widget)
   // are untouched.
   deal_id?: number
@@ -213,14 +213,14 @@ interface NotificationFiring {
   context?: string
 }
 
-// GET /pipeline/overview (FR-CRM-123) — the Overview Pipeline page's whole
+// GET /pipeline/overview (FR-CRM-123): the Overview Pipeline page's whole
 // payload: a period summary strip plus Prospect/Lead/Deal lanes. Open lanes
 // hold every current record; terminal lanes (kind won/lost/converted) hold
 // only records that entered them inside the selected period. `count`/`value`
 // are exact; `cards` is capped at the request's card_limit.
 type PipelineOverviewZoneKey = 'prospect' | 'lead' | 'deal'
 // 'other' (only when non-empty, name "") holds records whose stage isn't one
-// of the zone's lanes — blank, or a stage an Admin deactivated/renamed.
+// of the zone's lanes: blank, or a stage an Admin deactivated/renamed.
 type PipelineOverviewLaneKind = 'open' | 'won' | 'lost' | 'converted' | 'other'
 
 interface PipelineOverviewCard {
@@ -236,7 +236,7 @@ interface PipelineOverviewCard {
   from_prospect: boolean
   stage_entered_at: string | null
   created_at: string
-  // The record's own stage/status value ("" if blank) — what an 'other'
+  // The record's own stage/status value ("" if blank); what an 'other'
   // lane card shows, since that lane's name doesn't say.
   stage: string
   // The lane it left on its last move ("" if it never moved), and whether
@@ -314,7 +314,7 @@ interface PipelineOverviewSelection {
   card: PipelineOverviewCard
 }
 
-// GET /admin/weekly-digest/preview — the weekly Overview Pipeline email as
+// GET /admin/weekly-digest/preview: the weekly Overview Pipeline email as
 // it would go out now (FR-CRM-123).
 interface WeeklyDigestPreview {
   subject: string

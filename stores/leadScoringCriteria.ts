@@ -1,6 +1,6 @@
 // Real API-backed store for the Admin-configurable lead-scoring criteria list
 // (/admin/lead-scoring-criteria, FR-CRM-006/007) and the scoring model
-// (caps/window/threshold) — clone of leadSources.ts's
+// (caps/window/threshold): clone of leadSources.ts's
 // pattern. Delete is a *soft* delete: the DELETE endpoint returns 204 and
 // flips `is_active` to false server-side, so we patch that locally instead
 // of splicing the record out.
@@ -12,7 +12,7 @@ const parseDates = (criterion: LeadScoringCriterion): LeadScoringCriterion => ({
 export const useLeadScoringCriteriaStore = defineStore('leadScoringCriteria', {
   state: () => ({
     items: [] as LeadScoringCriterion[],
-    // The score's caps, Recency window, MQL threshold and active criteria —
+    // The score's caps, Recency window, MQL threshold and active criteria;
     // readable by every sales role (GET /leads/scoring-model), unlike `items`.
     model: null as LeadScoringModel | null,
   }),
@@ -46,7 +46,7 @@ export const useLeadScoringCriteriaStore = defineStore('leadScoringCriteria', {
       this.model = { ...response.data.data, criteria: response.data.data.criteria.map(parseDates) }
       return this.model
     },
-    // PUT /admin/lead-scoring-model — a full replace (every field required,
+    // PUT /admin/lead-scoring-model; a full replace (every field required,
     // the four maxes sum to 100); the API rescores every open Lead.
     async updateModel (payload: LeadScoringModelUpdatePayload): Promise<LeadScoringModel> {
       const { $api } = useNuxtApp()

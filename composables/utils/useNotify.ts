@@ -1,6 +1,6 @@
 type NotifyColor = 'success' | 'error' | 'warning' | 'info'
 
-// Nuxt UI's Toast defaults to a plain white background with only a colored icon/focus-ring —
+// Nuxt UI's Toast defaults to a plain white background with only a colored icon/focus-ring;
 // no colored-background variant like Alert has. Override per color here (tighter padding/gap
 // too, since the default p-4 + gap-2.5 makes every toast taller than it needs to be) so it
 // reads as a colored notification at a glance instead of a plain white card.
@@ -8,13 +8,13 @@ type NotifyColor = 'success' | 'error' | 'warning' | 'info'
 // Uses the app's own pale `-toast-bg` fills + saturated `-toast` accent border/icon (the same
 // "light tint card + colored left border + dark text" language as UAlert elsewhere, e.g.
 // pages/index.vue's "no deals match" banner) rather than Nuxt UI's stock bg-success/bg-error/
-// etc. utilities — those read as generic, fully-saturated blocks with white text that don't
+// etc. utilities; those read as generic, fully-saturated blocks with white text that don't
 // match this app's pale/glassy visual language anywhere else (stat tiles, badges, form errors
 // are all pale tints + saturated accent, never a solid colored card). Still fully opaque
 // (`-toast-bg` is a solid hex, not a translucent tint) so contrast doesn't depend on whatever
-// the toast happens to render over (page content, a dark sticky header, etc.) — same
+// the toast happens to render over (page content, a dark sticky header, etc.); same
 // contrast-independence goal as before, just via an on-brand solid instead of Nuxt UI's stock one.
-// The `bg-(--color-*-toast-bg)` classes per color must stay literal below — Tailwind's
+// The `bg-(--color-*-toast-bg)` classes per color must stay literal below: Tailwind's
 // scanner needs the full class text present in the file, not built from a template.
 const TOAST_BASE_UI = 'p-2.5 gap-2 shadow-xl border-l-4'
 const TOAST_TITLE_UI = { title: 'text-(--color-black)', close: 'text-(--color-gray) hover:bg-(--color-light-gray-1)' }

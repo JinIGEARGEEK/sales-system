@@ -64,7 +64,7 @@ const props = defineProps({
     default: false,
   },
   // Grow with the text from `rows` up to `maxrows` (then scroll) instead of
-  // a fixed height — long notes stay readable, short ones stay small.
+  // a fixed height; long notes stay readable, short ones stay small.
   autoresize: {
     type: Boolean,
     default: false,

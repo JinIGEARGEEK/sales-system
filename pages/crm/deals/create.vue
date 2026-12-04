@@ -26,7 +26,7 @@
     </UAlert>
 
     <!-- The Lead was converted meanwhile (another tab/user, or a double
-         submit): converting again is a 409 — point at the Deal it became. -->
+         submit): converting again is a 409; point at the Deal it became. -->
     <UAlert
       v-if="alreadyConverted"
       class="mb-4"
@@ -116,15 +116,15 @@ const productsStore = useProductsStore()
 const pipelineStagesStore = usePipelineStagesStore()
 const { definitions: customFieldDefs, fieldNames: customFieldNames } = useCustomFields('deal')
 
-// Always back to the Deals list — see the matching note in
+// Always back to the Deals list: see the matching note in
 // pages/crm/deals/[id].vue for why this doesn't use useBackNavigation here.
 const goBack = () => navigateTo('/crm/deals')
 
 onMounted(() => {
-  // Companies aren't preloaded here — InputCompanySelect below searches the
+  // Companies aren't preloaded here, InputCompanySelect below searches the
   // server as the rep types instead of filtering a capped preloaded list
   // (companiesStore.fetchAll() is capped at 200, newest-first, and can miss
-  // an older Company entirely — see api-system-spec.md's NFR-003 note).
+  // an older Company entirely, see api-system-spec.md's NFR-003 note).
   // Contacts/Deals/Projects (for business-unit items) are scoped-fetched
   // per-Company below instead of a blanket fetchAll(), same reasoning.
   if (leadOriginId.value && !leadsStore.items.some(l => l.id === leadOriginId.value)) {
@@ -137,7 +137,7 @@ onMounted(() => {
 const leadOriginId = computed(() => route.query.lead_id ? Number(route.query.lead_id) : null)
 // leadsStore.items is fetched asynchronously (onMounted, above), so on a
 // fresh page load (e.g. a direct/bookmarked URL, or a hard refresh) it's
-// still empty at setup time — this must stay reactive rather than a
+// still empty at setup time; this must stay reactive rather than a
 // one-time lookup, or a direct load would silently miss that this Deal
 // originates from a Lead.
 const originatingLead = computed(() => leadOriginId.value
@@ -145,7 +145,7 @@ const originatingLead = computed(() => leadOriginId.value
   : null)
 
 // Pre-selected from the Kanban board's "add in column" click (see
-// pages/crm/deals/index.vue's onAddInColumn) — falls back to the first open
+// pages/crm/deals/index.vue's onAddInColumn): falls back to the first open
 // stage when reached any other way (header "+ Add Deal" button, direct nav,
 // or a Lead-originated create via ?lead_id). That's seeded as "Lead" but an
 // Admin can rename it, so it's resolved from the stage config (below, once
@@ -153,7 +153,7 @@ const originatingLead = computed(() => leadOriginId.value
 const initialStage = typeof route.query.stage === 'string' ? route.query.stage : pipelineStagesStore.firstOpenStageName
 
 // Pre-filled from Contact detail's "Add Deal" (?contact_id=&company_id=) or
-// Company detail's (?company_id=) — both optional.
+// Company detail's (?company_id=); both optional.
 const queryContactId = typeof route.query.contact_id === 'string' && Number(route.query.contact_id) > 0 ? route.query.contact_id : ''
 
 const form = reactive({
@@ -184,7 +184,7 @@ watch(() => pipelineStagesStore.firstOpenStageName, (first) => {
 
 // Declared here (before the Lead-hydration watch below) rather than at the
 // bottom near onSubmit, so that watch can call `markClean()` once its async
-// pre-fill settles — otherwise a Deal created from a Lead link would read as
+// pre-fill settles; otherwise a Deal created from a Lead link would read as
 // "dirty" the instant the page loads, before the rep has touched anything.
 const { markClean } = useUnsavedChangesGuard(() => form)
 
@@ -203,7 +203,7 @@ if (queryContactId && !form.company_id) {
 }
 
 // Scoped to the currently-picked Company, not the global contactsStore/
-// dealsStore caches — see the onMounted comment above. useScopedFetch
+// dealsStore caches: see the onMounted comment above. useScopedFetch
 // guards against a slow request for a previously-picked Company resolving
 // after a faster one for the currently-picked Company and overwriting it
 // with stale data.
@@ -222,11 +222,11 @@ const contactOptions = computed(() => companyContacts.value.map(c => ({ label: c
 
 // The originating Lead's own Company may not be the one loaded/searched via
 // InputCompanySelect above (its search is driven by whatever the rep types,
-// not this Lead's link) — fetchOne guarantees nameById below resolves a
+// not this Lead's link): fetchOne guarantees nameById below resolves a
 // real name here regardless of companiesStore's own capped/lazy cache.
 // Guards the business_unit/company_id watcher below from wiping
 // business_unit_item right back out immediately after this pre-fills both
-// together — that watcher exists to clear a stale item when the *rep*
+// together; that watcher exists to clear a stale item when the *rep*
 // changes business_unit/company by hand, not when this effect sets them
 // together atomically from the Lead.
 let hydratingFromLead = false
@@ -237,7 +237,7 @@ watch(originatingLead, async (lead) => {
     await companiesStore.fetchOne(lead.company_id).catch(notifyApiError)
   }
   if (!form.title) form.title = `${companiesStore.nameById(lead.company_id)}: New Opportunity`
-  // Pre-fill the actual Company field too, not just the title text — the
+  // Pre-fill the actual Company field too, not just the title text; the
   // Lead already carries a real company_id (FR-CRM-001's migration off
   // free-text company_name), so a rep converting it shouldn't have to
   // re-pick or re-create the same Company by hand. Contact is deliberately
@@ -248,7 +248,7 @@ watch(originatingLead, async (lead) => {
   if (!form.company_id && lead.company_id) form.company_id = lead.company_id
   // Same reasoning: the Lead already has an owner, so the resulting Deal
   // should default to the same rep instead of landing unassigned/on whoever
-  // the form happens to default to — the rep converting it can still
+  // the form happens to default to; the rep converting it can still
   // reassign before saving if that's actually wrong.
   if (!form.assigned_to && lead.assigned_to) form.assigned_to = String(lead.assigned_to)
   // Same reasoning again: carry the Lead's own Project/Product interest tag
@@ -272,13 +272,13 @@ const businessUnitItemOptions = useBusinessUnitItemOptions(
 const duplicateDeals = computed(() => findDuplicateDeals(companyDeals.value, form.company_id, form.contact_id))
 
 // A contact picked before switching companies would otherwise belong to the
-// wrong company and get submitted anyway — clear it so the field always
+// wrong company and get submitted anyway: clear it so the field always
 // reflects only the currently-selected company's contacts.
 watch(() => form.company_id, () => {
   form.contact_id = ''
 })
 
-// Re-derives forecast_category's default whenever Stage changes — same
+// Re-derives forecast_category's default whenever Stage changes; same
 // reset-on-stage-change convention as the Deal detail page's own probability/
 // forecast_category watcher, still freely editable afterwards.
 watch(() => form.stage, (newStage) => {
@@ -289,13 +289,13 @@ watch(() => form.stage, (newStage) => {
 // Keyed by the originating Lead (or 'new' for a plain create): a Deal
 // created from a Lead is pre-filled with that Lead's own company/business
 // unit/owner, so a stale draft left over from a *different* Lead (or a
-// standalone create) must never be offered here — restoring it would
+// standalone create) must never be offered here; restoring it would
 // silently overwrite the correct pre-filled data with unrelated one.
 const { discardDraft, offerRestoreIfFound } = useDraftAutosave(`crm-deal-create:${leadOriginId.value ?? (queryContactId ? `contact-${queryContactId}` : 'new')}`, () => form, saved => Object.assign(form, saved))
 onMounted(offerRestoreIfFound)
 
 // A Deal created straight into Won (e.g. a Lead dropped on the board's Won
-// lane lands here with ?lead_id=&stage=) must carry a real value — that's
+// lane lands here with ?lead_id=&stage=) must carry a real value; that's
 // the revenue the dashboard counts the moment it's saved.
 const valueRules = computed(() => pipelineStagesStore.isWonStage(form.stage) ? 'required|positive_amount' : 'required')
 
@@ -305,7 +305,7 @@ const { onDealWon } = useDealWonHandoff()
 
 const { loading, guard } = useSubmitGuard()
 
-// The inputs above, by name — where a 422's `fields` can be shown.
+// The inputs above, by name: where a 422's `fields` can be shown.
 const DEAL_FORM_FIELDS = ['title', 'company_id', 'contact_id', 'value', 'stage', 'forecast_category', 'expected_close_date', 'assigned_to', 'business_unit', 'lost_reason']
 
 // Set when converting the Lead answered 409 (already converted), with the
@@ -324,7 +324,7 @@ const showAlreadyConverted = async (leadId: number) => {
 
 const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) => {
   try {
-    // Shared by both branches below — only company_id/contact_id/status/
+    // Shared by both branches below; only company_id/contact_id/status/
     // lead_id differ between a plain create and a Lead-originated one.
     const dealFields = {
       title: form.title,
@@ -333,7 +333,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
       expected_close_date: form.expected_close_date ? new Date(form.expected_close_date) : null,
       assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
       // Carries the originating Lead's own source forward instead of
-      // discarding it — a manually-created Deal (no Lead at all) has no
+      // discarding it; a manually-created Deal (no Lead at all) has no
       // source to inherit, so 'Other' stays the fallback for that case.
       channel: (originatingLead.value?.source ?? 'Other') as LeadSource,
       business_unit: form.business_unit || null,
@@ -351,7 +351,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
       // Route this through the same conversion endpoint the pipeline board's
       // drag-to-convert uses, so the Lead actually gets marked converted
       // (converted_deal_id set) instead of just creating an unrelated Deal
-      // that happens to reference it — POST /deals has no idea Leads exist.
+      // that happens to reference it; POST /deals has no idea Leads exist.
       const { deal } = await leadsStore.convert(originatingLead.value.id, {
         company_id: Number(form.company_id),
         contact_id: Number(form.contact_id) || undefined,
@@ -381,7 +381,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
       return
     }
     // Straight to the new Deal (also when opened from a Company/Contact's
-    // "Add Deal") — that's where the next actions (quote, task, activity) are.
+    // "Add Deal"); that's where the next actions (quote, task, activity) are.
     navigateTo(`/crm/deals/${created.id}`)
   } catch (err) {
     if (originatingLead.value && isAxiosError(err) && err.response?.status === 409) {

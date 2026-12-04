@@ -55,12 +55,12 @@ const emit = defineEmits<{
 }>()
 
 // Small closed set (mirrors the backend's NotificationRule.EntityType
-// validation) — not worth an Admin-configurable list of its own.
+// validation); not worth an Admin-configurable list of its own.
 const { entityTypeLabel, entityTypeHelp } = useNotificationEntityType()
 const entityTypeOptions = computed<Select[]>(() => NOTIFICATION_ENTITY_TYPES.map(type => ({ label: entityTypeLabel(type), value: type })))
 
 // Small closed set (mirrors the backend's NotificationRule.RecipientRole
-// validation) — not worth an Admin-configurable list of its own.
+// validation); not worth an Admin-configurable list of its own.
 const recipientRoleOptions: Select[] = [
   { label: t('admin.pipelineConfig.notificationRules.recipientRoleOptions.owner'), value: 'owner' },
   { label: t('admin.pipelineConfig.notificationRules.recipientRoleOptions.ownerAndManagers'), value: 'owner_and_managers' },
@@ -73,7 +73,7 @@ const emptyForm = () => ({
   recipient_role: props.rule?.recipient_role ?? 'owner' as NotificationRecipientRole,
   is_active: props.rule?.is_active ?? true,
   // Default on: Tasks (plus the dashboard's Recent Alerts) are the main alert
-  // channel — email only goes out when SMTP is configured.
+  // channel; email only goes out when SMTP is configured.
   create_task: props.rule?.create_task ?? true,
 })
 

@@ -14,7 +14,7 @@ export const useAwaitableEmit = <Args extends unknown[]>(event: string) => {
 }
 
 // What a dialog's parent handler resolves instead of a bare `false` when it
-// caught an API error the dialog can show more of — a 422's `error.fields`
+// caught an API error the dialog can show more of: a 422's `error.fields`
 // on the matching inputs (see useModalForm's showApiFieldErrors). The parent
 // still toasts its own message first, exactly as with `false`.
 export interface SubmitFailure {

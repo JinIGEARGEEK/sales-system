@@ -40,18 +40,18 @@ const props = defineProps<{
   open: boolean
   // Passing an existing Task switches this into edit mode (prefilled fields,
   // "Edit Task" title, hides the Relates-to picker since related_type/
-  // related_id are immutable after creation) — the parent decides add vs.
+  // related_id are immutable after creation); the parent decides add vs.
   // update on submit based on whether it's holding a task reference, same
   // pattern as AddProjectModal's `project` prop.
   task?: Task | null
   // When true, shows a "Relates to" type + record picker and includes
-  // related_type/related_id in the emitted payload — used only by the
+  // related_type/related_id in the emitted payload; used only by the
   // all-tasks page (/crm/tasks), which has no single record already in
   // context the way the Deal/Contact/Company detail pages' Tasks tabs do
   // (those fix relatedType/relatedId via useTaskList and never pass this).
   // Never shown in edit mode regardless, since the relation can't change.
   showRelatedPicker?: boolean
-  // Prefills the Relates-to picker in add mode (still changeable) — Quick
+  // Prefills the Relates-to picker in add mode (still changeable); Quick
   // Add passes the record the user is looking at or acting on (useQuickAdd).
   defaultRelatedType?: TaskRelatedType | null
   defaultRelatedId?: number | null
@@ -79,7 +79,7 @@ const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value)
 
 // Awaits the caller's save, so `loading` spins Save until it lands, the
 // guard turns away a second click meanwhile, and a failed save (handler
-// resolves `false`/submitFailure() or throws) keeps the dialog open — a
+// resolves `false`/submitFailure() or throws) keeps the dialog open: a
 // submitFailure's 422 fields also land on the matching inputs.
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', showApiFieldErrors)
 const updateAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'update', showApiFieldErrors)
