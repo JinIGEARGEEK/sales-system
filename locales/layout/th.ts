@@ -1,7 +1,7 @@
 export default {
   nav: {
     adminActivities: 'ประวัติการเปลี่ยนแปลง',
-    customers: 'พนักงาน',
+    customers: 'ทีมงาน',
     apiKeys: 'API Keys',
     settingsGroup: 'ตั้งค่า',
     pipelineConfig: 'ตั้งค่าระบบ CRM',
@@ -58,7 +58,7 @@ export default {
     trigger: 'ใช้งานในบทบาท',
     triggerActiveLabel: 'กำลังใช้งานในบทบาท {role} คลิกเพื่อเปลี่ยนหรือออกจากโหมดนี้',
     exit: 'ออกจากโหมด "ใช้งานในบทบาท"',
-    banner: 'กำลังใช้งานในบทบาท {role} — สิทธิ์ Admin ของคุณยังคงเดิม',
+    banner: 'กำลังใช้งานในบทบาท {role} สิทธิ์ Admin ของคุณยังคงเดิม',
     roles: {
       Admin: 'Admin',
       'Sales Rep': 'Sales Rep',

@@ -23,7 +23,7 @@ const DEAL = {
 const WON_DEAL = { ...DEAL, id: 33, title: 'Signed Deal', stage: 'Won', status: 'won', position: 1 }
 
 // What converting Lead 41 into Won from the create form returns.
-const WON_FROM_LEAD = { ...DEAL, id: 52, title: 'Walk-in Co — New Opportunity', value: 250000, stage: 'Won', status: 'won', contact_id: null }
+const WON_FROM_LEAD = { ...DEAL, id: 52, title: 'Walk-in Co: New Opportunity', value: 250000, stage: 'Won', status: 'won', contact_id: null }
 
 test.describe('Deals Kanban', () => {
   let moves: Array<Record<string, unknown>>

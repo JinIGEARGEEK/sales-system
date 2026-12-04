@@ -86,7 +86,7 @@
               <TableCardLink
                 v-for="deal in linkedDeals"
                 :key="deal.id"
-                :items="{ path: `/crm/deals/${deal.id}`, label: `${deal.title} — ${deal.stage}` }"
+                :items="{ path: `/crm/deals/${deal.id}`, label: `${deal.title} · ${deal.stage}` }"
               />
             </div>
           </UCard>

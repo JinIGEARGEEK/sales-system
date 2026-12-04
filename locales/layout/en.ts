@@ -58,7 +58,7 @@ export default {
     trigger: 'Use as',
     triggerActiveLabel: 'Currently using the app as {role}. Click to change or exit.',
     exit: 'Exit "use as" mode',
-    banner: 'Using the app as {role} — your Admin access is unchanged',
+    banner: 'Using the app as {role}. Your Admin access is unchanged',
     roles: {
       Admin: 'Admin',
       'Sales Rep': 'Sales Rep',

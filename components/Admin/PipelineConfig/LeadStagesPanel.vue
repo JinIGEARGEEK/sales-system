@@ -114,7 +114,7 @@ const stageRows = computed(() => [...leadStagesStore.items]
     meaningLabel: meaningLabel(stage),
     // A Disqualified status is closed, so never stale — no threshold to show.
     staleDaysLabel: stage.is_disqualified_stage
-      ? '—'
+      ? '-'
       : t('admin.pipelineConfig.staleDaysValue', { days: stage.stale_days ?? DEFAULT_STALE_DAYS })
         + (stage.stale_days ? '' : ` ${t('admin.pipelineConfig.staleDaysDefaultTag')}`),
     statusBadge: activeBadge(stage.is_active, t('admin.pipelineConfig.statusActive'), t('admin.pipelineConfig.statusInactive')),

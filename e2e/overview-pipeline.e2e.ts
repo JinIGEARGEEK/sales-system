@@ -84,7 +84,7 @@ test.describe('Overview Pipeline', () => {
     await expect(qualified.getByTestId('overview-compact-count')).toHaveText('1')
     const line = qualified.getByTestId('overview-compact-line').first()
     await expect(line).toHaveText('Acme Corp')
-    await expect(line).toHaveAttribute('title', 'Acme Corp — Slipping Deal')
+    await expect(line).toHaveAttribute('title', 'Acme Corp · Slipping Deal')
     await line.click()
     await expect(page.getByRole('dialog').filter({ hasText: 'Slipping Deal' })).toBeVisible()
 

@@ -29,7 +29,7 @@
         <ul class="mt-2 list-disc pl-5">
           <li v-for="dup in duplicateLeads" :key="dup.id">
             <NuxtLink :to="`/crm/leads/${dup.id}`" class="font-medium hover:underline">{{ dup.name }}</NuxtLink>
-            <span class="text-(--color-gray)"> — {{ dup.email }}</span>
+            <span class="text-(--color-gray)"> · {{ dup.email }}</span>
           </li>
         </ul>
       </template>

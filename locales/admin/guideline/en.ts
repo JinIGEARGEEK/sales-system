@@ -21,7 +21,7 @@ export default {
       steps: [
         {
           nav: 'leads',
-          text: 'Create the Lead with source, company, and contact details filled in — this is what Sales Managers use to judge lead quality later. Tag which Project or Product they\'re interested in via Business Unit if it\'s already known; it carries forward automatically once the Lead becomes a Deal.',
+          text: 'Create the Lead with source, company, and contact details filled in. This is what Sales Managers use to judge lead quality later. Tag which Project or Product they\'re interested in via Business Unit if it\'s already known; it carries forward automatically once the Lead becomes a Deal.',
           restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
         },
         {
@@ -31,7 +31,7 @@ export default {
         },
         {
           nav: 'deals',
-          text: 'Assign the Deal to the owning Sales Rep and set the Pipeline Stage — this is the official hand-off point.',
+          text: 'Assign the Deal to the owning Sales Rep and set the Pipeline Stage. This is the official hand-off point.',
           restriction: 'Sales Manager, Admin reassign; Sales Rep works assigned deals',
         },
         {
@@ -81,12 +81,12 @@ export default {
         {
           nav: 'projects',
           text: 'Update Milestone status as work progresses.',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin, and Production — Production may only update status/reference fields',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin, and Production (Production may only update status/reference fields)',
         },
         {
           nav: 'deals',
           text: 'Open the Deal\'s Contract, Quote, and Payment tabs to raise the agreed payment schedule, then track each Payment Milestone as it is invoiced and collected.',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin — not available to Production',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin (not available to Production)',
         },
         {
           nav: 'projects',
@@ -124,12 +124,12 @@ export default {
     },
     prospectIntake: {
       title: 'Potential Customer intake → Lead hand-off',
-      description: 'Marketing\'s own pre-Lead funnel — work a new Potential Customer until it\'s sales-ready, then convert it into a Lead so Sales picks up exactly where you left off.',
+      description: 'Marketing\'s own pre-Lead funnel: work a new Potential Customer until it\'s sales-ready, then convert it into a Lead so Sales picks up exactly where you left off.',
       flow: ['Potential Customer', 'Lead'],
       steps: [
         {
           nav: 'prospects',
-          text: 'Create the Potential Customer with source, company, and contact details filled in. Tag which Project or Product they\'re interested in via Business Unit if it\'s already known — this carries forward automatically once it becomes a Lead.',
+          text: 'Create the Potential Customer with source, company, and contact details filled in. Tag which Project or Product they\'re interested in via Business Unit if it\'s already known; this carries forward automatically once it becomes a Lead.',
           restriction: 'Marketing, Sales Manager, Admin',
         },
         {
@@ -139,7 +139,7 @@ export default {
         },
         {
           nav: 'prospects',
-          text: 'Once it\'s ready for Sales, use Convert to Lead — no specific status is required first, just that it isn\'t Disqualified. This creates the Lead (and Company/Contact if new) and carries over Attachments automatically.',
+          text: 'Once it\'s ready for Sales, use Convert to Lead. No specific status is required first, just that it isn\'t Disqualified. This creates the Lead (and Company/Contact if new) and carries over Attachments automatically.',
           restriction: 'Marketing, Sales Manager, Admin',
         },
         {
@@ -151,10 +151,10 @@ export default {
     },
   },
   roleFocus: {
-    salesRep: 'Own the Leads, Deals, Subscriptions, and Projects assigned to you — this is your day-to-day workflow.',
+    salesRep: 'Own the Leads, Deals, Subscriptions, and Projects assigned to you. This is your day-to-day workflow.',
     salesManager: 'Everything Sales Reps do, plus team-wide Pipeline visibility, reassigning Deals, and reviewing renewal/upsell coverage.',
     admin: 'Full visibility into every workflow, plus configuring Pipeline stages, fields, and product catalog that the workflows below depend on.',
-    marketing: 'Own the pre-Lead Potential Customer funnel — work Potential Customers through to sales-ready, then convert to a Lead. No access to Leads/Deals/Quotes/Contracts/Payments.',
-    production: 'Only the delivery-Milestone step below — update status and reference on the Projects assigned to you.',
+    marketing: 'Own the pre-Lead Potential Customer funnel: work Potential Customers through to sales-ready, then convert to a Lead. No access to Leads/Deals/Quotes/Contracts/Payments.',
+    production: 'Only the delivery-Milestone step below: update status and reference on the Projects assigned to you.',
   },
 }

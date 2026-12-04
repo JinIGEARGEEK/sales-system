@@ -262,7 +262,7 @@ export default {
   },
   salesTargets: {
     heading: 'Quarterly Sales Targets',
-    help: 'Set a specific target for any past, current, or future quarter — including future years. A quarter with no target here falls back to the Default Quarterly Sales Target above.',
+    help: 'Set a specific target for any past, current, or future quarter, including future years. A quarter with no target here falls back to the Default Quarterly Sales Target above.',
     addTarget: 'Add Target',
     addTitle: 'Add Quarterly Target',
     editTitle: 'Edit Quarterly Target',
@@ -364,8 +364,8 @@ export default {
     deactivateSuccess: 'Scoring criterion deactivated',
   },
   notifications: {
-    smtpConfigured: 'Email is on — alerts appear as tasks and in Recent Alerts on the dashboard, and are emailed too.',
-    smtpNotConfigured: 'Email is off — alerts appear as tasks and in Recent Alerts on the dashboard.',
+    smtpConfigured: 'Email is on. Alerts appear as tasks and in Recent Alerts on the dashboard, and are emailed too.',
+    smtpNotConfigured: 'Email is off. Alerts appear as tasks and in Recent Alerts on the dashboard.',
   },
   notificationRules: {
     heading: 'Notification Rules',
@@ -398,7 +398,7 @@ export default {
       contractExpiry: 'A signed contract whose end date is within this many days (or up to 30 days past). Changing the end date arms the reminder again.',
     },
     createTask: 'Also create a task for the owner',
-    createTaskHint: 'Due today, assigned to the record\'s owner. Recommended — email is optional.',
+    createTaskHint: 'Due today, assigned to the record\'s owner. Recommended; email is optional.',
     createTaskOn: 'Task',
     createTaskOff: 'Alert only',
     recipientRoleOptions: {

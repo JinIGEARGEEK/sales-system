@@ -83,7 +83,7 @@ export default {
       moveTo: 'ย้ายไปขั้น {stage}',
     },
     logActivity: 'บันทึกกิจกรรม',
-    stageChangedKeptEdits: 'อัปเดตขั้นเป็น {stage} แล้ว — การแก้ไขอื่นที่ยังไม่บันทึกยังคงอยู่',
+    stageChangedKeptEdits: 'อัปเดตขั้นเป็น {stage} แล้ว การแก้ไขอื่นที่ยังไม่บันทึกยังคงอยู่',
     markWonConfirmTitle: 'ปิด Deal นี้เป็น Won หรือไม่?',
     markWonConfirmBody: '"{title}" จะถูกย้ายไปสถานะ Won ระบบจะสร้างงานติดตาม Kickoff และเสนอให้สร้าง Project ต่อ',
     // Deal value kept in step with its Accepted quote by the API (value_quote_id).

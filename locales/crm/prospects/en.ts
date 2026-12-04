@@ -26,7 +26,7 @@ export default {
     prospectConvertedToLead: 'Potential Customer converted to a Lead',
     alreadyConverted: 'This Potential Customer was already converted to a Lead',
     entityLabel: 'potential customers',
-    convertInfoBody: 'How Potential Customers become Leads: click Convert to Lead whenever it\'s ready, from its detail page or this list\'s row actions — no special stage required, just that it isn\'t Disqualified.',
+    convertInfoBody: 'How Potential Customers become Leads: click Convert to Lead whenever it\'s ready, from its detail page or this list\'s row actions. No special stage is required, just that it isn\'t Disqualified.',
     columns: {
       name: 'Name',
       company: 'Company',
@@ -79,7 +79,7 @@ export default {
   detail: {
     pageTitle: 'Potential Customer Detail',
     convertToLead: 'Convert to Lead',
-    convertToLeadHint: 'Creates a Lead from this Potential Customer\'s info (and a Company/Contact if needed) and hands it off to Sales. No specific status is required first — just that it isn\'t Disqualified.',
+    convertToLeadHint: 'Creates a Lead from this Potential Customer\'s info (and a Company/Contact if needed) and hands it off to Sales. No specific status is required first, just that it isn\'t Disqualified.',
     confirmConvertToLeadTitle: 'Convert to Lead?',
     confirmConvertToLeadBody: 'Convert "{name}" to a Lead? This creates a Lead (and a Company/Contact if needed) and hands it off to Sales.',
     confirmConvertToLeadButton: 'Convert',

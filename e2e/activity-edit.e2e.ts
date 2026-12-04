@@ -45,7 +45,7 @@ test('the author edits their own activity in place', async ({ page }) => {
   await page.getByTestId('activity-edit').click()
   const box = page.getByTestId('activity-editor').locator('textarea')
   await expect(box).toHaveValue(`Kickoff with the client\n${LINK}`)
-  await box.fill('Kickoff with the client — agreed on phase 1')
+  await box.fill('Kickoff with the client, agreed on phase 1')
 
   // Cancel leaves it as it was.
   await page.getByTestId('activity-edit-cancel').click()
@@ -53,11 +53,11 @@ test('the author edits their own activity in place', async ({ page }) => {
   await expect(notes.first()).toContainText(LINK)
 
   await page.getByTestId('activity-edit').click()
-  await box.fill('Kickoff with the client — agreed on phase 1')
+  await box.fill('Kickoff with the client, agreed on phase 1')
   await page.getByTestId('activity-edit-save').click()
   await expect(page.getByText('Activity updated', { exact: true })).toBeVisible()
-  expect(sent).toMatchObject({ type: 'meeting', subject: '', notes: 'Kickoff with the client — agreed on phase 1' })
+  expect(sent).toMatchObject({ type: 'meeting', subject: '', notes: 'Kickoff with the client, agreed on phase 1' })
   await expect(page.getByTestId('activity-editor')).toHaveCount(0)
-  await expect(page.getByTestId('activity-note').first()).toHaveText('Kickoff with the client — agreed on phase 1')
+  await expect(page.getByTestId('activity-note').first()).toHaveText('Kickoff with the client, agreed on phase 1')
   await expect(page.getByTestId('activity-edited')).toHaveCount(1)
 })

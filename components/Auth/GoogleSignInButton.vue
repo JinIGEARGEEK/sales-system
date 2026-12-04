@@ -15,7 +15,7 @@
          click must land on it. Hover/focus on the iframe light up the face
          below (.google-btn:hover / :focus-within): a gradient ring, tint
          and glow in Google's four colours, drawn the way the sidebar menu
-         draws its ring (layouts/default.vue .sidebar-nav-link). -->
+         draws its ring (.nav-glow in assets/styles/global.css). -->
     <div
       class="google-btn relative h-11 w-full"
       :class="busy || !ready ? 'pointer-events-none' : ''"

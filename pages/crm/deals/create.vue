@@ -19,7 +19,7 @@
         <ul class="mt-2 list-disc pl-5">
           <li v-for="dup in duplicateDeals" :key="dup.id">
             <NuxtLink :to="`/crm/deals/${dup.id}`" class="font-medium hover:underline">{{ dup.title }}</NuxtLink>
-            <span class="text-(--color-gray)"> — {{ dup.stage }}</span>
+            <span class="text-(--color-gray)"> · {{ dup.stage }}</span>
           </li>
         </ul>
       </template>
@@ -236,7 +236,7 @@ watch(originatingLead, async (lead) => {
   if (lead.company_id && !companiesStore.items.some(c => c.id === lead.company_id)) {
     await companiesStore.fetchOne(lead.company_id).catch(notifyApiError)
   }
-  if (!form.title) form.title = `${companiesStore.nameById(lead.company_id)} — New Opportunity`
+  if (!form.title) form.title = `${companiesStore.nameById(lead.company_id)}: New Opportunity`
   // Pre-fill the actual Company field too, not just the title text — the
   // Lead already carries a real company_id (FR-CRM-001's migration off
   // free-text company_name), so a rep converting it shouldn't have to

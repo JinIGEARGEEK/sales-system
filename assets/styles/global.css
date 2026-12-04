@@ -510,3 +510,73 @@ summary {
 [class*="bg-[var(--color-accent-green)]"] {
   color: var(--color-white) !important;
 }
+
+/*
+ * The sidebar's hover/active glow, shared by every "pick one" control so
+ * they all answer the same way: the sidebar nav (layouts/default.vue),
+ * CrmStatusPill (status/period pills), the Overview Pipeline's toggles and
+ * every UTabs (app.config.ts tabs slots). A 1px yellow-to-blue gradient
+ * ring drawn by a mask-clipped ::before (border-color can't take a
+ * gradient), a soft tint + glow on hover/focus, the ring and a lighter tint
+ * while active. Unlayered on purpose: it wins over Tailwind/Nuxt UI
+ * utilities (bg-white, bg-primary, an outline button's ring).
+ */
+.nav-glow {
+  position: relative;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-glow::before,
+.nav-glow-indicator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.9), rgba(96, 165, 250, 0.9));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.nav-glow:hover,
+.nav-glow:focus-visible {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(96, 165, 250, 0.14));
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25), 0 0 18px rgba(96, 165, 250, 0.25);
+}
+
+.nav-glow:hover::before,
+.nav-glow:focus-visible::before,
+.nav-glow.is-active::before,
+.nav-glow-indicator::before {
+  opacity: 1;
+}
+
+.nav-glow.is-active,
+.nav-glow-indicator {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.1), rgba(96, 165, 250, 0.1));
+}
+
+.nav-glow:focus-visible {
+  outline: none;
+}
+
+/* UTabs: the sliding indicator is the active pill (.nav-glow-indicator —
+   already absolutely positioned by Nuxt UI, so it anchors its own ::before;
+   don't give it a position here), so the active tab's text stays dark on
+   its light tint; an inactive tab glows on hover like a nav item. */
+.nav-glow-indicator {
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.18), 0 0 14px rgba(96, 165, 250, 0.18);
+}
+
+.nav-glow-tab[data-state='active'] {
+  color: var(--color-black);
+}
+
+.nav-glow-tab[data-state='inactive']:hover,
+.nav-glow-tab[data-state='inactive']:focus-visible {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.1), rgba(96, 165, 250, 0.1));
+}

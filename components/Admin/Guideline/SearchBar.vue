@@ -134,7 +134,7 @@ const searchBarCardUi = computed(() => ({
 <style scoped>
 /*
  * Search bar stuck border: same yellow-to-blue gradient ring treatment as
- * the sidebar nav items (.sidebar-nav-link in layouts/default.vue), drawn
+ * the sidebar nav items (.nav-glow in assets/styles/global.css), drawn
  * via a mask-clipped ::before since border-color can't take a gradient.
  * Only shown once the bar is actually floating (is-stuck). UCard now carries
  * its own `relative` class (its sticky positioning moved to the
