@@ -13,8 +13,9 @@
          invisibly (opacity 0.01): Google draws its button in an iframe we
          can't restyle, and only that button yields the ID token, so the
          click must land on it. Hover/focus on the iframe light up the face
-         below (.google-btn:hover / :focus-within) with the sidebar menu's
-         gradient ring and glow (layouts/default.vue .sidebar-nav-link). -->
+         below (.google-btn:hover / :focus-within): a gradient ring, tint
+         and glow in Google's four colours, drawn the way the sidebar menu
+         draws its ring (layouts/default.vue .sidebar-nav-link). -->
     <div
       class="google-btn relative h-11 w-full"
       :class="busy || !ready ? 'pointer-events-none' : ''"
@@ -23,19 +24,12 @@
     >
       <div
         aria-hidden="true"
-        class="google-face pointer-events-none absolute inset-0 flex items-center justify-center gap-3 rounded-xl bg-white/10 text-sm font-medium text-white backdrop-blur-md"
+        class="google-face pointer-events-none absolute inset-0 flex items-center justify-center gap-3 rounded-xl text-sm font-medium text-white backdrop-blur-md"
         :class="busy || !ready ? 'opacity-60' : ''"
         data-cy="google-signin-face"
       >
         <UIcon v-if="busy" name="material-symbols:progress-activity" class="size-5 animate-spin" />
-        <!-- Google's own four-colour "G" (its branding rules allow a custom
-             button that uses it unaltered). -->
-        <svg v-else viewBox="0 0 48 48" class="size-5 shrink-0">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-        </svg>
+        <AuthGoogleLogo v-else class="size-6 shrink-0" />
         {{ busy ? t('global.loading') : t('global.auth.loginWithGoogle') }}
       </div>
       <div ref="host" class="absolute inset-0 flex items-center justify-center overflow-hidden rounded-xl opacity-[0.01]" />
@@ -112,12 +106,15 @@ watch(locale, () => render())
 </script>
 
 <style scoped>
-/* The sidebar menu's look (layouts/default.vue .sidebar-nav-link): a 1px
-   yellow-to-blue gradient ring, drawn by a mask-clipped pseudo-element since
-   border-color can't take a gradient — faint at rest like the active menu
-   item, full with a gradient tint and glow on hover/focus. */
+/* Google's four colours, softened (the same tones as AuthGoogleLogo). The
+   ring is a 1px gradient drawn by a mask-clipped pseudo-element, as on the
+   sidebar menu (border-color can't take a gradient): faint at rest, full
+   with a stronger tint and a four-colour glow on hover/focus. */
 .google-face {
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  background:
+    linear-gradient(100deg, rgba(240, 22, 74, 0.16), rgba(255, 159, 40, 0.14) 35%, rgba(63, 217, 138, 0.14) 65%, rgba(61, 139, 255, 0.18)),
+    rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .google-face::before {
@@ -126,19 +123,24 @@ watch(locale, () => render())
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.9), rgba(96, 165, 250, 0.9));
+  background: linear-gradient(100deg, #f0164a, #ff9f28 35%, #3fd98a 65%, #3d8bff);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0.45;
+  opacity: 0.55;
   transition: opacity 0.2s ease;
   pointer-events: none;
 }
 
 .google-btn:hover .google-face,
 .google-btn:focus-within .google-face {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(96, 165, 250, 0.14));
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25), 0 0 18px rgba(96, 165, 250, 0.25);
+  background:
+    linear-gradient(100deg, rgba(240, 22, 74, 0.28), rgba(255, 159, 40, 0.24) 35%, rgba(63, 217, 138, 0.24) 65%, rgba(61, 139, 255, 0.3)),
+    rgba(255, 255, 255, 0.1);
+  box-shadow:
+    -10px 0 18px -6px rgba(240, 22, 74, 0.45),
+    0 6px 18px -8px rgba(63, 217, 138, 0.45),
+    10px 0 18px -6px rgba(61, 139, 255, 0.5);
 }
 
 .google-btn:hover .google-face::before,
