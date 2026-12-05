@@ -991,6 +991,41 @@ Frontend: `pages/crm/campaigns/index.vue` (`TASK_ROLES`-gated, nav entry alongsi
 
 
 **Marketing consent from the CRM (added 2026-12-04).** Staff routes `PUT /leads/:id/consent`, `PUT /prospects/:id/consent` and `PUT /contacts/:id/consent` use the same handler as the Open API's `/open/.../consent` (body `{ marketing_consent: boolean, source? }`; sets `consent_updated_at`, `consent_source`, and `unsubscribed_at` on an opt-out). Gated like each resource's other writes, with no ownership rule, so whoever hears "stop messaging me" can record it. Every change, staff or Open API, now writes a `consent_updated` audit-log entry (before/after `marketing_consent`) for a PDPA trail. Frontend: `CrmMarketingConsent`, a header badge and menu on the Lead, Contact and Potential Customer detail pages (`createConsentAction` in `stores/helpers.ts`); the campaign wizard leaves out opted-out Leads/Contacts by default (`marketing_consent=not_declined`) or narrows to only those who agreed.
+### 7.8 Ad campaigns, ad spend and ad attribution (added 2026-12-05)
+
+Marketing records which ad each Potential Customer / Lead / Deal came from and what each ad cost per month; a report sets spend against leads, won deals and revenue. The CRM never runs ads and never calls Facebook/Google: spend is typed in or imported from the platform's CSV export.
+
+**Attribution on Prospect, Lead, Deal** (same keys in requests and responses): `ad_campaign_id` (number | null, FK to AdCampaign, soft-deleted campaigns stay referenced), `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `click_id` (strings, trimmed, max 255 → 422 `too_long`). Optional on create (`POST /prospects`, `/leads`, `/deals` and the `/open` equivalents) and **optional on the full-record PUT: an omitted key keeps the stored value**, `""`/`null` clears. A non-null `ad_campaign_id` must name a live campaign (422 `invalid`). Auto-link on every create/update: when the result has no `ad_campaign_id` and `utm_campaign` matches exactly one live campaign's `utm_campaign` (case-insensitive, trimmed), it's linked. Conversions copy all 7 (Prospect → Lead, Lead → Deal) unless the convert body's `lead`/`deal` object sets a key. List filter `ad_campaign_id=<id>` on `GET /prospects`, `/leads`, `/deals`.
+
+```ts
+interface AdCampaign {
+  id: number; name: string                    // required, max 255
+  platform: 'facebook' | 'google' | 'tiktok' | 'line' | 'linkedin' | 'other'
+  utm_campaign: string                        // "" = none; unique (case-insensitive) when set → 409 CONFLICT fields.utm_campaign ["duplicate"]
+  start_date: string | null; end_date: string | null   // 'YYYY-MM-DD'; end >= start (422 fields.end_date)
+  budget: number | null; status: 'active' | 'ended'; notes: string
+  total_spend: number                         // read-only, sum of its AdSpend rows
+  created_at: string
+  spend?: AdSpend[]                           // only on GET :id, POST/PUT and PUT :id/spend; newest month first
+}
+interface AdSpend { id: number; ad_campaign_id: number; month: string /* 'YYYY-MM' */; amount: number }
+```
+
+| Method | Path | Roles | Notes |
+|---|---|---|---|
+| GET | `/ad-campaigns` | Admin, Sales Rep, Sales Manager, Marketing | All (no pagination). Filters `platform`, `status`, `search` (name/utm_campaign). Active first, then newest. |
+| POST | `/ad-campaigns` | Admin, Sales Manager, Marketing | 201 + the campaign. Audit `ad_campaign`/`created`. |
+| GET | `/ad-campaigns/:id` | read roles | The campaign + `spend`. |
+| PUT | `/ad-campaigns/:id` | write roles | Full update (an empty `status` keeps the stored one). Audit `updated`. |
+| DELETE | `/ad-campaigns/:id` | write roles | Soft delete, 204; records keep their `ad_campaign_id`. Audit `deleted`. |
+| PUT | `/ad-campaigns/:id/spend` | write roles | `{ month: 'YYYY-MM', amount }` (>= 0, satang-rounded): sets that month. Returns the campaign + `spend`. |
+| DELETE | `/ad-campaigns/:id/spend/:month` | write roles | 204. |
+| POST | `/ad-campaigns/spend/import` | write roles | `{ rows: [{ campaign, date, amount }] }` (1 to 5000 rows, else 422 `rows`). `campaign` matches by utm_campaign, then name (case-insensitive; a name shared by two campaigns is skipped); `date` 'YYYY-MM', 'YYYY-MM-DD' or ISO → its month. Rows are summed per (campaign, month) and each sum **replaces** that month (re-import is idempotent). One transaction. → `{ months_updated, rows_used, skipped: [{ row /* 1-based */, reason: 'unknown_campaign' \| 'invalid_date' \| 'invalid_amount' }] }`. |
+| GET | `/reports/ad-performance` | Admin, Sales Manager, Marketing (own route, not the managers-only `/reports` group) | `date_from`, `date_to` (YYYY-MM-DD; malformed/reversed → 422), `platform`. → `{ rows: AdPerformanceRow[], totals }`: per campaign (zeros included, spend desc then name) `spend` (whole months from date_from's month to date_to's month; all months without a range), `leads` (Prospects + Leads not from a Prospect, created in range), `qualified_leads`, `deals`, `won_deals`, `won_value` (pre-VAT), `cost_per_lead`, `cost_per_won_deal`, `roas` (null when the divisor is 0; 2 decimals). |
+| GET | `/reports/ad-performance/export` | same | CSV: Campaign, Platform, Status, Spend, Leads, Qualified Leads, Deals, Won Deals, Won Value, Cost per Lead, Cost per Won Deal, ROAS, plus a Total line. |
+
+Production and Operation: 403 on all of the above. Frontend: `stores/adCampaigns.ts`, `pages/crm/ad-campaigns/index.vue` (`CrmAdCampaignModal`, `CrmAdSpendModal`, `CrmAdSpendImportModal` + `useAdSpendImport.ts`), `pages/crm/reports/ad-performance.vue`, and `CrmAdAttributionFields` on the Potential Customer / Lead / Deal create and detail forms (`useAdAttribution.ts`); `AD_CAMPAIGN_ROLES` in `constants/roles.ts`.
+
 ---
 
 ## 8. Planned entities

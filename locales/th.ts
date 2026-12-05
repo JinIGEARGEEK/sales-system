@@ -17,6 +17,7 @@ import crmCompanies from './crm/companies/th'
 import crmTags from './crm/tags/th'
 import crmTasks from './crm/tasks/th'
 import crmCampaigns from './crm/campaigns/th'
+import crmAdCampaigns from './crm/adCampaigns/th'
 import crmProjects from './crm/projects/th'
 import crmComponents from './crm/components/th'
 import crmReports from './crm/reports/th'
@@ -54,6 +55,7 @@ export default {
     tags: crmTags,
     tasks: crmTasks,
     campaigns: crmCampaigns,
+    adCampaigns: crmAdCampaigns,
     projects: crmProjects,
     components: crmComponents,
     reports: crmReports,

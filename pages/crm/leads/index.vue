@@ -80,6 +80,9 @@
             <div class="w-full sm:w-48">
               <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :placeholder="t('crm.leads.index.assigneePlaceholder')" name="assigneeFilter" />
             </div>
+            <div class="w-full sm:w-48">
+              <InputSelect v-model="adCampaignFilter" :options="adCampaignFilterOptions" :aria-label="t('crm.adCampaigns.attribution.adCampaign')" name="adCampaignFilter" data-cy="leads-ad-campaign-filter" />
+            </div>
           </CrmMoreFilters>
         </div>
       </div>
@@ -222,6 +225,13 @@ const scopeFilter = useQuerySyncedRef('scope', 'active')
 const statusFilter = useQuerySyncedRef('status')
 const sourceFilter = useQuerySyncedRef('source')
 const assigneeFilter = useQuerySyncedRef('assigned_to')
+// Leads linked to one ad campaign (the Ad performance report's numbers).
+const adCampaignFilter = useQuerySyncedRef('ad_campaign_id')
+const adCampaignsStore = useAdCampaignsStore()
+const adCampaignFilterOptions = computed<Select[]>(() => [
+  { label: t('crm.adCampaigns.filterAll'), value: 'all' },
+  ...adCampaignsStore.options.map(option => ({ ...option, value: String(option.value) })),
+])
 
 // Source/assignee collapse behind "More filters" below md (CrmMoreFilters);
 // search + the status pill stay visible. Active/Converted is a view switch,
@@ -232,6 +242,7 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
     { ref: statusFilter, enabled: () => scopeFilter.value === 'active' },
     { ref: sourceFilter, secondary: true },
     { ref: assigneeFilter, secondary: true },
+    { ref: adCampaignFilter, secondary: true },
   ],
 })
 
@@ -253,6 +264,7 @@ const buildParams = () => ({
   status: scopeFilter.value === 'active' && statusFilter.value !== 'all' ? statusFilter.value : undefined,
   source: sourceFilter.value !== 'all' ? sourceFilter.value : undefined,
   assigned_to: assigneeFilter.value !== 'all' ? assigneeFilter.value : undefined,
+  ad_campaign_id: adCampaignFilter.value !== 'all' ? adCampaignFilter.value : undefined,
   exclude_converted: scopeFilter.value === 'active' ? true : undefined,
   only_converted: scopeFilter.value === 'converted' ? true : undefined,
   // No column picked: group by status (the configured status order, newest
@@ -284,6 +296,8 @@ onMounted(() => {
   leadStagesStore.ensureLoaded()
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
+  // The ad campaign filter's options; Production (no access) just has none.
+  adCampaignsStore.ensureLoaded().catch(() => {})
   // Resolves each row's company_id to a display name below (companyName).
   // Only seeds the cache: a Lead whose Company falls outside this capped
   // 200-newest snapshot (or was created after this ran) still needs the
@@ -317,7 +331,7 @@ watch(rows, (visibleLeads) => {
 })
 
 watch(search, () => refetchDebounced())
-watch([scopeFilter, statusFilter, sourceFilter, assigneeFilter], () => refetchFromStart())
+watch([scopeFilter, statusFilter, sourceFilter, assigneeFilter, adCampaignFilter], () => refetchFromStart())
 
 // Status-pill counts (GET /leads/status-counts) under the list's filters,
 // `null` until loaded or on the Converted tab (no pills there). A newer

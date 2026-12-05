@@ -354,6 +354,75 @@ interface CustomFieldsUpdate {
 // empty). useCustomFields.ts converts to and from CustomFieldValues.
 type CustomFieldFormValues = Record<string, string | boolean>
 
+// Ad attribution (2026-12-05): which ad a Potential Customer / Lead / Deal
+// came from. Same 7 keys on all three records and in their API responses.
+// Optional on the record types only because older API builds didn't send
+// them. On the full-record PUTs they are optional too (omitted = the API
+// keeps the stored value, like custom_fields), so the full*UpdatePayload()
+// builders leave them out; only a form that renders CrmAdAttributionFields
+// sends them. Conversions (Prospect -> Lead -> Deal) carry them over server-side.
+type AdPlatform = 'facebook' | 'google' | 'tiktok' | 'line' | 'linkedin' | 'other'
+type AdCampaignStatus = 'active' | 'ended'
+interface AdAttributionFields {
+  // FK to AdCampaign (a soft-deleted campaign stays referenced). The API
+  // fills it when utm_campaign matches exactly one campaign's utm_campaign.
+  ad_campaign_id: number | null
+  utm_source: string
+  utm_medium: string
+  utm_campaign: string
+  utm_content: string
+  utm_term: string
+  // gclid / fbclid etc.
+  click_id: string
+}
+type AdAttributionKey = keyof AdAttributionFields
+
+// GET /ad-campaigns (+ :id with `spend`). total_spend is read-only: the sum
+// of its AdSpend rows. start_date/end_date are date-only 'YYYY-MM-DD' strings.
+interface AdCampaign {
+  id: number
+  name: string
+  platform: AdPlatform
+  // The utm_campaign tag on this ad's links ('' = none); unique
+  // (case-insensitive) among campaigns, 409 on a clash.
+  utm_campaign: string
+  start_date: string | null
+  end_date: string | null
+  // Planned total (THB, pre-VAT like other revenue figures); null = none set.
+  budget: number | null
+  status: AdCampaignStatus
+  notes: string
+  total_spend: number
+  created_at: string
+  // Only on GET/PUT /ad-campaigns/:id and the spend endpoints; newest month first.
+  spend?: AdSpend[]
+}
+// POST /ad-campaigns, PUT /ad-campaigns/:id (a full update of every field).
+type AdCampaignPayload = Pick<AdCampaign, 'name' | 'platform' | 'utm_campaign' | 'start_date' | 'end_date' | 'budget' | 'status' | 'notes'>
+interface AdSpend {
+  id: number
+  ad_campaign_id: number
+  // 'YYYY-MM'
+  month: string
+  amount: number
+}
+// POST /ad-campaigns/spend/import: rows summed per (campaign, month), each
+// sum replacing that month's amount.
+interface AdSpendImportRow {
+  // Matched by utm_campaign, then by name (case-insensitive, trimmed).
+  campaign: string
+  // 'YYYY-MM', 'YYYY-MM-DD' or an ISO datetime: only its month counts.
+  date: string
+  amount: number
+}
+type AdSpendImportSkipReason = 'unknown_campaign' | 'invalid_date' | 'invalid_amount'
+interface AdSpendImportResult {
+  months_updated: number
+  rows_used: number
+  // `row` is the 1-based index into the sent rows.
+  skipped: { row: number, reason: AdSpendImportSkipReason }[]
+}
+
 interface TeamMember {
   id: number
   name: string
@@ -363,7 +432,7 @@ interface TeamMember {
   role?: Role
 }
 
-interface Lead extends MarketingConsentFields {
+interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
   id: number
   name: string
   // Replaced free-text company_name 2026-08-24; a real Company FK, same as
@@ -451,12 +520,13 @@ interface Lead extends MarketingConsentFields {
 type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'notes' | 'referred_by_type' | 'referred_by_id'>>
   & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id'>>
   & { classification?: LeadClassification }
+  & Partial<AdAttributionFields>
 
 // The pre-Lead marketing funnel entity (§3.1a): Marketing works a Prospect,
 // with an optional linked Company (same nullable-FK shape as Lead.company_id),
 // before it's ready to hand off to Sales via Convert. Endpoint/field shape
 // deliberately mirrors Lead one funnel stage earlier.
-interface Prospect extends MarketingConsentFields {
+interface Prospect extends MarketingConsentFields, Partial<AdAttributionFields> {
   id: number
   name: string
   company_id: number | null
@@ -505,16 +575,17 @@ interface Prospect extends MarketingConsentFields {
 // (see prospectForm on the backend), so it's included and required too: a
 // call site that means "leave tags alone" must pass the record's current
 // `tags` back, not omit the key.
-type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'tags' | 'notes'>> & Partial<Pick<Prospect, 'line_id'>>
+type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'tags' | 'notes'>> & Partial<Pick<Prospect, 'line_id'>> & Partial<AdAttributionFields>
 
 // stores/deals.ts's update() parameter type; same reasoning as
 // LeadUpdatePayload: PUT /deals/:id overwrites every field of the API's
 // dealForm, so all 14 are required. Build one with fullDealUpdatePayload()
 // (stores/deals.ts) from the current record rather than by hand.
-// custom_fields is the optional exception (CustomFieldsUpdate).
-type DealUpdatePayload = Required<Pick<Deal, 'company_id' | 'contact_id' | 'title' | 'value' | 'stage' | 'status' | 'expected_close_date' | 'assigned_to' | 'channel' | 'business_unit' | 'business_unit_item' | 'probability' | 'lost_reason' | 'forecast_category'>> & CustomFieldsUpdate
+// custom_fields (CustomFieldsUpdate) and the ad attribution keys are the
+// optional exceptions: omitted = kept.
+type DealUpdatePayload = Required<Pick<Deal, 'company_id' | 'contact_id' | 'title' | 'value' | 'stage' | 'status' | 'expected_close_date' | 'assigned_to' | 'channel' | 'business_unit' | 'business_unit_item' | 'probability' | 'lost_reason' | 'forecast_category'>> & CustomFieldsUpdate & Partial<AdAttributionFields>
 
-interface Deal {
+interface Deal extends Partial<AdAttributionFields> {
   id: number
   company_id: number
   contact_id: number

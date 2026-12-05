@@ -90,6 +90,7 @@
             rules="required"
             data-cy="deal-create-lost-reason"
           />
+          <CrmAdAttributionFields v-model="form.attribution" />
           <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" />
         </div>
 
@@ -185,6 +186,7 @@ const form = reactive({
   business_unit_item: '',
   lost_reason: '' as LostReason | '',
   custom_fields: {} as CustomFieldFormValues,
+  attribution: emptyAdAttribution(),
 })
 
 // The stage list may still be loading at setup; once it lands, swap an
@@ -280,6 +282,9 @@ watch(originatingLead, async (lead) => {
   // already are (see dealFields.channel below).
   if (!form.business_unit && lead.business_unit) form.business_unit = lead.business_unit
   if (!form.business_unit_item && lead.business_unit_item) form.business_unit_item = lead.business_unit_item
+  // The Lead's ad attribution too (the API carries it over anyway; shown so
+  // it can be corrected), unless some was already typed or restored.
+  if (JSON.stringify(form.attribution) === JSON.stringify(emptyAdAttribution())) form.attribution = adAttributionOf(lead)
   nextTick(() => {
     hydratingFromLead = false
     markClean()
@@ -330,7 +335,7 @@ const { onDealWon } = useDealWonHandoff()
 const { loading, guard } = useSubmitGuard()
 
 // The inputs above, by name: where a 422's `fields` can be shown.
-const DEAL_FORM_FIELDS = ['title', 'company_id', 'contact_id', 'value', 'stage', 'forecast_category', 'expected_close_date', 'assigned_to', 'business_unit', 'lost_reason']
+const DEAL_FORM_FIELDS = ['title', 'company_id', 'contact_id', 'value', 'stage', 'forecast_category', 'expected_close_date', 'assigned_to', 'business_unit', 'lost_reason', ...AD_ATTRIBUTION_FIELD_NAMES]
 
 // Set when converting the Lead answered 409 (already converted), with the
 // Deal it became once the re-read Lead says which.
@@ -368,6 +373,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
       lost_reason: pipelineStagesStore.isLostStage(form.stage) && form.lost_reason ? form.lost_reason : null,
       forecast_category: form.forecast_category || stageDefaultForecastCategory(form.stage),
       custom_fields: customFieldCreateValues(customFieldDefs.value, form.custom_fields),
+      ...adAttributionPayload(form.attribution),
     }
 
     let created: Deal

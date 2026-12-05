@@ -374,6 +374,8 @@ const emit = defineEmits([
   'createQuote',
   // Projects list: Close job (CrmCompleteProjectModal).
   'closeJob',
+  // Ad campaigns list: the campaign's monthly spend (CrmAdSpendModal).
+  'spend',
   // Empty state: the CTA button (when no `emptyActionTo`), and the filtered
   // variant's Clear filters button.
   'emptyAction',

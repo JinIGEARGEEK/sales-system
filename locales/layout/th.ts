@@ -17,6 +17,7 @@ export default {
     projects: 'Projects/Products',
     tasks: 'งานติดตาม',
     campaigns: 'แคมเปญ',
+    adCampaigns: 'แคมเปญโฆษณา',
     reports: 'รายงาน',
     trash: 'ถังขยะ',
     guideline: 'คู่มือการใช้งาน',

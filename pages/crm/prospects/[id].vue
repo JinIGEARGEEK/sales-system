@@ -6,6 +6,7 @@
         <UBadge :color="statusBadgeColor(prospect.status)" variant="subtle">{{ prospect.status }}</UBadge>
         <UBadge v-for="tag in prospect.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
         <CrmMarketingConsent entity="prospect" :record="prospect" />
+        <CrmAdCampaignBadge :campaign-id="prospect.ad_campaign_id" />
 
         <template #actions>
           <div class="flex flex-wrap gap-2">
@@ -85,6 +86,7 @@
                     early-stage
                   />
                 </div>
+                <CrmAdAttributionFields v-model="form.attribution" />
                 <div class="md:col-span-2">
                   <InputTextarea v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" autoresize />
                 </div>
@@ -281,6 +283,7 @@ const form = reactive({
   business_unit_item: prospect.value?.business_unit_item || '',
   tags: prospect.value?.tags?.join(', ') || '',
   notes: prospect.value?.notes || '',
+  attribution: adAttributionOf(prospect.value),
 })
 
 // Prospect loads asynchronously (fetched on mount), so the form is
@@ -306,6 +309,7 @@ const hydrate = (value: Prospect) => {
   form.business_unit_item = value.business_unit_item || ''
   form.tags = value.tags?.join(', ') || ''
   form.notes = value.notes
+  form.attribution = adAttributionOf(value)
   nextTick(() => {
     hydrating = false
     markClean()
@@ -346,6 +350,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
       business_unit_item: form.business_unit_item || null,
       tags: parseTags(form.tags),
       notes: form.notes,
+      ...adAttributionPayload(form.attribution),
     })
     // Stays on the page after saving; re-baseline so the just-saved values
     // aren't still treated as unsaved edits.

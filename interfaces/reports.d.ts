@@ -326,3 +326,33 @@ interface WeeklyDigestPreview {
   smtp_configured: boolean
   last_sent_at: string | null
 }
+
+// GET /reports/ad-performance (Admin, Sales Manager, Marketing): one row per
+// ad campaign (even with zeros), sorted by spend desc then name. Money is
+// rounded to satang; won_value is pre-VAT like other revenue figures. The
+// three ratios are null when their divisor is 0.
+interface AdPerformanceRow {
+  ad_campaign_id: number
+  name: string
+  platform: AdPlatform
+  status: AdCampaignStatus
+  // AdSpend of every month overlapping [date_from, date_to]; all months without a range.
+  spend: number
+  // New contacts it brought in the window: Potential Customers + Leads that
+  // didn't come from a Potential Customer (so one person counts once).
+  leads: number
+  // Of those, reached the qualified Lead stage or converted to a Deal.
+  qualified_leads: number
+  deals: number
+  won_deals: number
+  won_value: number
+  cost_per_lead: number | null
+  cost_per_won_deal: number | null
+  // won_value / spend
+  roas: number | null
+}
+type AdPerformanceTotals = Omit<AdPerformanceRow, 'ad_campaign_id' | 'name' | 'platform' | 'status'>
+interface AdPerformanceReport {
+  rows: AdPerformanceRow[]
+  totals: AdPerformanceTotals
+}

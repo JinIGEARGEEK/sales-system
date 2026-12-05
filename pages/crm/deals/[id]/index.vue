@@ -74,6 +74,7 @@
               name="lost_reason"
               rules="required"
             />
+            <CrmAdAttributionFields v-model="form.attribution" />
             <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" :stored="deal.custom_fields" />
           </div>
           <FormSaveBar
@@ -328,6 +329,7 @@ const form = reactive({
   business_unit: (deal.value?.business_unit || '') as BusinessUnit | '',
   business_unit_item: deal.value?.business_unit_item || '',
   custom_fields: customFieldFormValues(deal.value?.custom_fields),
+  attribution: adAttributionOf(deal.value),
 })
 
 // Re-baselined (markClean) once each loaded Deal has been hydrated into the
@@ -345,8 +347,9 @@ const nonStageFields = (value: Deal) => JSON.stringify([
   value.business_unit || '',
   value.business_unit_item || '',
   customFieldFormValues(value.custom_fields),
+  adAttributionOf(value),
 ])
-const formNonStageFields = () => JSON.stringify([form.title, form.value, form.expected_close_date, form.assigned_to, form.business_unit, form.business_unit_item, form.custom_fields])
+const formNonStageFields = () => JSON.stringify([form.title, form.value, form.expected_close_date, form.assigned_to, form.business_unit, form.business_unit_item, form.custom_fields, form.attribution])
 
 // Deal loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time. `hydrating` suppresses
@@ -393,6 +396,7 @@ function hydrate (value: Deal) {
   form.business_unit = value.business_unit || ''
   form.business_unit_item = value.business_unit_item || ''
   form.custom_fields = customFieldFormValues(value.custom_fields)
+  form.attribution = adAttributionOf(value)
   nextTick(() => {
     hydrating = false
     markClean()
@@ -427,7 +431,7 @@ watch(() => form.stage, (newStage) => {
 
 const { loading, guard } = useSubmitGuard()
 // The inputs above, by name: where a 422's `fields` can be shown.
-const DEAL_FORM_FIELDS = ['title', 'value', 'stage', 'probability', 'forecast_category', 'expected_close_date', 'assigned_to', 'business_unit', 'lost_reason']
+const DEAL_FORM_FIELDS = ['title', 'value', 'stage', 'probability', 'forecast_category', 'expected_close_date', 'assigned_to', 'business_unit', 'lost_reason', ...AD_ATTRIBUTION_FIELD_NAMES]
 // Saving a Won deal with money attached into another stage: explained, or a
 // manager gives a reason and the save is retried (useWonDealGuard).
 const wonDealGuard = useWonDealGuard()
@@ -454,6 +458,8 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
       // The one place a Deal's custom values are written: every active
       // field, null when empty (omitting it would keep them all).
       custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),
+      // Rendered by CrmAdAttributionFields, so this form owns them (omitted = kept).
+      ...adAttributionPayload(form.attribution),
     })
     const updated = await wonDealGuard.update(id, payload)
     if (!updated) return
