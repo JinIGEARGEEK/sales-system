@@ -14,21 +14,21 @@
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.topReferrers.clearFilters')" @clear="clearFilters">
         <InputDateRangePicker
           v-model="dateRange"
-          :label="t('crm.reports.topReferrers.filterDateRange')"
+          :aria-label="t('crm.reports.topReferrers.filterDateRange')"
           :placeholder="t('crm.reports.dateRangePlaceholder')"
           name="dateRange"
-          size="xs"
           class="w-full sm:w-64"
         />
         <InputSelect
           v-model="salesRepFilter"
           :options="salesRepOptions"
-          :label="t('crm.reports.topReferrers.filterSalesRep')"
+          :aria-label="t('crm.reports.topReferrers.filterSalesRep')"
           name="salesRepFilter"
-          size="xs"
           class="w-full sm:w-56"
         />
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :date-from="dateFrom" :date-to="dateTo" :count="rows.length" />
 
       <TableData
         v-model:page="page"

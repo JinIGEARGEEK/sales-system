@@ -26,15 +26,15 @@
         </CrmStatCard>
       </div>
 
-      <UAlert
-        v-if="!loading && quarters.length === 0"
-        class="mb-4"
-        color="warning"
-        variant="subtle"
-        icon="material-symbols:search-off-outline"
-        :title="t('crm.reports.forecastAccuracy.noData')"
-        :ui="{ root: 'p-2', icon: 'size-4' }"
-      />
+      <CrmReportContextLine v-if="!loading && quarters.length > 0" :count="quarters.length" />
+
+      <!-- Nothing to show: the shared empty state (design-system §5.7), with
+      Clear filters when a filter is narrowing it. -->
+      <UCard v-if="!loading && quarters.length === 0" class="mb-4" :ui="GLASS_PANEL_UI" data-cy="report-empty">
+        <TableEmpty
+          :title="t('crm.reports.forecastAccuracy.noData')"
+        />
+      </UCard>
 
       <UCard v-else :ui="GLASS_PANEL_UI">
         <template #header>

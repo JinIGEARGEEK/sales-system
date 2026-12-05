@@ -24,34 +24,26 @@
       </div>
 
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.stalledDeals.clearFilters')" @clear="clearFilters">
-        <InputText
-          :model-value="minDaysParam"
-          type="number"
+        <CrmReportDaysFilter
+          v-model="minDaysParam"
+          :prefix="t('crm.reports.stalledDeals.filterMinDaysShort')"
           :label="t('crm.reports.stalledDeals.filterMinDays')"
           name="minDays"
-          size="xs"
-          class="w-full sm:w-80"
-          @update:model-value="minDaysParam = String($event ?? '')"
+          data-cy="report-days-filter"
         />
         <CrmMoreFilters :count="secondaryFilterCount">
           <InputSelect
             v-model="salesRepFilter"
             :options="salesRepOptions"
-            :label="t('crm.reports.stalledDeals.filterSalesRep')"
+            :aria-label="t('crm.reports.stalledDeals.filterSalesRep')"
             name="salesRepFilter"
-            size="xs"
             class="w-full sm:w-56"
           />
-          <InputText
-            v-model="companyTagFilter"
-            :label="t('crm.reports.stalledDeals.filterCompanyTag')"
-            :placeholder="t('crm.reports.stalledDeals.filterCompanyTagPlaceholder')"
-            name="companyTagFilter"
-            size="xs"
-            class="w-full sm:w-40"
-          />
+          <CrmReportTagSelect v-model="companyTagFilter" class="w-full sm:w-40" />
         </CrmMoreFilters>
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :count="displayRows.length" unit="deals" />
 
       <TableData
         v-model:page="page"

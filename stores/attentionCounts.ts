@@ -16,12 +16,16 @@ export interface AttentionItem {
   path: string
   icon: string
   endpoint: string
+  // The row's money column, when the report has one: its rows are summed
+  // into `amounts` from the same response (no extra request), so the Reports
+  // hub can show e.g. "฿1.4M outstanding" under the count.
+  amountField?: string
 }
 
 export const ATTENTION_ITEMS: AttentionItem[] = [
-  { key: 'stalledDeals', path: '/crm/reports/stalled-deals', icon: 'material-symbols:hourglass-empty', endpoint: '/reports/stalled-deals' },
-  { key: 'outstandingBalance', path: '/crm/reports/outstanding-balance', icon: 'material-symbols:request-quote-outline', endpoint: '/reports/outstanding-balance' },
-  { key: 'quotesExpiringSoon', path: '/crm/reports/quotes-expiring-soon', icon: 'material-symbols:schedule-outline', endpoint: '/reports/quotes-expiring-soon' },
+  { key: 'stalledDeals', path: '/crm/reports/stalled-deals', icon: 'material-symbols:hourglass-empty', endpoint: '/reports/stalled-deals', amountField: 'value' },
+  { key: 'outstandingBalance', path: '/crm/reports/outstanding-balance', icon: 'material-symbols:request-quote-outline', endpoint: '/reports/outstanding-balance', amountField: 'outstanding_amount' },
+  { key: 'quotesExpiringSoon', path: '/crm/reports/quotes-expiring-soon', icon: 'material-symbols:schedule-outline', endpoint: '/reports/quotes-expiring-soon', amountField: 'total_value' },
   { key: 'contractsStuck', path: '/crm/reports/contracts-stuck', icon: 'material-symbols:draft-outline', endpoint: '/reports/contracts-stuck' },
   { key: 'projectsAtRisk', path: '/crm/reports/projects-at-risk', icon: 'material-symbols:engineering-outline', endpoint: '/reports/projects-at-risk' },
 ]
@@ -40,6 +44,9 @@ export const useAttentionCountsStore = defineStore('attentionCounts', {
     // "nothing to flag" rather than stuck loading); same tradeoff this
     // logic already made before being shared across two widgets.
     counts: Object.fromEntries(ATTENTION_ITEMS.map(item => [item.key, null])) as Record<string, number | null>,
+    // Sum of each item's `amountField` over the same rows (null until
+    // loaded, and for items without a money column).
+    amounts: Object.fromEntries(ATTENTION_ITEMS.map(item => [item.key, null])) as Record<string, number | null>,
     fetched: false,
   }),
   actions: {
@@ -48,8 +55,15 @@ export const useAttentionCountsStore = defineStore('attentionCounts', {
       this.fetched = true
       const { $api } = useNuxtApp()
       for (const item of ATTENTION_ITEMS) {
-        $api.get<ApiResponse<unknown[]>>(item.endpoint)
-          .then((response) => { this.counts[item.key] = response.data.data.length })
+        $api.get<ApiResponse<Record<string, unknown>[]>>(item.endpoint)
+          .then((response) => {
+            const rows = response.data.data
+            this.counts[item.key] = rows.length
+            if (item.amountField) {
+              const field = item.amountField
+              this.amounts[item.key] = rows.reduce((sum, row) => sum + (Number(row[field]) || 0), 0)
+            }
+          })
           .catch(() => { this.counts[item.key] = 0 })
       }
     },

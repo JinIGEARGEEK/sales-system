@@ -16,29 +16,22 @@
           <InputSelect
             v-model="productFilter"
             :options="productOptions"
-            :label="t('crm.reports.customerProductStatus.filterProduct')"
+            :aria-label="t('crm.reports.customerProductStatus.filterProduct')"
             name="productFilter"
-            size="xs"
             class="w-full sm:w-48"
           />
         </CrmMoreFilters>
         <InputSelect
           v-model="statusFilter"
           :options="statusOptions"
-          :label="t('crm.reports.customerProductStatus.filterStatus')"
+          :aria-label="t('crm.reports.customerProductStatus.filterStatus')"
           name="statusFilter"
-          size="xs"
           class="w-full sm:w-40"
         />
-        <InputText
-          v-model="companyTagFilter"
-          :label="t('crm.reports.customerProductStatus.filterCompanyTag')"
-          :placeholder="t('crm.reports.customerProductStatus.filterCompanyTagPlaceholder')"
-          name="companyTagFilter"
-          size="xs"
-          class="w-full sm:w-48"
-        />
+        <CrmReportTagSelect v-model="companyTagFilter" class="w-full sm:w-48" />
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :count="rows.length" />
 
       <TableData
         v-model:page="page"

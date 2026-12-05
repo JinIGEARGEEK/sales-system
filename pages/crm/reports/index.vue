@@ -43,16 +43,32 @@
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="min-w-0 truncate text-sm font-medium">{{ card.title }}</h3>
                   <USkeleton v-if="counts[card.key] === null" class="h-5 w-6 rounded-full" />
+                  <!-- Something to act on: a solid, larger badge in the
+                       Dashboard Risk Alerts colours. Zero: a quiet outline. -->
                   <UBadge
-                    v-else
-                    class="min-w-6 shrink-0 justify-center font-medium"
+                    v-else-if="counts[card.key]"
+                    class="min-w-7 shrink-0 justify-center font-medium"
                     :color="badgeColor(counts[card.key])"
-                    :variant="counts[card.key] ? 'solid' : 'subtle'"
-                    size="sm"
+                    variant="solid"
+                    size="md"
+                    :data-cy="`attention-count-${card.key}`"
                   >
                     {{ counts[card.key] }}
                   </UBadge>
+                  <UBadge
+                    v-else
+                    class="min-w-6 shrink-0 justify-center font-medium text-(--color-gray)"
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    :data-cy="`attention-count-${card.key}`"
+                  >
+                    0
+                  </UBadge>
                 </div>
+                <p v-if="amountText(card.key)" class="mt-0.5 text-sm font-medium text-(--color-black)" :data-cy="`attention-amount-${card.key}`">
+                  {{ amountText(card.key) }}
+                </p>
                 <p class="mt-0.5 pr-4 text-xs text-(--color-gray)">{{ card.description }}</p>
               </div>
             </div>
@@ -142,6 +158,16 @@ const analyticsCards = computed(() => [
 
 const attentionCountsStore = useAttentionCountsStore()
 const counts = computed(() => attentionCountsStore.counts)
+
+// The headline money figure (e.g. "฿1.4M outstanding"), summed by the store
+// from the rows it already fetched; only for reports with a money column and
+// something in them.
+const { currencyCompact } = useFormatter()
+const amountText = (key: string) => {
+  const amount = attentionCountsStore.amounts[key]
+  if (!counts.value[key] || !amount) return ''
+  return t(`crm.reports.${key}.cardAmount`, { amount: currencyCompact(amount) })
+}
 
 guardMounted(() => attentionCountsStore.fetchCounts())
 </script>

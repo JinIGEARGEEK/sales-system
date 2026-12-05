@@ -21,21 +21,21 @@
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.sourcePerformance.clearFilters')" @clear="clearFilters">
         <InputDateRangePicker
           v-model="dateRange"
-          :label="t('crm.reports.sourcePerformance.filterDateRange')"
+          :aria-label="t('crm.reports.sourcePerformance.filterDateRange')"
           :placeholder="t('crm.reports.dateRangePlaceholder')"
           name="dateRange"
-          size="xs"
           class="w-full sm:w-64"
         />
         <InputSelect
           v-model="salesRepFilter"
           :options="salesRepOptions"
-          :label="t('crm.reports.sourcePerformance.filterSalesRep')"
+          :aria-label="t('crm.reports.sourcePerformance.filterSalesRep')"
           name="salesRepFilter"
-          size="xs"
           class="w-full sm:w-56"
         />
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :date-from="dateFrom" :date-to="dateTo" :count="totals.leads" unit="leads" />
 
       <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4" data-cy="source-performance-summary">
         <CrmStatCard :label="t('crm.reports.sourcePerformance.summary.leads')" icon="material-symbols:group-outline">
