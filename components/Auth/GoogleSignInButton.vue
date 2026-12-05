@@ -80,10 +80,12 @@ const render = async () => {
   }
 }
 
-onMounted(async () => {
-  await load()
-  emit('config', config.value)
-  if (!config.value.enabled) return
+// Set Google up once the config says it's on: on mount, or later when the
+// login page's Retry gets the config after the API couldn't be reached.
+let initialized = false
+const init = async () => {
+  if (initialized || !config.value.enabled) return
+  initialized = true
   await nextTick()
   try {
     const google = await loadGoogleIdentity()
@@ -97,8 +99,22 @@ onMounted(async () => {
     })
     await render()
   } catch {
+    initialized = false // the page's reload/retry may try again
     loadFailed.value = true
   }
+}
+
+const onConfig = (value: GoogleSignInConfig | null) => {
+  if (!value) return
+  emit('config', value)
+  init()
+}
+// A config that arrives later (the login page's Retry)...
+watch(loaded, onConfig)
+// ...or one already loaded, or loaded now.
+onMounted(async () => {
+  if (loaded.value) onConfig(loaded.value)
+  else await load()
 })
 
 // Google's button text follows the page's language.

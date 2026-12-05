@@ -93,3 +93,28 @@ test('Google\'s script unreachable: says so, password login still offered', asyn
   await expect(page.getByTestId('google-signin-unavailable')).toBeVisible()
   await expect(page.locator('input[name="email"]')).toBeVisible()
 })
+
+test('API unreachable: retries, then offers Retry instead of an empty card', async ({ page }) => {
+  let calls = 0
+  let up = false
+  await openLogin(page, {
+    'GET /auth/google/config': (route) => {
+      calls++
+      return up ? json(route, { ...ON, password_login_enabled: false }) : route.abort('connectionreset')
+    },
+  })
+  await expect(page.getByTestId('sign-in-loading')).toBeVisible()
+  // Three attempts (1s and 3s apart), then the message, with no password
+  // form guessed and no Google button.
+  await expect(page.getByTestId('sign-in-unreachable')).toBeVisible({ timeout: 15_000 })
+  expect(calls).toBe(3)
+  await expect(page.locator('input[name="email"]')).toHaveCount(0)
+  await expect(page.getByTestId('google-signin')).toHaveCount(0)
+
+  up = true
+  await page.getByTestId('sign-in-retry').click()
+  await expect(page.getByTestId('google-signin-face')).toHaveText('Login with Google')
+  await expect(page.getByTestId('fake-google-button')).toBeAttached()
+  await expect(page.getByTestId('sign-in-unreachable')).toHaveCount(0)
+  await expect(page.locator('input[name="email"]')).toHaveCount(0)
+})
