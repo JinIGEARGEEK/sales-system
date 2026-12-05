@@ -1,36 +1,43 @@
 <template>
-  <div class="mb-8">
-    <DashboardSectionHeader :title="t('crm.dashboard.sectionRiskAlerts')" />
+  <!-- The first thing on the Sales tab: what needs action now. Only the
+  checks with something in them are shown (as highlighted pills); when every
+  check is 0 the strip is a single "all clear" line. Counts ignore the filter
+  bar (they're the Reports hub's checks). -->
+  <section class="mb-6 flex flex-wrap items-center gap-2" :aria-label="t('crm.dashboard.sectionRiskAlerts')" data-cy="dashboard-attention">
+    <span class="mr-1 flex items-center gap-1.5 text-sm font-medium text-(--color-black)">
+      <UIcon
+        :name="allClear ? 'material-symbols:check-circle-outline' : 'material-symbols:notification-important-outline'"
+        class="size-4"
+        :class="allClear ? 'text-(--color-success-toast)' : 'text-(--color-warning-hover)'"
+        aria-hidden="true"
+      />
+      {{ t('crm.dashboard.sectionRiskAlerts') }}
+    </span>
 
-    <div class="flex flex-wrap gap-3">
+    <template v-if="loading">
+      <USkeleton v-for="i in 3" :key="`attention-skeleton-${i}`" class="h-7 w-36 rounded-full" />
+    </template>
+    <span v-else-if="allClear" class="text-sm text-(--color-gray)" data-cy="dashboard-attention-clear">
+      {{ t('crm.dashboard.attentionAllClear') }}
+    </span>
+    <template v-else>
       <NuxtLink
-        v-for="item in items"
+        v-for="item in activeItems"
         :key="item.key"
         :to="item.path"
-        class="flex items-center gap-2.5 rounded-full border border-(--color-light-gray-2) bg-white py-2 pr-3 pl-2 transition-colors hover:bg-(--color-light-gray-1)"
+        class="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm transition-colors"
+        :class="item.tone === 'error'
+          ? 'border-(--color-danger-toast)/40 bg-(--color-danger-toast)/10 hover:bg-(--color-danger-toast)/20'
+          : 'border-(--color-warning-hover)/40 bg-(--color-warning-toast)/20 hover:bg-(--color-warning-toast)/35'"
+        :data-cy="`dashboard-attention-${item.key}`"
       >
-        <div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--color-warning-hover)/15">
-          <UIcon :name="item.icon" class="size-4 text-(--color-warning-hover)" />
-        </div>
-        <span class="text-sm font-medium">{{ item.title }}</span>
-        <USkeleton v-if="counts[item.key] === null" class="h-5 w-6 shrink-0 rounded-full" />
-        <!-- A zero count is deliberately not a boxed UBadge: a bordered/subtle
-        badge at this size read as an empty input field rather than a value.
-        Plain muted text de-emphasizes "nothing here" while a real count still
-        gets the full solid/colored badge treatment below. -->
-        <span v-else-if="!counts[item.key]" class="text-sm text-(--color-gray)">0</span>
-        <UBadge
-          v-else
-          class="min-w-5 shrink-0 justify-center rounded-full font-medium"
-          :color="badgeColor(counts[item.key])"
-          variant="solid"
-          size="sm"
-        >
-          {{ counts[item.key] }}
-        </UBadge>
+        <UIcon :name="item.icon" class="size-4 shrink-0" :class="item.tone === 'error' ? 'text-(--color-danger-text)' : 'text-(--color-warning-hover)'" aria-hidden="true" />
+        <span>{{ item.title }}</span>
+        <span class="font-medium" :class="item.tone === 'error' ? 'text-(--color-danger-text)' : 'text-(--color-black)'">{{ item.count }}</span>
+        <span v-if="item.amount" class="text-xs text-(--color-gray)">· {{ currencyCompact(item.amount) }}</span>
       </NuxtLink>
-    </div>
-  </div>
+    </template>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -38,19 +45,29 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
-defineProps<{
+const props = defineProps<{
   counts: Record<string, number | null>
+  // The money behind a check (stalled deal value, outstanding balance…),
+  // when its report has a money column.
+  amounts?: Record<string, number | null>
 }>()
 
-// Derived from the shared ATTENTION_ITEMS catalog (stores/attentionCounts.ts)
-//; same 5 metrics as pages/crm/reports/index.vue's own "Needs Attention"
-// section, condensed into single rows here. A computed (not a plain array)
-// so titles stay reactive to a live locale switch, and mapping over the
-// shared catalog means this list can't drift out of sync with Reports'.
+const { currencyCompact } = useFormatter()
+
+// Same catalog as the Reports hub's "Needs Attention" (stores/attentionCounts.ts),
+// so the two can't drift apart. A computed so titles follow a locale switch.
 const items = computed(() => ATTENTION_ITEMS.map(item => ({
   key: item.key,
   path: item.path,
   icon: item.icon,
   title: t(`crm.reports.${item.key}.cardTitle`),
+  count: props.counts[item.key] ?? null,
+  amount: props.amounts?.[item.key] ?? null,
 })))
+
+const loading = computed(() => items.value.some(item => item.count === null))
+const activeItems = computed(() => items.value
+  .filter(item => (item.count ?? 0) > 0)
+  .map(item => ({ ...item, tone: badgeColor(item.count ?? 0) === 'error' ? 'error' as const : 'warning' as const })))
+const allClear = computed(() => !loading.value && activeItems.value.length === 0)
 </script>

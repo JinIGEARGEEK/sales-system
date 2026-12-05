@@ -14,41 +14,34 @@
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.winLoss.clearFilters')" @clear="clearFilters">
         <InputDateRangePicker
           v-model="dateRange"
-          :label="t('crm.reports.winLoss.filterDateRange')"
+          :aria-label="t('crm.reports.winLoss.filterDateRange')"
           :placeholder="t('crm.reports.dateRangePlaceholder')"
           name="dateRange"
-          size="xs"
           class="w-full sm:w-64"
         />
         <CrmMoreFilters :count="secondaryFilterCount">
           <InputSelect
             v-model="salesRepFilter"
             :options="salesRepOptions"
-            :label="t('crm.reports.winLoss.filterSalesRep')"
+            :aria-label="t('crm.reports.winLoss.filterSalesRep')"
             name="salesRepFilter"
-            size="xs"
             class="w-full sm:w-56"
           />
-          <InputText
-            v-model="companyTagFilter"
-            :label="t('crm.reports.winLoss.filterCompanyTag')"
-            :placeholder="t('crm.reports.winLoss.filterCompanyTagPlaceholder')"
-            name="companyTagFilter"
-            size="xs"
-            class="w-full sm:w-40"
-          />
+          <CrmReportTagSelect v-model="companyTagFilter" class="w-full sm:w-40" />
         </CrmMoreFilters>
       </CrmReportFilterBar>
 
-      <UAlert
-        v-if="!loading && rows.length === 0"
-        class="mb-4"
-        color="warning"
-        variant="subtle"
-        icon="material-symbols:search-off-outline"
-        :title="t('crm.reports.winLoss.noData')"
-        :ui="{ root: 'p-2', icon: 'size-4' }"
-      />
+      <CrmReportContextLine :class="{ invisible: loading }" :date-from="dateFrom" :date-to="dateTo" :count="rows.reduce((sum, row) => sum + row.count, 0)" unit="deals" />
+
+      <!-- Nothing to show: the shared empty state (design-system §5.7), with
+      Clear filters when a filter is narrowing it. -->
+      <UCard v-if="!loading && rows.length === 0" class="mb-4" :ui="GLASS_PANEL_UI" data-cy="report-empty">
+        <TableEmpty
+          :title="t('crm.reports.winLoss.noData')"
+          :filtered="hasActiveFilters"
+          @clear-filters="clearFilters"
+        />
+      </UCard>
 
       <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <CrmStatCard
@@ -70,6 +63,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES } from '~/constants/roles'
+import { GLASS_PANEL_UI } from '~/constants/ui'
 import { lostReasonLabel } from '~/constants/mockData'
 
 const { t } = useI18n()

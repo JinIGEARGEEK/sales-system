@@ -12,15 +12,10 @@
 
     <AccessGate :can-access="canViewReports" :title="t('crm.reports.accessDeniedTitle')" :label="t('crm.reports.accessDeniedMessage')">
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.projectsAtRisk.clearFilters')" @clear="clearFilters">
-        <InputText
-          v-model="companyTagFilter"
-          :label="t('crm.reports.projectsAtRisk.filterCompanyTag')"
-          :placeholder="t('crm.reports.projectsAtRisk.filterCompanyTagPlaceholder')"
-          name="companyTagFilter"
-          size="xs"
-          class="w-full sm:w-48"
-        />
+        <CrmReportTagSelect v-model="companyTagFilter" class="w-full sm:w-48" />
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :count="rows.length" />
 
       <TableData
         v-model:page="page"

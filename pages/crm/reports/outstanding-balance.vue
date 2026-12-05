@@ -29,25 +29,19 @@
         <InputSelect
           v-model="salesRepFilter"
           :options="salesRepOptions"
-          :label="t('crm.reports.outstandingBalance.filterSalesRep')"
+          :aria-label="t('crm.reports.outstandingBalance.filterSalesRep')"
           name="salesRepFilter"
-          size="xs"
           class="w-full sm:w-56"
         />
-        <InputText
-          v-model="companyTagFilter"
-          :label="t('crm.reports.outstandingBalance.filterCompanyTag')"
-          :placeholder="t('crm.reports.outstandingBalance.filterCompanyTagPlaceholder')"
-          name="companyTagFilter"
-          size="xs"
-          class="w-full sm:w-48"
-        />
+        <CrmReportTagSelect v-model="companyTagFilter" class="w-full sm:w-48" />
         <template #trailing>
           <span v-if="results.length > 0" class="ml-auto text-xs text-(--color-gray)">
             {{ t('crm.reports.outstandingBalance.totalOutstanding', { amount: currencyCompact(totalOutstanding) }) }}
           </span>
         </template>
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :count="rows.length" unit="deals" />
 
       <!-- Aging summary: outstanding money by how long its oldest unpaid
            installment has been overdue. A tile filters the table below. -->

@@ -14,25 +14,26 @@
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.leadSource.clearFilters')" @clear="clearFilters">
         <InputDateRangePicker
           v-model="dateRange"
-          :label="t('crm.reports.leadSource.filterDateRange')"
+          :aria-label="t('crm.reports.leadSource.filterDateRange')"
           :placeholder="t('crm.reports.dateRangePlaceholder')"
           name="dateRange"
-          size="xs"
           class="w-full sm:w-64"
         />
         <InputSelect
           v-model="salesRepFilter"
           :options="salesRepOptions"
-          :label="t('crm.reports.leadSource.filterSalesRep')"
+          :aria-label="t('crm.reports.leadSource.filterSalesRep')"
           name="salesRepFilter"
-          size="xs"
           class="w-full sm:w-56"
         />
       </CrmReportFilterBar>
 
+      <CrmReportContextLine :class="{ invisible: loading }" :date-from="dateFrom" :date-to="dateTo" :count="rows.reduce((sum, row) => sum + row.total, 0)" unit="leads" />
+
       <CrmSourceBreakdownReport
         :rows="breakdownRows"
         :loading="loading"
+        :filtered="hasActiveFilters"
         :no-data-message="t('crm.reports.leadSource.noData')"
         link-base="/crm/leads"
         :total-label="t('crm.reports.leadSource.summary.totalLeads')"
@@ -41,6 +42,7 @@
         :rate-tooltip="t('crm.reports.leadSource.summary.overallConversionRateTooltip')"
         :converted-label="t('crm.reports.leadSource.columns.qualified')"
         :breakdown-heading="t('crm.reports.leadSource.bySource')"
+        @clear-filters="clearFilters"
       />
     </AccessGate>
   </div>

@@ -32,12 +32,12 @@
         </div>
         <CrmMoreFilters :count="secondaryFilterCount">
           <div class="w-full sm:w-48">
-            <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :aria-label="t('crm.tasks.index.filterAssignee')" name="assigneeFilter" />
+            <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :aria-label="t('crm.tasks.index.filterAssignee')" name="assigneeFilter" />
           </div>
           <div class="w-full sm:w-48">
             <InputSelect
               v-model="businessUnitFilter"
-              :options="BUSINESS_UNIT_FILTER_OPTIONS"
+              :options="businessUnitFilterOptions"
               :placeholder="t('crm.tasks.index.filterBusinessUnit')"
               name="businessUnitFilter"
             />
@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { TASK_STATUS_FILTER_OPTIONS, BUSINESS_UNIT_FILTER_OPTIONS } from '~/constants/mockData'
+import { TASK_STATUS_FILTER_OPTIONS } from '~/constants/mockData'
 import { TASK_ROLES } from '~/constants/roles'
 import { taskGroupsForStatus, useTaskGroups, type TaskGroupKey } from '~/composables/utils/useTaskGroups'
 
@@ -168,6 +168,8 @@ const { success, error } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const tasksStore = useTasksStore()
 const teamMembersStore = useTeamMembersStore()
+const teamMemberFilterOptions = useTeamMemberFilterOptions()
+const businessUnitFilterOptions = useBusinessUnitFilterOptions()
 const dealsStore = useDealsStore()
 const prospectsStore = useProspectsStore()
 const campaignsStore = useCampaignsStore()

@@ -2,19 +2,21 @@
   <!-- The filter panel every Reports page shares: the glass card, the
   wrapping input row and a built-in Clear button. Inputs go in the default
   slot; the page keeps its own filter refs and passes `show-clear` (any
-  filter active) and handles `@clear`. Below `sm` the inputs stack full
-  width and Clear is a labelled full-width button; from `sm` up it's an
-  icon-only square aligned to the inputs' bottom edge (items-end; no
-  invisible-label spacer needed). -->
+  filter active) and handles `@clear`. Like CrmFilterBar (design-system
+  §5.4) every Input* inside defaults to the small 32px size and carries no
+  label above it (placeholder / aria-label instead), so the bar is one short
+  row. Below `sm` the inputs stack full width and Clear is a labelled
+  full-width button; from `sm` up it's an icon-only square the same height
+  as the inputs. -->
   <UCard class="mb-4" :ui="FILTER_PANEL_UI" data-cy="report-filter-bar">
-    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
       <slot />
       <template v-if="showClear">
         <UButton
           icon="material-symbols:filter-alt-off-outline"
           variant="outline"
           color="neutral"
-          size="xs"
+          size="sm"
           block
           class="sm:hidden"
           :label="clearLabel"
@@ -26,7 +28,7 @@
             icon="material-symbols:filter-alt-off-outline"
             variant="outline"
             color="neutral"
-            size="xs"
+            size="sm"
             square
             class="hidden sm:inline-flex"
             :aria-label="clearLabel"
@@ -54,4 +56,6 @@ defineProps<{
 const emit = defineEmits<{
   clear: []
 }>()
+
+provide(INPUT_SIZE_KEY, 'sm')
 </script>

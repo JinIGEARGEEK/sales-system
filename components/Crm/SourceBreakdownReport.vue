@@ -18,15 +18,11 @@
     </UCard>
   </div>
 
-  <UAlert
-    v-else-if="rows.length === 0"
-    class="mb-4"
-    color="warning"
-    variant="subtle"
-    icon="material-symbols:search-off-outline"
-    :title="noDataMessage"
-    :ui="{ root: 'p-2', icon: 'size-4' }"
-  />
+  <!-- No rows: the shared empty state (design-system §5.7), with Clear
+  filters when the page's filters are narrowing it. -->
+  <UCard v-else-if="rows.length === 0" class="mb-4" :ui="GLASS_PANEL_UI" data-cy="report-empty">
+    <TableEmpty :title="noDataMessage" :filtered="filtered" @clear-filters="emit('clearFilters')" />
+  </UCard>
 
   <!-- Refetching (filters changed) with rows already on screen: dim rather
   than replace with a skeleton, so the view doesn't jump around. -->
@@ -79,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR } from '~/constants/ui'
+import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR, GLASS_PANEL_UI } from '~/constants/ui'
 
 // Shared by every "conversion by source" report (Lead Source, Prospect
 // Source); same summary + ranked grid + ranked bar-list shape, differing
@@ -96,6 +92,9 @@ const props = defineProps<{
   rows: SourceBreakdownRow[]
   loading: boolean
   noDataMessage: string
+  // The page's filters are narrowing the rows: the empty state then offers
+  // Clear filters (emits `clearFilters`).
+  filtered?: boolean
   // Drill-down target for a row's `to` link, e.g. '/crm/leads' or
   // '/crm/prospects': appended with `?source=<row.source>`.
   linkBase: string
@@ -108,6 +107,8 @@ const props = defineProps<{
   convertedLabel: string
   breakdownHeading: string
 }>()
+
+const emit = defineEmits<{ clearFilters: [] }>()
 
 const isInitialLoading = computed(() => props.loading && props.rows.length === 0)
 

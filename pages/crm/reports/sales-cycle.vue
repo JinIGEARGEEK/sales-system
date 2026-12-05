@@ -10,21 +10,21 @@
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.salesCycle.clearFilters')" @clear="clearFilters">
         <InputDateRangePicker
           v-model="dateRange"
-          :label="t('crm.reports.salesCycle.filterDateRange')"
+          :aria-label="t('crm.reports.salesCycle.filterDateRange')"
           :placeholder="t('crm.reports.dateRangePlaceholder')"
           name="dateRange"
-          size="xs"
           class="w-full sm:w-64"
         />
         <InputSelect
           v-model="salesRepFilter"
           :options="salesRepOptions"
-          :label="t('crm.reports.salesCycle.filterSalesRep')"
+          :aria-label="t('crm.reports.salesCycle.filterSalesRep')"
           name="salesRepFilter"
-          size="xs"
           class="w-full sm:w-56"
         />
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :date-from="dateFrom" :date-to="dateTo" :count="report?.closed_deal_count ?? 0" unit="deals" />
 
       <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <CrmStatCard
@@ -36,15 +36,15 @@
         </CrmStatCard>
       </div>
 
-      <UAlert
-        v-if="!loading && !hasAnyBreakdownData"
-        class="mb-4"
-        color="warning"
-        variant="subtle"
-        icon="material-symbols:search-off-outline"
-        :title="t('crm.reports.salesCycle.noData')"
-        :ui="{ root: 'p-2', icon: 'size-4' }"
-      />
+      <!-- Nothing to show: the shared empty state (design-system §5.7), with
+      Clear filters when a filter is narrowing it. -->
+      <UCard v-if="!loading && !hasAnyBreakdownData" class="mb-4" :ui="GLASS_PANEL_UI" data-cy="report-empty">
+        <TableEmpty
+          :title="t('crm.reports.salesCycle.noData')"
+          :filtered="hasActiveFilters"
+          @clear-filters="clearFilters"
+        />
+      </UCard>
 
       <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <UCard :ui="GLASS_PANEL_UI">

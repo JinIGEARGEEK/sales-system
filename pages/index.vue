@@ -16,12 +16,13 @@
         :active-preset="activePreset"
         :period-presets="PERIOD_PRESETS"
         :business-unit-filter="businessUnitFilter"
-        :business-unit-options="BUSINESS_UNIT_FILTER_OPTIONS"
+        :business-unit-options="businessUnitFilterOptions"
         :channel-filter="channelFilter"
         :channel-options="channelFilterOptions"
         :sales-rep-filter="salesRepFilter"
         :sales-rep-options="salesRepOptions"
         :company-tag-filter="companyTagFilter"
+        :tag-options="tagOptions"
         :filtered-count="summary?.deals_count ?? 0"
         :total-count="summary?.total_deals_count ?? 0"
         @update:date-range="dateRange = $event"
@@ -33,19 +34,21 @@
         @clear-filters="clearFilters"
       />
 
+      <!-- 2026-12-05 order: what needs action first (attention checks), then
+      the headline KPIs, then the signed-in user's own day, then the rest. -->
+      <DashboardRiskAlerts v-if="canViewRiskAlerts" :counts="riskAlertCounts" :amounts="attentionCountsStore.amounts" />
+
       <!-- Open pipeline value/forecast/win rate/quota, revenue trends, stage
       breakdown, funnel, and outcome split are all Deal-derived numbers with no
       meaning outside the sales pipeline: hidden from Marketing/Production
       (SALES_PIPELINE_ROLES), same restriction as the Leads/Deals/Companies/
       Contacts nav items and GlobalSearch results. -->
-      <!-- 2026-09-25 order: headline KPIs first (above the fold at 1440x900
-      and on a phone), then the signed-in user's own "My day", then team-wide
-      alerts and the rest. -->
       <template v-if="canViewSalesPipelineWidgets">
         <DashboardPipelineOverview
           :loading="summaryPending && !summary"
           :open-pipeline-value="openPipelineValue"
           :forecasted-revenue="forecastedRevenue"
+          :forecast-by-category="forecastByCategory"
           :win-rate="winRate"
           :open-deals-count="openDealsCount"
           :won-value="wonValue"
@@ -63,6 +66,8 @@
           :is-annual-goal-on-track="isAnnualGoalOnTrack"
           :annual-revenue-actual="annualRevenueActual"
           :annual-revenue-goal="annualRevenueGoal"
+          :won-delta="wonDelta"
+          :win-rate-delta="winRateDelta"
         />
       </template>
 
@@ -73,21 +78,15 @@
         :today-total="myTodayTotal"
         :stale-deals="myStaleDeals"
         :show-stale-deals="canViewSalesPipelineWidgets"
+        :up-next="myUpNextTasks"
+        :team-tasks="teamTasks"
         :loading="myDayLoading"
       />
-
-      <DashboardRiskAlerts v-if="canViewRiskAlerts" :counts="riskAlertCounts" />
 
       <template v-if="canViewSalesPipelineWidgets">
         <DashboardOverviewPipelineLink />
 
         <DashboardLeadSummary :summary="leadSummary" />
-
-        <DashboardForecastBreakdown
-          :commit="forecastByCategory.commit"
-          :best-case="forecastByCategory.best_case"
-          :pipeline="forecastByCategory.pipeline"
-        />
 
         <DashboardTrends
           :revenue-trend="revenueTrend"
@@ -105,6 +104,13 @@
           :outcome-donut-segments-preview="outcomeDonutSegmentsPreview"
           :outcome-total="outcomeTotal"
           :outcome-total-preview-label="outcomeTotalPreviewLabel"
+        />
+
+        <DashboardFollowUpsTeam
+          :can-view-sales-pipeline-widgets="canViewSalesPipelineWidgets"
+          :recent-alerts="recentAlerts"
+          :industry-breakdown="industryBreakdown"
+          :team-performance="teamPerformance"
         />
       </template>
     </template>
@@ -124,6 +130,7 @@
         :today-total="myTodayTotal"
         :stale-deals="myStaleDeals"
         :show-stale-deals="false"
+        :up-next="myUpNextTasks"
         :loading="myDayLoading"
       />
       <DashboardMarketingSummary :summary="prospectSummary" />
@@ -133,22 +140,11 @@
     Neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so without this the
     Dashboard renders nothing meaningful for this role at all. -->
     <DashboardProductionSummary v-if="canViewProductionWidgets" :projects="projectsStore.items" />
-
-    <DashboardFollowUpsTeam
-      :upcoming-tasks="upcomingTasks"
-      :can-view-sales-pipeline-widgets="canViewSalesPipelineWidgets"
-      :recent-alerts="recentAlerts"
-      :industry-breakdown="industryBreakdown"
-      :team-performance="teamPerformance"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import {
-  BUSINESS_UNIT_FILTER_OPTIONS,
-} from '~/constants/mockData'
 import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR } from '~/constants/ui'
 import { SALES_PIPELINE_ROLES, PROSPECT_ROLES, MANAGER_ROLES, TASK_ROLES } from '~/constants/roles'
 import { taskDueBucket, taskGroupQuery } from '~/composables/utils/useTaskGroups'
@@ -283,7 +279,7 @@ const PERIOD_PRESETS = computed(() => [
 const businessUnitFilter = useQuerySyncedRef('business_unit')
 const channelFilter = useQuerySyncedRef('channel')
 const salesRepFilter = useQuerySyncedRef('assigned_to')
-const companyTagFilter = useQuerySyncedRef('company_tag', '', 400)
+const companyTagFilter = useQuerySyncedRef('company_tag', '')
 // Upsell Opportunities widget's own filter (added 2026-09-09): independent
 // of the Deal-side filters above (date range/business unit/channel/rep/tag),
 // same reasoning as the widget itself being Company-centric, not Deal-scoped.
@@ -298,7 +294,17 @@ const upsellMinStaleDays = computed({
 // Members" catch-all: reuse it instead of reimplementing it here (the
 // previous local version mistakenly used the field's own label,
 // "พนักงานขาย"/"Sales Rep", as the catch-all's label).
-const salesRepOptions = computed(() => teamMembersStore.filterOptions)
+const salesRepOptions = useTeamMemberFilterOptions()
+const businessUnitFilterOptions = useBusinessUnitFilterOptions()
+
+// Company tag: a dropdown of the active tags (was free text, which matched
+// only an exact, case-sensitive name and gave no hint what existed).
+const tagsStore = useTagsStore()
+onMounted(() => { if (tagsStore.items.length === 0) tagsStore.fetchAll().catch(notifyFetchError) })
+const tagOptions = computed<Select[]>(() => [
+  { label: t('crm.dashboard.allTags'), value: 'all' },
+  ...tagsStore.items.filter(tag => tag.status === 'active').map(tag => ({ label: tag.name, value: tag.name })),
+])
 
 const clearFilters = () => {
   dateRange.value = null
@@ -322,22 +328,34 @@ let summaryRequestId = 0
 // The KPI cards show skeletons while this is true and nothing has loaded
 // yet; a later refetch keeps the previous figures on screen instead.
 const summaryPending = ref(false)
+// The same filters over the equally long window just before the range.
+const previousSummary = ref<DashboardSummary | null>(null)
+const summaryParams = (range: { start: string, end: string } | null) => ({
+  date_from: range?.start,
+  date_to: range?.end,
+  business_unit: businessUnitFilter.value !== 'all' ? businessUnitFilter.value : undefined,
+  channel: channelFilter.value !== 'all' ? channelFilter.value : undefined,
+  assigned_to: salesRepFilter.value !== 'all' ? salesRepFilter.value : undefined,
+  company_tag: companyTagFilter.value || undefined,
+  upsell_min_stale_days: upsellMinStaleDays.value,
+})
 const fetchSummary = async () => {
   const requestId = ++summaryRequestId
   summaryPending.value = true
   try {
-    const response = await $api.get<ApiResponse<DashboardSummary>>('/dashboard/summary', {
-      params: {
-        date_from: dateRange.value?.start,
-        date_to: dateRange.value?.end,
-        business_unit: businessUnitFilter.value !== 'all' ? businessUnitFilter.value : undefined,
-        channel: channelFilter.value !== 'all' ? channelFilter.value : undefined,
-        assigned_to: salesRepFilter.value !== 'all' ? salesRepFilter.value : undefined,
-        company_tag: companyTagFilter.value || undefined,
-        upsell_min_stale_days: upsellMinStaleDays.value,
-      },
-    })
-    if (requestId === summaryRequestId) summary.value = response.data.data
+    const range = dateRange.value
+    // The previous period only feeds the ▲/▼ deltas: a failure there just
+    // leaves them out instead of failing the whole dashboard.
+    const [response, previous] = await Promise.all([
+      $api.get<ApiResponse<DashboardSummary>>('/dashboard/summary', { params: summaryParams(range) }),
+      range
+        ? $api.get<ApiResponse<DashboardSummary>>('/dashboard/summary', { params: summaryParams(previousPeriodRange(range)) }).catch(() => null)
+        : Promise.resolve(null),
+    ])
+    if (requestId === summaryRequestId) {
+      summary.value = response.data.data
+      previousSummary.value = previous?.data.data ?? null
+    }
   } catch (err) {
     if (requestId === summaryRequestId) notifyFetchError(err)
   } finally {
@@ -346,7 +364,7 @@ const fetchSummary = async () => {
 }
 
 onMounted(fetchSummary)
-watch([dateRange, businessUnitFilter, channelFilter, salesRepFilter, upsellMinStaleDays], fetchSummary)
+watch([dateRange, businessUnitFilter, channelFilter, salesRepFilter, companyTagFilter, upsellMinStaleDays], fetchSummary)
 
 // Marketing's own tab: deliberately its own fetch/params, not folded into
 // fetchSummary above: this dashboard's date range/business-unit/channel/
@@ -388,17 +406,16 @@ watch(canViewLeadSummary, (canView) => {
   if (canView && !leadSummary.value) fetchLeadSummary()
 }, { immediate: true })
 
-let companyTagDebounce: ReturnType<typeof setTimeout> | undefined
-watch(companyTagFilter, () => {
-  clearTimeout(companyTagDebounce)
-  companyTagDebounce = setTimeout(fetchSummary, 400)
-})
 
 const openPipelineValue = computed(() => summary.value?.open_pipeline_value ?? 0)
 const wonValue = computed(() => summary.value?.won_value ?? 0)
 const winRate = computed(() => Math.round(summary.value?.win_rate ?? 0))
 const openDealsCount = computed(() => summary.value?.open_deals_count ?? 0)
 const forecastedRevenue = computed(() => summary.value?.forecasted_revenue ?? 0)
+// ▲/▼ vs the previous period: only for figures counted by when they
+// happened (won_at), and only with a date range set.
+const wonDelta = computed(() => (previousSummary.value ? periodDelta(wonValue.value, previousSummary.value.won_value ?? 0, 'percent') : null))
+const winRateDelta = computed(() => (previousSummary.value ? periodDelta(summary.value?.win_rate ?? 0, previousSummary.value.win_rate ?? 0, 'points') : null))
 const forecastByCategory = computed(() => summary.value?.forecast_by_category ?? { commit: 0, best_case: 0, pipeline: 0 })
 const avgDealSize = computed(() => summary.value?.avg_deal_size ?? 0)
 const avgSalesCycleDays = computed(() => summary.value?.avg_sales_cycle_days ?? 0)
@@ -423,42 +440,29 @@ const isAnnualGoalOnTrack = computed(() => {
   return latest ? latest.actual >= latest.goal_pace : false
 })
 
-const UPCOMING_TASKS_LIMIT = 6
 const { resolveRelated } = useRelatedRecord()
 
-// Deal/Contact/Company-linked tasks open pages outside Marketing/Production's
-// nav, so a role without the pipeline widgets only sees Prospect-linked tasks
-// (and only if it can see Prospects at all: Production sees none). Its own
-// server query, soonest due first: the store's task cache only holds whatever
-// records' Tasks tabs were opened, not the team's pending tasks.
-const upcomingTaskRows = ref<Task[]>([])
-const fetchUpcomingTasks = async () => {
-  if (!canViewSalesPipelineWidgets.value && !canViewProspectSummary.value) {
-    upcomingTaskRows.value = []
-    return
-  }
+// Managers' "Whole team" view in My Day: the team's pending tasks, soonest
+// due first (overdue first). Was the separate "Upcoming follow-ups" card.
+const TEAM_TASKS_LIMIT = 6
+const teamTaskRows = ref<Task[]>([])
+const fetchTeamTasks = async () => {
   try {
-    const { items } = await tasksStore.fetchList({
-      status: 'pending',
-      sort: 'due_date',
-      per_page: UPCOMING_TASKS_LIMIT,
-      ...(canViewSalesPipelineWidgets.value ? {} : { related_type: 'prospect' }),
-    })
-    upcomingTaskRows.value = items
+    const { items } = await tasksStore.fetchList({ status: 'pending', sort: 'due_date', per_page: TEAM_TASKS_LIMIT })
+    teamTaskRows.value = items
   } catch (err) {
     notifyFetchError(err)
   }
 }
 // Role resolution can land after mount (hydrate-auth.client.ts).
-watch([canViewSalesPipelineWidgets, canViewProspectSummary], fetchUpcomingTasks, { immediate: true })
-
-const upcomingTasks = computed(() => {
-  return upcomingTaskRows.value.map(task => ({
-    ...task,
-    ...resolveRelated(task.related_type, task.related_id),
-    assignedToName: teamMembersStore.nameById(task.assigned_to),
-  }))
-})
+watch(canViewRiskAlerts, (canView) => { if (canView) fetchTeamTasks() }, { immediate: true })
+const teamTasks = computed(() => (canViewRiskAlerts.value
+  ? teamTaskRows.value.map(task => ({
+      ...task,
+      ...resolveRelated(task.related_type, task.related_id),
+      assignedToName: teamMembersStore.nameById(task.assigned_to),
+    }))
+  : null))
 
 // ── My day (2026-09-25) ─────────────────────────────────────────
 // The signed-in user's own overdue + due-today tasks (two exact server
@@ -469,20 +473,25 @@ const upcomingTasks = computed(() => {
 const userStore = useUserStore()
 const canViewMyDay = computed(() => hasRole(...TASK_ROLES) && userStore.id > 0)
 const MY_DAY_TASK_LIMIT = 6
+// "Up next" in My Day: the user's next pending tasks after today. Replaces
+// the team-wide "Upcoming follow-ups" card, which repeated My Day's list.
+const MY_UP_NEXT_LIMIT = 3
 const myOverdue = ref<Task[]>([])
 const myToday = ref<Task[]>([])
 const myOverdueTotal = ref(0)
 const myTodayTotal = ref(0)
 const myOpenDeals = ref<Deal[]>([])
+const myUpNext = ref<Task[]>([])
 const myDayLoading = ref(false)
 
 const fetchMyDay = async () => {
   myDayLoading.value = true
   const me = String(userStore.id)
   try {
-    const [overdue, today, deals] = await Promise.all([
+    const [overdue, today, upNext, deals] = await Promise.all([
       tasksStore.fetchList({ ...taskGroupQuery('overdue'), assigned_to: me, per_page: MY_DAY_TASK_LIMIT }),
       tasksStore.fetchList({ ...taskGroupQuery('today'), assigned_to: me, per_page: MY_DAY_TASK_LIMIT }),
+      tasksStore.fetchList({ ...taskGroupQuery('upcoming'), assigned_to: me, per_page: MY_UP_NEXT_LIMIT }),
       canViewSalesPipelineWidgets.value
         ? dealsStore.fetchList({ assigned_to: me, status: 'open', per_page: 200 })
         : Promise.resolve(null),
@@ -491,6 +500,7 @@ const fetchMyDay = async () => {
     myOverdueTotal.value = overdue.total
     myToday.value = today.items
     myTodayTotal.value = today.total
+    myUpNext.value = upNext.items
     myOpenDeals.value = deals?.items ?? []
   } catch (err) {
     notifyFetchError(err)
@@ -508,6 +518,11 @@ const myDayTasks = computed(() => [...myOverdue.value, ...myToday.value]
     ...resolveRelated(task.related_type, task.related_id),
     isOverdue: taskDueBucket(task) === 'overdue',
   })))
+
+const myUpNextTasks = computed(() => myUpNext.value.map(task => ({
+  ...task,
+  ...resolveRelated(task.related_type, task.related_id),
+})))
 
 const myStaleDeals = computed(() => myOpenDeals.value
   .map((deal) => {

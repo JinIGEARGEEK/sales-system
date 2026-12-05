@@ -53,3 +53,17 @@ export function inputAriaLabel(
   if (props.label) return undefined
   return placeholder || undefined
 }
+
+// vee-validate's `field` slot prop without its `value`: spread onto a
+// UInput, that raw `value` beat the formatted :model-value, so a date box
+// read "2026-09-27" instead of "27/09/2569" (InputDatePicker,
+// InputDateRangePicker) and a thousands input lost its commas (InputText).
+// UInput binds its native <input> as `:value="modelValue" v-bind="$attrs"`,
+// so the fallthrough `value` wins (mergeProps, last write). The key is
+// dropped, not set to undefined: an explicit undefined still wins.
+// `field` is untyped upstream (vee-validate's Field slot).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const omitFieldValue = (field: any) => {
+  const { value: _value, ...rest } = field
+  return rest
+}

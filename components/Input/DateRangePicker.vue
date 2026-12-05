@@ -8,13 +8,15 @@
     :data-cy="props.dataCy"
   >
     <!-- type="text" on purpose: the popover trigger passes type="button"
-    down to its child, and a button-type input never shows its placeholder. -->
+    down to its child, and a button-type input never shows its placeholder.
+    The field's `value` (the raw start date) is left out, or it beat
+    rangeLabel and the box showed "2026-11-01" instead of the BE range. -->
     <UPopover>
       <UInput
         :id="fieldId"
         type="text"
         readonly
-        v-bind="field"
+        v-bind="omitFieldValue(field)"
         :data-cy="dataCy"
         :placeholder="placeholder || t('global.input.dateRangePlaceholder')"
         :model-value="rangeLabel"

@@ -24,34 +24,26 @@
       </div>
 
       <CrmReportFilterBar :show-clear="hasActiveFilters" :clear-label="t('crm.reports.quotesExpiringSoon.clearFilters')" @clear="clearFilters">
-        <InputText
-          :model-value="withinDaysParam"
-          type="number"
+        <CrmReportDaysFilter
+          v-model="withinDaysParam"
+          :prefix="t('crm.reports.quotesExpiringSoon.filterWithinDaysShort')"
           :label="t('crm.reports.quotesExpiringSoon.filterWithinDays')"
           name="withinDays"
-          size="xs"
-          class="w-full sm:w-40"
-          @update:model-value="withinDaysParam = String($event ?? '')"
+          data-cy="report-days-filter"
         />
         <CrmMoreFilters :count="secondaryFilterCount">
           <InputSelect
             v-model="salesRepFilter"
             :options="salesRepOptions"
-            :label="t('crm.reports.quotesExpiringSoon.filterSalesRep')"
+            :aria-label="t('crm.reports.quotesExpiringSoon.filterSalesRep')"
             name="salesRepFilter"
-            size="xs"
             class="w-full sm:w-56"
           />
-          <InputText
-            v-model="companyTagFilter"
-            :label="t('crm.reports.quotesExpiringSoon.filterCompanyTag')"
-            :placeholder="t('crm.reports.quotesExpiringSoon.filterCompanyTagPlaceholder')"
-            name="companyTagFilter"
-            size="xs"
-            class="w-full sm:w-40"
-          />
+          <CrmReportTagSelect v-model="companyTagFilter" class="w-full sm:w-40" />
         </CrmMoreFilters>
       </CrmReportFilterBar>
+
+      <CrmReportContextLine :class="{ invisible: loading }" :count="rows.length" />
 
       <TableData
         v-model:page="page"

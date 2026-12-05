@@ -17,10 +17,12 @@
       />
       <div class="relative flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <div class="flex items-center gap-1">
+          <div class="flex items-start gap-1">
             <!-- `#label` replaces the plain label text (e.g. a status badge). -->
             <slot name="label">
-              <p class="truncate text-xs font-medium text-(--color-dark-gray)" :title="label">{{ label }}</p>
+              <!-- Wraps to two lines rather than truncating: on a phone's two-column
+              grid a one-line label lost its meaning ("มูลค่ารวมในไปป์...") -->
+              <p class="line-clamp-2 text-xs font-medium break-words text-(--color-dark-gray)" :title="label">{{ label }}</p>
             </slot>
             <UTooltip v-if="tooltip" :text="tooltip">
               <!-- Focusable, so the explanation is reachable by keyboard. Not
