@@ -250,7 +250,7 @@ interface MenuItem {
   path: string
   // Which nav section the item sits in (top-level entries only); the
   // divider after an item is derived from it in `menuList`.
-  section?: 'overview' | 'marketing' | 'sales' | 'delivery' | 'admin' | 'help'
+  section?: 'overview' | 'marketing' | 'sales' | 'records' | 'delivery' | 'admin' | 'help'
   // Set by `menuList`: draw a divider after this entry.
   separator?: boolean
   // Omitted = every role can see it. Sections the backend actually restricts
@@ -282,9 +282,10 @@ type MenuEntry = MenuItem | MenuGroup
 
 const isMenuGroup = (entry: MenuEntry): entry is MenuGroup => 'children' in entry
 
-// Sections, top to bottom: the overview, Marketing's funnel (Potential
-// Customers, then the Campaigns and Ad campaigns that feed it), Sales (the
-// Lead/Deal pipeline and its records), delivery, admin. A divider is drawn
+// Sections, top to bottom: the overviews (Dashboard, Reports, Overview
+// Pipeline), Marketing's funnel (Potential Customers, then the Campaigns and
+// Ad campaigns that feed it), Sales' daily work (Leads, Deals, Tasks), the
+// shared records (Companies, Contacts, Activities, Tags), delivery, admin. A divider is drawn
 // between two sections from what the viewer can see, so hiding a section's
 // last item for a role (Ad campaigns for a Sales Rep) never merges two
 // sections or leaves a double line.
@@ -292,22 +293,22 @@ const menuList = computed<MenuEntry[]>(() => {
   const items: MenuEntry[] = [
     { section: 'overview', icon: 'material-symbols:monitoring', label: t('layout.nav.salesDashboard'), path: '/' },
     { section: 'overview', icon: 'material-symbols:bar-chart-outline', label: t('layout.nav.reports'), path: '/crm/reports', roles: ['Admin', 'Sales Manager'] },
+    // Overview Pipeline (FR-CRM-123); Prospect, Lead and Deal lanes on one
+    // board for the weekly review, so it sits with the other overviews.
+    { section: 'overview', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', roles: SALES_PIPELINE_ROLES },
     // Prospects (§3.1a), the pre-Lead marketing funnel. Gated on its own
     // PROSPECT_ROLES rather than SALES_PIPELINE_ROLES (set-equal today, but
     // separate rules).
     { section: 'marketing', icon: 'material-symbols:contact-mail-outline', label: t('layout.nav.prospects'), path: '/crm/prospects', roles: PROSPECT_ROLES },
     { section: 'marketing', icon: 'material-symbols:campaign-outline', label: t('layout.nav.campaigns'), path: '/crm/campaigns', roles: TASK_ROLES },
     { section: 'marketing', icon: 'material-symbols:ads-click', label: t('layout.nav.adCampaigns'), path: '/crm/ad-campaigns', roles: AD_CAMPAIGN_ROLES },
-    // Overview Pipeline (FR-CRM-123); Prospect, Lead and Deal lanes on one
-    // board for the weekly review, ahead of the per-entity boards.
-    { section: 'sales', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', roles: SALES_PIPELINE_ROLES },
     { section: 'sales', icon: 'material-symbols:person-search-outline', label: t('layout.nav.leads'), path: '/crm/leads', roles: SALES_PIPELINE_ROLES },
     { section: 'sales', icon: 'material-symbols:handshake-outline', label: t('layout.nav.deals'), path: '/crm/deals', roles: SALES_PIPELINE_ROLES },
     { section: 'sales', icon: 'material-symbols:checklist', label: t('layout.nav.tasks'), path: '/crm/tasks', roles: TASK_ASSIGNEE_ROLES },
-    { section: 'sales', icon: 'material-symbols:apartment-outline', label: t('layout.nav.companies'), path: '/crm/companies', roles: SALES_PIPELINE_ROLES },
-    { section: 'sales', icon: 'material-symbols:contacts-outline', label: t('layout.nav.contacts'), path: '/crm/contacts', roles: SALES_PIPELINE_ROLES },
-    { section: 'sales', icon: 'material-symbols:history-edu', label: t('layout.nav.activities'), path: '/crm/activities', roles: SALES_PIPELINE_ROLES },
-    { section: 'sales', icon: 'material-symbols:sell-outline', label: t('layout.nav.tags'), path: '/crm/tags', roles: SALES_PIPELINE_ROLES },
+    { section: 'records', icon: 'material-symbols:apartment-outline', label: t('layout.nav.companies'), path: '/crm/companies', roles: SALES_PIPELINE_ROLES },
+    { section: 'records', icon: 'material-symbols:contacts-outline', label: t('layout.nav.contacts'), path: '/crm/contacts', roles: SALES_PIPELINE_ROLES },
+    { section: 'records', icon: 'material-symbols:history-edu', label: t('layout.nav.activities'), path: '/crm/activities', roles: SALES_PIPELINE_ROLES },
+    { section: 'records', icon: 'material-symbols:sell-outline', label: t('layout.nav.tags'), path: '/crm/tags', roles: SALES_PIPELINE_ROLES },
     { section: 'delivery', icon: 'material-symbols:engineering-outline', label: t('layout.nav.projects'), path: '/crm/projects' },
     {
       section: 'admin',
