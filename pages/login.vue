@@ -38,6 +38,23 @@
     <p v-if="noSignIn" class="relative z-10 text-center text-sm text-white/80" data-cy="sign-in-unavailable">
       {{ t('global.auth.signInUnavailable') }}
     </p>
+    <!-- Until the API says how to sign in: a spinner, or (when it can't be
+         reached after retries) a message and a Retry button rather than an
+         empty card. -->
+    <div v-if="signInConfigLoading" class="relative z-10 flex justify-center py-2 text-white/80" data-cy="sign-in-loading">
+      <UIcon name="material-symbols:progress-activity" class="size-6 animate-spin" />
+    </div>
+    <div v-else-if="signInConfigUnreachable" class="relative z-10 flex flex-col items-center gap-3 text-center text-sm text-white/80" data-cy="sign-in-unreachable">
+      {{ t('global.auth.serverUnreachable') }}
+      <button
+        type="button"
+        class="rounded-lg border border-white/30 px-4 py-2 text-white transition hover:bg-white/10"
+        data-cy="sign-in-retry"
+        @click="retrySignInConfig()"
+      >
+        {{ t('global.retry') }}
+      </button>
+    </div>
     <a
       href="https://www.igeargeek.com"
       target="_blank"
@@ -81,8 +98,9 @@ const redirectTarget = computed(() => {
 })
 
 // Password sign-in is off in production: Google only.
-const { config: signInConfig, load: loadSignInConfig, passwordLoginEnabled } = useSignInConfig()
+const { config: signInConfig, unreachable: signInConfigUnreachable, load: loadSignInConfig, retry: retrySignInConfig, passwordLoginEnabled } = useSignInConfig()
 onMounted(loadSignInConfig)
+const signInConfigLoading = computed(() => signInConfig.value === null && !signInConfigUnreachable.value)
 const showPasswordForm = computed(() => signInConfig.value !== null && passwordLoginEnabled.value)
 const noSignIn = computed(() => signInConfig.value !== null && !signInConfig.value.enabled && !passwordLoginEnabled.value)
 

@@ -50,6 +50,7 @@ export default {
     googleUnavailableOnly: 'โหลดปุ่มเข้าสู่ระบบด้วย Google ไม่ได้ กรุณาโหลดหน้าใหม่',
     passwordLoginDisabled: 'ปิดการเข้าสู่ระบบด้วยรหัสผ่านแล้ว กรุณาเข้าสู่ระบบด้วย Google',
     signInUnavailable: 'ยังไม่ได้ตั้งค่าการเข้าสู่ระบบ กรุณาติดต่อผู้ดูแลระบบ',
+    serverUnreachable: 'ติดต่อเซิร์ฟเวอร์ไม่ได้ในขณะนี้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
     accountInactive: 'บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ',
     emailLabel: 'อีเมล',
     emailPlaceholder: 'อีเมล',

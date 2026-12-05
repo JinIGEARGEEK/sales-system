@@ -54,6 +54,7 @@ const lang = {
     googleUnavailableOnly: "Google sign-in couldn't load. Reload the page to try again.",
     passwordLoginDisabled: 'Password sign-in is turned off. Sign in with Google.',
     signInUnavailable: 'Sign-in isn\'t set up yet. Contact your administrator.',
+    serverUnreachable: "Can't reach the server right now. Check your connection and try again.",
     accountInactive: 'This account is inactive. Contact an Admin',
     emailLabel: 'Email',
     emailPlaceholder: 'Email',

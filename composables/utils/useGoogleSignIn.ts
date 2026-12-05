@@ -60,23 +60,57 @@ export const loadGoogleIdentity = (): Promise<GoogleIdentity> => {
   return loading
 }
 
-/**
- * GET /auth/google/config. Google "off" when the API doesn't answer (older
- * API, offline); password sign-in stays on unless the API says it's off, so
- * an older API or a failed request never hides the only way in.
- */
-export const fetchGoogleSignInConfig = async (): Promise<GoogleSignInConfig> => {
-  const off = { enabled: false, client_id: '', hosted_domain: '', password_login_enabled: true }
-  try {
-    const { data } = await useNuxtApp().$api.get<{ data?: Partial<GoogleSignInConfig> }>('/auth/google/config', { skipErrorRedirect: true })
-    const cfg = data?.data
-    const password_login_enabled = cfg?.password_login_enabled !== false
-    return cfg?.enabled === true && cfg.client_id
-      ? { enabled: true, client_id: cfg.client_id, hosted_domain: cfg.hosted_domain ?? '', password_login_enabled }
-      : { ...off, password_login_enabled }
-  } catch {
-    return off
+/** How long one GET /auth/google/config may take before it's retried. */
+export const SIGN_IN_CONFIG_TIMEOUT_MS = 8000
+/** Waits before the 2nd and 3rd attempt. */
+export const SIGN_IN_CONFIG_RETRY_DELAYS_MS = [1000, 3000]
+
+/** The API couldn't be reached for the sign-in config (offline, timed out, 5xx). */
+export class SignInConfigUnreachableError extends Error {
+  constructor (cause?: unknown) {
+    super('Sign-in config unreachable', { cause })
+    this.name = 'SignInConfigUnreachableError'
   }
+}
+
+const OFF: GoogleSignInConfig = { enabled: false, client_id: '', hosted_domain: '', password_login_enabled: true }
+
+/** An HTTP status the API really answered with (4xx), as opposed to no answer or a server error. */
+const answeredStatus = (err: unknown): number | undefined => {
+  const status = (err as { response?: { status?: number } })?.response?.status
+  return status !== undefined && status >= 400 && status < 500 ? status : undefined
+}
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+/**
+ * GET /auth/google/config, each attempt bounded by `timeoutMs` and retried
+ * after `retryDelaysMs` when the API doesn't answer (offline, timeout, 5xx).
+ * A real 4xx (an older API without the route) means Google is off and
+ * password sign-in on. When no attempt gets an answer, throws
+ * SignInConfigUnreachableError: guessing "Google off, password on" there
+ * hid the Google button and, on a Google-only API, offered a password form
+ * that can't work.
+ */
+export const fetchGoogleSignInConfig = async (
+  { timeoutMs = SIGN_IN_CONFIG_TIMEOUT_MS, retryDelaysMs = SIGN_IN_CONFIG_RETRY_DELAYS_MS } = {},
+): Promise<GoogleSignInConfig> => {
+  let lastError: unknown
+  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+    if (attempt > 0) await wait(retryDelaysMs[attempt - 1]!)
+    try {
+      const { data } = await useNuxtApp().$api.get<{ data?: Partial<GoogleSignInConfig> }>('/auth/google/config', { skipErrorRedirect: true, timeout: timeoutMs })
+      const cfg = data?.data
+      const password_login_enabled = cfg?.password_login_enabled !== false
+      return cfg?.enabled === true && cfg.client_id
+        ? { enabled: true, client_id: cfg.client_id, hosted_domain: cfg.hosted_domain ?? '', password_login_enabled }
+        : { ...OFF, password_login_enabled }
+    } catch (err) {
+      if (answeredStatus(err) !== undefined) return OFF
+      lastError = err
+    }
+  }
+  throw new SignInConfigUnreachableError(lastError)
 }
 
 let configRequest: Promise<GoogleSignInConfig> | undefined
@@ -84,16 +118,29 @@ let configRequest: Promise<GoogleSignInConfig> | undefined
 /**
  * The sign-in config, fetched once per page load and shared by the login
  * page, the sidebar, the Users form and the change-password page.
- * `passwordLoginEnabled` is true until it has loaded.
+ * `passwordLoginEnabled` is true until it has loaded. When the API can't be
+ * reached, `config` stays null and `unreachable` is true until `retry()`
+ * (or a later `load()`) gets an answer.
  */
 export const useSignInConfig = () => {
   const config = useState<GoogleSignInConfig | null>('sign-in-config', () => null)
-  const load = async (): Promise<GoogleSignInConfig> => {
+  const unreachable = useState<boolean>('sign-in-config-unreachable', () => false)
+  const load = async (): Promise<GoogleSignInConfig | null> => {
     if (config.value) return config.value
     configRequest ??= fetchGoogleSignInConfig()
-    config.value = await configRequest
+    try {
+      config.value = await configRequest
+      unreachable.value = false
+    } catch {
+      configRequest = undefined // let the next load() try again
+      unreachable.value = true
+    }
     return config.value
   }
+  const retry = () => {
+    unreachable.value = false
+    return load()
+  }
   const passwordLoginEnabled = computed(() => config.value?.password_login_enabled ?? true)
-  return { config, load, passwordLoginEnabled }
+  return { config, unreachable, load, retry, passwordLoginEnabled }
 }

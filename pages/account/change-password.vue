@@ -50,7 +50,8 @@ useHead({ title: t('global.auth.changePasswordTitle') })
 // Nothing to change while the API only accepts Google sign-in.
 const { load: loadSignInConfig } = useSignInConfig()
 onMounted(async () => {
-  if (!(await loadSignInConfig()).password_login_enabled) await navigateTo('/', { replace: true })
+  // Leave only when the API says password sign-in is off (not when it couldn't be reached).
+  if ((await loadSignInConfig())?.password_login_enabled === false) await navigateTo('/', { replace: true })
 })
 
 const { state, loading, submit } = useChangePasswordForm(() => {
