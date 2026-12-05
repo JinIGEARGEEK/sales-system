@@ -43,6 +43,7 @@ const roleTabValueByRole: Record<Role, string> = {
   'Sales Manager': 'salesManager',
   Admin: 'admin',
   Production: 'production',
+  Operation: 'production',
   Marketing: 'marketing',
 }
 

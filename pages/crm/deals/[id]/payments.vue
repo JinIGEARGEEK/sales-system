@@ -16,7 +16,10 @@
             data-cy="payments-export"
             @click="onExportPayments"
           />
+          <!-- A Lost deal takes no payments (the API 422s): hidden, with
+               the reason below instead. -->
           <ButtonPrimary
+            v-if="!dealIsLost"
             :label="t('crm.deals.detail.addPayment')"
             icon="material-symbols:add"
             small
@@ -25,6 +28,7 @@
           />
         </div>
       </div>
+      <p v-if="dealIsLost" class="mb-4 text-xs text-(--color-gray)" data-cy="payments-lost-hint">{{ t('crm.deals.detail.paymentsLostHint') }}</p>
 
       <!-- Cash received + WHT the customer withheld = settled. WHT counts
            toward the balance as soon as it's recorded, certificate (50 ทวิ)
@@ -237,6 +241,7 @@ const paymentInstallmentsStore = usePaymentInstallmentsStore()
 const quotesStore = useQuotesStore()
 
 const { dealId, deal } = useCurrentDeal()
+const dealIsLost = computed(() => deal.value?.status === 'lost')
 
 const { hasRole } = useRole()
 const canExportPayments = computed(() => hasRole(...MANAGER_ROLES))

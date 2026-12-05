@@ -44,7 +44,16 @@
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
           <InputText v-model="form.title" :label="t('crm.deals.create.dealTitle')" :placeholder="t('crm.deals.create.dealTitlePlaceholder')" name="title" rules="required" />
           <InputCompanySelect v-model="form.company_id" :label="t('crm.deals.create.company')" :placeholder="t('crm.deals.create.companyPlaceholder')" name="company_id" rules="required" />
-          <InputSelect v-model="form.contact_id" :options="contactOptions" :label="t('crm.deals.create.primaryContact')" :placeholder="t('crm.deals.create.primaryContactPlaceholder')" name="contact_id" :disable="!form.company_id || contactOptions.length === 0" />
+          <!-- Required (the API needs a contact_id), except when converting
+               a Lead: the conversion creates the Contact from the Lead. A
+               Company with no Contacts gets "Add contact" in place. -->
+          <div>
+            <InputSelect v-model="form.contact_id" :options="contactOptions" :label="t('crm.deals.create.primaryContact')" :placeholder="t('crm.deals.create.primaryContactPlaceholder')" name="contact_id" :rules="originatingLead ? '' : 'required'" :disable="!form.company_id || contactOptions.length === 0" />
+            <p v-if="form.company_id && !contactsLoading && contactOptions.length === 0" class="mt-1 flex flex-wrap items-center gap-1 text-xs text-(--color-gray)" data-cy="deal-no-contacts">
+              {{ t('crm.deals.create.noContactsYet') }}
+              <UButton variant="link" size="xs" class="p-0" icon="material-symbols:person-add-outline" :label="t('crm.deals.create.addContact')" data-cy="deal-add-contact" @click="openAddContact" />
+            </p>
+          </div>
           <InputText v-model="form.value" thousands :decimals="2" :label="t('crm.deals.create.dealValue')" :placeholder="t('crm.deals.create.dealValuePlaceholder')" name="value" :rules="valueRules" />
           <InputSelect v-model="form.stage" :options="pipelineStagesStore.activeOptions" :label="t('crm.deals.create.stage')" :placeholder="t('crm.deals.create.stagePlaceholder')" name="stage" rules="required" />
           <div>
@@ -90,6 +99,13 @@
         </div>
       </Form>
     </ContainerTemplate>
+
+    <CrmQuickAddContactModal
+      v-model:open="addContactOpen"
+      :company-id="form.company_id ? Number(form.company_id) : null"
+      :company-name="addContactCompanyName"
+      @saved="onContactAdded"
+    />
   </div>
 </template>
 
@@ -207,7 +223,7 @@ if (queryContactId && !form.company_id) {
 // guards against a slow request for a previously-picked Company resolving
 // after a faster one for the currently-picked Company and overwriting it
 // with stale data.
-const { result: companyContacts } = useScopedFetch(
+const { result: companyContacts, loading: contactsLoading } = useScopedFetch(
   computed(() => form.company_id),
   async (companyId: number) => (await contactsStore.fetchList({ company_id: companyId, per_page: 200 })).items,
   [] as Contact[],
@@ -219,6 +235,14 @@ const { result: companyDeals } = useScopedFetch(
 )
 
 const contactOptions = computed(() => companyContacts.value.map(c => ({ label: c.name, value: String(c.id) })))
+
+const addContactOpen = ref(false)
+const openAddContact = () => { addContactOpen.value = true }
+const addContactCompanyName = computed(() => companiesStore.items.find(c => c.id === Number(form.company_id))?.name ?? '')
+const onContactAdded = (contact: Contact) => {
+  companyContacts.value = [...companyContacts.value, contact]
+  form.contact_id = String(contact.id)
+}
 
 // The originating Lead's own Company may not be the one loaded/searched via
 // InputCompanySelect above (its search is driven by whatever the rep types,

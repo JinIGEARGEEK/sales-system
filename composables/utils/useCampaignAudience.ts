@@ -6,15 +6,15 @@
 //   Removals are kept by key, so they survive a refetch (typing a search).
 // - manual: only the names clicked in. Starts empty, never a copy of the
 //   auto match; picks are kept with their names, so people found by
-//   different searches can go into one campaign. Capped at
-//   CAMPAIGN_MAX_TARGETS.
+//   different searches can go into one campaign. Capped at `maxTargets`
+//   (the Admin-set run size limit).
 //
 // `reset()` empties both (the page calls it when the target kind changes,
 // since a Company's picks mean nothing on the Leads list).
 
 export const campaignTargetKey = (target: Pick<CampaignTarget, 'type' | 'id'>) => `${target.type}-${target.id}`
 
-export const useCampaignAudience = (matched: Ref<CampaignTarget[]>) => {
+export const useCampaignAudience = (matched: Ref<CampaignTarget[]>, maxTargets: Ref<number> = ref(CAMPAIGN_MAX_TARGETS)) => {
   const mode = ref<CampaignAudienceMode>('auto')
 
   // Auto: left-out keys.
@@ -32,12 +32,12 @@ export const useCampaignAudience = (matched: Ref<CampaignTarget[]>) => {
   const picked = ref(new Map<string, CampaignTarget>())
   const isPicked = (target: CampaignTarget) => picked.value.has(campaignTargetKey(target))
   const pickedCount = computed(() => picked.value.size)
-  const pickLimitReached = computed(() => picked.value.size >= CAMPAIGN_MAX_TARGETS)
+  const pickLimitReached = computed(() => picked.value.size >= maxTargets.value)
   const allShownPicked = computed(() => matched.value.every(isPicked))
   const togglePick = (target: CampaignTarget) => {
     const next = new Map(picked.value)
     if (!next.delete(campaignTargetKey(target))) {
-      if (next.size >= CAMPAIGN_MAX_TARGETS) return
+      if (next.size >= maxTargets.value) return
       next.set(campaignTargetKey(target), target)
     }
     picked.value = next
@@ -45,7 +45,7 @@ export const useCampaignAudience = (matched: Ref<CampaignTarget[]>) => {
   const pickAllShown = () => {
     const next = new Map(picked.value)
     for (const target of matched.value) {
-      if (next.size >= CAMPAIGN_MAX_TARGETS) break
+      if (next.size >= maxTargets.value) break
       next.set(campaignTargetKey(target), target)
     }
     picked.value = next

@@ -69,7 +69,7 @@ type ActivityRelatedType = 'contact' | 'company' | 'deal' | 'prospect' | 'lead'
 // for display/filtering only; never a value the create/edit status picker sets.
 type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired'
 type ContractStatus = 'draft' | 'sent' | 'signed' | 'expired'
-type PaymentMethod = 'cash' | 'transfer' | 'card' | 'other'
+type PaymentMethod = 'cash' | 'transfer' | 'promptpay' | 'cheque' | 'card' | 'other'
 type TaskStatus = 'pending' | 'done'
 // Plain triage label, no workflow behavior attached (unlike TaskStatus).
 // Not "TaskPriority": TypeScript 6's lib.dom declares a global TaskPriority (the
@@ -148,7 +148,7 @@ type ForecastCategory = 'Commit' | 'Best Case' | 'Pipeline'
 type BusinessUnit = 'Project' | 'Product'
 type ProjectStatus = 'Not Started' | 'In Progress' | 'On Hold' | 'Completed' | 'Cancelled'
 type CustomerProductStatus = 'Interested' | 'Trial' | 'Active' | 'Churned'
-type CustomerProductBillingCycle = 'monthly' | 'yearly' | 'one_time'
+type CustomerProductBillingCycle = 'monthly' | 'quarterly' | 'half_yearly' | 'yearly' | 'one_time'
 type AttachmentCategory = 'Quotation' | 'Proposal' | 'Estimation' | 'Plan' | 'Support' | 'Other'
 // Differs from ActivityRelatedType: adds 'project' and 'quote', has no 'contact'.
 // 'quote' added 2026-08-23 for the
@@ -832,6 +832,9 @@ interface AppSettings extends CompanyProfile {
   // (on by default; only sends when SMTP is configured), and when it last
   // went out (server-set).
   weekly_digest_enabled: boolean
+  // The most people one campaign run may take (Admin-set, 1 to 5000; 200
+  // by default). POST /campaigns/:id/tasks is a 422 above it.
+  campaign_max_targets: number
   last_weekly_digest_at: string | null
   // Neither figure resets itself on a new quarter/year; this is surfaced in
   // the Admin config UI as a "last updated" hint so a stale value (e.g. last
@@ -862,7 +865,7 @@ interface CompanyProfile {
 
 // stores/appSettings.ts update() parameter type: PATCH /settings requires both
 // revenue figures on every call and keeps the rest when omitted.
-type AppSettingsUpdatePayload = Pick<AppSettings, 'quarterly_sales_target' | 'annual_revenue_goal'> & Partial<Pick<AppSettings, 'lead_scoring_mql_threshold' | 'require_signed_contract_before_won' | 'weekly_digest_enabled'>> & Partial<CompanyProfile>
+type AppSettingsUpdatePayload = Pick<AppSettings, 'quarterly_sales_target' | 'annual_revenue_goal'> & Partial<Pick<AppSettings, 'lead_scoring_mql_threshold' | 'require_signed_contract_before_won' | 'weekly_digest_enabled' | 'campaign_max_targets'>> & Partial<CompanyProfile>
 
 // An Admin-configurable target for one specific (year, quarter) period:
 // GET/POST/PATCH/DELETE /admin/sales-targets, FR-CRM-092. Overrides
@@ -1150,6 +1153,15 @@ interface Project {
   expected_start_date: Date | null
   production_reference: string | null
   notes: string
+  // Job closure (2026-12-05): set only by POST /projects/:id/complete
+  // (projectsStore.complete), which needs a note and an evidence file; a
+  // plain PATCH to Completed is a 422. Reopening clears completed_at/
+  // completed_by; the last note and file stay as history.
+  completion_note?: string
+  completion_file_url?: string | null
+  completion_file_name?: string | null
+  completed_at?: Date | null
+  completed_by?: number | null
   // Only present on rows from GET /projects (the cross-company list); the
   // per-company GET /companies/:id/projects doesn't merge this in since the
   // company is already known from context.

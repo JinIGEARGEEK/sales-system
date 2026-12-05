@@ -59,7 +59,7 @@
             type="number"
             :placeholder="t('crm.quotes.editor.itemQtyPlaceholder')"
             :name="`item-qty-${item.key}`"
-            rules="required|min_value:1"
+            rules="required|min_value:0.01"
           />
           <InputText
             v-model.number="item.price"

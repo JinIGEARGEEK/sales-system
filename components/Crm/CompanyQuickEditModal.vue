@@ -21,7 +21,6 @@
             :label="t('crm.companies.detail.industry')"
             :placeholder="t('crm.companies.create.industryPlaceholder')"
             name="industry"
-            rules="required"
           />
           <InputCombobox
             v-model="form.province"

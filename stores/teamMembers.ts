@@ -1,4 +1,4 @@
-import { SALES_PIPELINE_ROLES } from '~/constants/roles'
+import { SALES_PIPELINE_ROLES, TASK_ASSIGNEE_ROLES } from '~/constants/roles'
 
 // Real API-backed store. GET /team-members returns only active users, lightweight
 // {id, name, email, role}; no pagination envelope.
@@ -8,6 +8,8 @@ const toOption = (member: TeamMember) => ({ label: member.name, value: String(me
 // validateAssignee takes an active Admin/Sales Rep/Sales Manager/Marketing
 // user and answers 422 on assigned_to for anyone else (Production).
 const canOwnRecords = (member: TeamMember) => !member.role || SALES_PIPELINE_ROLES.includes(member.role)
+// A Task also takes Operation (the API's TaskAssigneeRoles); still no Production.
+const canOwnTasks = (member: TeamMember) => !member.role || TASK_ASSIGNEE_ROLES.includes(member.role)
 
 export const useTeamMembersStore = defineStore('teamMembers', {
   state: () => ({
@@ -23,6 +25,12 @@ export const useTeamMembersStore = defineStore('teamMembers', {
     bulkReassignOptions: (state): Select[] => [
       { label: 'Unassigned', value: 'unassigned' },
       ...state.items.filter(canOwnRecords).map(toOption),
+    ],
+    // The same two for Tasks (AddTaskModal, TaskBulkActionBar).
+    taskAssigneeOptions: state => state.items.filter(canOwnTasks).map(toOption),
+    taskBulkReassignOptions: (state): Select[] => [
+      { label: 'Unassigned', value: 'unassigned' },
+      ...state.items.filter(canOwnTasks).map(toOption),
     ],
     filterOptions: (state): Select[] => [
       { label: 'All Team Members', value: 'all' },

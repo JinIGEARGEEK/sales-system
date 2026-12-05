@@ -1,6 +1,7 @@
 <template>
   <UModal :open="open" :title="title || (project ? t('crm.components.addProjectModal.editTitle') : t('crm.components.addProjectModal.title'))" :description="description" @update:open="onUpdateOpen">
     <template #body>
+      <CrmProjectClosureSummary v-if="project?.status === 'Completed' && project.completed_at" :project="project" class="mb-3" />
       <Form ref="formRef" @submit="onSubmit">
         <div class="grid grid-cols-1 gap-3">
           <InputCompanySelect
@@ -40,7 +41,10 @@
             name="name"
             rules="required"
           />
-          <InputSelect v-model="form.status" :options="projectStatusOptions" :label="t('crm.components.addProjectModal.status')" name="status" rules="required" />
+          <div>
+            <InputSelect v-model="form.status" :options="editableStatusOptions" :label="t('crm.components.addProjectModal.status')" name="status" rules="required" data-cy="project-status" />
+            <p v-if="project && project.status !== 'Completed'" class="mt-1 text-xs text-(--color-gray)">{{ t('crm.components.completeProjectModal.statusHint') }}</p>
+          </div>
           <InputText v-if="!earlyStage" v-model="form.production_reference" :label="t('crm.components.addProjectModal.productionReference')" name="production_reference" />
           <InputDatePicker v-if="!productionEditor" v-model="form.expected_proposal_date" :label="t('crm.components.addProjectModal.expectedProposalDate')" name="expected_proposal_date" />
           <InputDatePicker v-if="!productionEditor" v-model="form.expected_start_date" :label="t('crm.components.addProjectModal.expectedStartDate')" name="expected_start_date" />
@@ -51,6 +55,16 @@
     </template>
     <template #footer>
       <div class="flex justify-end gap-3">
+        <!-- Hands over to CrmCompleteProjectModal (the parent opens it). -->
+        <ButtonPrimary
+          v-if="project && closure.canClose.value && closure.isClosable(project)"
+          :label="t('crm.components.completeProjectModal.action')"
+          icon="material-symbols:task-alt"
+          outline
+          class="mr-auto"
+          data-cy="project-close-job"
+          @click="onCloseJob"
+        />
         <ButtonPrimary :label="t('crm.components.addProjectModal.cancel')" cancel data-cy="project-cancel" @click="onUpdateOpen(false)" />
         <ButtonPrimary :label="t('crm.components.addProjectModal.save')" :loading="loading" data-cy="project-save" @click="onSave" />
       </div>
@@ -60,9 +74,15 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { PROJECT_FIELD_LIMITED_ROLES } from '~/constants/roles'
 
 const { t } = useI18n()
 const { projectStatusOptions } = useProjectStatusColor()
+// Completed only through Close job (CrmCompleteProjectModal: note +
+// evidence); the API 422s a plain PATCH to it. A Completed project keeps it
+// listed so the select shows its value, and can move off it (reopen).
+const editableStatusOptions = computed(() => projectStatusOptions.value
+  .filter(option => option.value !== 'Completed' || props.project?.status === 'Completed'))
 const { toDateInputValue } = useFormatter()
 
 const props = defineProps<{
@@ -109,14 +129,25 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [value: boolean]
   submit: [payload: ProjectModalPayload]
+  // "Close job" was clicked: the parent opens CrmCompleteProjectModal.
+  closeJob: [project: Project]
 }>()
+
+const closure = useProjectClosure()
+// Through the unsaved-changes guard: if they keep their edits, stay here.
+const onCloseJob = async () => {
+  const project = props.project!
+  await onUpdateOpen(false)
+  await nextTick()
+  if (!props.open) emit('closeJob', project)
+}
 
 const { hasRole } = useRole()
 // Production's PATCH is rejected server-side (internal/handlers/projects.go's
 // productionAllowedKeys) if the body contains anything beyond status/
 // production_reference; so this role must never even see, let alone submit,
 // the other fields on an edit.
-const productionEditor = computed(() => hasRole('Production') && !!props.project)
+const productionEditor = computed(() => hasRole(...PROJECT_FIELD_LIMITED_ROLES) && !!props.project)
 
 const dealsStore = useDealsStore()
 const projectsStore = useProjectsStore()

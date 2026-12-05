@@ -130,7 +130,7 @@
               color="warning"
               variant="subtle"
               icon="material-symbols:warning-outline"
-              :title="t('crm.campaigns.new.step1.pickLimit', { max: CAMPAIGN_MAX_TARGETS })"
+              :title="t('crm.campaigns.new.step1.pickLimit', { max: maxTargets })"
               data-cy="campaign-pick-limit"
             />
           </div>
@@ -345,6 +345,7 @@ const matchedTargets = ref<CampaignTarget[]>([])
 // The API's total for the current filters. When it's above the 200 loaded,
 // the rest would silently get no task, so the page says so.
 const matchedTotal = ref(0)
+const maxTargets = useCampaignMaxTargets()
 const matchesCapped = computed(() => matchedTotal.value > matchedTargets.value.length)
 const loadingMatches = ref(false)
 
@@ -367,7 +368,7 @@ const {
   clearPicked,
   reset: resetAudience,
   snapshot: audienceSnapshot,
-} = useCampaignAudience(matchedTargets)
+} = useCampaignAudience(matchedTargets, maxTargets)
 const isManual = computed(() => audienceMode.value === 'manual')
 // The picked box shows the first 20; the rest behind "Show all".
 const { visible: visiblePicks, hiddenCount: hiddenPickCount, expanded: allPicksShown, toggle: togglePicksShown } = useShowMore(() => selectedTargets.value, 20)
@@ -375,9 +376,9 @@ const selectionModeOptions = computed<Select[]>(() => [
   { label: t('crm.campaigns.new.step1.modeAuto'), value: 'auto' },
   { label: t('crm.campaigns.new.step1.modeManual'), value: 'manual' },
 ])
-// Capped at CAMPAIGN_MAX_TARGETS, the list APIs' per_page ceiling: fine for
-// a marketing push, which targets a bounded segment rather than the full
-// customer/lead/contact base.
+// Loaded a page (CAMPAIGN_PAGE_SIZE) at a time up to the Admin-set run size
+// limit (useCampaignMaxTargets): a campaign targets a bounded segment, not
+// the whole customer/lead/contact base.
 //
 // entityType/staleDays/hasWonDealOnly fire this immediately while
 // entitySearch fires it debounced (see below): two in-flight calls can
@@ -391,29 +392,31 @@ const fetchMatches = async () => {
     let targets: CampaignTarget[]
     let total: number
     if (entityType.value === 'company') {
-      const result = await companiesStore.fetchList({
+      const result = await fetchUpTo((page, perPage) => companiesStore.fetchList({
         stale_days: staleDays.value || undefined,
         search: entitySearch.value || undefined,
         tag: optional(tag.value),
         industry: optional(industry.value),
         has_won_deal: hasWonDealOnly.value ? 'true' : undefined,
-        per_page: CAMPAIGN_MAX_TARGETS,
-      })
+        page,
+        per_page: perPage,
+      }), maxTargets.value)
       targets = result.items.map(company => ({ type: 'company' as const, id: company.id, name: company.name }))
       total = result.total
     } else if (entityType.value === 'lead') {
-      const result = await leadsStore.fetchList({
+      const result = await fetchUpTo((page, perPage) => leadsStore.fetchList({
         search: entitySearch.value || undefined,
         tag: optional(tag.value),
         status: optional(leadStatus.value),
         score_band: optional(scoreBand.value),
         marketing_consent: consent.value,
-        per_page: CAMPAIGN_MAX_TARGETS,
-      })
+        page,
+        per_page: perPage,
+      }), maxTargets.value)
       targets = result.items.map(lead => ({ type: 'lead' as const, id: lead.id, name: lead.name }))
       total = result.total
     } else {
-      const result = await contactsStore.fetchList({ search: entitySearch.value || undefined, tag: optional(tag.value), marketing_consent: consent.value, per_page: CAMPAIGN_MAX_TARGETS })
+      const result = await fetchUpTo((page, perPage) => contactsStore.fetchList({ search: entitySearch.value || undefined, tag: optional(tag.value), marketing_consent: consent.value, page, per_page: perPage }), maxTargets.value)
       targets = result.items.map(contact => ({ type: 'contact' as const, id: contact.id, name: contact.name }))
       total = result.total
     }
@@ -428,7 +431,7 @@ const fetchMatches = async () => {
     if (requestId === matchesRequestId) loadingMatches.value = false
   }
 }
-watch([entityType, staleDays, hasWonDealOnly, tag, industry, leadStatus, scoreBand, consent], fetchMatches, { immediate: true })
+watch([entityType, staleDays, hasWonDealOnly, tag, industry, leadStatus, scoreBand, consent, maxTargets], fetchMatches, { immediate: true })
 // Same manual setTimeout debounce composables/utils/useDebouncedSearch.ts
 // uses elsewhere; this page's search box doubles as a filter for whichever
 // entity is currently selected, rather than owning its own results cache,

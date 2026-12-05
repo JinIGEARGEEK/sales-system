@@ -24,9 +24,38 @@ export const CAMPAIGN_DEFAULT_TYPE: Record<CampaignTarget['type'], CampaignType>
   contact: 're_engagement',
 }
 
-// The most people one campaign run takes: the list APIs' per_page ceiling,
-// which is also as many as the wizard can load to pick from.
+// The default size limit of one campaign run. The real limit is Admin-set
+// (AppSettings.campaign_max_targets, 1 to 5000; useCampaignMaxTargets).
 export const CAMPAIGN_MAX_TARGETS = 200
+
+// The list APIs' per_page ceiling: the wizard loads matches this many at a
+// time, up to the run size limit.
+export const CAMPAIGN_PAGE_SIZE = 200
+
+// The Admin-set run size limit, CAMPAIGN_MAX_TARGETS until settings load.
+export const useCampaignMaxTargets = () => {
+  const appSettingsStore = useAppSettingsStore()
+  const { notifyApiError } = useApiErrorNotifier()
+  if (!appSettingsStore.settings) appSettingsStore.fetchAll().catch(notifyApiError)
+  return computed(() => appSettingsStore.settings?.campaign_max_targets || CAMPAIGN_MAX_TARGETS)
+}
+
+// Loads list pages (CAMPAIGN_PAGE_SIZE each) until `limit` items or the
+// last page. `total` is the full match count the API reported.
+export const fetchUpTo = async <T>(
+  fetchPage: (page: number, perPage: number) => Promise<{ items: T[], total?: number }>,
+  limit: number,
+): Promise<{ items: T[], total: number }> => {
+  const items: T[] = []
+  let total = 0
+  for (let page = 1; items.length < limit; page++) {
+    const result = await fetchPage(page, CAMPAIGN_PAGE_SIZE)
+    items.push(...result.items)
+    total = result.total ?? items.length
+    if (result.items.length < CAMPAIGN_PAGE_SIZE || items.length >= total) break
+  }
+  return { items: items.slice(0, limit), total }
+}
 
 // The type filter's choices: every offered type, plus any retired one
 // (new_channel) an existing campaign still has, so those stay findable.

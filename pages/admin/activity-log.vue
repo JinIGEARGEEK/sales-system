@@ -100,8 +100,10 @@ const { canAccess, guardMounted } = usePageAccess('Admin')
 
 // Known entity_type values written by the backend (internal/utils/bulk.go and
 // SaveWithAudit callers in deals.go, leads.go, projects.go, products.go,
-// settings.go): deal, lead, project, customer_product, settings.
-const KNOWN_ENTITY_TYPES = ['deal', 'lead', 'project', 'customer_product', 'settings']
+// settings.go, plus the hand-off "reassigned" rows on prospects/tasks and
+// campaign runs): deal, lead, prospect, task, campaign, project,
+// customer_product, settings.
+const KNOWN_ENTITY_TYPES = ['deal', 'lead', 'prospect', 'task', 'campaign', 'project', 'customer_product', 'settings']
 
 // URL-synced like every other list page (design-system.md §5.4/§5.7), so a
 // refresh or back-button return keeps the filtered view.
