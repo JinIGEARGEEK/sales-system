@@ -14,6 +14,9 @@
       <template #body>
         <nav class="flex flex-col gap-1 p-2">
           <template v-for="(menuItem, index) in menuList" :key="index">
+            <p v-if="menuItem.heading" class="px-3 pb-0.5 text-[11px] tracking-wide text-(--color-gray) uppercase" :class="index > 0 ? 'pt-3' : 'pt-1'">
+              {{ menuItem.heading }}
+            </p>
             <template v-if="isMenuGroup(menuItem)">
               <button
                 type="button"
@@ -89,6 +92,9 @@
       <div class="relative z-10 flex-1 overflow-y-auto p-1.5 scrollbar-hide">
         <nav class="flex flex-col gap-0.5">
           <template v-for="(menuItem, index) in menuList" :key="index">
+            <p v-if="menuItem.heading" class="px-3 pb-0.5 text-[10px] tracking-wide text-white/50 uppercase" :class="index > 0 ? 'pt-2' : 'pt-1'">
+              {{ menuItem.heading }}
+            </p>
             <template v-if="isMenuGroup(menuItem)">
               <button
                 type="button"
@@ -244,13 +250,17 @@ const isAdmin = computed(() => role.value === 'Admin')
 const userDisplayName = computed(() => `${first_name.value} ${last_name.value}`.trim() || t('layout.user.defaultName'))
 const userInitials = computed(() => `${first_name.value[0] || ''}${last_name.value[0] || ''}`.toUpperCase() || 'AD')
 
+type NavSection = 'overview' | 'marketing' | 'sales' | 'records' | 'delivery' | 'admin' | 'help'
+
 interface MenuItem {
   icon: string
   label: string
   path: string
   // Which nav section the item sits in (top-level entries only); the
   // divider after an item is derived from it in `menuList`.
-  section?: 'overview' | 'marketing' | 'sales' | 'records' | 'delivery' | 'admin' | 'help'
+  section?: NavSection
+  // Set by `menuList`: the section heading shown above this entry.
+  heading?: string
   // Set by `menuList`: draw a divider after this entry.
   separator?: boolean
   // Omitted = every role can see it. Sections the backend actually restricts
@@ -285,10 +295,20 @@ const isMenuGroup = (entry: MenuEntry): entry is MenuGroup => 'children' in entr
 // Sections, top to bottom: the overviews (Dashboard, Reports, Overview
 // Pipeline), Marketing's funnel (Potential Customers, then the Campaigns and
 // Ad campaigns that feed it), Sales' daily work (Leads, Deals, Tasks), the
-// shared records (Companies, Contacts, Activities, Tags), delivery, admin. A divider is drawn
-// between two sections from what the viewer can see, so hiding a section's
-// last item for a role (Ad campaigns for a Sales Rep) never merges two
-// sections or leaves a double line.
+// shared records (Companies, Contacts, Activities, Tags), delivery, admin.
+// Section starts are worked out from what the viewer can see, so hiding a
+// section's last item for a role (Ad campaigns for a Sales Rep) never merges
+// two sections or leaves a double line. A section named after its stage in
+// the customer's journey (Find customers, Sell, Records, Deliver, Manage)
+// starts with that heading; the others (the overviews, the Guideline) with a
+// plain divider.
+const SECTION_HEADINGS: Partial<Record<NavSection, string>> = {
+  marketing: 'layout.nav.sections.marketing',
+  sales: 'layout.nav.sections.sales',
+  records: 'layout.nav.sections.records',
+  delivery: 'layout.nav.sections.delivery',
+  admin: 'layout.nav.sections.admin',
+}
 const menuList = computed<MenuEntry[]>(() => {
   const items: MenuEntry[] = [
     { section: 'overview', icon: 'material-symbols:monitoring', label: t('layout.nav.salesDashboard'), path: '/' },
@@ -329,7 +349,22 @@ const menuList = computed<MenuEntry[]>(() => {
   const visible = items
     .filter(item => !item.roles || hasRole(...item.roles))
     .map(item => (isMenuGroup(item) ? { ...item, children: item.children.filter(child => !child.roles || hasRole(...child.roles)) } : item))
-  return visible.map((item, i) => ({ ...item, separator: !!visible[i + 1] && visible[i + 1]!.section !== item.section }))
+  // Operation sees only Tasks in the Sales section: "Sell" would mislabel it,
+  // so that section shows its heading only alongside Leads or Deals.
+  const salesHasPipeline = visible.some(item => item.section === 'sales' && !isMenuGroup(item) && item.path !== '/crm/tasks')
+  const headingOf = (section?: NavSection) => {
+    if (!section || (section === 'sales' && !salesHasPipeline)) return undefined
+    const key = SECTION_HEADINGS[section]
+    return key ? t(key) : undefined
+  }
+  return visible.map((item, i) => {
+    const prev = visible[i - 1]
+    const next = visible[i + 1]
+    const heading = (!prev || prev.section !== item.section) ? headingOf(item.section) : undefined
+    // A divider ends a section unless the next one opens with its heading.
+    const separator = !!next && next.section !== item.section && !headingOf(next.section)
+    return { ...item, heading, separator }
+  })
 })
 
 const { isCollapsed: isGroupCollapsed, toggle: toggleGroup } = useCollapsedNavGroups()
