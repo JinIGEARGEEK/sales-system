@@ -42,6 +42,7 @@
       <AdminPipelineConfigLeadStagesPanel :loading="leadStagesLoading" />
       <AdminPipelineConfigLeadSourcesPanel :loading="sourcesLoading" />
       <AdminPipelineConfigLeadScoringPanel :loading="criteriaLoading" />
+      <AdminPipelineConfigCampaignLimitCard />
     </div>
 
     <div v-else-if="activeTab === 'prospects'">

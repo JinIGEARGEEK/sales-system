@@ -372,6 +372,8 @@ const emit = defineEmits([
   'logActivity',
   'addTask',
   'createQuote',
+  // Projects list: Close job (CrmCompleteProjectModal).
+  'closeJob',
   // Empty state: the CTA button (when no `emptyActionTo`), and the filtered
   // variant's Clear filters button.
   'emptyAction',

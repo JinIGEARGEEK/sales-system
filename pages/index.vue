@@ -146,7 +146,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR } from '~/constants/ui'
-import { SALES_PIPELINE_ROLES, PROSPECT_ROLES, MANAGER_ROLES, TASK_ROLES } from '~/constants/roles'
+import { SALES_PIPELINE_ROLES, PROSPECT_ROLES, MANAGER_ROLES, PROJECT_FIELD_LIMITED_ROLES, TASK_ASSIGNEE_ROLES } from '~/constants/roles'
 import { taskDueBucket, taskGroupQuery } from '~/composables/utils/useTaskGroups'
 import { OVERVIEW_STALE_DAYS, daysInStage, isStaleCard } from '~/composables/utils/usePipelineOverview'
 
@@ -164,7 +164,7 @@ const canViewProspectSummary = computed(() => hasRole(...PROSPECT_ROLES))
 // without this the entire Dashboard renders nothing for them except the
 // (irrelevant, Deal-oriented) filter bar and an empty team-tasks widget;
 // this is the one thing their role actually needs to see here.
-const canViewProductionWidgets = computed(() => hasRole('Production'))
+const canViewProductionWidgets = computed(() => hasRole(...PROJECT_FIELD_LIMITED_ROLES))
 // Risk Alerts reuses the 4 Reports-page "needs attention" endpoints directly
 // (see stores/attentionCounts.ts); those are Admin/Sales-Manager-only
 // server-side, so a Sales Rep calling them here would just 403; gate on
@@ -471,7 +471,7 @@ const teamTasks = computed(() => (canViewRiskAlerts.value
 // Pipeline's "Stale" highlight). Independent of the Deal filter bar above:
 // it's "what do I need to do today", not a pipeline metric.
 const userStore = useUserStore()
-const canViewMyDay = computed(() => hasRole(...TASK_ROLES) && userStore.id > 0)
+const canViewMyDay = computed(() => hasRole(...TASK_ASSIGNEE_ROLES) && userStore.id > 0)
 const MY_DAY_TASK_LIMIT = 6
 // "Up next" in My Day: the user's next pending tasks after today. Replaces
 // the team-wide "Upcoming follow-ups" card, which repeated My Day's list.

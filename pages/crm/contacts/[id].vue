@@ -175,6 +175,13 @@
       :project="editingProject"
       :company-id="contact?.company_id"
       @submit="onSaveProject"
+      @close-job="openCloseJob"
+    />
+
+    <CrmCompleteProjectModal
+      v-model:open="closeJobOpen"
+      :project="closingProject"
+      @submit="onCloseJob"
     />
 
     <CrmCompanyPreviewModal
@@ -320,6 +327,14 @@ const {
   'crm.contacts.detail.addProjectSuccess',
   'crm.contacts.detail.updateProjectSuccess',
 )
+
+// Close job (note + evidence), from the project modal's button.
+const {
+  open: closeJobOpen,
+  closing: closingProject,
+  openClose: openCloseJob,
+  onSubmit: onCloseJob,
+} = useProjectClosure()
 
 const { tasks: contactTasks, overdueCount: contactOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('contact', contactId, 'crm.contacts.detail.addTaskSuccess', 'crm.contacts.detail.editTaskSuccess')
 

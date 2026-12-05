@@ -46,7 +46,33 @@ export const TASK_ROLES: Role[] = [...SALES_PIPELINE_ROLES]
 // Roles an Admin can temporarily "use as" via the header's
 // AdminRoleFocusSwitcher (stores/user.ts's focusRole/effectiveRole); every
 // other role, i.e. all of them minus Admin itself.
-export const FOCUSABLE_ROLES: Role[] = ['Sales Rep', 'Sales Manager', 'Marketing', 'Production']
+export const FOCUSABLE_ROLES: Role[] = ['Sales Rep', 'Sales Manager', 'Marketing', 'Production', 'Operation']
 
 // Every role a user can have, in the order the Users form and filter list them.
-export const USER_ROLES: Role[] = ['Admin', 'Sales Rep', 'Sales Manager', 'Marketing', 'Production']
+export const USER_ROLES: Role[] = ['Admin', 'Sales Rep', 'Sales Manager', 'Marketing', 'Production', 'Operation']
+
+// Who may close a job (mark a Project Completed with a note and evidence,
+// POST /projects/:id/complete): the Sales roles, so a team with no
+// Production users can close its own jobs, and Production. Mirrors the
+// API's route guard.
+export const PROJECT_CLOSE_ROLES: Role[] = [...SALES_PIPELINE_ROLES, 'Production', 'Operation']
+
+// Operation (added 2026-12-05): the internal team that delivers a sold job.
+// Like Production it keeps a Project's status/reference current and closes
+// jobs (PROJECT_CLOSE_ROLES), and unlike Production it works Tasks: it can be
+// assigned one, sees the Tasks page and its own My Day. It never owns a
+// Deal/Lead/Prospect (the API 422s on assigned_to) and has no pipeline pages.
+// Mirrors the API's models.ProjectFieldLimitedRoles/TaskAssigneeRoles.
+
+// Who adds and edits catalog Products (2026-12-05; was Admin only): not
+// Sales Rep, Operation or Production. Mirrors the API's
+// models.ProductCatalogRoles.
+export const PRODUCT_CATALOG_ROLES: Role[] = ['Admin', 'Sales Manager', 'Marketing']
+
+// Who edits only a Project's status/production_reference (the API rejects
+// other fields from them).
+export const PROJECT_FIELD_LIMITED_ROLES: Role[] = ['Production', 'Operation']
+
+// Who may be assigned a Task, and who uses the Tasks page and My Day:
+// TASK_ROLES plus Operation. Campaigns stay on TASK_ROLES.
+export const TASK_ASSIGNEE_ROLES: Role[] = [...TASK_ROLES, 'Operation']

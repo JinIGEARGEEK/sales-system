@@ -122,6 +122,8 @@ const NO_BILLING_CYCLE = 'none'
 const billingCycleOptions = computed<Select[]>(() => [
   { label: t('crm.components.addCustomerProductModal.billingCycleNone'), value: NO_BILLING_CYCLE },
   { label: t('crm.components.addCustomerProductModal.billingCycleOptions.monthly'), value: 'monthly' },
+  { label: t('crm.components.addCustomerProductModal.billingCycleOptions.quarterly'), value: 'quarterly' },
+  { label: t('crm.components.addCustomerProductModal.billingCycleOptions.half_yearly'), value: 'half_yearly' },
   { label: t('crm.components.addCustomerProductModal.billingCycleOptions.yearly'), value: 'yearly' },
   { label: t('crm.components.addCustomerProductModal.billingCycleOptions.one_time'), value: 'one_time' },
 ])

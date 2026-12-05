@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { campaignTargetKey, useCampaignAudience } from '~/composables/utils/useCampaignAudience'
-import { CAMPAIGN_MAX_TARGETS, CAMPAIGN_TYPES, campaignFilterTypes } from '~/composables/utils/useCampaignTargeting'
+import { CAMPAIGN_MAX_TARGETS, CAMPAIGN_TYPES, campaignFilterTypes, fetchUpTo } from '~/composables/utils/useCampaignTargeting'
 
 const company = (id: number): CampaignTarget => ({ type: 'company', id, name: `Company ${id}` })
 
@@ -103,5 +103,34 @@ describe('campaignFilterTypes', () => {
   it('lists every offered type, plus a retired one only while a campaign still has it', () => {
     expect(campaignFilterTypes([{ type: 'win_back' }])).toEqual(CAMPAIGN_TYPES)
     expect(campaignFilterTypes([{ type: 'new_channel' }, { type: 'new_channel' }])).toEqual([...CAMPAIGN_TYPES, 'new_channel'])
+  })
+})
+
+describe('campaign run size limit', () => {
+  it('caps manual picks at the given limit', () => {
+    const matched = ref([1, 2, 3].map(company))
+    const audience = useCampaignAudience(matched, ref(2))
+    audience.mode.value = 'manual'
+    audience.pickAllShown()
+    expect(audience.pickedCount.value).toBe(2)
+    expect(audience.pickLimitReached.value).toBe(true)
+  })
+
+  it('fetchUpTo loads pages until the limit or the last page', async () => {
+    const all = Array.from({ length: 450 }, (_, i) => i + 1)
+    const asked: number[] = []
+    const fetchPage = async (page: number, perPage: number) => {
+      asked.push(page)
+      return { items: all.slice((page - 1) * perPage, page * perPage), total: all.length }
+    }
+    const upTo300 = await fetchUpTo(fetchPage, 300)
+    expect(upTo300.items).toHaveLength(300)
+    expect(upTo300.total).toBe(450)
+    expect(asked).toEqual([1, 2])
+
+    asked.length = 0
+    const everything = await fetchUpTo(fetchPage, 5000)
+    expect(everything.items).toHaveLength(450)
+    expect(asked).toEqual([1, 2, 3])
   })
 })

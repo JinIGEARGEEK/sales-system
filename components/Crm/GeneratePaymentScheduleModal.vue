@@ -15,9 +15,11 @@
             </p>
           </div>
           <template v-if="form.mode === 'equal'">
-            <InputText v-model.number="form.count" :label="t('crm.components.generatePaymentScheduleModal.count')" type="number" name="count" rules="required|min_value:2" />
+            <!-- 1 is allowed: a project paid in full on delivery is a single
+            milestone. "Every N months" only matters from the second one. -->
+            <InputText v-model.number="form.count" :label="t('crm.components.generatePaymentScheduleModal.count')" type="number" name="count" rules="required|integer|min_value:1" data-cy="payment-schedule-count" />
             <InputDatePicker v-model="form.firstDueDate" :label="t('crm.components.generatePaymentScheduleModal.firstDueDate')" name="firstDueDate" rules="required" />
-            <InputText v-model.number="form.intervalMonths" :label="t('crm.components.generatePaymentScheduleModal.intervalMonths')" type="number" name="intervalMonths" rules="required|min_value:1" />
+            <InputText v-if="form.count > 1" v-model.number="form.intervalMonths" :label="t('crm.components.generatePaymentScheduleModal.intervalMonths')" type="number" name="intervalMonths" rules="required|min_value:1" />
           </template>
         </div>
 
@@ -177,7 +179,7 @@ const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value)
 const scheduleTotal = computed(() => roundSatang(Number(form.totalAmount) || 0))
 
 const equalPreview = computed(() => {
-  if (!form.firstDueDate || form.count < 2) return []
+  if (!form.firstDueDate || !Number.isInteger(form.count) || form.count < 1) return []
   return splitEqually(scheduleTotal.value, form.count, new Date(form.firstDueDate), form.intervalMonths)
 })
 

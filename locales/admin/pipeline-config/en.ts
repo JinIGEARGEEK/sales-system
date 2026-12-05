@@ -232,6 +232,13 @@ export default {
     save: 'Save',
     saveSuccess: 'Company details saved',
   },
+  campaignLimit: {
+    heading: 'Campaign size limit',
+    label: 'People per campaign',
+    save: 'Save',
+    saveSuccess: 'Campaign size limit saved',
+    help: 'The most people one campaign can create tasks for, from 1 to 5,000. The New Campaign page loads and offers up to this many.',
+  },
   weeklyDigest: {
     heading: 'Weekly pipeline email',
     enabledLabel: 'Email Admins and Sales Managers a weekly Overview Pipeline summary',

@@ -152,7 +152,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { TASK_STATUS_FILTER_OPTIONS } from '~/constants/mockData'
-import { TASK_ROLES } from '~/constants/roles'
+import { TASK_ASSIGNEE_ROLES } from '~/constants/roles'
 import { taskGroupsForStatus, useTaskGroups, type TaskGroupKey } from '~/composables/utils/useTaskGroups'
 
 const { t } = useI18n()
@@ -162,7 +162,7 @@ useHead({ title: t('crm.tasks.index.pageTitle') })
 // Matches TASK_ROLES already used to gate this page's own nav entry
 // (layouts/default.vue): a role outside it reaching this URL directly
 // otherwise got full, ungated access (this page had no guard at all before).
-const { canAccess, guardMounted } = usePageAccess(...TASK_ROLES)
+const { canAccess, guardMounted } = usePageAccess(...TASK_ASSIGNEE_ROLES)
 
 const { success, error } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()

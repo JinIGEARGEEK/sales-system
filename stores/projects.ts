@@ -6,6 +6,7 @@ const parseDates = (project: Project): Project => ({
   target_end_date: project.target_end_date ? new Date(project.target_end_date) : null,
   expected_proposal_date: project.expected_proposal_date ? new Date(project.expected_proposal_date) : null,
   expected_start_date: project.expected_start_date ? new Date(project.expected_start_date) : null,
+  completed_at: project.completed_at ? new Date(project.completed_at) : null,
 })
 
 export const useProjectsStore = defineStore('projects', {
@@ -59,6 +60,21 @@ export const useProjectsStore = defineStore('projects', {
     async update (id: number, changes: Partial<Omit<Project, 'id' | 'company_id'>>): Promise<Project> {
       const { $api } = useNuxtApp()
       const response = await $api.patch<ApiResponse<Project>>(`/projects/${id}`, changes)
+      const updated = parseDates(response.data.data)
+      const index = this.items.findIndex(p => p.id === id)
+      if (index !== -1) this.items[index] = updated
+      return updated
+    },
+    // Closes the job: Completed with a note and an optional evidence file
+    // (POST /projects/:id/complete). The only way to reach Completed.
+    async complete (id: number, note: string, file: File | null): Promise<Project> {
+      const { $api } = useNuxtApp()
+      const formData = new FormData()
+      formData.append('note', note)
+      if (file) formData.append('file', file)
+      const response = await $api.post<ApiResponse<Project>>(`/projects/${id}/complete`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(p => p.id === id)
       if (index !== -1) this.items[index] = updated

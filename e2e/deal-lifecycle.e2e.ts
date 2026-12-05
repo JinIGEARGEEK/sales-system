@@ -71,6 +71,34 @@ test.describe('Deal lifecycle', () => {
     await expect(page.locator('[role="combobox"]').filter({ hasText: 'Somchai' })).toBeVisible()
   })
 
+  test('the deal shows its job, and Close job opens the closure form', async ({ page }) => {
+    // Registered after mockApi, so it answers first.
+    await page.route(/\/api\/v1\/companies\/1\/projects$/, route => json(route, [{
+      id: 5, company_id: 1, deal_id: 31, name: 'Renewal rollout', status: 'In Progress', start_date: '2026-10-01T00:00:00Z',
+      target_end_date: null, expected_proposal_date: null, expected_start_date: null, production_reference: null, notes: '',
+    }]))
+    await page.goto('/crm/deals/31')
+    await expect(page.getByTestId('deal-project-status')).toContainText('In Progress')
+    await page.getByTestId('deal-close-job').click()
+    await expect(page.getByRole('dialog', { name: 'Close job' })).toBeVisible()
+  })
+
+  test('an equal split can be a single installment (paid in full on delivery)', async ({ page }) => {
+    await page.goto('/crm/deals/31/payments')
+    await page.getByRole('button', { name: 'Generate Schedule' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Generate Payment Schedule' })
+    await dialog.getByLabel('Number of Installments').fill('1')
+    await expect(dialog.getByLabel('Every N Months')).toHaveCount(0)
+    await dialog.getByLabel('First Due Date').click()
+    await page.locator('[data-reka-calendar-cell-trigger]:not([data-disabled]):not([data-outside-view])').first().click()
+    await page.keyboard.press('Escape')
+    await expect(dialog.getByRole('cell', { name: '฿1,000,000.00' })).toBeVisible()
+
+    await dialog.getByTestId('payment-schedule-save').click()
+    await expect.poll(() => installments.length).toBe(1)
+    expect(installments[0]!.amount).toBe(1000000)
+  })
+
   test('a percentage split generates 30/40/30 installments', async ({ page }) => {
     await page.goto('/crm/deals/31/payments')
     await page.getByRole('button', { name: 'Generate Schedule' }).click()

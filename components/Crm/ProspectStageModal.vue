@@ -3,7 +3,7 @@
     <template #body>
       <Form ref="formRef" @submit="onSubmit">
         <div class="grid grid-cols-1 gap-3">
-          <InputText v-model="form.name" :label="t('admin.pipelineConfig.prospectStages.name')" name="name" rules="required" />
+          <InputText v-model="form.name" :label="t('admin.pipelineConfig.prospectStages.name')" name="name" rules="required|max:25" />
           <!-- The subtitle under the stage's name on the Kanban lanes;
                empty shows the built-in one (the placeholder), if any. -->
           <div class="flex flex-col gap-1">

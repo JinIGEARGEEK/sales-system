@@ -46,9 +46,9 @@
               <UBadge v-if="form.forecast_category" class="mt-1" :color="forecastCategoryColor(form.forecast_category)" variant="subtle">{{ form.forecast_category }}</UBadge>
             </div>
             <InputDatePicker v-model="form.expected_close_date" :label="t('crm.deals.detail.expectedCloseDate')" name="expected_close_date" />
-            <!-- current-assignee: a Sales Rep/Marketing user may only keep the
-                 stored owner or claim the deal (PUT /deals/:id is 403 otherwise). -->
-            <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" :current-assignee="deal?.assigned_to ?? null" />
+            <!-- Anyone who can edit the deal may hand it on (audited
+                 server-side as "reassigned"). -->
+            <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
             <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
               <InputSelect
                 v-model="form.business_unit"
@@ -124,6 +124,22 @@
               <UIcon name="material-symbols:chevron-right" class="size-4" />
             </span>
           </NuxtLink>
+          <!-- The job behind a Won deal: its status, and Close job (note +
+          evidence) for whoever confirms it's delivered, Sales included. -->
+          <div v-if="linkedProject" class="flex items-center justify-between gap-2 px-2 py-1" data-cy="deal-project-status">
+            <UBadge :color="projectStatusBadgeColor(linkedProject.status)" variant="subtle">{{ projectStatusLabel(linkedProject.status) }}</UBadge>
+            <UButton
+              v-if="canCloseJobs && isProjectClosable(linkedProject)"
+              size="xs"
+              variant="outline"
+              color="primary"
+              icon="material-symbols:task-alt"
+              :label="t('crm.components.completeProjectModal.action')"
+              data-cy="deal-close-job"
+              @click="openCloseJob(linkedProject)"
+            />
+          </div>
+          <CrmProjectClosureSummary v-if="linkedProject?.status === 'Completed' && linkedProject.completed_at" :project="linkedProject" class="mt-1" />
           <div v-else class="flex items-center justify-between gap-2 px-2 py-1">
             <span class="text-(--color-gray)">{{ t('crm.deals.detail.project') }}</span>
             <span class="text-(--color-gray)">{{ deal.status === 'won' ? t('crm.deals.detail.projectNotCreatedYet') : '-' }}</span>
@@ -161,6 +177,7 @@
         </div>
       </UCard>
     </div>
+    <CrmCompleteProjectModal v-model:open="closeJobOpen" :project="closingProject" @submit="onCloseJob" />
   </div>
 </template>
 
@@ -210,6 +227,15 @@ const { dealId, deal } = useCurrentDeal()
 // The value follows the Deal's Accepted quote (server-side sync): read-only.
 const valueFromQuote = computed(() => Boolean(deal.value?.value_quote_id))
 const linkedProject = computed(() => projectsStore.forDeal(dealId))
+const { projectStatusBadgeColor, projectStatusLabel } = useProjectStatusColor()
+const {
+  isClosable: isProjectClosable,
+  canClose: canCloseJobs,
+  open: closeJobOpen,
+  closing: closingProject,
+  openClose: openCloseJob,
+  onSubmit: onCloseJob,
+} = useProjectClosure()
 
 // FR-CRM-045's Won gate: surfaced here proactively (instead of only as a
 // generic 422 toast after the fact) so a rep sees it before trying to move

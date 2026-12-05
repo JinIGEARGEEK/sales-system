@@ -112,6 +112,7 @@ const ROLE_LABEL_KEYS: Record<Role, string> = {
   'Sales Manager': 'admin.users.form.roleSalesManager',
   'Marketing': 'admin.users.form.roleMarketing',
   'Production': 'admin.users.form.roleProduction',
+  'Operation': 'admin.users.form.roleOperation',
 }
 
 // Computed so a language switch relabels them.

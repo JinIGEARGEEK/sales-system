@@ -52,6 +52,7 @@ export default {
     roleSalesManager: 'Sales Manager',
     roleMarketing: 'Marketing',
     roleProduction: 'Production',
+    roleOperation: 'Operation',
     status: 'Status',
     statusPlaceholder: 'Select status',
     statusActive: 'Active',

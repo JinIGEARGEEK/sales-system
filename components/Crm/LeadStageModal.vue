@@ -3,7 +3,7 @@
     <template #body>
       <Form ref="formRef" @submit="onSubmit">
         <div class="grid grid-cols-1 gap-3">
-          <InputText v-model="form.name" :label="t('admin.pipelineConfig.leadStages.name')" name="name" rules="required|max:16" data-cy="lead-stage-name" />
+          <InputText v-model="form.name" :label="t('admin.pipelineConfig.leadStages.name')" name="name" rules="required|max:25" data-cy="lead-stage-name" />
           <!-- The subtitle under the status's lane on the Overview Pipeline;
                empty shows the built-in one (the placeholder), if any. -->
           <div class="flex flex-col gap-1">

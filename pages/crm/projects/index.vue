@@ -55,6 +55,7 @@
         @sort="onSortProjects"
         @view-detail="onViewCompany"
         @edit="openEditProject"
+        @close-job="openCloseJob"
       />
 
       <CrmAddProjectModal
@@ -62,6 +63,13 @@
         :project="editingProject"
         show-company-picker
         @submit="onSaveProject"
+        @close-job="openCloseJob"
+      />
+
+      <CrmCompleteProjectModal
+        v-model:open="closeJobOpen"
+        :project="closingProject"
+        @submit="onCloseJob"
       />
     </div>
 
@@ -83,6 +91,7 @@
             @click="onExportProducts"
           />
           <ButtonPrimary
+            v-if="canManageProducts"
             :label="t('admin.products.addProduct')"
             icon="material-symbols:add"
             size="sm"
@@ -102,7 +111,7 @@
         :empty-title="t('admin.products.emptyTitle')"
         :empty-description="t('admin.products.emptyDescription')"
         empty-icon="material-symbols:inventory-2-outline"
-        :empty-action-label="t('admin.products.addProduct')"
+        :empty-action-label="canManageProducts ? t('admin.products.addProduct') : undefined"
         :filtered="hasActiveProductFilters"
         @empty-action="openAddProduct"
         @clear-filters="clearProductFilters"
@@ -132,7 +141,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { MANAGER_ROLES, SALES_PIPELINE_ROLES } from '~/constants/roles'
+import { MANAGER_ROLES, PRODUCT_CATALOG_ROLES, SALES_PIPELINE_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 
 const { t } = useI18n()
@@ -159,6 +168,8 @@ const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 
 // Matches the backend's /projects/export and /products/export RBAC (Admin/Sales Manager).
 const canExport = computed(() => hasRole(...MANAGER_ROLES))
+// Matches the backend's catalog write RBAC (Admin/Sales Manager/Marketing).
+const canManageProducts = computed(() => hasRole(...PRODUCT_CATALOG_ROLES))
 // Production is 403 on /companies* (spec §1.7); the list already carries
 // company_name, so only the "View company" jump goes.
 const canViewCompany = computed(() => hasRole(...SALES_PIPELINE_ROLES))
@@ -304,6 +315,9 @@ const projectColumns = computed<TableDataColumn[]>(() => [
       // Production gets 403 on every /companies* route, so no company link.
       ...(canViewCompany.value ? [{ label: t('crm.projects.index.viewCompany'), emitName: 'viewDetail', isBorderBottom: false }] : []),
       { label: t('crm.projects.index.edit'), emitName: 'edit', isBorderBottom: false },
+      ...(canCloseJobs.value
+        ? [{ label: t('crm.components.completeProjectModal.action'), emitName: 'closeJob', isBorderBottom: false, hideIf: (row: TableRowData) => !isProjectClosable(row as unknown as Project) }]
+        : []),
     ],
   },
 ])
@@ -319,6 +333,16 @@ const {
   openEdit: openEditProject,
   onSubmit: onSaveProject,
 } = useProjectModal(null, 'crm.projects.index.addProjectSuccess', 'crm.projects.index.updateProjectSuccess')
+
+// Close job (note + evidence), from the project modal or a row action.
+const {
+  isClosable: isProjectClosable,
+  canClose: canCloseJobs,
+  open: closeJobOpen,
+  closing: closingProject,
+  openClose: openCloseJob,
+  onSubmit: onCloseJob,
+} = useProjectClosure()
 
 const {
   page: projectPage,
@@ -366,16 +390,18 @@ const productColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.products.columns.category'), align: 'left', field: 'category', width: 160 },
   { label: t('admin.products.columns.description'), align: 'left', field: 'description' },
   { label: t('admin.products.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
-  {
-    label: t('admin.products.columns.action'),
-    align: 'left',
-    field: 'action',
-    type: TABLE_CARD_TYPE.ACTION,
-    actions: [
-      { label: t('admin.products.edit'), emitName: 'edit', isBorderBottom: true },
-      { label: t('admin.products.deactivate'), emitName: 'deactivate', isBorderBottom: false },
-    ],
-  },
+  ...(canManageProducts.value
+    ? [{
+        label: t('admin.products.columns.action'),
+        align: 'left' as const,
+        field: 'action',
+        type: TABLE_CARD_TYPE.ACTION,
+        actions: [
+          { label: t('admin.products.edit'), emitName: 'edit', isBorderBottom: true },
+          { label: t('admin.products.deactivate'), emitName: 'deactivate', isBorderBottom: false },
+        ],
+      }]
+    : []),
 ])
 
 const {

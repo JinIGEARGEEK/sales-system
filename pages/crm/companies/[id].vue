@@ -29,7 +29,7 @@
             <Form @submit="onSave">
               <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <InputText v-model="form.name" :label="t('crm.companies.detail.companyName')" name="name" rules="required" />
-                <InputCombobox v-model="form.industry" :options="industryOptions" :label="t('crm.companies.detail.industry')" :placeholder="t('crm.companies.detail.industryPlaceholder')" name="industry" rules="required" />
+                <InputCombobox v-model="form.industry" :options="industryOptions" :label="t('crm.companies.detail.industry')" :placeholder="t('crm.companies.detail.industryPlaceholder')" name="industry" />
                 <CrmCompanyTaxFields
                   v-model:tax-id="form.tax_id"
                   v-model:branch-code="form.branch_code"
@@ -275,6 +275,13 @@
           :project="editingProject"
           :company-id="companyId"
           @submit="onSaveProject"
+          @close-job="openCloseJob"
+        />
+
+        <CrmCompleteProjectModal
+          v-model:open="closeJobOpen"
+          :project="closingProject"
+          @submit="onCloseJob"
         />
       </div>
 
@@ -582,6 +589,14 @@ const {
   openEdit: openEditProject,
   onSubmit: onSaveProject,
 } = useProjectModal(companyId, 'crm.companies.detail.addProjectSuccess', 'crm.companies.detail.updateProjectSuccess')
+
+// Close job (note + evidence), from the project modal's button.
+const {
+  open: closeJobOpen,
+  closing: closingProject,
+  openClose: openCloseJob,
+  onSubmit: onCloseJob,
+} = useProjectClosure()
 
 const { companyName } = useCompanyName()
 
