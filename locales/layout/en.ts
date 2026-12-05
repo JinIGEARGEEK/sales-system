@@ -65,7 +65,6 @@ export default {
       'Sales Rep': 'Sales Rep',
       'Sales Manager': 'Sales Manager',
       Marketing: 'Marketing',
-      Production: 'Production',
       Operation: 'Operation',
     },
   },

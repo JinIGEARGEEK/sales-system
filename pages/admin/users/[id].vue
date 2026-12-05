@@ -87,7 +87,7 @@ watch(user, (value) => {
 // admin-side password reset of their own account would revoke their session.
 const isSelf = computed(() => user.value?.id === userStore.id)
 
-// Deactivating, or moving to Production, takes the user's open records away:
+// Deactivating, or moving to Operation, takes the user's open records away:
 // offer a new owner (optional; the result toast says what's left).
 const reassignTo = ref(KEEP_RECORDS)
 const losesRecords = computed(() => !!user.value && updateLosesRecords(user.value, form))

@@ -23,7 +23,7 @@
             a rep can set directly; mql/none stay entirely score-driven. Both this
             and Convert to Deal are Sales-pipeline actions (backend-enforced too,
             PUT/convert on /leads/:id; see internal/routes/routes.go). Marketing
-            has had them too since 2026-09-23; Production can still reach this
+            has had them too since 2026-09-23; Operation can still reach this
             page read-only via a direct link, without these buttons. -->
             <ButtonPrimary
               v-if="canManageLead && !lead.sales_ready"
@@ -67,7 +67,7 @@
         <Form @submit="onSave">
           <!-- Save heads its own section, inside the <Form> so every field's
           rules run before the PUT. Hidden (not left to 403 on submit) for a
-          read-only viewer (Production, via a direct link); same
+          read-only viewer (Operation, via a direct link); same
           canManageLead gate as Mark SQL/Convert to Deal above. -->
           <div class="mb-4 flex items-center justify-between gap-3">
             <CardTitle>{{ t('crm.leads.detail.infoHeading') }}</CardTitle>
@@ -283,7 +283,7 @@ const leadSourcesStore = useLeadSourcesStore()
 const goBack = useBackNavigation('/crm/leads')
 
 // Matches the backend's POST /attachments RBAC (Admin/Sales Rep/Sales Manager,
-// not Production): internal/routes/routes.go. Same role set as
+// not Operation): internal/routes/routes.go. Same role set as
 // SALES_PIPELINE_ROLES, so reuse it rather than re-listing the same roles.
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 // Matches the backend's PUT/convert RBAC on /leads/:id (same SALES_PIPELINE_ROLES

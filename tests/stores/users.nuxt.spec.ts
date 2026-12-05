@@ -38,14 +38,14 @@ describe('stores/users', () => {
   it('update splits open_records/reassigned off the user it stores', async () => {
     const store = useUsersStore()
     store.items = [makeUser()]
-    mockApi.put.mockResolvedValueOnce({ data: { data: { ...makeUser({ role: 'Production' }), open_records: counts({ tasks: 1, total: 1 }) } } })
+    mockApi.put.mockResolvedValueOnce({ data: { data: { ...makeUser({ role: 'Operation' }), open_records: counts({ tasks: 1, total: 1 }) } } })
 
-    const result = await store.update(2, { first_name: 'Somchai', last_name: 'D', email: 's@igeargeek.com', tel: '', role: 'Production', status: 'active', notes: '' })
+    const result = await store.update(2, { first_name: 'Somchai', last_name: 'D', email: 's@igeargeek.com', tel: '', role: 'Operation', status: 'active', notes: '' })
 
     expect(result.open_records).toEqual(counts({ tasks: 1, total: 1 }))
     expect(result.reassigned).toBeNull()
     expect(store.items[0]).not.toHaveProperty('open_records')
-    expect(store.items[0]?.role).toBe('Production')
+    expect(store.items[0]?.role).toBe('Operation')
   })
 
   it('bulk deactivate sends reassign_to and reads the arrays; bulk activate (204) returns empty ones', async () => {

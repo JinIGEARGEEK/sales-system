@@ -51,7 +51,6 @@ export default {
     roleSalesRep: 'พนักงานขาย',
     roleSalesManager: 'ผู้จัดการฝ่ายขาย',
     roleMarketing: 'การตลาด',
-    roleProduction: 'ฝ่ายผลิต',
     roleOperation: 'ฝ่ายปฏิบัติการ',
     status: 'สถานะ',
     statusPlaceholder: 'เลือกสถานะ',

@@ -48,7 +48,7 @@ export const useAdCampaignsStore = defineStore('adCampaigns', {
   },
   actions: {
     // skipErrorRedirect: the pickers call this from record pages a role
-    // without access (Production on a direct link) may open; a 403 there
+    // without access (Operation on a direct link) may open; a 403 there
     // just means no picker data, not a trip back home.
     async fetchAll (params: AdCampaignListParams = {}, options: { skipErrorRedirect?: boolean } = {}): Promise<AdCampaign[]> {
       const { $api } = useNuxtApp()

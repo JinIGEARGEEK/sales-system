@@ -4,13 +4,13 @@
 //
 // Roles that engage with the sales pipeline entities (Leads/Deals/Tasks/
 // Companies/Contacts/Tags) as a primary destination: user-story.md §4 is
-// explicit that Production "is not a full user of this CRM; their only
-// interaction is keeping a Project's status/reference current," so
-// Production is excluded here. Marketing joined on 2026-09-23 (full Sales Rep
+// explicit that the delivery team (Operation; Production until it was merged
+// into Operation on 2026-12-05) "is not a full user of this CRM" (it keeps
+// Projects current and works its Tasks), so Operation is excluded here. Marketing joined on 2026-09-23 (full Sales Rep
 // parity on Leads/Deals, FR-CRM-123, alongside the Overview Pipeline page),
 // mirroring the backend's `salesPipelineRoles` gate. This started as UI-only (nav visibility,
 // search results, dashboard widget visibility): the backend still allows
-// Production's own read access to these resources; nothing here removes
+// Operation's own read access to these resources; nothing here removes
 // that. It also happens to be the exact role list the backend's own
 // `POST /attachments` and Project-create RBAC enforce (internal/routes/
 // routes.go), so every canManageAttachments/canManageProjects computed
@@ -46,32 +46,33 @@ export const TASK_ROLES: Role[] = [...SALES_PIPELINE_ROLES]
 // Roles an Admin can temporarily "use as" via the header's
 // AdminRoleFocusSwitcher (stores/user.ts's focusRole/effectiveRole); every
 // other role, i.e. all of them minus Admin itself.
-export const FOCUSABLE_ROLES: Role[] = ['Sales Rep', 'Sales Manager', 'Marketing', 'Production', 'Operation']
+export const FOCUSABLE_ROLES: Role[] = ['Sales Rep', 'Sales Manager', 'Marketing', 'Operation']
 
 // Every role a user can have, in the order the Users form and filter list them.
-export const USER_ROLES: Role[] = ['Admin', 'Sales Rep', 'Sales Manager', 'Marketing', 'Production', 'Operation']
+export const USER_ROLES: Role[] = ['Admin', 'Sales Rep', 'Sales Manager', 'Marketing', 'Operation']
 
 // Who may close a job (mark a Project Completed with a note and evidence,
 // POST /projects/:id/complete): the Sales roles, so a team with no
-// Production users can close its own jobs, and Production. Mirrors the
+// Operation users can close its own jobs, and Operation. Mirrors the
 // API's route guard.
-export const PROJECT_CLOSE_ROLES: Role[] = [...SALES_PIPELINE_ROLES, 'Production', 'Operation']
+export const PROJECT_CLOSE_ROLES: Role[] = [...SALES_PIPELINE_ROLES, 'Operation']
 
 // Operation (added 2026-12-05): the internal team that delivers a sold job.
-// Like Production it keeps a Project's status/reference current and closes
-// jobs (PROJECT_CLOSE_ROLES), and unlike Production it works Tasks: it can be
-// assigned one, sees the Tasks page and its own My Day. It never owns a
+// It keeps a Project's status/reference current and closes jobs
+// (PROJECT_CLOSE_ROLES), and works Tasks: it can be assigned one, sees the
+// Tasks page and its own My Day. The old Production role (Projects only, no
+// Tasks) was merged into it the same day; the API moved those users over. It never owns a
 // Deal/Lead/Prospect (the API 422s on assigned_to) and has no pipeline pages.
 // Mirrors the API's models.ProjectFieldLimitedRoles/TaskAssigneeRoles.
 
 // Who adds and edits catalog Products (2026-12-05; was Admin only): not
-// Sales Rep, Operation or Production. Mirrors the API's
+// Sales Rep or Operation. Mirrors the API's
 // models.ProductCatalogRoles.
 export const PRODUCT_CATALOG_ROLES: Role[] = ['Admin', 'Sales Manager', 'Marketing']
 
 // Who edits only a Project's status/production_reference (the API rejects
 // other fields from them).
-export const PROJECT_FIELD_LIMITED_ROLES: Role[] = ['Production', 'Operation']
+export const PROJECT_FIELD_LIMITED_ROLES: Role[] = ['Operation']
 
 // Who may be assigned a Task, and who uses the Tasks page and My Day:
 // TASK_ROLES plus Operation. Campaigns stay on TASK_ROLES.

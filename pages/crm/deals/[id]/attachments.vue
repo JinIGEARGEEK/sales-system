@@ -36,7 +36,7 @@ const attachmentsStore = useAttachmentsStore()
 const dealId = Number(route.params.id)
 
 // Matches the backend's POST /attachments RBAC (Admin/Sales Rep/Sales Manager,
-// not Production): internal/routes/routes.go. Same role set as
+// not Operation): internal/routes/routes.go. Same role set as
 // SALES_PIPELINE_ROLES, so reuse it rather than re-listing the same 3 roles.
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 

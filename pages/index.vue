@@ -40,7 +40,7 @@
 
       <!-- Open pipeline value/forecast/win rate/quota, revenue trends, stage
       breakdown, funnel, and outcome split are all Deal-derived numbers with no
-      meaning outside the sales pipeline: hidden from Marketing/Production
+      meaning outside the sales pipeline: hidden from Marketing/Operation
       (SALES_PIPELINE_ROLES), same restriction as the Leads/Deals/Companies/
       Contacts nav items and GlobalSearch results. -->
       <template v-if="canViewSalesPipelineWidgets">
@@ -136,7 +136,7 @@
       <DashboardMarketingSummary :summary="prospectSummary" />
     </template>
 
-    <!-- Production's own section: Projects still awaiting a status update.
+    <!-- Operation's own section: Projects still awaiting a status update.
     Neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so without this the
     Dashboard renders nothing meaningful for this role at all. -->
     <DashboardProductionSummary v-if="canViewProductionWidgets" :projects="projectsStore.items" />
@@ -153,14 +153,14 @@ import { OVERVIEW_STALE_DAYS, daysInStage, isStaleCard } from '~/composables/uti
 const { t } = useI18n()
 const { hasRole } = useRole()
 // Upsell Opportunities/Recent Alerts link straight into Company/Deal detail
-// pages, which aren't a primary destination for Production (same
+// pages, which aren't a primary destination for Operation (same
 // SALES_PIPELINE_ROLES exclusion as the sidebar nav and GlobalSearch); this
 // dashboard was the one remaining place that restriction wasn't mirrored.
 const canViewSalesPipelineWidgets = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 // Marketing's own tab: Prospect funnel data. Sales Rep now also works
 // Prospects (PROSPECT_ROLES), so a Sales Rep sees both tabs, not just Sales.
 const canViewProspectSummary = computed(() => hasRole(...PROSPECT_ROLES))
-// Production is in neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so
+// Operation is in neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so
 // without this the entire Dashboard renders nothing for them except the
 // (irrelevant, Deal-oriented) filter bar and an empty team-tasks widget;
 // this is the one thing their role actually needs to see here.
@@ -230,7 +230,7 @@ const projectsStore = useProjectsStore()
 onMounted(() => {
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyFetchError)
   if (dealsStore.items.length === 0) dealsStore.fetchAll().catch(notifyFetchError)
-  // Scoped to Production only; no other role sees this widget, and
+  // Scoped to Operation only; no other role sees this widget, and
   // fetchAll's cross-company pull isn't worth firing for
   // everyone just to sit unused.
   if (canViewProductionWidgets.value && projectsStore.items.length === 0) projectsStore.fetchAll().catch(notifyFetchError)

@@ -11,7 +11,7 @@ export default {
     salesManager: 'Sales Manager',
     admin: 'Admin',
     marketing: 'Marketing',
-    production: 'Production',
+    operation: 'Operation',
   },
   topics: {
     leadToDeal: {
@@ -81,12 +81,12 @@ export default {
         {
           nav: 'projects',
           text: 'Update Milestone status as work progresses.',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin, and Production (Production may only update status/reference fields)',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin, and Operation (Operation may only update status/reference fields)',
         },
         {
           nav: 'deals',
           text: 'Open the Deal\'s Contract, Quote, and Payment tabs to raise the agreed payment schedule, then track each Payment Milestone as it is invoiced and collected.',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin (not available to Production)',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin (not available to Operation)',
         },
         {
           nav: 'projects',
@@ -155,6 +155,6 @@ export default {
     salesManager: 'Everything Sales Reps do, plus team-wide Pipeline visibility, reassigning Deals, and reviewing renewal/upsell coverage.',
     admin: 'Full visibility into every workflow, plus configuring Pipeline stages, fields, and product catalog that the workflows below depend on.',
     marketing: 'Own the pre-Lead Potential Customer funnel: work Potential Customers through to sales-ready, then convert to a Lead. No access to Leads/Deals/Quotes/Contracts/Payments.',
-    production: 'Only the delivery-Milestone step below: update status and reference on the Projects assigned to you.',
+    operation: 'The delivery-Milestone step below: update status and reference on the Projects assigned to you and close them when done. Tasks given to you are on the Tasks page.',
   },
 }

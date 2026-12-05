@@ -257,11 +257,11 @@ interface MenuItem {
   // (internal/routes/routes.go's RequireRoles) should set this to match.
   // Exception: the sales-pipeline items below (Leads/Deals/Tasks/Companies/
   // Contacts/Tags) are readable by any role at the route level, but exclude
-  // Production anyway; user-story.md §4 is explicit that "Production is not
-  // a full user of this CRM; their only interaction is keeping a Project's
-  // status/reference current," so this is a deliberate nav-only UX match to
+  // Operation anyway; user-story.md §4 is explicit that the delivery team
+  // is not a full user of this CRM (it keeps Projects current and works its
+  // Tasks), so this is a deliberate nav-only UX match to
   // that stated scope, not a security boundary (the backend still allows
-  // Production's own read access to those resources; nothing here removes
+  // Operation's own read access to those resources; nothing here removes
   // that, it just isn't surfaced as a primary nav destination).
   roles?: Role[]
 }

@@ -6,9 +6,9 @@ const toOption = (member: TeamMember) => ({ label: member.name, value: String(me
 
 // Whether a member may own a Deal/Lead/Prospect/Task: the API's
 // validateAssignee takes an active Admin/Sales Rep/Sales Manager/Marketing
-// user and answers 422 on assigned_to for anyone else (Production).
+// user and answers 422 on assigned_to for anyone else (Operation).
 const canOwnRecords = (member: TeamMember) => !member.role || SALES_PIPELINE_ROLES.includes(member.role)
-// A Task also takes Operation (the API's TaskAssigneeRoles); still no Production.
+// A Task also takes Operation (the API's TaskAssigneeRoles).
 const canOwnTasks = (member: TeamMember) => !member.role || TASK_ASSIGNEE_ROLES.includes(member.role)
 
 export const useTeamMembersStore = defineStore('teamMembers', {

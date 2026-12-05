@@ -1,6 +1,6 @@
 <template>
   <!-- "Reassign open records to…" for deactivate / delete / bulk deactivate /
-  move to Production. The API moves the user's open Deals, Leads, Prospects
+  move to Operation. The API moves the user's open Deals, Leads, Prospects
   and pending Tasks to the pick in the same transaction; "keep" leaves them
   with the user (the result toast then says how many remain). -->
   <div class="text-left" data-cy="reassign-records-select">

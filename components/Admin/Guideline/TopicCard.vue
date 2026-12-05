@@ -116,17 +116,17 @@ const OPEN_TO_ALL_MARKETING_ROLES = 'Marketing, Sales Manager, Admin'
 const isOpenToAllSalesRoles = (restriction: string) =>
   restriction === OPEN_TO_ALL_SALES_ROLES || restriction === OPEN_TO_ALL_MARKETING_ROLES
 
-// The Production tab renders every step of a topic assigned to it (see
+// The Operation tab renders every step of a topic assigned to it (see
 // topicKeysByTab on the page) even when a specific step's own restriction
 // text says it's off-limits: e.g. projectMilestones' Contract/Quote/Payment
-// step is "not available to Production." Previously the chip still linked
+// step is "not available to Operation." Previously the chip still linked
 // there regardless, contradicting the very text next to it. This only needs
-// to check the Production tab specifically: restriction text is free-form
+// to check the Operation tab specifically: restriction text is free-form
 // prose, not a structured role list, so matching the one phrasing this
 // codebase actually uses for "excluded" is more robust than trying to parse
 // arbitrary restriction strings into role sets.
 const isStepBlockedForActiveTab = (step: GuidelineStep) =>
-  props.activeTab === 'production' && /not available to Production|ไม่รวม Production/.test(step.restriction ?? '')
+  props.activeTab === 'operation' && /not available to Operation|ไม่รวม Operation/.test(step.restriction ?? '')
 
 // The CRM record types these guidelines talk about: highlighted inline so
 // they stand out from the surrounding instruction text. Longer phrases must

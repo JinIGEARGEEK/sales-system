@@ -15,5 +15,5 @@ export const GUIDELINE_TABS = [
   { value: 'salesManager', icon: 'material-symbols:supervisor-account-outline' },
   { value: 'admin', icon: 'material-symbols:shield-person-outline' },
   { value: 'marketing', icon: 'material-symbols:campaign-outline' },
-  { value: 'production', icon: 'material-symbols:precision-manufacturing-outline' },
+  { value: 'operation', icon: 'material-symbols:engineering-outline' },
 ] as const

@@ -103,6 +103,8 @@
 
 ### บทบาทผู้ใช้ (User Roles)
 
+> **2026-12-05: Production merged into Operation.** The Production role is retired: Operation does everything it did (a Project's `status`/`production_reference`, closing jobs) plus Tasks and Project attachments. Existing Production users were moved to Operation on startup; the role can no longer be given (`422`). Older text below that says "Production" now means Operation.
+
 | บทบาท | หน้าที่หลัก |
 |---|---|
 | **แอดมิน (Admin)** | จัดการบัญชีผู้ใช้งานทั้งหมด กำหนดสิทธิ์การเข้าถึง และ (ในอนาคต) ตั้งค่าระบบ เช่น ขั้นตอน Pipeline, Tag, Product Catalog |
@@ -172,6 +174,9 @@ In scope: everything a Sales/Account Management team needs to manage leads, cont
 The system is a web application, single workspace, organized around the sales pipeline **and** the customer's ongoing portfolio of Products and Projects with IGearGeek. Every Company record should answer, at a glance: what have they bought, what are we building/delivering for them right now, and what's the status.
 
 ### 2.2 User Roles
+
+> **2026-12-05: Production merged into Operation.** The Production role is retired: Operation does everything it did (a Project's `status`/`production_reference`, closing jobs) plus Tasks and Project attachments. Existing Production users were moved to Operation on startup; the role can no longer be given (`422`). Older text below that says "Production" now means Operation.
+
 | Role | Description |
 |---|---|
 | **Admin** | Full system access, manages users, roles, pipeline/field/product-catalog configuration |

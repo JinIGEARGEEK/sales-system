@@ -181,7 +181,7 @@ const { companyLabelById } = useCompanyName()
 const { notifyApiError } = useApiErrorNotifier()
 const { hasRole } = useRole()
 // Matches the backend's RequireRoles(Admin, Marketing, Sales Manager) gate on
-// /prospects*: a Sales Rep/Production user reaching this URL directly (nav
+// /prospects*: a Sales Rep/Operation user reaching this URL directly (nav
 // hides the link, but nothing else blocks it) gets an explicit "no access"
 // state instead of a page whose fetches silently 403.
 const { canAccess, guardMounted } = usePageAccess(...PROSPECT_ROLES)

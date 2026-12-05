@@ -33,7 +33,7 @@ interface AuditLogEntry {
 }
 
 // Deactivating a user (PUT /users/:id status inactive,
-// PATCH /users/bulk-deactivate), deleting one, or moving one to Production
+// PATCH /users/bulk-deactivate), deleting one, or moving one to Operation
 // reports the open pipeline records they still own (`open_records`) and,
 // when `reassign_to` was sent, what moved (`reassigned`). "Open" = Deals with
 // status open, Leads/Prospects not converted or disqualified, pending Tasks.
@@ -55,7 +55,7 @@ interface UserOpenRecords extends OpenRecordCounts {
 }
 
 // PUT /users/:id; the user plus the two fields above, present only when the
-// update took the user's records away (deactivation / move to Production).
+// update took the user's records away (deactivation / move to Operation).
 interface AdminUserWriteResult {
   user: AdminUser
   open_records: OpenRecordCounts | null
