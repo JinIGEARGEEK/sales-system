@@ -248,7 +248,11 @@ interface MenuItem {
   icon: string
   label: string
   path: string
-  separator: boolean
+  // Which nav section the item sits in (top-level entries only); the
+  // divider after an item is derived from it in `menuList`.
+  section?: 'overview' | 'marketing' | 'sales' | 'delivery' | 'admin' | 'help'
+  // Set by `menuList`: draw a divider after this entry.
+  separator?: boolean
   // Omitted = every role can see it. Sections the backend actually restricts
   // (internal/routes/routes.go's RequireRoles) should set this to match.
   // Exception: the sales-pipeline items below (Leads/Deals/Tasks/Companies/
@@ -278,48 +282,53 @@ type MenuEntry = MenuItem | MenuGroup
 
 const isMenuGroup = (entry: MenuEntry): entry is MenuGroup => 'children' in entry
 
+// Sections, top to bottom: the overview, Marketing's funnel (Potential
+// Customers, then the Campaigns and Ad campaigns that feed it), Sales (the
+// Lead/Deal pipeline and its records), delivery, admin. A divider is drawn
+// between two sections from what the viewer can see, so hiding a section's
+// last item for a role (Ad campaigns for a Sales Rep) never merges two
+// sections or leaves a double line.
 const menuList = computed<MenuEntry[]>(() => {
   const items: MenuEntry[] = [
-    { icon: 'material-symbols:monitoring', label: t('layout.nav.salesDashboard'), path: '/', separator: false },
-    { icon: 'material-symbols:bar-chart-outline', label: t('layout.nav.reports'), path: '/crm/reports', separator: true, roles: ['Admin', 'Sales Manager'] },
+    { section: 'overview', icon: 'material-symbols:monitoring', label: t('layout.nav.salesDashboard'), path: '/' },
+    { section: 'overview', icon: 'material-symbols:bar-chart-outline', label: t('layout.nav.reports'), path: '/crm/reports', roles: ['Admin', 'Sales Manager'] },
+    // Prospects (§3.1a), the pre-Lead marketing funnel. Gated on its own
+    // PROSPECT_ROLES rather than SALES_PIPELINE_ROLES (set-equal today, but
+    // separate rules).
+    { section: 'marketing', icon: 'material-symbols:contact-mail-outline', label: t('layout.nav.prospects'), path: '/crm/prospects', roles: PROSPECT_ROLES },
+    { section: 'marketing', icon: 'material-symbols:campaign-outline', label: t('layout.nav.campaigns'), path: '/crm/campaigns', roles: TASK_ROLES },
+    { section: 'marketing', icon: 'material-symbols:ads-click', label: t('layout.nav.adCampaigns'), path: '/crm/ad-campaigns', roles: AD_CAMPAIGN_ROLES },
     // Overview Pipeline (FR-CRM-123); Prospect, Lead and Deal lanes on one
-    // board, for the weekly review; its own group ahead of the per-entity
-    // boards it summarizes.
-    { icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', separator: true, roles: SALES_PIPELINE_ROLES },
-    // Prospects (§3.1a); the pre-Lead marketing funnel, in its own group
-    // (separator after it) so Marketing's board reads apart from the Sales
-    // group below. Gated on its own PROSPECT_ROLES rather than
-    // SALES_PIPELINE_ROLES (set-equal today, but separate rules).
-    { icon: 'material-symbols:contact-mail-outline', label: t('layout.nav.prospects'), path: '/crm/prospects', separator: true, roles: PROSPECT_ROLES },
-    { icon: 'material-symbols:person-search-outline', label: t('layout.nav.leads'), path: '/crm/leads', separator: false, roles: SALES_PIPELINE_ROLES },
-    { icon: 'material-symbols:handshake-outline', label: t('layout.nav.deals'), path: '/crm/deals', separator: false, roles: SALES_PIPELINE_ROLES },
-    { icon: 'material-symbols:checklist', label: t('layout.nav.tasks'), path: '/crm/tasks', separator: false, roles: TASK_ASSIGNEE_ROLES },
-    { icon: 'material-symbols:campaign-outline', label: t('layout.nav.campaigns'), path: '/crm/campaigns', separator: false, roles: TASK_ROLES },
-    { icon: 'material-symbols:ads-click', label: t('layout.nav.adCampaigns'), path: '/crm/ad-campaigns', separator: false, roles: AD_CAMPAIGN_ROLES },
-    { icon: 'material-symbols:engineering-outline', label: t('layout.nav.projects'), path: '/crm/projects', separator: true },
-    { icon: 'material-symbols:history-edu', label: t('layout.nav.activities'), path: '/crm/activities', separator: false, roles: SALES_PIPELINE_ROLES },
-    { icon: 'material-symbols:apartment-outline', label: t('layout.nav.companies'), path: '/crm/companies', separator: false, roles: SALES_PIPELINE_ROLES },
-    { icon: 'material-symbols:contacts-outline', label: t('layout.nav.contacts'), path: '/crm/contacts', separator: false, roles: SALES_PIPELINE_ROLES },
-    { icon: 'material-symbols:sell-outline', label: t('layout.nav.tags'), path: '/crm/tags', separator: true, roles: SALES_PIPELINE_ROLES },
+    // board for the weekly review, ahead of the per-entity boards.
+    { section: 'sales', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', roles: SALES_PIPELINE_ROLES },
+    { section: 'sales', icon: 'material-symbols:person-search-outline', label: t('layout.nav.leads'), path: '/crm/leads', roles: SALES_PIPELINE_ROLES },
+    { section: 'sales', icon: 'material-symbols:handshake-outline', label: t('layout.nav.deals'), path: '/crm/deals', roles: SALES_PIPELINE_ROLES },
+    { section: 'sales', icon: 'material-symbols:checklist', label: t('layout.nav.tasks'), path: '/crm/tasks', roles: TASK_ASSIGNEE_ROLES },
+    { section: 'sales', icon: 'material-symbols:apartment-outline', label: t('layout.nav.companies'), path: '/crm/companies', roles: SALES_PIPELINE_ROLES },
+    { section: 'sales', icon: 'material-symbols:contacts-outline', label: t('layout.nav.contacts'), path: '/crm/contacts', roles: SALES_PIPELINE_ROLES },
+    { section: 'sales', icon: 'material-symbols:history-edu', label: t('layout.nav.activities'), path: '/crm/activities', roles: SALES_PIPELINE_ROLES },
+    { section: 'sales', icon: 'material-symbols:sell-outline', label: t('layout.nav.tags'), path: '/crm/tags', roles: SALES_PIPELINE_ROLES },
+    { section: 'delivery', icon: 'material-symbols:engineering-outline', label: t('layout.nav.projects'), path: '/crm/projects' },
     {
+      section: 'admin',
       key: 'settings',
       icon: 'material-symbols:settings-outline',
       label: t('layout.nav.settingsGroup'),
-      separator: false,
       roles: ['Admin'],
       children: [
-        { icon: 'material-symbols:tune', label: t('layout.nav.pipelineConfig'), path: '/admin/pipeline-config', separator: false },
-        { icon: 'material-symbols:group-outline', label: t('layout.nav.customers'), path: '/admin/users', separator: false },
-        { icon: 'material-symbols:key-outline', label: t('layout.nav.apiKeys'), path: '/admin/api-keys', separator: false },
+        { icon: 'material-symbols:tune', label: t('layout.nav.pipelineConfig'), path: '/admin/pipeline-config' },
+        { icon: 'material-symbols:group-outline', label: t('layout.nav.customers'), path: '/admin/users' },
+        { icon: 'material-symbols:key-outline', label: t('layout.nav.apiKeys'), path: '/admin/api-keys' },
       ],
     },
-    { icon: 'material-symbols:manage-history', label: t('layout.nav.adminActivities'), path: '/admin/activity-log', separator: false, roles: ['Admin'] },
-    { icon: 'material-symbols:delete-outline', label: t('layout.nav.trash'), path: '/admin/trash', separator: true, roles: ['Admin', 'Sales Manager'] },
-    { icon: 'material-symbols:menu-book-outline', label: t('layout.nav.guideline'), path: '/admin/guideline', separator: false },
+    { section: 'admin', icon: 'material-symbols:manage-history', label: t('layout.nav.adminActivities'), path: '/admin/activity-log', roles: ['Admin'] },
+    { section: 'admin', icon: 'material-symbols:delete-outline', label: t('layout.nav.trash'), path: '/admin/trash', roles: ['Admin', 'Sales Manager'] },
+    { section: 'help', icon: 'material-symbols:menu-book-outline', label: t('layout.nav.guideline'), path: '/admin/guideline' },
   ]
-  return items
+  const visible = items
     .filter(item => !item.roles || hasRole(...item.roles))
     .map(item => (isMenuGroup(item) ? { ...item, children: item.children.filter(child => !child.roles || hasRole(...child.roles)) } : item))
+  return visible.map((item, i) => ({ ...item, separator: !!visible[i + 1] && visible[i + 1]!.section !== item.section }))
 })
 
 const { isCollapsed: isGroupCollapsed, toggle: toggleGroup } = useCollapsedNavGroups()
