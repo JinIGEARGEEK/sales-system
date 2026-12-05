@@ -21,7 +21,7 @@ export default {
     markDealWonBody: 'สัญญาลงนามแล้ว ต้องการย้าย "{title}" ไปสถานะ Won ด้วยหรือไม่?',
     markDealWonDecline: 'ยังไม่ใช่ตอนนี้',
     invalidFileType: 'กรุณาอัปโหลดไฟล์ PDF',
-    fileTooLarge: 'ไฟล์มีขนาดใหญ่เกินไป (สูงสุด 10 MB)',
+    fileTooLarge: 'ไฟล์มีขนาดใหญ่เกินไป (สูงสุด 20 MB)',
     uploadedOn: 'อัปโหลดเมื่อ {date}',
     viewDocument: 'ดูเอกสาร',
     downloadPdf: 'ดาวน์โหลดเป็น PDF',

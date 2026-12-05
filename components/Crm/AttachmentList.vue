@@ -166,7 +166,7 @@ const onReplacementPicked = async (event: Event) => {
     return
   }
   try {
-    await attachmentsStore.addFromForm(old.related_type, old.related_id, { file, category: old.category, caption: old.caption ?? null })
+    await attachmentsStore.addFromForm(old.related_type, old.related_id, { files: [file], category: old.category, caption: old.caption ?? null })
     await attachmentsStore.remove(old.id)
     missing.delete(old.id)
     success(t('crm.components.attachmentList.replaced'))

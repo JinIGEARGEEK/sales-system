@@ -132,7 +132,7 @@ export default {
     quoteStatus: 'Quote status',
     uploadQuotation: 'Upload Quotation (PDF)',
     invalidFileType: 'Please upload a PDF file.',
-    fileTooLarge: 'File is too large (max 10 MB).',
+    fileTooLarge: 'File is too large (max 20 MB).',
     uploadSuccess: 'Quotation uploaded',
     uploadedOn: 'Uploaded {date}',
     viewPdf: 'View PDF',
