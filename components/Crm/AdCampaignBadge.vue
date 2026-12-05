@@ -27,7 +27,7 @@ const props = defineProps<{
 }>()
 
 onMounted(() => {
-  // Roles without read access (Production on a direct link) just get no badge.
+  // Roles without read access (Operation on a direct link) just get no badge.
   if (props.campaignId && !adCampaignsStore.allLoaded) adCampaignsStore.ensureLoaded().catch(() => {})
 })
 

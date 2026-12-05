@@ -80,7 +80,7 @@ type CrmTaskPriority = 'low' | 'medium' | 'high'
 // the column value it renders under, precomputed by the caller so the board
 // never needs to know how a Lead/Prospect's status maps onto its columns.
 // What CrmAddProjectModal emits: status + production reference always; the
-// rest only in create/full-edit mode (a Production user's edit sends just
+// rest only in create/full-edit mode (a Operation user's edit sends just
 // those two), company_id/deal_id only when creating.
 type ProjectModalPayload = {
   status: ProjectStatus
@@ -427,7 +427,7 @@ interface TeamMember {
   id: number
   name: string
   email: string
-  // Assignee pickers leave out a role that can't own records (Production);
+  // Assignee pickers leave out a role that can't own records (Operation);
   // optional so a member without one is still offered.
   role?: Role
 }

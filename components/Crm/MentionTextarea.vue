@@ -94,7 +94,7 @@ const rootRef = ref<HTMLElement | null>(null)
 const query = ref<{ start: number, query: string } | null>(null)
 const activeIndex = ref(0)
 
-// Anyone active can be mentioned (Production too; they read Projects'
+// Anyone active can be mentioned (Operation too; they read Projects'
 // activity), except yourself: the API never notifies the author.
 const mentionable = computed(() => teamMembersStore.items.filter(m => m.id !== userStore.id))
 const candidates = computed(() => (query.value ? filterMentionCandidates(mentionable.value, query.value.query) : []))

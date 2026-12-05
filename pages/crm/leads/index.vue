@@ -296,7 +296,7 @@ onMounted(() => {
   leadStagesStore.ensureLoaded()
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
-  // The ad campaign filter's options; Production (no access) just has none.
+  // The ad campaign filter's options; Operation (no access) just has none.
   adCampaignsStore.ensureLoaded().catch(() => {})
   // Resolves each row's company_id to a display name below (companyName).
   // Only seeds the cache: a Lead whose Company falls outside this capped

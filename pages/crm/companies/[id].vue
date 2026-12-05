@@ -371,7 +371,7 @@ const { notifyApiError, notifyLoadError } = useApiErrorNotifier()
 const { pending: recordPending, track: trackRecord } = useRecordPending()
 const { hasRole } = useRole()
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager,
-// not Production); internal/routes/routes.go's companies.Post("/:companyId/projects", ...).
+// not Operation); internal/routes/routes.go's companies.Post("/:companyId/projects", ...).
 // Same role set as SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 // Matches the backend's POST /attachments RBAC; same role set as Projects,

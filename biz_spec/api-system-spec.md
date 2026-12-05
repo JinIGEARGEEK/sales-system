@@ -136,6 +136,8 @@ Every resource shares these unless noted:
 
 ### 1.7 Roles & authorization
 
+> **2026-12-05: Production merged into Operation.** The Production role is retired: Operation does everything it did (a Project's `status`/`production_reference`, closing jobs) plus Tasks and Project attachments. Existing Production users were moved to Operation on startup; the role can no longer be given (`422`). Older text below that says "Production" now means Operation.
+
 Per `feature-spec.md` §2.2 / `user-story.md`. `FR-CRM-080` (RBAC enforcement) is 🟢 **Built** — enforced server-side via `RequireRoles` route middleware; the frontend mirrors it via `useRole()`/`hasRole()` only to hide actions the backend would reject (e.g. `canExport`/`canViewOwnerHistory` checks scattered across `pages/crm/**`), never as the actual security boundary — UI-only hiding alone would still be insufficient (`NFR-001`).
 
 | Role | Summary |

@@ -64,7 +64,7 @@ const props = defineProps<{
   projects: Project[]
 }>()
 
-// "Open" = still Production's job to touch: the two terminal statuses
+// "Open" = still Operation's job to touch: the two terminal statuses
 // (Completed/Cancelled) are excluded, matching AddProjectModal's own
 // productionEditor mode. Project has no updated_at to sort by staleness, so
 // this sorts by id ascending (oldest-created first) as the closest available

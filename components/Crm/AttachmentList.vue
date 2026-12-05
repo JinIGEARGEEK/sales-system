@@ -115,7 +115,7 @@ defineProps<{
 // &attachment.UploadedByID) in internal/handlers/attachments.go: Admin/Sales
 // Manager can delete any attachment, anyone else only the one they uploaded.
 // Previously the button rendered for every role on every attachment
-// (Production included), so most clicks 403'd; this hides it instead.
+// (Operation included), so most clicks 403'd; this hides it instead.
 const canDelete = (attachment: Attachment) => hasRole('Admin', 'Sales Manager') || attachment.uploaded_by === userStore.id
 
 const emit = defineEmits<{

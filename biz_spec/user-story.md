@@ -16,6 +16,8 @@ Each story references the Feature Requirement ID(s) it satisfies from `feature-s
 
 ### บทบาทผู้ใช้ (User Roles)
 
+> **2026-12-05: Production merged into Operation.** The Production role is retired: Operation does everything it did (a Project's `status`/`production_reference`, closing jobs) plus Tasks and Project attachments. Existing Production users were moved to Operation on startup; the role can no longer be given (`422`). Older text below that says "Production" now means Operation.
+
 | บทบาท | หน้าที่หลัก |
 |---|---|
 | **แอดมิน (Admin)** | จัดการบัญชีผู้ใช้งาน กำหนดสิทธิ์การเข้าถึง และตั้งค่าระบบ (§1 ด้านล่าง) |

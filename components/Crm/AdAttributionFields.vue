@@ -74,7 +74,7 @@ const loading = ref(false)
 onMounted(() => {
   if (adCampaignsStore.allLoaded) return
   loading.value = true
-  // A role without read access (Production on a direct link) gets a 403:
+  // A role without read access (Operation on a direct link) gets a 403:
   // the picker just stays empty.
   adCampaignsStore.ensureLoaded()
     .catch((err) => { if (getApiErrorStatus(err) !== 403) notifyApiError(err) })

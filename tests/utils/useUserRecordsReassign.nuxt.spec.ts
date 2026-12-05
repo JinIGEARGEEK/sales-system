@@ -21,18 +21,18 @@ const user = (id: number, role: string, isActive = true) =>
   ({ id, first_name: `U${id}`, last_name: '', role, is_active: isActive, deleted_at: null }) as unknown as AdminUser
 
 describe('updateLosesRecords', () => {
-  it('mirrors the API: deactivating, or an active pipeline user moving to Production', () => {
+  it('mirrors the API: deactivating, or an active pipeline user moving to Operation', () => {
     expect(updateLosesRecords(user(1, 'Sales Rep'), { role: 'Sales Rep', status: 'inactive' })).toBe(true)
-    expect(updateLosesRecords(user(1, 'Marketing'), { role: 'Production', status: 'active' })).toBe(true)
+    expect(updateLosesRecords(user(1, 'Marketing'), { role: 'Operation', status: 'active' })).toBe(true)
     expect(updateLosesRecords(user(1, 'Sales Rep'), { role: 'Sales Manager', status: 'active' })).toBe(false)
-    expect(updateLosesRecords(user(1, 'Sales Rep', false), { role: 'Production', status: 'inactive' })).toBe(false)
+    expect(updateLosesRecords(user(1, 'Sales Rep', false), { role: 'Operation', status: 'inactive' })).toBe(false)
   })
 })
 
 describe('useUserRecordsReassign', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useUsersStore().items = [user(1, 'Admin'), user(2, 'Sales Rep'), user(3, 'Production'), user(4, 'Marketing', false), user(5, 'Marketing')]
+    useUsersStore().items = [user(1, 'Admin'), user(2, 'Sales Rep'), user(3, 'Operation'), user(4, 'Marketing', false), user(5, 'Marketing')]
   })
 
   it('offers keep + active sales-role users other than the ones being removed', () => {

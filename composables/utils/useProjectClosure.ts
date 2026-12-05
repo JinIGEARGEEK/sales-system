@@ -5,7 +5,7 @@ import { PROJECT_CLOSE_ROLES } from '~/constants/roles'
 // CrmCompleteProjectModal (a note + an evidence file → POST
 // /projects/:id/complete). Shared by the Projects list, the Company's
 // Projects tab and the Deal page. The Sales roles can close jobs too, so a
-// team with no Production users isn't stuck.
+// team with no Operation users isn't stuck.
 export const useProjectClosure = () => {
   const { t } = useI18n()
   const { success, error } = useNotify()

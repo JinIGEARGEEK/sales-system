@@ -11,7 +11,7 @@ const SELF_FIELDS = ['role', 'status', 'id', 'ids']
 
 // Whether a PUT /users/:id takes the user's open records away from them;
 // the backend's `losesRecords`: deactivating an active user, or moving an
-// active user out of a role that can own pipeline records (to Production).
+// active user out of a role that can own pipeline records (to Operation).
 export const updateLosesRecords = (user: Pick<AdminUser, 'is_active' | 'role'>, next: { role: string, status: string }) => {
   if (!user.is_active) return false
   if (next.status === 'inactive') return true
@@ -58,7 +58,7 @@ export const useUserRecordsReassign = () => {
     total: acc.total + (c.total ?? 0),
   }), { deals: 0, leads: 0, prospects: 0, tasks: 0, total: 0 })
 
-  // After a single delete/deactivate/move to Production.
+  // After a single delete/deactivate/move to Operation.
   const notifyRecordsResult = (name: string, result: { open_records?: OpenRecordCounts | null, reassigned?: ReassignedRecords | null }) => {
     const moved = result.reassigned
     if (moved && moved.total > 0) {

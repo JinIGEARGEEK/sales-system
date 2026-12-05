@@ -33,7 +33,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-// Only members who may own a record (no Production, the API's 422), plus
+// Only members who may own a record (no Operation, the API's 422), plus
 // whoever the form already holds so an edit still shows a legacy owner.
 // Anyone may pick anyone: handing work on is allowed and audited (2026-12-05).
 const options = computed(() => {

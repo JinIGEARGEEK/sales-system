@@ -162,7 +162,7 @@ const dealsStore = useDealsStore()
 const productCategoryOptionsStore = useProductCategoryOptionsStore()
 
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager,
-// not Production); same check as the company detail page's Projects tab.
+// not Operation); same check as the company detail page's Projects tab.
 // Same role set as SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 
@@ -170,7 +170,7 @@ const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const canExport = computed(() => hasRole(...MANAGER_ROLES))
 // Matches the backend's catalog write RBAC (Admin/Sales Manager/Marketing).
 const canManageProducts = computed(() => hasRole(...PRODUCT_CATALOG_ROLES))
-// Production is 403 on /companies* (spec §1.7); the list already carries
+// Operation is 403 on /companies* (spec §1.7); the list already carries
 // company_name, so only the "View company" jump goes.
 const canViewCompany = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const onExportProjects = () => downloadCsvBlob('/projects/export', 'projects.csv')
@@ -182,7 +182,7 @@ const productsLoading = ref(false)
 const route = useRoute()
 // ?edit=<project id> deep-links straight into that Project's edit modal:
 // Projects have no per-record detail route, only this list + a modal, so a
-// raw id from elsewhere (the Dashboard's Production widget) can't resolve on
+// raw id from elsewhere (the Dashboard's Operation widget) can't resolve on
 // its own without this. Only meaningful once projectsStore is populated,
 // hence living after the fetch below rather than a plain onMounted check.
 const openEditProjectFromQuery = () => {
@@ -220,7 +220,7 @@ const tabItems = computed(() => [
 // ── Projects tab ──────────────────────────────────────────────
 
 const search = useQuerySyncedRef('search', '', 400)
-// URL-synced from ?status= (the Dashboard's own Production widget deep-links
+// URL-synced from ?status= (the Dashboard's own Operation widget deep-links
 // a stat card here, e.g. ?status=Not+Started) and written back as it changes,
 // so refresh/back-forward restore it too.
 const statusFilter = useQuerySyncedRef('status')
@@ -312,7 +312,7 @@ const projectColumns = computed<TableDataColumn[]>(() => [
     field: 'action',
     type: TABLE_CARD_TYPE.ACTION,
     actions: [
-      // Production gets 403 on every /companies* route, so no company link.
+      // Operation gets 403 on every /companies* route, so no company link.
       ...(canViewCompany.value ? [{ label: t('crm.projects.index.viewCompany'), emitName: 'viewDetail', isBorderBottom: false }] : []),
       { label: t('crm.projects.index.edit'), emitName: 'edit', isBorderBottom: false },
       ...(canCloseJobs.value

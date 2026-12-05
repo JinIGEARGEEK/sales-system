@@ -11,7 +11,7 @@ export default {
     salesManager: 'Sales Manager',
     admin: 'Admin',
     marketing: 'Marketing',
-    production: 'Production',
+    operation: 'Operation',
   },
   topics: {
     leadToDeal: {
@@ -81,12 +81,12 @@ export default {
         {
           nav: 'projects',
           text: 'อัปเดตสถานะ Milestone ตามความคืบหน้า',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin และ Production (Production อัปเดตได้เฉพาะสถานะ/ข้อมูลอ้างอิง)',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin และ Operation (Operation อัปเดตได้เฉพาะสถานะ/ข้อมูลอ้างอิง)',
         },
         {
           nav: 'deals',
           text: 'เปิดแท็บ Contract, Quote และ Payment ของ Deal เพื่อออกแผนการชำระเงินที่ตกลงกัน แล้วติดตาม Payment Milestone แต่ละงวดตั้งแต่ออกใบแจ้งหนี้จนเก็บเงินได้',
-          restriction: 'Sales Rep, Marketing, Sales Manager, Admin (ไม่รวม Production)',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin (ไม่รวม Operation)',
         },
         {
           nav: 'projects',
@@ -155,6 +155,6 @@ export default {
     salesManager: 'ทำได้ทุกอย่างเหมือน Sales Rep เพิ่มเติมด้วยมุมมอง Pipeline ของทั้งทีม การมอบหมาย Deal ใหม่ และตรวจสอบการต่ออายุ/Upsell',
     admin: 'มองเห็นทุกขั้นตอนการทำงานทั้งหมด พร้อมตั้งค่า Pipeline Stage ฟิลด์ข้อมูล และ Product Catalog ที่ขั้นตอนด้านล่างต้องใช้',
     marketing: 'ดูแลช่องทาง Potential Customer ก่อนเข้าสู่ขั้นตอน Lead ทำงานกับ Potential Customer จนพร้อมขาย แล้วแปลงเป็น Lead ไม่มีสิทธิ์เข้าถึง Lead/Deal/Quote/Contract/Payment',
-    production: 'ดูเฉพาะขั้นตอนการส่งมอบงานด้านล่าง อัปเดตสถานะและข้อมูลอ้างอิงของ Project ที่ได้รับมอบหมาย',
+    operation: 'ขั้นตอนการส่งมอบงานด้านล่าง อัปเดตสถานะและข้อมูลอ้างอิงของ Project ที่ได้รับมอบหมาย และปิดงานเมื่อเสร็จ งานที่ได้รับมอบหมายอยู่ในหน้า Tasks',
   },
 }

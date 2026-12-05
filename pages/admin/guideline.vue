@@ -42,8 +42,7 @@ const roleTabValueByRole: Record<Role, string> = {
   'Sales Rep': 'salesRep',
   'Sales Manager': 'salesManager',
   Admin: 'admin',
-  Production: 'production',
-  Operation: 'production',
+  Operation: 'operation',
   Marketing: 'marketing',
 }
 
@@ -56,7 +55,7 @@ const matchesQuery = (text: string) => text.toLowerCase().includes(normalizedQue
 const stepMatchesQuery = (step: GuidelineStep) =>
   matchesQuery(step.text) || matchesQuery(step.restriction ?? '') || matchesQuery(t(`layout.nav.${step.nav}`))
 
-// Which guideline topics are relevant per role: Production only touches
+// Which guideline topics are relevant per role: Operation only touches
 // project delivery milestones; every PROSPECT_ROLES role (Sales Rep/Sales
 // Manager/Admin, and Marketing since its 2026-09-23 Lead/Deal access) sees
 // both the full sales workflow and Prospect intake. Marketing's tab lists
@@ -67,7 +66,7 @@ const topicKeysByTab: Record<string, string[]> = {
   salesManager: [...ALL_TOPIC_KEYS, 'prospectIntake'],
   admin: [...ALL_TOPIC_KEYS, 'prospectIntake'],
   marketing: ['prospectIntake', ...ALL_TOPIC_KEYS],
-  production: ['projectMilestones'],
+  operation: ['projectMilestones'],
 }
 // Superset of every topic key that exists anywhere, regardless of tab;
 // search results should surface a match even if it lives on a tab the

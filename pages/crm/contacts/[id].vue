@@ -310,7 +310,7 @@ const dealTitleById = (dealId: number) => companyDeals.value.find(d => d.id === 
 const contactActivity = computed(() => activitiesStore.forRelated('contact', contactId))
 
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager, not
-// Production); same role set as SALES_PIPELINE_ROLES, so reuse it. Deal
+// Operation); same role set as SALES_PIPELINE_ROLES, so reuse it. Deal
 // create is gated to the same roles, so it also shows the Linked Deals card's
 // "Add Deal" button.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))

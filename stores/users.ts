@@ -20,7 +20,7 @@ interface UserForm {
   status: string
   notes: string
   // Receives the user's open records when this update takes them away
-  // (deactivation, or a move to Production). The API ignores it otherwise.
+  // (deactivation, or a move to Operation). The API ignores it otherwise.
   reassign_to?: number
 }
 

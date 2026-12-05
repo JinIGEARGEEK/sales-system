@@ -77,10 +77,10 @@ const leadsStore = useLeadsStore()
 const prospectsStore = useProspectsStore()
 const quotesStore = useQuotesStore()
 
-// Deals/Companies/Contacts/Leads aren't a primary destination for Production
+// Deals/Companies/Contacts/Leads aren't a primary destination for Operation
 // (same SALES_PIPELINE_ROLES exclusion as layouts/default.vue's nav); this
 // search bar is the one place that restriction was previously not mirrored,
-// so a Production user could still jump straight into a Deal/Company/Contact
+// so a Operation user could still jump straight into a Deal/Company/Contact
 // via search even though those links are hidden from their sidebar.
 const canSearchSalesPipeline = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 // Prospects keeps its own gate (PROSPECT_ROLES). The two role lists are

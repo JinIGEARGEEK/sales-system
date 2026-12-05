@@ -143,7 +143,7 @@ const onCloseJob = async () => {
 }
 
 const { hasRole } = useRole()
-// Production's PATCH is rejected server-side (internal/handlers/projects.go's
+// Operation's PATCH is rejected server-side (internal/handlers/projects.go's
 // productionAllowedKeys) if the body contains anything beyond status/
 // production_reference; so this role must never even see, let alone submit,
 // the other fields on an edit.
@@ -184,7 +184,7 @@ const filterCompanyId = computed(() => {
 })
 
 // Both the picker (fresh create) and its edit-mode read-only counterpart
-// below hide for Production (never should've seen a Deal link at all) and
+// below hide for Operation (never should've seen a Deal link at all) and
 // for earlyStage (no Deal exists yet: see that prop's own doc), on top of
 // their own distinct project/filterCompanyId conditions.
 const canShowDealInfo = computed(() => !productionEditor.value && !props.earlyStage)

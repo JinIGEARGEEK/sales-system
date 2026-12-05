@@ -32,7 +32,7 @@ export const useProjectModal = (defaultCompanyId: number | null | Ref<number | n
   const onSubmit = async (payload: ProjectModalPayload): Promise<Project | SubmitFailure> => {
     try {
       if (editing.value) {
-        // A Production-role edit only carries status/production_reference
+        // A Operation-role edit only carries status/production_reference
         // (CrmAddProjectModal hides the rest); passing payload through as-is
         // keeps that subset intact rather than assuming every field is present.
         const updated = await projectsStore.update(editing.value.id, payload)

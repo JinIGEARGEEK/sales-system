@@ -111,7 +111,6 @@ const ROLE_LABEL_KEYS: Record<Role, string> = {
   'Sales Rep': 'admin.users.form.roleSalesRep',
   'Sales Manager': 'admin.users.form.roleSalesManager',
   'Marketing': 'admin.users.form.roleMarketing',
-  'Production': 'admin.users.form.roleProduction',
   'Operation': 'admin.users.form.roleOperation',
 }
 
