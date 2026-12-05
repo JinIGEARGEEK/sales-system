@@ -79,6 +79,7 @@
               early-stage
             />
           </div>
+          <CrmAdAttributionFields v-model="form.attribution" />
           <div class="md:col-span-2">
             <InputTextarea v-model="form.notes" :label="t('crm.prospects.create.notes')" :placeholder="t('crm.prospects.create.notesPlaceholder')" name="notes" />
           </div>
@@ -133,6 +134,7 @@ const form = reactive({
   business_unit: '' as BusinessUnit | '',
   business_unit_item: '',
   notes: '',
+  attribution: emptyAdAttribution(),
 })
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
@@ -159,6 +161,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
     business_unit: form.business_unit || null,
     business_unit_item: form.business_unit_item || null,
+    ...adAttributionPayload(form.attribution),
     converted_lead_id: null,
     created_at: new Date(),
   }, { allowDuplicate }),

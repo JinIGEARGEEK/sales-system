@@ -15,6 +15,7 @@
           {{ t('crm.leads.detail.salesReadyBadge') }}
         </UBadge>
         <CrmMarketingConsent entity="lead" :record="lead" />
+        <CrmAdCampaignBadge :campaign-id="lead.ad_campaign_id" />
 
         <template #actions>
           <div class="flex flex-wrap gap-2">
@@ -147,6 +148,7 @@
               <UCheckbox v-model="form.is_decision_maker" :label="t('crm.leads.detail.isDecisionMaker')" data-cy="lead-decision-maker" />
               <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" data-cy="lead-budget-identified" />
             </div>
+            <CrmAdAttributionFields v-model="form.attribution" />
             <div class="md:col-span-2">
               <InputTextarea v-model="form.notes" :label="t('crm.leads.detail.notes')" name="notes" rows="4" autoresize />
             </div>
@@ -382,6 +384,7 @@ const form = reactive({
   location: lead.value?.location || '',
   is_decision_maker: lead.value?.is_decision_maker ?? false,
   budget_identified: lead.value?.budget_identified ?? false,
+  attribution: adAttributionOf(lead.value),
 })
 
 // Re-baselined (markClean) once each loaded Lead has been hydrated into the
@@ -415,6 +418,7 @@ const hydrate = (value: Lead) => {
   form.location = value.location || ''
   form.is_decision_maker = value.is_decision_maker ?? false
   form.budget_identified = value.budget_identified ?? false
+  form.attribution = adAttributionOf(value)
   nextTick(() => {
     hydrating.value = false
     markClean()
@@ -458,6 +462,8 @@ const formPayload = (): LeadUpdatePayload => ({
   location: form.location,
   is_decision_maker: form.is_decision_maker,
   budget_identified: form.budget_identified,
+  // Rendered by CrmAdAttributionFields, so this form owns them (omitted = kept).
+  ...adAttributionPayload(form.attribution),
 })
 
 const onSave = guard(async (values: Record<string, unknown>, { setErrors }: SubmissionContext) => {

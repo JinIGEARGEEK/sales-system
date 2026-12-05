@@ -76,3 +76,9 @@ export const PROJECT_FIELD_LIMITED_ROLES: Role[] = ['Production', 'Operation']
 // Who may be assigned a Task, and who uses the Tasks page and My Day:
 // TASK_ROLES plus Operation. Campaigns stay on TASK_ROLES.
 export const TASK_ASSIGNEE_ROLES: Role[] = [...TASK_ROLES, 'Operation']
+
+// Ad campaigns and their monthly spend (2026-12-05): who adds/edits/deletes
+// them, records or imports spend, sees the Ad campaigns page and the Ad
+// performance report. Sales Rep only reads the list (the Ad campaign picker
+// on record forms). Mirrors the API's models.AdCampaignWriteRoles.
+export const AD_CAMPAIGN_ROLES: Role[] = ['Admin', 'Sales Manager', 'Marketing']

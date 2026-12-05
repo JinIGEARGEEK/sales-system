@@ -92,6 +92,7 @@
             <UCheckbox v-model="form.is_decision_maker" :label="t('crm.leads.detail.isDecisionMaker')" />
             <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" />
           </div>
+          <CrmAdAttributionFields v-model="form.attribution" />
           <div class="md:col-span-2">
             <InputTextarea v-model="form.notes" :label="t('crm.leads.create.notes')" :placeholder="t('crm.leads.create.notesPlaceholder')" name="notes" />
           </div>
@@ -152,6 +153,7 @@ const form = reactive({
   location: '',
   is_decision_maker: false,
   budget_identified: false,
+  attribution: emptyAdAttribution(),
 })
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
@@ -185,6 +187,7 @@ const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDupl
     location: form.location,
     is_decision_maker: form.is_decision_maker,
     budget_identified: form.budget_identified,
+    ...adAttributionPayload(form.attribution),
     converted_deal_id: null,
     created_at: new Date(),
   }, { allowDuplicate }),

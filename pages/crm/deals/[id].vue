@@ -3,6 +3,7 @@
     <div v-if="deal">
       <PageHeader :title="deal.title" @back="goBack()">
         <UBadge :color="stageBadgeColor" variant="subtle">{{ deal.stage }}</UBadge>
+        <CrmAdCampaignBadge :campaign-id="deal.ad_campaign_id" />
         <template #actions>
           <div class="flex flex-wrap gap-2">
             <!-- Quick Add's modals, prefilled with this Deal (useQuickAdd). -->
