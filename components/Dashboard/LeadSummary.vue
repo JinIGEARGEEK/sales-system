@@ -4,9 +4,21 @@
       :title="t('crm.dashboard.sectionLeadFunnel')"
       link-to="/crm/reports/lead-source"
       :link-text="t('crm.dashboard.viewFullReport')"
+      :scope="t('crm.dashboard.scopeNoFilters')"
     />
 
-    <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
+    <!-- No leads at all: one line, not four zero cards and two empty charts. -->
+    <div
+      v-if="isEmpty"
+      class="flex items-center gap-1.5 rounded-lg border border-(--color-light-gray-2) bg-white px-4 py-2.5 text-sm text-(--color-gray)"
+      data-cy="dashboard-leads-empty"
+    >
+      <UIcon name="material-symbols:person-add-outline" class="size-4" aria-hidden="true" />
+      {{ t('crm.dashboard.leadSummaryEmpty') }}
+    </div>
+
+    <template v-else>
+    <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
       <CrmStatCard
         :label="t('crm.dashboard.totalLeads')"
         icon="material-symbols:person-add-outline"
@@ -92,6 +104,7 @@
         </div>
       </UCard>
     </div>
+    </template>
   </div>
 </template>
 
@@ -104,6 +117,8 @@ const { t } = useI18n()
 const props = defineProps<{
   summary: LeadDashboardSummary | null
 }>()
+
+const isEmpty = computed(() => props.summary !== null && (props.summary.total_leads ?? 0) === 0)
 
 // Bars scale against the largest status bucket, same convention as the
 // Prospect Funnel widget (components/Dashboard/MarketingSummary.vue).

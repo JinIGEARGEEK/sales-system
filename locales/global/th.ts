@@ -1,6 +1,9 @@
 export default {
   noData: 'ไม่มีข้อมูล',
   allChannels: 'ทุกช่องทาง',
+  allTeamMembers: 'ทีมงานทั้งหมด',
+  unassigned: 'ยังไม่มีผู้รับผิดชอบ',
+  allBusinessUnits: 'ทุกหน่วยธุรกิจ',
   loading: 'Loading...',
   genericError: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง',
   fileOpenFailed: 'เปิดไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',

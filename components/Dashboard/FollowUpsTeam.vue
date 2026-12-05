@@ -2,40 +2,16 @@
   <div>
     <DashboardSectionHeader :title="t('crm.dashboard.sectionFollowUpsTeam')" />
 
-    <div class="mb-6">
-      <UCard>
-        <template #header>
-          <div class="flex items-center gap-2">
-            <div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-(--color-warning-hover)/15">
-              <UIcon name="material-symbols:event-upcoming-outline" class="size-4 text-(--color-warning-hover)" />
-            </div>
-            <CardTitle size="lg">{{ t('crm.dashboard.upcomingFollowUps') }}</CardTitle>
-          </div>
-          <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.dashboard.upcomingFollowUpsHint') }}</p>
-        </template>
-        <div v-if="upcomingTasks.length === 0" class="py-6 text-center text-sm text-(--color-gray)">
-          {{ t('crm.dashboard.noUpcomingTasks') }}
-        </div>
-        <div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <NuxtLink
-            v-for="task in upcomingTasks"
-            :key="task.id"
-            :to="task.path"
-            class="flex items-center justify-between gap-3 rounded-lg border border-(--color-light-gray-2) px-4 py-3 hover:bg-(--color-light-gray-1)"
-          >
-            <div class="min-w-0">
-              <p class="truncate text-sm font-medium" :title="task.title">{{ task.title }}</p>
-              <p class="truncate text-xs text-(--color-gray)" :title="`${task.relatedLabel} · ${task.assignedToName}`">{{ task.relatedLabel }} · {{ task.assignedToName }}</p>
-            </div>
-            <UBadge :color="taskDueColor(task)" variant="subtle" class="shrink-0">
-              {{ dateFormat(task.due_date) }}
-            </UBadge>
-          </NuxtLink>
-        </div>
-      </UCard>
+    <!-- No alerts: one line instead of an empty card. -->
+    <div
+      v-if="canViewSalesPipelineWidgets && recentAlerts.length === 0"
+      class="mb-6 flex items-center gap-1.5 rounded-lg border border-(--color-light-gray-2) bg-white px-4 py-2.5 text-sm text-(--color-gray)"
+      data-cy="dashboard-alerts-empty"
+    >
+      <UIcon name="material-symbols:notifications-outline" class="size-4" aria-hidden="true" />
+      {{ t('crm.dashboard.noRecentAlerts') }}
     </div>
-
-    <div v-if="canViewSalesPipelineWidgets" class="mb-6">
+    <div v-else-if="canViewSalesPipelineWidgets" class="mb-6">
       <UCard>
         <template #header>
           <div class="flex items-center gap-2">
@@ -46,10 +22,7 @@
           </div>
           <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.dashboard.recentAlertsHint') }}</p>
         </template>
-        <div v-if="recentAlerts.length === 0" class="py-6 text-center text-sm text-(--color-gray)">
-          {{ t('crm.dashboard.noRecentAlerts') }}
-        </div>
-        <div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <NuxtLink
             v-for="alert in recentAlerts"
             :key="alert.id"
@@ -141,15 +114,6 @@ const { t } = useI18n()
 const { dateFormat, dateTimeFormat, currencyCompact } = useFormatter()
 
 defineProps<{
-  upcomingTasks: {
-    id: number
-    title: string
-    due_date: Date
-    status: TaskStatus
-    relatedLabel: string
-    path: string
-    assignedToName: string
-  }[]
   canViewSalesPipelineWidgets: boolean
   // Deal firings keep their existing shape/link; Company firings (added
   // 2026-09-04, FR-CRM-108) are the one other entity type this widget

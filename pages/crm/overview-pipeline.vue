@@ -44,9 +44,9 @@
             <template #content>
               <div class="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 p-3" data-cy="overview-filters">
                 <InputText v-model="search" :placeholder="t('crm.overviewPipeline.filters.search')" :aria-label="t('crm.overviewPipeline.filters.search')" name="overviewSearch" />
-                <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :aria-label="t('crm.overviewPipeline.filters.assignee')" name="overviewAssignee" />
+                <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :aria-label="t('crm.overviewPipeline.filters.assignee')" name="overviewAssignee" />
                 <InputSelect v-model="sourceFilter" :options="sourceOptions" :aria-label="t('crm.overviewPipeline.filters.source')" name="overviewSource" />
-                <InputSelect v-model="businessUnitFilter" :options="BUSINESS_UNIT_FILTER_OPTIONS" :aria-label="t('crm.overviewPipeline.filters.businessUnit')" name="overviewBusinessUnit" />
+                <InputSelect v-model="businessUnitFilter" :options="businessUnitFilterOptions" :aria-label="t('crm.overviewPipeline.filters.businessUnit')" name="overviewBusinessUnit" />
                 <InputSelect v-model="tagFilter" :options="tagOptions" :aria-label="t('crm.overviewPipeline.filters.tag')" name="overviewTag" />
                 <UButton
                   v-if="hasFilters"
@@ -156,7 +156,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { SALES_PIPELINE_ROLES } from '~/constants/roles'
-import { BUSINESS_UNIT_FILTER_OPTIONS } from '~/constants/mockData'
 import {
   OVERVIEW_PERIOD_PRESETS,
   overviewPeriodLength,
@@ -172,6 +171,8 @@ const { dateFormat } = useFormatter()
 const { notifyApiError } = useApiErrorNotifier()
 const overviewStore = usePipelineOverviewStore()
 const teamMembersStore = useTeamMembersStore()
+const teamMemberFilterOptions = useTeamMemberFilterOptions()
+const businessUnitFilterOptions = useBusinessUnitFilterOptions()
 const prospectSourcesStore = useProspectSourcesStore()
 const leadSourcesStore = useLeadSourcesStore()
 const tagsStore = useTagsStore()
@@ -229,7 +230,7 @@ const clearFilters = () => {
 }
 const filtersLabel = computed(() => {
   const parts: string[] = []
-  if (assigneeFilter.value !== 'all') parts.push(String(teamMembersStore.filterOptions.find(o => o.value === assigneeFilter.value)?.label ?? assigneeFilter.value))
+  if (assigneeFilter.value !== 'all') parts.push(String(teamMemberFilterOptions.value.find(o => o.value === assigneeFilter.value)?.label ?? assigneeFilter.value))
   for (const f of [sourceFilter, businessUnitFilter, tagFilter]) if (f.value !== 'all') parts.push(f.value)
   if (search.value) parts.push(`"${search.value}"`)
   return parts.join(', ')

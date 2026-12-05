@@ -1,6 +1,9 @@
 const lang = {
   noData: 'No Data',
   allChannels: 'All Channels',
+  allTeamMembers: 'All Team Members',
+  unassigned: 'Unassigned',
+  allBusinessUnits: 'All Business Units',
   loading: 'Loading...',
   genericError: 'Something went wrong. Please try again.',
   fileOpenFailed: 'Couldn\'t open the file. Please try again.',

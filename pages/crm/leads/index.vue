@@ -78,7 +78,7 @@
               <InputSelect v-model="sourceFilter" :options="[{ label: t('crm.leads.index.allSources'), value: 'all' }, ...leadSourcesStore.activeOptions]" :placeholder="t('crm.leads.index.sourcePlaceholder')" name="sourceFilter" />
             </div>
             <div class="w-full sm:w-48">
-              <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :placeholder="t('crm.leads.index.assigneePlaceholder')" name="assigneeFilter" />
+              <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :placeholder="t('crm.leads.index.assigneePlaceholder')" name="assigneeFilter" />
             </div>
           </CrmMoreFilters>
         </div>
@@ -181,6 +181,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const { hasRole } = useRole()
 const leadsStore = useLeadsStore()
 const teamMembersStore = useTeamMembersStore()
+const teamMemberFilterOptions = useTeamMemberFilterOptions()
 const leadSourcesStore = useLeadSourcesStore()
 const companiesStore = useCompaniesStore()
 const dealsStore = useDealsStore()

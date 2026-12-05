@@ -20,4 +20,13 @@ describe('date picker inputs', () => {
     expect(input.attributes('type')).toBe('text')
     expect(input.attributes('placeholder')).toBe('Pick a date')
   })
+
+  // vee-validate's field `value` (the raw start date) used to beat the
+  // formatted label: the Dashboard's range box read "2026-11-01".
+  it('InputDateRangePicker shows the chosen range in Buddhist-era dates', async () => {
+    const input = (await mountSuspended(DateRangePicker, {
+      props: { ...props, modelValue: { start: '2026-11-01', end: '2026-11-30' } },
+    })).get('input')
+    expect(input.element.value).toBe('01/11/2569 - 30/11/2569')
+  })
 })

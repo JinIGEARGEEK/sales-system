@@ -33,11 +33,11 @@
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.deals.index.searchPlaceholder')" name="search" />
         </div>
         <div class="w-full sm:w-56">
-          <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :placeholder="t('crm.deals.index.assigneePlaceholder')" name="assigneeFilter" />
+          <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :placeholder="t('crm.deals.index.assigneePlaceholder')" name="assigneeFilter" />
         </div>
         <CrmMoreFilters :count="secondaryFilterCount">
           <div class="w-full sm:w-48">
-            <InputSelect v-model="businessUnitFilter" :options="BUSINESS_UNIT_FILTER_OPTIONS" :placeholder="t('crm.dashboard.filterBusinessUnit')" name="businessUnitFilter" />
+            <InputSelect v-model="businessUnitFilter" :options="businessUnitFilterOptions" :placeholder="t('crm.dashboard.filterBusinessUnit')" name="businessUnitFilter" />
           </div>
           <div class="w-full sm:w-44">
             <InputSelect v-model="channelFilter" :options="channelFilterOptions" :placeholder="t('crm.dashboard.filterChannel')" name="channelFilter" />
@@ -147,7 +147,6 @@ import { useI18n } from 'vue-i18n'
 import { isAxiosError } from 'axios'
 import { MANAGER_ROLES } from '~/constants/roles'
 import {
-  BUSINESS_UNIT_FILTER_OPTIONS,
   matchesAssigneeFilter,
 } from '~/constants/mockData'
 
@@ -166,6 +165,8 @@ const companiesStore = useCompaniesStore()
 const dealsStore = useDealsStore()
 const leadsStore = useLeadsStore()
 const teamMembersStore = useTeamMembersStore()
+const teamMemberFilterOptions = useTeamMemberFilterOptions()
+const businessUnitFilterOptions = useBusinessUnitFilterOptions()
 const pipelineStagesStore = usePipelineStagesStore()
 const leadStagesStore = useLeadStagesStore()
 const leadSourcesStore = useLeadSourcesStore()

@@ -1,111 +1,88 @@
 <template>
-  <div>
-    <!-- Not sticky: this used to float over the top of the page while
-         scrolling, but its stuck offset kept ending up wrong relative to
-         the layout header (and the role-focus banner, when active),
-         landing on top of it instead of below it. Plain in-flow
-         positioning avoids that class of bug outright; it now scrolls
-         away with the rest of the page like ordinary content. -->
-    <div class="mb-6">
-      <UCard :ui="filterBarCardUi">
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-2">
+  <div class="mb-6">
+    <!-- The compact list-page filter bar (design-system §5.4). One period
+    control: a preset, or "Custom range…" which opens the date range picker
+    next to it (a typed/picked range that matches no preset shows as custom
+    too). Not sticky: a stuck offset kept landing on the layout header. -->
+    <CrmFilterBar>
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div class="w-full sm:w-44">
           <InputSelect
-            :model-value="activePreset"
-            :options="periodPresets"
-            :label="t('crm.dashboard.filterPeriod')"
-            :placeholder="t('crm.dashboard.periodCustom')"
+            :model-value="periodValue"
+            :options="periodOptions"
+            :aria-label="t('crm.dashboard.filterPeriod')"
             name="periodPreset"
-            size="xs"
-            class="w-full sm:w-40"
-            @update:model-value="emit('apply-preset', $event as string)"
+            data-cy="dashboard-period"
+            @update:model-value="onPeriod($event as string)"
           />
+        </div>
+        <div v-if="showRangePicker" class="w-full sm:w-56">
           <InputDateRangePicker
             :model-value="dateRange"
-            :label="t('crm.dashboard.filterDateRange')"
+            :aria-label="t('crm.dashboard.filterDateRange')"
             :placeholder="t('crm.dashboard.dateRangePlaceholder')"
             name="dateRange"
-            size="xs"
-            class="w-full sm:w-56"
+            data-cy="dashboard-date-range"
             @update:model-value="emit('update:dateRange', $event)"
           />
-          <!-- Always shown on lg+ (desktop has room for them); on smaller
-               screens they stay behind the More Filters toggle below. -->
-          <div :class="showAdvancedFilters ? 'contents' : 'hidden lg:contents'">
+        </div>
+        <div class="w-full sm:w-52">
+          <InputSelect
+            :model-value="salesRepFilter"
+            :options="salesRepOptions"
+            :aria-label="t('crm.dashboard.filterSalesRep')"
+            name="salesRepFilter"
+            @update:model-value="emit('update:salesRepFilter', $event as string)"
+          />
+        </div>
+        <CrmMoreFilters :count="secondaryFilterCount">
+          <div class="w-full sm:w-44">
             <InputSelect
               :model-value="businessUnitFilter"
               :options="businessUnitOptions"
-              :label="t('crm.dashboard.filterBusinessUnit')"
+              :aria-label="t('crm.dashboard.filterBusinessUnit')"
               name="businessUnitFilter"
-              size="xs"
-              class="w-full sm:w-44"
               @update:model-value="emit('update:businessUnitFilter', $event as string)"
             />
+          </div>
+          <div class="w-full sm:w-40">
             <InputSelect
               :model-value="channelFilter"
               :options="channelOptions"
-              :label="t('crm.dashboard.filterChannel')"
+              :aria-label="t('crm.dashboard.filterChannel')"
               name="channelFilter"
-              size="xs"
-              class="w-full sm:w-40"
               @update:model-value="emit('update:channelFilter', $event as string)"
             />
+          </div>
+          <div class="w-full sm:w-40">
             <InputSelect
-              :model-value="salesRepFilter"
-              :options="salesRepOptions"
-              :label="t('crm.dashboard.filterSalesRep')"
-              name="salesRepFilter"
-              size="xs"
-              class="w-full sm:w-44"
-              @update:model-value="emit('update:salesRepFilter', $event as string)"
-            />
-            <InputText
-              :model-value="companyTagFilter"
-              :label="t('crm.dashboard.filterCompanyTag')"
-              :placeholder="t('crm.dashboard.filterCompanyTagPlaceholder')"
+              :model-value="companyTagFilter || ALL"
+              :options="tagOptions"
+              :aria-label="t('crm.dashboard.filterCompanyTag')"
               name="companyTagFilter"
-              size="xs"
-              class="w-full sm:w-36"
-              @update:model-value="emit('update:companyTagFilter', $event as string)"
+              data-cy="dashboard-tag-filter"
+              @update:model-value="emit('update:companyTagFilter', $event === ALL ? '' : $event as string)"
             />
           </div>
-          <!-- The toggle itself is only needed on smaller screens, since the
-               fields above are already always visible on lg+. -->
-          <div class="flex flex-col lg:hidden">
-            <span class="mb-1 text-sm invisible" aria-hidden="true">&nbsp;</span>
-            <UButton
-              :label="showAdvancedFilters ? t('crm.dashboard.fewerFilters') : t('crm.dashboard.moreFilters')"
-              :icon="showAdvancedFilters ? 'material-symbols:expand-less' : 'material-symbols:tune'"
-              size="xs"
-              variant="subtle"
-              color="primary"
-              class="font-medium"
-              @click="() => { showAdvancedFilters = !showAdvancedFilters }"
-            >
-              <template v-if="advancedFilterCount > 0" #trailing>
-                <UBadge :label="advancedFilterCount" size="xs" color="primary" variant="solid" />
-              </template>
-            </UButton>
-          </div>
-          <div v-if="hasActiveFilters" class="flex flex-col">
-            <span class="mb-1 text-sm invisible" aria-hidden="true">&nbsp;</span>
-            <UButton
-              icon="material-symbols:filter-alt-off-outline"
-              variant="outline"
-              color="neutral"
-              size="xs"
-              square
-              :aria-label="t('crm.dashboard.clearFilters')"
-              @click="emit('clear-filters')"
-            />
-          </div>
-          <span class="ml-auto text-xs text-(--color-gray)">{{ t('crm.dashboard.showingDeals', { count: filteredCount, total: totalCount }) }}</span>
-        </div>
-      </UCard>
-    </div>
+        </CrmMoreFilters>
+        <UButton
+          v-if="hasActiveFilters"
+          icon="material-symbols:filter-alt-off-outline"
+          :label="t('crm.dashboard.clearFilters')"
+          variant="ghost"
+          color="neutral"
+          size="sm"
+          class="self-start sm:self-auto"
+          data-cy="dashboard-clear-filters"
+          @click="onClear"
+        />
+        <span class="text-xs text-(--color-gray) sm:ml-auto">{{ t('crm.dashboard.showingDeals', { count: filteredCount, total: totalCount }) }}</span>
+      </div>
+    </CrmFilterBar>
 
     <UAlert
       v-if="filteredCount === 0 && hasActiveFilters"
-      class="mb-6"
+      class="mt-3"
       :title="t('crm.dashboard.noDealsMatch')"
       :ui="{
         root: 'items-center gap-2 border-l-4 border-l-(--color-warning-hover) bg-(--color-warning-toast)/20 p-2 shadow-sm ring-0',
@@ -136,7 +113,9 @@ const props = defineProps<{
   channelOptions: Select[]
   salesRepFilter: string
   salesRepOptions: Select[]
+  // A company tag name; '' = every tag.
   companyTagFilter: string
+  tagOptions: Select[]
   filteredCount: number
   totalCount: number
 }>()
@@ -151,24 +130,42 @@ const emit = defineEmits<{
   'clear-filters': []
 }>()
 
-const filterBarCardUi = { body: 'p-2 sm:p-3' }
+const ALL = 'all'
+const CUSTOM = 'custom'
 
-const showAdvancedFilters = ref(false)
+// "Custom range…" was picked but no range chosen yet: keep the picker open.
+const customRequested = ref(false)
+const isCustomRange = computed(() => Boolean(props.dateRange) && !props.activePreset)
+const showRangePicker = computed(() => customRequested.value || isCustomRange.value)
 
-const advancedFilterCount = computed(() => {
-  return [
-    props.businessUnitFilter !== 'all',
-    props.channelFilter !== 'all',
-    props.salesRepFilter !== 'all',
-    Boolean(props.companyTagFilter),
-  ].filter(Boolean).length
-})
+const periodOptions = computed<Select[]>(() => [
+  ...props.periodPresets,
+  { label: t('crm.dashboard.periodCustomRange'), value: CUSTOM },
+])
+const periodValue = computed(() => (showRangePicker.value ? CUSTOM : (props.activePreset ?? ALL)))
 
-const hasActiveFilters = computed(() => {
-  return Boolean(props.dateRange)
-    || props.businessUnitFilter !== 'all'
-    || props.channelFilter !== 'all'
-    || props.salesRepFilter !== 'all'
-    || Boolean(props.companyTagFilter)
-})
+const onPeriod = (value: string) => {
+  if (value === CUSTOM) {
+    customRequested.value = true
+    return
+  }
+  customRequested.value = false
+  emit('apply-preset', value)
+}
+
+const onClear = () => {
+  customRequested.value = false
+  emit('clear-filters')
+}
+
+// Hidden behind "More filters" on a phone; the badge keeps an active one visible.
+const secondaryFilterCount = computed(() => [
+  props.businessUnitFilter !== ALL,
+  props.channelFilter !== ALL,
+  Boolean(props.companyTagFilter),
+].filter(Boolean).length)
+
+const hasActiveFilters = computed(() => Boolean(props.dateRange)
+  || props.salesRepFilter !== ALL
+  || secondaryFilterCount.value > 0)
 </script>

@@ -70,7 +70,7 @@
             <CrmStatusPill v-model="statusFilter" class="flex-wrap" :options="[{ label: t('crm.prospects.index.allStatus'), value: 'all' }, ...prospectStagesStore.activeOptions]" />
           </div>
           <InputSelect v-model="sourceFilter" :options="[{ label: t('crm.prospects.index.allSources'), value: 'all' }, ...prospectSourcesStore.activeOptions]" :label="t('crm.prospects.index.sourceLabel')" :placeholder="t('crm.prospects.index.sourcePlaceholder')" name="sourceFilter" />
-          <InputSelect v-model="assigneeFilter" :options="teamMembersStore.filterOptions" :label="t('crm.prospects.index.assigneeLabel')" :placeholder="t('crm.prospects.index.assigneePlaceholder')" name="assigneeFilter" />
+          <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :label="t('crm.prospects.index.assigneeLabel')" :placeholder="t('crm.prospects.index.assigneePlaceholder')" name="assigneeFilter" />
           <UAlert
             color="info"
             variant="subtle"
@@ -188,6 +188,7 @@ const { canAccess, guardMounted } = usePageAccess(...PROSPECT_ROLES)
 const prospectsStore = useProspectsStore()
 const leadsStore = useLeadsStore()
 const teamMembersStore = useTeamMembersStore()
+const teamMemberFilterOptions = useTeamMemberFilterOptions()
 const prospectSourcesStore = useProspectSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
 const companiesStore = useCompaniesStore()
