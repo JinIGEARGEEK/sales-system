@@ -1,5 +1,12 @@
 export default {
   nav: {
+    sections: {
+      marketing: 'Find customers',
+      sales: 'Sell',
+      records: 'Records',
+      delivery: 'Deliver',
+      admin: 'Manage',
+    },
     adminActivities: 'Change History',
     customers: 'Staff',
     apiKeys: 'API Keys',

@@ -1,5 +1,12 @@
 export default {
   nav: {
+    sections: {
+      marketing: 'หาลูกค้า',
+      sales: 'ขาย',
+      records: 'ข้อมูลลูกค้า',
+      delivery: 'ส่งมอบงาน',
+      admin: 'จัดการระบบ',
+    },
     adminActivities: 'ประวัติการเปลี่ยนแปลง',
     customers: 'ทีมงาน',
     apiKeys: 'API Keys',
