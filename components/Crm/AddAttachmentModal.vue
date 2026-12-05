@@ -11,25 +11,14 @@
           <div class="grid grid-cols-1 gap-3">
             <InputSelect v-model="form.category" :options="categoryOptions" :label="t('crm.components.addAttachmentModal.category')" name="category" rules="required" />
 
-            <template v-if="mode === 'file'">
-              <!-- sr-only, not `hidden`: see ImportContactsModal. -->
-              <label
-                class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-(--color-light-gray-2) p-6 text-center hover:bg-(--color-light-gray-1) has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-(--color-focus)"
-              >
-                <UIcon name="material-symbols:upload-file-outline" class="size-8 text-(--color-gray)" />
-                <span class="text-sm font-medium">{{ fileName || t('crm.components.addAttachmentModal.chooseFile') }}</span>
-                <span class="text-xs text-(--color-gray)">{{ t('crm.components.addAttachmentModal.acceptedFormats') }}</span>
-                <input
-                  type="file"
-                  :accept="ACCEPTED_ATTACHMENT_TYPES"
-                  class="sr-only"
-                  :aria-invalid="!!fileError || undefined"
-                  :aria-describedby="fileError ? 'attachment-file-error' : undefined"
-                  @change="onFileChange"
-                >
-              </label>
-              <p v-if="fileError" id="attachment-file-error" class="text-xs text-(--color-danger-text)">{{ fileError }}</p>
-            </template>
+            <CrmMultiFilePicker
+              v-if="mode === 'file'"
+              v-model="selectedFiles"
+              :label="t('crm.components.addAttachmentModal.chooseFile')"
+              :hint="t('crm.components.addAttachmentModal.acceptedFormats')"
+              :error="fileError"
+              data-cy="attachment-files"
+            />
 
             <template v-else>
               <InputText v-model="form.file_name" :label="t('crm.components.addAttachmentModal.linkName')" name="file_name" rules="required" />
@@ -59,7 +48,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ACCEPTED_ATTACHMENT_TYPES, MAX_ATTACHMENT_SIZE } from '~/constants/ui'
 
 const { t } = useI18n()
 
@@ -73,9 +61,10 @@ const emit = defineEmits<{
 }>()
 
 const mode = ref<'file' | 'link'>('file')
-const selectedFile = ref<File | null>(null)
-const fileName = ref('')
+const selectedFiles = ref<File[]>([])
+// "Choose a file" on Save with none; size/count errors are the picker's own.
 const fileError = ref('')
+watch(() => selectedFiles.value.length, () => { fileError.value = '' })
 
 const categoryOptions = computed(() => ([
   { label: t('crm.components.addAttachmentModal.categories.quotation'), value: 'Quotation' },
@@ -94,35 +83,19 @@ const emptyForm = () => ({
 })
 
 const { form, formRef, validateThenSubmit, loading, guard, guardDismiss } = useModalForm(() => props.open, emptyForm, {
-  extraState: () => selectedFile.value?.name ?? null,
+  extraState: () => selectedFiles.value.map(f => f.name).join('|') || null,
 })
 
 watch(() => props.open, (value) => {
   if (value) {
     mode.value = 'file'
-    selectedFile.value = null
-    fileName.value = ''
+    selectedFiles.value = []
     fileError.value = ''
   }
 })
 
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
-
-const onFileChange = (event: Event) => {
-  fileError.value = ''
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-  if (file.size > MAX_ATTACHMENT_SIZE) {
-    fileError.value = t('crm.components.addAttachmentModal.fileTooLarge')
-    selectedFile.value = null
-    fileName.value = ''
-    return
-  }
-  selectedFile.value = file
-  fileName.value = file.name
-}
 
 // Awaits the caller's upload: Save spins until it lands, the guard turns
 // away a second click, and the dialog stays open (form intact) if the
@@ -131,11 +104,11 @@ const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false))
 const onSubmit = guard(async () => {
   const caption = form.caption.trim() || null
   if (mode.value === 'file') {
-    if (!selectedFile.value) {
+    if (!selectedFiles.value.length) {
       fileError.value = t('crm.components.addAttachmentModal.fileRequired')
       return
     }
-    await submitAndClose({ category: form.category, caption, file: selectedFile.value })
+    await submitAndClose({ category: form.category, caption, files: selectedFiles.value })
   } else {
     await submitAndClose({ category: form.category, caption, fileName: form.file_name, externalUrl: form.external_url })
   }

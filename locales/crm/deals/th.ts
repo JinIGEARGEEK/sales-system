@@ -132,7 +132,7 @@ export default {
     quoteStatus: 'สถานะใบเสนอราคา',
     uploadQuotation: 'อัปโหลดใบเสนอราคา (PDF)',
     invalidFileType: 'กรุณาอัปโหลดไฟล์ PDF เท่านั้น',
-    fileTooLarge: 'ไฟล์มีขนาดใหญ่เกินไป (สูงสุด 10 MB)',
+    fileTooLarge: 'ไฟล์มีขนาดใหญ่เกินไป (สูงสุด 20 MB)',
     uploadSuccess: 'อัปโหลดใบเสนอราคาสำเร็จ',
     uploadedOn: 'อัปโหลดเมื่อ {date}',
     viewPdf: 'ดูไฟล์ PDF',

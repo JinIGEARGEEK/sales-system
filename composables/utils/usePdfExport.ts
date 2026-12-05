@@ -1,3 +1,4 @@
+import { MAX_ATTACHMENT_SIZE } from '~/constants/ui'
 import { useI18n } from 'vue-i18n'
 
 // Shared by the Deal detail's Quotes and Contracts sub-pages; both upload
@@ -5,7 +6,8 @@ import { useI18n } from 'vue-i18n'
 // export-pdf endpoints that return a raw PDF byte stream, not JSON, so the
 // file needs to be fetched as a blob via $api (to carry the same Authorization
 // header every other API call gets) rather than a plain browser-navigated link.
-export const MAX_QUOTATION_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
+// Same per-file cap as every upload (the API's utils.MaxUploadSize).
+export const MAX_QUOTATION_FILE_SIZE = MAX_ATTACHMENT_SIZE
 
 export const useDownloadPdfBlob = () => {
   const { error } = useNotify()

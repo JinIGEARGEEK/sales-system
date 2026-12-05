@@ -65,13 +65,14 @@ export const useProjectsStore = defineStore('projects', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
-    // Closes the job: Completed with a note and an optional evidence file
-    // (POST /projects/:id/complete). The only way to reach Completed.
-    async complete (id: number, note: string, file: File | null): Promise<Project> {
+    // Closes the job: Completed with a note and 0 to 5 evidence files
+    // (POST /projects/:id/complete, one `file` part each). The only way to
+    // reach Completed. New files replace an earlier closure's evidence.
+    async complete (id: number, note: string, files: File[]): Promise<Project> {
       const { $api } = useNuxtApp()
       const formData = new FormData()
       formData.append('note', note)
-      if (file) formData.append('file', file)
+      for (const file of files) formData.append('file', file)
       const response = await $api.post<ApiResponse<Project>>(`/projects/${id}/complete`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })

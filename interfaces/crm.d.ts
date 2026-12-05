@@ -1231,6 +1231,9 @@ interface Project {
   completion_note?: string
   completion_file_url?: string | null
   completion_file_name?: string | null
+  // Every evidence file of the last closure (0 to 5); completion_file_url/
+  // completion_file_name mirror the first. Older closures may have only those.
+  completion_files?: { url: string, name: string }[]
   completed_at?: Date | null
   completed_by?: number | null
   // Only present on rows from GET /projects (the cross-company list); the
@@ -1398,7 +1401,7 @@ interface Attachment {
 
 // What CrmAddAttachmentModal submits: an upload or a link, plus its
 // category and optional caption (attachmentsStore.addFromForm).
-type AttachmentFormSubmit = ({ file: File } | { fileName: string, externalUrl: string }) & {
+type AttachmentFormSubmit = ({ files: File[] } | { fileName: string, externalUrl: string }) & {
   category: AttachmentCategory
   caption: string | null
 }

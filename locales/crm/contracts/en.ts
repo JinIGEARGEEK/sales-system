@@ -21,7 +21,7 @@ export default {
     markDealWonBody: 'The contract is signed. Move "{title}" to the Won stage too?',
     markDealWonDecline: 'Not yet',
     invalidFileType: 'Please upload a PDF file.',
-    fileTooLarge: 'File is too large (max 10 MB).',
+    fileTooLarge: 'File is too large (max 20 MB).',
     uploadedOn: 'Uploaded {date}',
     viewDocument: 'View document',
     downloadPdf: 'Download as PDF',

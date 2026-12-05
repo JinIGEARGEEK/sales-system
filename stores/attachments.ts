@@ -28,18 +28,22 @@ export const useAttachmentsStore = defineStore('attachments', {
       ]
       return fetched
     },
-    // Uploads a binary file (PDF/image/spreadsheet) via multipart/form-data.
-    async addFile (relatedType: AttachmentRelatedType, relatedId: number, category: AttachmentCategory, file: File, caption?: string | null): Promise<Attachment> {
+    // Uploads 1 to 5 files (PDF/image/spreadsheet) in one multipart request,
+    // one `file` part each; they share the category and caption. All or
+    // nothing server-side. The API answers one object for one file and a
+    // list for several; both come back as a list.
+    async addFiles (relatedType: AttachmentRelatedType, relatedId: number, category: AttachmentCategory, files: File[], caption?: string | null): Promise<Attachment[]> {
       const { $api } = useNuxtApp()
       const form = new FormData()
       form.append('related_type', relatedType)
       form.append('related_id', String(relatedId))
       form.append('category', category)
       if (caption) form.append('caption', caption)
-      form.append('file', file)
-      const response = await $api.post<ApiResponse<Attachment>>('/attachments', form)
-      const created = parseDates(response.data.data)
-      this.items.push(created)
+      for (const file of files) form.append('file', file)
+      const response = await $api.post<ApiResponse<Attachment | Attachment[]>>('/attachments', form)
+      const body = response.data.data
+      const created = (Array.isArray(body) ? body : [body]).map(parseDates)
+      this.items.push(...created)
       return created
     },
     // Links an external doc (Google Sheets/Docs/Drive) instead of uploading a file.
@@ -54,11 +58,11 @@ export const useAttachmentsStore = defineStore('attachments', {
       this.items.push(created)
       return created
     },
-    // Saves what CrmAddAttachmentModal submits; an upload or a link.
-    addFromForm (relatedType: AttachmentRelatedType, relatedId: number, payload: AttachmentFormSubmit): Promise<Attachment> {
-      return 'file' in payload
-        ? this.addFile(relatedType, relatedId, payload.category, payload.file, payload.caption)
-        : this.addLink(relatedType, relatedId, payload.category, payload.fileName, payload.externalUrl, payload.caption)
+    // Saves what CrmAddAttachmentModal submits; uploads or a link.
+    async addFromForm (relatedType: AttachmentRelatedType, relatedId: number, payload: AttachmentFormSubmit): Promise<Attachment[]> {
+      return 'files' in payload
+        ? this.addFiles(relatedType, relatedId, payload.category, payload.files, payload.caption)
+        : [await this.addLink(relatedType, relatedId, payload.category, payload.fileName, payload.externalUrl, payload.caption)]
     },
     async remove (id: number) {
       const { $api } = useNuxtApp()

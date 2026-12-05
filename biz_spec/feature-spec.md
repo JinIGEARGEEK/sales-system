@@ -379,7 +379,7 @@ A generic attachment mechanism for the working documents Sales/Production actual
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | FR-CRM-085 | System shall allow uploading one or more file attachments to a Lead, Deal, Company, or Project, each tagged with a category: Quotation, Proposal, Estimation, Plan, Support Info, or Other. | M | ✅ Lead/Company/Deal detail pages; Project not wired to an Attachments tab yet |
-| FR-CRM-086 | Accepted attachment types shall be PDF, image (PNG/JPG), and spreadsheet (XLSX/XLS/CSV), capped at 10 MB per file (same limit as §6.1's existing upload convention). | M | ✅ |
+| FR-CRM-086 | Accepted attachment types shall be PDF, image (PNG/JPG), and spreadsheet (XLSX/XLS/CSV), capped at 20 MB per file (10 MB until 2026-12-05), up to 5 files picked and uploaded at once (same limit as §6.1's existing upload convention). | M | ✅ |
 | FR-CRM-087 | System shall also accept an external link (e.g. a Google Sheets/Docs/Drive URL) in place of an uploaded file, since those formats are shared by link rather than downloaded/re-uploaded as a binary. | M | ✅ |
 | FR-CRM-088 | The record's detail page shall list all attachments (file/link name, category, uploader, uploaded date) with download (for uploaded files) or open-link (for external links) actions. | M | ✅ via `components/Crm/AttachmentList.vue` |
 | FR-CRM-089 | Only the Sales Rep/Sales Manager/Admin roles shall be able to upload or delete an attachment; any role that can already view the parent Lead/Deal/Company/Project may view and download its attachments. | M | ✅ enforced server-side (`internal/routes/routes.go`'s attachments route group) |
