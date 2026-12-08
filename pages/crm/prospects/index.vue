@@ -92,8 +92,10 @@
     <CrmPipelineBoard
       v-if="viewMode === 'kanban'"
       entity="prospect"
-      :columns="prospectStagesStore.activeOptions"
+      :columns="boardColumns"
       :items="pipelineItems"
+      :column-counts="{ [CONVERTED]: convertedCount }"
+      :locked-columns="[CONVERTED]"
       allow-quick-add
       @move="onMove"
       @select="onSelect"
@@ -106,7 +108,19 @@
         </div>
         <div class="mt-2 flex items-center gap-1.5 border-t border-(--color-light-gray-2) pt-2">
           <UIcon name="material-symbols:person" class="size-3.5 shrink-0 text-(--color-gray)" />
-          <p class="truncate text-xs text-(--color-gray)">{{ teamMembersStore.nameById(item.assigned_to) }}</p>
+          <p class="min-w-0 flex-1 truncate text-xs text-(--color-gray)">{{ teamMembersStore.nameById(item.assigned_to) }}</p>
+          <!-- A converted card opens its Lead, where the work went on. -->
+          <span v-if="item.converted_lead_id" class="flex shrink-0 items-center gap-0.5 text-xs text-(--color-success-text)" data-cy="prospect-card-open-lead">
+            {{ t('crm.prospects.index.openLead') }}
+            <UIcon name="material-symbols:arrow-forward" class="size-3.5" />
+          </span>
+        </div>
+      </template>
+      <template #column-footer="{ column }">
+        <!-- The Converted lane holds the latest few; the rest are in the list. -->
+        <div v-if="column.value === CONVERTED && convertedTotal > convertedProspects.length" class="flex flex-col items-center gap-0.5 py-1 text-xs text-(--color-gray)" data-cy="prospects-converted-more">
+          {{ t('crm.prospects.index.convertedShowing', { shown: convertedProspects.length, total: convertedTotal }) }}
+          <NuxtLink :to="{ query: { view: 'list', status: CONVERTED } }" class="text-(--color-primary) underline">{{ t('crm.prospects.index.convertedViewAll') }}</NuxtLink>
         </div>
       </template>
     </CrmPipelineBoard>
@@ -168,7 +182,7 @@
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES, PROSPECT_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
-import { matchesAssigneeFilter } from '~/constants/mockData'
+import { matchesAssigneeFilter, PROSPECT_CONVERTED_STATUS } from '~/constants/mockData'
 
 const { t } = useI18n()
 
@@ -235,24 +249,59 @@ const viewMode = useQuerySyncedRef<'kanban' | 'list'>('view', 'kanban', 0, ['kan
 // cards on the Deals board) is enough; Prospect.status IS the column value
 // directly, no lane-mapping needed (unlike Lead's leadLane() on that board).
 
+// ── Converted lane ──
+// A converted Potential Customer leaves its stage for good (its status
+// becomes the reserved "Converted"), which used to make it vanish from the
+// board. The last lane shows the latest ones, read-only: nothing is dragged
+// in or out (conversion happens through Convert), and a card opens its Lead.
+const CONVERTED = PROSPECT_CONVERTED_STATUS
+const CONVERTED_LANE_LIMIT = 50
+const convertedProspects = ref<Prospect[]>([])
+const convertedTotal = ref(0)
+const loadConverted = () => prospectsStore.fetchConverted(CONVERTED_LANE_LIMIT)
+  .then(({ items, total }) => {
+    convertedProspects.value = items
+    convertedTotal.value = total
+  })
+  .catch(notifyApiError)
+
+const boardColumns = computed(() => [
+  ...prospectStagesStore.activeOptions,
+  { label: t('crm.prospects.index.convertedLane'), value: CONVERTED },
+])
+
+// Most recently converted first (stage_entered_at is when it became Converted).
+const filteredConverted = computed(() => convertedProspects.value
+  .filter(prospect => !!prospect.converted_lead_id && matchesBoardFilters(prospect))
+  .sort((a, b) => new Date(b.stage_entered_at ?? b.created_at).getTime() - new Date(a.stage_entered_at ?? a.created_at).getTime()))
+// The server's total unless a board filter narrows the lane down.
+const boardFiltered = computed(() => !!search.value || sourceFilter.value !== 'all' || assigneeFilter.value !== 'all')
+const convertedCount = computed(() => (boardFiltered.value ? filteredConverted.value.length : convertedTotal.value))
+
 guardMounted(() => {
   prospectsStore.fetchAll({ exclude_converted: true }).catch(notifyApiError)
+  loadConverted()
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   if (prospectSourcesStore.items.length === 0) prospectSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
 })
 
-const filteredProspects = computed(() => prospectsStore.items.filter((prospect) => {
-  const matchSearch = !search.value
-    || prospect.name.toLowerCase().includes(search.value.toLowerCase())
-    || companiesStore.nameById(prospect.company_id).toLowerCase().includes(search.value.toLowerCase())
+// The board's search/source/assignee filters (its status filter is the lanes).
+const matchesBoardFilters = (prospect: Prospect) => {
+  const term = search.value.toLowerCase()
+  const matchSearch = !term
+    || prospect.name.toLowerCase().includes(term)
+    || companiesStore.nameById(prospect.company_id).toLowerCase().includes(term)
   const matchSource = sourceFilter.value === 'all' || prospect.source === sourceFilter.value
-  const matchAssignee = matchesAssigneeFilter(prospect.assigned_to, assigneeFilter.value)
-  return matchSearch && matchSource && matchAssignee
-}))
+  return matchSearch && matchSource && matchesAssigneeFilter(prospect.assigned_to, assigneeFilter.value)
+}
+const filteredProspects = computed(() => prospectsStore.items.filter(matchesBoardFilters))
 
-const pipelineItems = computed(() => filteredProspects.value.map(prospect => ({ ...prospect, _type: 'prospect' as const, _lane: prospect.status })))
+const pipelineItems = computed(() => [
+  ...filteredProspects.value.map(prospect => ({ ...prospect, _type: 'prospect' as const, _lane: prospect.status })),
+  ...filteredConverted.value.map((prospect, index) => ({ ...prospect, _type: 'prospect' as const, _lane: CONVERTED, position: index })),
+])
 
 // companiesStore.fetchAll() above is a capped, point-in-time snapshot; it
 // can miss a Prospect's Company outright, same class of gap fixed on every
@@ -283,7 +332,7 @@ const onMove = async (item: Prospect & { _type: 'prospect' }, newStatus: string,
 }
 
 const onSelect = (item: Prospect & { _type: 'prospect' }) => {
-  navigateTo(`/crm/prospects/${item.id}`)
+  navigateTo(item.converted_lead_id ? `/crm/leads/${item.converted_lead_id}` : `/crm/prospects/${item.id}`)
 }
 
 // Clicking a lane's own blank space (below its cards, or its empty state)

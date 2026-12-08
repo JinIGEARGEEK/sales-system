@@ -1,3 +1,5 @@
+import { PROSPECT_CONVERTED_STATUS } from '~/constants/mockData'
+
 // Real API-backed store. Mirrors stores/leads.ts one funnel stage earlier:
 // Prospect delete is also a *soft* delete, recoverable via trash/restore.
 const parseDates = (prospect: Prospect): Prospect => ({
@@ -27,6 +29,15 @@ export const useProspectsStore = defineStore('prospects', {
       this.total = response.data.total
       this.page = response.data.page
       return this.items
+    },
+    // The latest converted Potential Customers, for the board's read-only
+    // Converted lane; leaves `items` (the open ones) alone.
+    async fetchConverted (limit: number): Promise<{ items: Prospect[], total: number }> {
+      const { $api } = useNuxtApp()
+      const response = await $api.get<ApiResponse<Prospect[]>>('/prospects', {
+        params: { status: PROSPECT_CONVERTED_STATUS, per_page: limit },
+      })
+      return { items: response.data.data.map(parseDates), total: response.data.total }
     },
     // Server-paginated fetch; see stores/leads.ts's fetchList for why this
     // deliberately does NOT touch `items`/`total`/`page` above.

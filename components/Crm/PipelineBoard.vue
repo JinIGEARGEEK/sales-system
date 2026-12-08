@@ -18,7 +18,7 @@
       class="flex h-(--lane-h) w-64 shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl"
       :style="{ borderColor: getColumnBorderTint(String(column.value), entity) }"
       :data-cy="`pipeline-column-${column.value}`"
-      @dragover.prevent="onColumnDragOver(column.value)"
+      @dragover="onLaneDragOver($event, column.value)"
       @drop="onDrop(column.value)"
     >
       <div
@@ -36,7 +36,7 @@
 
       <div
         class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
-        :class="{ 'cursor-pointer': allowQuickAdd }"
+        :class="{ 'cursor-pointer': allowQuickAdd && !isLocked(column.value) }"
         :style="{ backgroundColor: getColumnTint(String(column.value), entity) }"
         @click.self="onEmptyAreaClick(column.value)"
       >
@@ -55,7 +55,7 @@
                above every card (including the first) so a card can be added
                ahead of any existing one, not just appended at the bottom. -->
           <button
-            v-if="allowQuickAdd"
+            v-if="allowQuickAdd && !isLocked(column.value)"
             type="button"
             :aria-label="t('crm.components.pipelineBoard.addInColumn')"
             class="-my-1 flex h-2 shrink-0 cursor-pointer items-center opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100"
@@ -77,14 +77,17 @@
           />
 
           <div class="group relative">
+            <!-- A locked lane's cards (lockedColumns) open on click but
+                 don't drag, move or take Shift + arrows. -->
             <div
-              draggable="true"
+              :draggable="!isLocked(column.value)"
               role="button"
               tabindex="0"
               :data-cy="`pipeline-card-${item._type}-${item.id}`"
-              :aria-describedby="keyboardHintId"
-              aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight"
-              class="flex min-h-[104px] cursor-grab flex-col justify-between rounded-lg border border-(--color-card-border) bg-white p-3 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)"
+              :aria-describedby="isLocked(column.value) ? undefined : keyboardHintId"
+              :aria-keyshortcuts="isLocked(column.value) ? undefined : 'ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight'"
+              class="flex min-h-[104px] flex-col justify-between rounded-lg border border-(--color-card-border) bg-white p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)"
+              :class="isLocked(column.value) ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'"
               @dragstart="onDragStart(item)"
               @dragend="onDragEnd"
               @dragover.prevent.stop="onCardDragOver($event, String(column.value), idx)"
@@ -99,7 +102,7 @@
                  until the card is hovered or anything in it has focus. Emits
                  the same `move` as a drop, so the caller's lost-reason /
                  Won hand-off applies. -->
-            <UDropdownMenu :items="moveMenuItems(item)" :content="{ align: 'end' }">
+            <UDropdownMenu v-if="!isLocked(column.value)" :items="moveMenuItems(item)" :content="{ align: 'end' }">
               <UButton
                 icon="material-symbols:more-horiz"
                 variant="ghost"
@@ -121,7 +124,7 @@
              alone, in an empty lane), same as Trello's persistent "+ Add a
              card" rather than only appearing once the lane is empty. -->
         <button
-          v-if="allowQuickAdd && !loading"
+          v-if="allowQuickAdd && !loading && !isLocked(column.value)"
           type="button"
           :data-cy="`pipeline-add-${column.value}`"
           class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg py-2 text-xs text-(--color-gray) transition-colors hover:text-(--color-black) focus-visible:outline-2 focus-visible:outline-(--color-primary)"
@@ -196,8 +199,9 @@
             <slot name="card" :item="item" />
           </div>
           <USelectMenu
+            v-if="!isLocked(column.value)"
             :model-value="column.value"
-            :items="columns"
+            :items="movableColumns"
             value-key="value"
             label-key="label"
             size="xs"
@@ -212,7 +216,7 @@
              gets the always-visible bottom "+ Add" row, same as the desktop
              lane's static one. -->
         <button
-          v-if="allowQuickAdd && !loading"
+          v-if="allowQuickAdd && !loading && !isLocked(column.value)"
           type="button"
           class="flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs text-(--color-gray) transition-colors hover:text-(--color-black)"
           @click="emitAddInColumn(column.value)"
@@ -264,7 +268,16 @@ const props = defineProps<{
   // The caller's first fetch is still in flight: every lane shows skeleton
   // cards (and no "+ Add"/"No items" row) until it settles.
   loading?: boolean
+  // Lanes that only show where records went (the Potential Customers
+  // board's Converted lane): nothing is dropped or quick-added into them, and
+  // their cards open on click but aren't dragged or moved out. Left out of
+  // every "Move to" choice.
+  lockedColumns?: string[]
 }>()
+
+const isLocked = (value: string | number) => !!props.lockedColumns?.includes(String(value))
+// Where a card may be moved: every lane but the locked ones.
+const movableColumns = computed(() => props.columns.filter(column => !isLocked(column.value)))
 
 const SKELETON_CARDS = 3
 
@@ -293,7 +306,7 @@ const emitAddInColumn = (value: string | number) => emit('addInColumn', String(v
 // action from the always-rendered static "+ Add" <button> at the bottom of
 // every lane (plus the focusable "insert here" gaps between cards).
 const onEmptyAreaClick = (value: string | number) => {
-  if (props.allowQuickAdd) emitAddInColumn(value)
+  if (props.allowQuickAdd && !isLocked(value)) emitAddInColumn(value)
 }
 
 const draggingItem = ref<PipelineCard | null>(null)
@@ -333,7 +346,7 @@ const onDragEnd = () => {
 // hovering a specific card always wins over the column's own "append at the
 // end" fallback.
 const onCardDragOver = (event: DragEvent, lane: string, index: number) => {
-  if (!draggingItem.value) return
+  if (!draggingItem.value || isLocked(lane)) return
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const insertBefore = event.clientY < rect.top + rect.height / 2
   dropTarget.value = { lane, index: insertBefore ? index : index + 1 }
@@ -342,7 +355,7 @@ const onCardDragOver = (event: DragEvent, lane: string, index: number) => {
 // Fires for dragover anywhere in a lane that isn't over a specific card
 // (blank space below the last card, or an empty lane): appends at the end.
 const onColumnDragOver = (columnValue: string | number) => {
-  if (!draggingItem.value) return
+  if (!draggingItem.value || isLocked(columnValue)) return
   const lane = String(columnValue)
   dropTarget.value = { lane, index: grouped.value[lane]?.length || 0 }
 }
@@ -375,9 +388,17 @@ const computeDropPosition = (lane: string, index: number, dragged: PipelineCard)
   return 1
 }
 
+// A locked lane doesn't call preventDefault, so the browser shows "no drop"
+// over it and never fires its drop.
+const onLaneDragOver = (event: DragEvent, columnValue: string | number) => {
+  if (isLocked(columnValue)) return
+  event.preventDefault()
+  onColumnDragOver(columnValue)
+}
+
 const onDrop = (columnValue: string | number) => {
   const dragged = draggingItem.value
-  if (!dragged) return
+  if (!dragged || isLocked(columnValue)) return
   const lane = String(columnValue)
   const index = dropTarget.value?.lane === lane ? dropTarget.value.index : (grouped.value[lane]?.length || 0)
   const position = computeDropPosition(lane, index, dragged)
@@ -401,7 +422,7 @@ const toggleExpanded = (value: string) => {
 
 // Desktop card's "Move to…" menu: every other column. No position, like the
 // mobile select: the backend appends to the target lane's end.
-const moveMenuItems = (item: PipelineCard) => props.columns
+const moveMenuItems = (item: PipelineCard) => movableColumns.value
   .filter(column => String(column.value) !== item._lane)
   .map(column => ({
     label: t('crm.components.pipelineBoard.moveTo', { stage: column.label }),
@@ -456,6 +477,7 @@ const onCardKeydown = (event: KeyboardEvent, item: PipelineCard, lane: string, i
     return
   }
 
+  if (isLocked(lane)) return
   if (vertical) {
     const to = idx + vertical
     if (to < 0 || to >= laneItems.length) return
@@ -463,7 +485,7 @@ const onCardKeydown = (event: KeyboardEvent, item: PipelineCard, lane: string, i
     emit('move', item, lane, computeDropPosition(lane, vertical < 0 ? to : to + 1, item))
   } else {
     const column = props.columns[laneIndex + horizontal]
-    if (!column) return
+    if (!column || isLocked(column.value)) return
     const target = String(column.value)
     emit('move', item, target, computeDropPosition(target, Math.min(idx, grouped.value[target]?.length || 0), item))
   }
