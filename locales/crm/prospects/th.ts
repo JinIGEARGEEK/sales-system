@@ -1,5 +1,9 @@
 export default {
   index: {
+    convertedLane: 'แปลงเป็น Lead แล้ว',
+    openLead: 'เปิด Lead',
+    convertedShowing: 'ล่าสุด {shown} จาก {total} รายการ',
+    convertedViewAll: 'ดูทั้งหมดในมุมมองรายการ',
     emptyTitle: 'ยังไม่มี Potential Customer',
     emptyDescription: 'Potential Customer คือรายชื่อเบื้องต้นจากช่องทางการตลาด ก่อนจะกลายเป็น Lead เพิ่ม Potential Customer ใหม่เพื่อเริ่มต้น',
     pageTitle: 'Potential Customers',

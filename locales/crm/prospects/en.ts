@@ -1,5 +1,9 @@
 export default {
   index: {
+    convertedLane: 'Converted to Lead',
+    openLead: 'Open Lead',
+    convertedShowing: 'Latest {shown} of {total}',
+    convertedViewAll: 'View all in the list',
     emptyTitle: 'No potential customers yet',
     emptyDescription: 'Potential Customers are early contacts from marketing channels, before they become Leads. Add one to get started.',
     pageTitle: 'Potential Customers',
