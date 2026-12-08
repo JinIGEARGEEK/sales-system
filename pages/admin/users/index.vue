@@ -4,6 +4,7 @@
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-xl font-medium">{{ t('admin.users.index.heading') }}</h2>
         <div class="flex items-center gap-2">
+          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="users-filter-bar" @toggle="toggleFilters" />
           <ButtonPrimary
             outline
             :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
@@ -18,7 +19,8 @@
         </div>
       </div>
 
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+      <CrmFilterBar v-show="filtersOpen" id="users-filter-bar" class="mb-4">
         <div class="flex flex-wrap items-center gap-2">
           <CrmStatusPill v-model="statusFilter" :options="STATUS_OPTIONS" />
           <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -125,10 +127,12 @@ const search = useQuerySyncedRef('search', '', 400)
 const roleFilter = useQuerySyncedRef('role')
 const statusFilter = useQuerySyncedRef('status')
 
-const { hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   search,
   filters: [{ ref: roleFilter }, { ref: statusFilter }],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('users')
 
 const buildParams = () => ({
   search: search.value || undefined,

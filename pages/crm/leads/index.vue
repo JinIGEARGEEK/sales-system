@@ -3,6 +3,7 @@
     <div class="mb-1 flex items-center justify-between">
       <h2 class="text-xl font-medium">{{ t('crm.leads.index.heading') }}</h2>
       <div class="flex items-center gap-2">
+        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="leads-filter-bar" @toggle="toggleFilters" />
         <UButton
           to="/crm/lead-scoring"
           icon="material-symbols:menu-book-outline"
@@ -36,7 +37,10 @@
     distinct from the status pill filter inside the card below. -->
     <UTabs v-model="scopeFilter" :items="LEAD_SCOPE_TABS" class="mb-4" />
 
-    <CrmFilterBar class="mb-4">
+    <!-- Hidden behind the header's Filters toggle when the viewer wants the
+    room for the table; while hidden, a line says filters still apply. -->
+    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+    <CrmFilterBar v-show="filtersOpen" id="leads-filter-bar" class="mb-4">
       <div class="flex flex-wrap items-center gap-2">
         <!-- Lead status (Admin-configurable, useLeadStagesStore) only filters
         the Active scope: a converted Lead's status is frozen at conversion
@@ -236,7 +240,7 @@ const adCampaignFilterOptions = computed<Select[]>(() => [
 // Source/assignee collapse behind "More filters" below md (CrmMoreFilters);
 // search + the status pill stay visible. Active/Converted is a view switch,
 // not a filter, so neither counts nor gets reset by Clear filters.
-const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   search,
   filters: [
     { ref: statusFilter, enabled: () => scopeFilter.value === 'active' },
@@ -245,6 +249,8 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
     { ref: adCampaignFilter, secondary: true },
   ],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('leads')
 
 // Maps a TableData column field to the `sort` query param the backend
 // understands (see GET /leads: created_at/name/score plain columns, company_name

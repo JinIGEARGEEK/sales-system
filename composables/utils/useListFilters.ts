@@ -26,6 +26,9 @@ export const useListFilters = ({ search, filters, onCleared }: {
 
   const secondaryCount = computed(() => filters.filter(f => f.secondary && isActive(f)).length)
   const hasActive = computed(() => (search ? search.value !== '' : false) || filters.some(isActive))
+  // Every active filter, search included: the badge on a hidden filter bar's
+  // toggle (CrmFilterToggle), so a hidden filter never goes unnoticed.
+  const activeCount = computed(() => (search && search.value !== '' ? 1 : 0) + filters.filter(isActive).length)
 
   const clear = () => {
     if (search) search.value = ''
@@ -33,5 +36,5 @@ export const useListFilters = ({ search, filters, onCleared }: {
     onCleared?.()
   }
 
-  return { secondaryCount, hasActive, clear }
+  return { secondaryCount, hasActive, activeCount, clear }
 }

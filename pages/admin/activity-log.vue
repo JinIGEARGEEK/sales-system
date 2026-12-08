@@ -6,9 +6,11 @@
           <h2 class="text-xl font-medium">{{ t('admin.activityLog.title') }}</h2>
           <p class="text-sm text-(--color-gray)">{{ t('admin.activityLog.subtitle') }}</p>
         </div>
+        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="activity-log-filter-bar" @toggle="toggleFilters" />
       </div>
 
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+      <CrmFilterBar v-show="filtersOpen" id="activity-log-filter-bar" class="mb-4">
         <div class="flex flex-wrap items-center gap-2">
           <UIcon name="material-symbols:filter-alt-outline" class="size-4 shrink-0 text-(--color-gray)" />
           <div class="w-full sm:w-48">
@@ -124,9 +126,11 @@ const dateRange = computed<{ start: string, end: string } | null>({
   },
 })
 
-const { hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   filters: [{ ref: entityTypeFilter }, { ref: dateFrom, default: '' }, { ref: dateTo, default: '' }],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('activity-log')
 
 const loading = ref(false)
 const { page, perPage, totalPage, onChangePage: onChangePageBase, onChangePerPage: onChangePerPageBase } = useTablePagination(() => auditLogStore.total)

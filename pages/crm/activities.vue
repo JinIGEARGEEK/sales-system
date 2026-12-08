@@ -6,14 +6,18 @@
           <h2 class="text-xl font-medium">{{ t('crm.activities.index.heading') }}</h2>
           <p class="text-sm text-(--color-gray)">{{ t('crm.activities.index.subheading') }}</p>
         </div>
-        <ButtonPrimary
-          :label="t('crm.activities.index.addActivity')"
-          icon="material-symbols:add"
-          @click="addActivityOpen = true"
-        />
+        <div class="flex items-center gap-2">
+          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="activities-filter-bar" @toggle="toggleFilters" />
+          <ButtonPrimary
+            :label="t('crm.activities.index.addActivity')"
+            icon="material-symbols:add"
+            @click="addActivityOpen = true"
+          />
+        </div>
       </div>
 
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+      <CrmFilterBar v-show="filtersOpen" id="activities-filter-bar" class="mb-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <div class="flex-1 sm:min-w-56">
             <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.activities.index.searchPlaceholder')" name="search" />
@@ -113,6 +117,10 @@ const relatedTypeFilter = useQuerySyncedRef('related_type')
 
 const secondaryFilterCount = computed(() => [typeFilter, relatedTypeFilter].filter(f => f.value !== 'all').length)
 const hasActiveFilters = computed(() => Boolean(search.value) || secondaryFilterCount.value > 0)
+// Search plus the type/related-record selects (secondaryFilterCount).
+const activeFilterCount = computed(() => (search.value ? 1 : 0) + secondaryFilterCount.value)
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('activities')
 const clearFilters = () => {
   search.value = ''
   typeFilter.value = 'all'

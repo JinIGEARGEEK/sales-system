@@ -6,6 +6,7 @@
         <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.deals.index.viewKanban')" :list-label="t('crm.deals.index.viewList')" />
 
         <div class="flex items-center gap-2 border-l border-(--color-light-gray-2) pl-3">
+          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="deals-filter-bar" @toggle="toggleFilters" />
           <ButtonPrimary
             v-if="canExport"
             outline
@@ -27,7 +28,8 @@
     <!-- What this stage of the funnel is, like the Potential Customers page. -->
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="deals-description">{{ t('crm.deals.index.description') }}</p>
 
-    <CrmFilterBar class="mb-4">
+    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+    <CrmFilterBar v-show="filtersOpen" id="deals-filter-bar" class="mb-4">
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-48">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.deals.index.searchPlaceholder')" name="search" />
@@ -302,7 +304,7 @@ const viewMode = useQuerySyncedRef<'kanban' | 'list'>('view', hasDeepLinkFilter 
 
 // Business unit/channel/stage collapse behind "More filters" below md
 // (CrmMoreFilters); search + assignee stay visible.
-const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   search,
   filters: [
     { ref: assigneeFilter },
@@ -311,6 +313,8 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
     { ref: stageFilter, secondary: true },
   ],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('deals')
 
 // Kanban's own board fetch (fetchStageDeals) needs a re-fetch whenever
 // `search` changes while Kanban is showing (debounced, same 400ms as List

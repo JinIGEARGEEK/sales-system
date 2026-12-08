@@ -35,3 +35,36 @@ test('status pills show counts and a status changes inline', async ({ page }) =>
   await expect(pill('Contacted')).toContainText('1')
   await expect(pill('New')).toContainText('0')
 })
+
+// The filter bar can be hidden for more table room; the choice is remembered,
+// and while hidden the toggle and a line say filters still apply.
+test('the filter bar hides and shows, and remembers the choice', async ({ page }) => {
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /leads': route => json(route, [LEAD]),
+    'GET /leads/status-counts': route => json(route, { New: 1 }),
+  })
+  await page.goto('/crm/leads?status=New')
+  const bar = page.getByTestId('filter-bar')
+  const toggle = page.getByTestId('filter-toggle')
+  await expect(bar).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+  await toggle.click()
+  await expect(bar).toBeHidden()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('filter-toggle-count')).toHaveText('1')
+  await expect(page.getByTestId('filters-hidden-hint')).toContainText('1 filter applied')
+  await expect(page.getByText('Walk-in Lead').filter({ visible: true })).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByTestId('filter-bar')).toBeHidden()
+
+  await page.getByTestId('filters-hidden-hint').getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByTestId('filters-hidden-hint')).toHaveCount(0)
+  await expect(page.getByTestId('filter-toggle-count')).toHaveCount(0)
+
+  await page.getByTestId('filter-toggle').click()
+  await expect(page.getByTestId('filter-bar')).toBeVisible()
+})

@@ -3,6 +3,7 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.contacts.index.heading') }}</h2>
       <div class="flex flex-wrap gap-2">
+        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="contacts-filter-bar" @toggle="toggleFilters" />
         <ButtonPrimary
           outline
           :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
@@ -30,7 +31,8 @@
       </div>
     </div>
 
-    <CrmFilterBar class="mb-4">
+    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+    <CrmFilterBar v-show="filtersOpen" id="contacts-filter-bar" class="mb-4">
       <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="statusOptions" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -187,7 +189,7 @@ const tagFilter = useQuerySyncedRef('tag')
 
 // Company/tag collapse behind "More filters" below md (CrmMoreFilters);
 // this badge count keeps an active hidden filter visible while collapsed.
-const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   search,
   filters: [
     { ref: statusFilter },
@@ -195,6 +197,8 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, clear
     { ref: tagFilter, secondary: true },
   ],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('contacts')
 
 const onExport = () => downloadCsvBlob('/contacts/export', 'contacts.csv')
 
