@@ -2,14 +2,18 @@
   <div class="p-5">
     <div class="mb-4 flex items-center justify-between">
       <h2 class="text-xl font-medium">{{ t('crm.tags.index.heading') }}</h2>
-      <ButtonPrimary
-        :label="t('crm.tags.index.addTag')"
-        icon="material-symbols:add"
-        @click="navigateTo('/crm/tags/create')"
-      />
+      <div class="flex items-center gap-2">
+        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="tags-filter-bar" @toggle="toggleFilters" />
+        <ButtonPrimary
+          :label="t('crm.tags.index.addTag')"
+          icon="material-symbols:add"
+          @click="navigateTo('/crm/tags/create')"
+        />
+      </div>
     </div>
 
-    <CrmFilterBar class="mb-4">
+    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+    <CrmFilterBar v-show="filtersOpen" id="tags-filter-bar" class="mb-4">
       <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="TAG_STATUS_OPTIONS" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -87,10 +91,12 @@ const search = useQuerySyncedRef('search', '', 400)
 const categoryFilter = useQuerySyncedRef('category')
 const statusFilter = useQuerySyncedRef('status')
 
-const { hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   search,
   filters: [{ ref: categoryFilter }, { ref: statusFilter }],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('tags')
 
 // Matches the backend's ApplySort allowlist for GET /tags (name/created_at only).
 const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at' }

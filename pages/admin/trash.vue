@@ -1,14 +1,18 @@
 <template>
   <div class="p-5">
     <AccessGate :can-access="canAccess">
-      <div class="mb-4">
-        <h2 class="text-xl font-medium">{{ t('admin.trash.title') }}</h2>
-        <p class="text-sm text-(--color-gray)">{{ t('admin.trash.subtitle') }}</p>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-medium">{{ t('admin.trash.title') }}</h2>
+          <p class="text-sm text-(--color-gray)">{{ t('admin.trash.subtitle') }}</p>
+        </div>
+        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="trash-filter-bar" @toggle="toggleFilters" />
       </div>
 
       <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
 
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="search = ''" />
+      <CrmFilterBar v-show="filtersOpen" id="trash-filter-bar" class="mb-4">
         <div class="max-w-sm">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('admin.trash.searchPlaceholder')" name="search" />
         </div>
@@ -144,6 +148,10 @@ const activeTab = useQuerySyncedRef('tab', 'deals', 0, TRASH_TABS)
 // rep hunting for a specific deleted record usually doesn't know which
 // entity type it was); each fetchXTrash below reads this by closure.
 const search = useQuerySyncedRef('search', '', 400)
+// Trash filters by search only.
+const activeFilterCount = computed(() => (search.value ? 1 : 0))
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('trash')
 const tabItems = computed(() => [
   { label: t('admin.trash.tabs.deals'), value: 'deals' },
   { label: t('admin.trash.tabs.prospects'), value: 'prospects' },

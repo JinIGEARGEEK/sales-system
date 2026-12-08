@@ -1,13 +1,15 @@
 <template>
   <div class="p-5">
-    <div class="mb-4">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.projects.index.heading') }}</h2>
+      <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="projects-filter-bar" @toggle="toggleFilters" />
     </div>
 
     <UTabs v-model="activeTab" :items="tabItems" class="mb-4" />
 
     <div v-if="activeTab === 'projects'">
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearProjectFilters" />
+      <CrmFilterBar v-show="filtersOpen" id="projects-filter-bar" class="mb-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
             <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.projects.index.searchPlaceholder')" name="search" />
@@ -74,7 +76,8 @@
     </div>
 
     <div v-else-if="activeTab === 'products'">
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearProductFilters" />
+      <CrmFilterBar v-show="filtersOpen" id="projects-filter-bar" class="mb-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
             <InputText v-model="productSearch" icon="material-symbols:search" :placeholder="t('admin.products.searchPlaceholder')" name="productSearch" />
@@ -225,7 +228,7 @@ const search = useQuerySyncedRef('search', '', 400)
 // so refresh/back-forward restore it too.
 const statusFilter = useQuerySyncedRef('status')
 
-const { hasActive: hasActiveProjectFilters, clear: clearProjectFilters } = useListFilters({
+const { hasActive: hasActiveProjectFilters, activeCount: activeProjectFilterCount, clear: clearProjectFilters } = useListFilters({
   search,
   filters: [{ ref: statusFilter }],
 })
@@ -357,10 +360,15 @@ const {
 const productSearch = useQuerySyncedRef('productSearch', '', 400)
 const productStatusFilter = useQuerySyncedRef('productStatus')
 
-const { hasActive: hasActiveProductFilters, clear: clearProductFilters } = useListFilters({
+const { hasActive: hasActiveProductFilters, activeCount: activeProductFilterCount, clear: clearProductFilters } = useListFilters({
   search: productSearch,
   filters: [{ ref: productStatusFilter }],
 })
+
+// One Filters toggle for both tabs; its badge counts the shown tab's filters.
+const activeFilterCount = computed(() => (activeTab.value === 'products' ? activeProductFilterCount.value : activeProjectFilterCount.value))
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('projects')
 
 const productStatusFilterOptions = computed(() => [
   { label: t('admin.products.allStatuses'), value: 'all' },

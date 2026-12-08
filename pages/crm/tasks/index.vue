@@ -7,6 +7,7 @@
         <p class="text-sm text-(--color-gray)">{{ t('crm.tasks.index.subheading') }}</p>
       </div>
       <div class="flex items-center gap-2">
+        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="tasks-filter-bar" @toggle="toggleFilters" />
         <ButtonPrimary
           outline
           :label="isSelectMode ? t('crm.tasks.index.cancelSelectMode') : t('crm.tasks.index.enterSelectMode')"
@@ -22,7 +23,8 @@
       </div>
     </div>
 
-    <CrmFilterBar class="mb-4">
+    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+    <CrmFilterBar v-show="filtersOpen" id="tasks-filter-bar" class="mb-4">
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-56">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.tasks.index.searchPlaceholder')" name="search" />
@@ -189,6 +191,10 @@ const campaignFilterOptions = computed<Select[]>(() => [
 
 const secondaryFilterCount = computed(() => [assigneeFilter, businessUnitFilter, campaignFilter].filter(f => f.value !== 'all').length)
 const hasActiveFilters = computed(() => Boolean(search.value) || statusFilter.value !== 'pending' || secondaryFilterCount.value > 0)
+// Search, a status other than the default Pending, and the secondary selects.
+const activeFilterCount = computed(() => (search.value ? 1 : 0) + (statusFilter.value !== 'pending' ? 1 : 0) + secondaryFilterCount.value)
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('tasks')
 const clearFilters = () => {
   search.value = ''
   statusFilter.value = 'pending'

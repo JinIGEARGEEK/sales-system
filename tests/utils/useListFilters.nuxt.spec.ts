@@ -20,6 +20,25 @@ describe('useListFilters', () => {
     expect(secondaryCount.value).toBe(0)
   })
 
+  it('activeCount counts every active filter, search included, skipping disabled ones', () => {
+    const search = ref('')
+    const status = ref('all')
+    const source = ref('all')
+    let statusEnabled = true
+    const { activeCount } = useListFilters({
+      search,
+      filters: [{ ref: status, enabled: () => statusEnabled }, { ref: source, secondary: true }],
+    })
+    expect(activeCount.value).toBe(0)
+    search.value = 'acme'
+    status.value = 'New'
+    source.value = 'Website'
+    expect(activeCount.value).toBe(3)
+    statusEnabled = false
+    source.value = 'all' // re-runs the computed
+    expect(activeCount.value).toBe(1)
+  })
+
   it('counts search, primary and secondary filters', () => {
     const search = ref('')
     const status = ref('all')

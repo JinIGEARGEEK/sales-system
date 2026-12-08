@@ -7,6 +7,7 @@
           <p class="max-w-3xl text-sm text-(--color-gray)">{{ t('crm.adCampaigns.index.subheading') }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="ad-campaigns-filter-bar" @toggle="toggleFilters" />
           <ButtonPrimary
             :label="t('crm.adCampaigns.index.performanceReport')"
             icon="material-symbols:query-stats"
@@ -30,7 +31,8 @@
         </div>
       </div>
 
-      <CrmFilterBar class="mb-4">
+      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
+      <CrmFilterBar v-show="filtersOpen" id="ad-campaigns-filter-bar" class="mb-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
             <InputText
@@ -112,10 +114,12 @@ const search = useQuerySyncedRef('search', '', 400)
 const platformFilter = useQuerySyncedRef('platform')
 const statusFilter = useQuerySyncedRef('status')
 
-const { hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
+const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   search,
   filters: [{ ref: platformFilter }, { ref: statusFilter }],
 })
+// The filter bar can be hidden for more table room (remembered per viewer).
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('ad-campaigns')
 
 const platformFilterOptions = computed<Select[]>(() => [
   { label: t('crm.adCampaigns.index.allPlatforms'), value: 'all' },
