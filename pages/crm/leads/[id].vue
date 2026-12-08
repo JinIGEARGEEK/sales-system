@@ -313,17 +313,10 @@ onMounted(() => {
   activitiesStore.fetchForRelated('lead', leadId).catch(notifyApiError)
 })
 
-// A Lead converted from a Prospect (POST /prospects/:id/convert) may carry a
-// source value that isn't one of Lead's own configured LeadSourceOption rows
-// (e.g. "LINE OA"): Prospect and Lead deliberately have separate source
-// lists. Keep it selectable here rather than silently blanking the field,
-// same pattern as pages/crm/contacts/[id].vue's roleTitleOptions.
-const sourceOptions = computed<Select[]>(() => {
-  const current = lead.value?.source
-  const active = leadSourcesStore.activeOptions
-  if (!current || active.some(o => o.value === current)) return active
-  return [...active, { label: current, value: current }]
-})
+// A since-deactivated source, or one a Lead converted from an older Prospect
+// carried over from the retired Prospect-only list ("LINE OA"), stays
+// selectable rather than the field going blank.
+const sourceOptions = computed<Select[]>(() => leadSourcesStore.optionsWith(lead.value?.source))
 
 const leadAttachments = computed(() => attachmentsStore.forRelated('lead', leadId))
 

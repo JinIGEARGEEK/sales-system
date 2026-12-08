@@ -59,7 +59,7 @@
                 <InputText v-model="form.line_id" :label="t('crm.prospects.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id">
                   <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
                 </InputText>
-                <InputSelect v-model="form.source" :options="prospectSourcesStore.activeOptions" :label="t('crm.prospects.detail.source')" name="source" rules="required" />
+                <InputSelect v-model="form.source" :options="sourceOptions" :label="t('crm.prospects.detail.source')" name="source" rules="required" />
                 <InputSelect
                   v-model="form.status"
                   :options="prospectStagesStore.activeOptions"
@@ -225,7 +225,7 @@ const prospectsStore = useProspectsStore()
 const leadsStore = useLeadsStore()
 const attachmentsStore = useAttachmentsStore()
 const activitiesStore = useActivitiesStore()
-const prospectSourcesStore = useProspectSourcesStore()
+const leadSourcesStore = useLeadSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
 const { statusBadgeColor } = useProspectStageColor()
 const goBack = useBackNavigation('/crm/prospects')
@@ -233,12 +233,15 @@ const { parseTags } = useFormatter()
 
 const prospectId = Number(route.params.id)
 const prospect = computed(() => prospectsStore.items.find(p => p.id === prospectId))
+// Prospects share the Lead source list; one saved before that (or with a
+// since-deactivated source) keeps its value selectable.
+const sourceOptions = computed<Select[]>(() => leadSourcesStore.optionsWith(prospect.value?.source))
 
 guardMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Prospect, and
   // fetchAll's 200-row cache (newest-first) can miss an older one entirely.
   trackRecord(prospectsStore.items.some(p => p.id === prospectId) ? undefined : prospectsStore.fetchOne(prospectId).catch(notifyLoadError))
-  if (prospectSourcesStore.items.length === 0) prospectSourcesStore.fetchAll().catch(notifyApiError)
+  if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
   attachmentsStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)
   activitiesStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)

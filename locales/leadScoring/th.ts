@@ -3,6 +3,7 @@ export default {
   signedPoints: '{points} คะแนน',
   itemTimes: '{name} × {count}',
   marketingScore: 'คะแนนการตลาด',
+  scoreOutOf: 'คะแนนลีด {score}/100',
   salesScore: 'คะแนนฝ่ายขาย',
   categories: {
     fit: {

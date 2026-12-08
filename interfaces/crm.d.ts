@@ -534,11 +534,10 @@ interface Prospect extends MarketingConsentFields, Partial<AdAttributionFields> 
   phone: string
   // LINE ID (optional); omitted on update = kept.
   line_id?: string | null
-  // A plain string, not LeadSource; Prospect's source list
-  // (ProspectSourceOption, /admin/prospect-sources) is deliberately separate
-  // from Lead/Deal's (LeadSourceOption): Marketing's actual channels (Social
-  // Media, LINE OA, Email Campaign, ...) don't overlap well with Sales's
-  // lead-capture sources. Added 2026-09-01.
+  // Validated against the same Admin list as Lead.source/Deal.channel
+  // (LeadSourceOption, /admin/lead-sources) since 2026-12-08. A Prospect saved
+  // before then may hold a value from the retired Prospect-only list
+  // ("LINE OA", ...); forms keep it selectable (leadSourcesStore.optionsWith).
   source: string
   // A plain string, not a fixed union; Prospect's working stages
   // (ProspectStage, /admin/prospect-stages) are admin-configurable, same as
@@ -660,19 +659,10 @@ interface PipelineStage {
   created_at: Date
 }
 
-// An Admin-configurable lead/deal source: GET/POST/PATCH/DELETE /admin/lead-sources.
-// Replaces the previously hardcoded LeadSource enum shared by Lead.source/Deal.channel.
+// An Admin-configurable source: GET/POST/PATCH/DELETE /admin/lead-sources.
+// Replaces the previously hardcoded LeadSource enum; shared by Prospect.source,
+// Lead.source and Deal.channel.
 interface LeadSourceOption {
-  id: number
-  name: string
-  is_active: boolean
-  created_at: Date
-}
-
-// An Admin-configurable Prospect (marketing funnel) source: GET/POST/PATCH/
-// DELETE /admin/prospect-sources. Deliberately separate from LeadSourceOption
-// above: see Prospect.source's own comment for why.
-interface ProspectSourceOption {
   id: number
   name: string
   is_active: boolean

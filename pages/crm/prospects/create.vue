@@ -48,7 +48,7 @@
           <InputText v-model="form.email" :label="t('crm.prospects.create.email')" :placeholder="t('crm.prospects.create.emailPlaceholder')" name="email" />
           <InputText v-model="form.phone" :label="t('crm.prospects.create.phone')" :placeholder="t('crm.prospects.create.phonePlaceholder')" name="phone" />
           <InputText v-model="form.line_id" :label="t('crm.prospects.create.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id" />
-          <InputSelect v-model="form.source" :options="prospectSourcesStore.activeOptions" :label="t('crm.prospects.create.source')" :placeholder="t('crm.prospects.create.sourcePlaceholder')" name="source" rules="required" />
+          <InputSelect v-model="form.source" :options="leadSourcesStore.activeOptions" :label="t('crm.prospects.create.source')" :placeholder="t('crm.prospects.create.sourcePlaceholder')" name="source" rules="required" />
           <InputSelect
             v-model="form.status"
             :options="prospectStagesStore.activeOptions"
@@ -106,13 +106,13 @@ const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const route = useRoute()
 const prospectsStore = useProspectsStore()
-const prospectSourcesStore = useProspectSourcesStore()
+const leadSourcesStore = useLeadSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
 const goBack = useBackNavigation('/crm/prospects')
 
 onMounted(() => {
   if (prospectsStore.items.length === 0) prospectsStore.fetchAll().catch(notifyApiError)
-  if (prospectSourcesStore.items.length === 0) prospectSourcesStore.fetchAll().catch(notifyApiError)
+  if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
   // Companies aren't fetched here: InputCompanySelect below loads its own
   // options and handles creating a new Company on demand.

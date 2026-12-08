@@ -123,6 +123,16 @@ export const LEAD_SCORE_GRADES: { key: LeadScoreBand, color: BadgeColor }[] = [
 export const leadScoreBandColor = (band: string): BadgeColor =>
   [...LEAD_SCORE_STAGES, ...LEAD_SCORE_GRADES].find(b => b.key === band)?.color ?? 'neutral'
 
+// A glanceable "temperature" for a band chip (Kanban cards): cold → snowflake,
+// warm → sun, hot → flame; the qualified stages and A–D grades share a gauge.
+const LEAD_SCORE_BAND_ICONS: Partial<Record<LeadScoreBand, string>> = {
+  cold: 'material-symbols:ac-unit',
+  warm: 'material-symbols:wb-sunny-outline',
+  hot: 'material-symbols:local-fire-department-outline',
+}
+export const leadScoreBandIcon = (band: string): string =>
+  LEAD_SCORE_BAND_ICONS[band as LeadScoreBand] ?? 'material-symbols:speed-outline'
+
 // Lower bounds of each band, lowest band first (its bound is 0).
 export const leadScoreBandRanges = (model: Pick<LeadScoringModel, 'band_style' | 'stage_thresholds' | 'grade_thresholds'>) => {
   const bounds = model.band_style === 'grades'
@@ -193,11 +203,17 @@ export const DEFAULT_LEAD_SCORING_MODEL: LeadScoringModel = {
 export const useLeadScoreBadge = () => {
   const { t } = useI18n()
   return (lead: Pick<Lead, 'score' | 'classification'> & Partial<Pick<Lead, 'score_band'>>) => {
+    // `label` is the one-string form (tables); `name`/`icon`/`score` let a
+    // card show the band in words first and the number as a quieter extra.
     const band = lead.score_band
-    if (band) return { label: `${lead.score} · ${t(`leadScoring.bands.${band}.name`)}`, color: leadScoreBandColor(band) }
-    if (lead.classification === 'mql') return { label: `${lead.score} · MQL`, color: 'info' as BadgeColor }
-    if (lead.classification === 'sql') return { label: `${lead.score} · SQL`, color: 'success' as BadgeColor }
-    return { label: String(lead.score), color: 'neutral' as BadgeColor }
+    const score = lead.score
+    if (band) {
+      const name = t(`leadScoring.bands.${band}.name`)
+      return { label: `${score} · ${name}`, name, score, icon: leadScoreBandIcon(band), color: leadScoreBandColor(band) }
+    }
+    if (lead.classification === 'mql') return { label: `${score} · MQL`, name: 'MQL', score, icon: leadScoreBandIcon('mql'), color: 'info' as BadgeColor }
+    if (lead.classification === 'sql') return { label: `${score} · SQL`, name: 'SQL', score, icon: leadScoreBandIcon('sql'), color: 'success' as BadgeColor }
+    return { label: String(score), name: '', score, icon: leadScoreBandIcon(''), color: 'neutral' as BadgeColor }
   }
 }
 

@@ -1,7 +1,7 @@
-// Real API-backed store for the Admin-configurable lead/deal source list
+// Real API-backed store for the Admin-configurable source list
 // (/admin/lead-sources): replaces the previously hardcoded CHANNEL_OPTIONS
 // constant as the source of truth for what sources exist (shared by
-// Lead.source and Deal.channel). Delete is a *soft* delete: the DELETE
+// Prospect.source, Lead.source and Deal.channel). Delete is a *soft* delete: the DELETE
 // endpoint returns 204 and flips `is_active` to false server-side, so we
 // patch that locally instead of splicing the record out.
 const parseDates = (source: LeadSourceOption): LeadSourceOption => ({
@@ -17,6 +17,15 @@ export const useLeadSourcesStore = defineStore('leadSources', {
     activeOptions: (state): Select[] => state.items
       .filter(s => s.is_active)
       .map(s => ({ label: s.name, value: s.name })),
+    // A record's own select (or a filter): the active sources plus `current`
+    // when it isn't one, so a since-deactivated source, or a Prospect's value
+    // from the retired Prospect-only list ("LINE OA", ...), stays shown
+    // instead of the field going blank.
+    optionsWith () {
+      return (current?: string | null): Select[] => !current || this.activeOptions.some(o => o.value === current)
+        ? this.activeOptions
+        : [...this.activeOptions, { label: current, value: current }]
+    },
   },
   actions: {
     async fetchAll () {
