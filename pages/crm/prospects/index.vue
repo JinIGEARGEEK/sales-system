@@ -69,7 +69,7 @@
             <span class="text-sm">{{ t('crm.prospects.index.statusLabel') }}</span>
             <CrmStatusPill v-model="statusFilter" class="flex-wrap" :options="[{ label: t('crm.prospects.index.allStatus'), value: 'all' }, ...prospectStagesStore.activeOptions]" />
           </div>
-          <InputSelect v-model="sourceFilter" :options="[{ label: t('crm.prospects.index.allSources'), value: 'all' }, ...prospectSourcesStore.activeOptions]" :label="t('crm.prospects.index.sourceLabel')" :placeholder="t('crm.prospects.index.sourcePlaceholder')" name="sourceFilter" />
+          <InputSelect v-model="sourceFilter" :options="[{ label: t('crm.prospects.index.allSources'), value: 'all' }, ...leadSourcesStore.optionsWith(sourceFilter === 'all' ? null : sourceFilter)]" :label="t('crm.prospects.index.sourceLabel')" :placeholder="t('crm.prospects.index.sourcePlaceholder')" name="sourceFilter" />
           <InputSelect v-model="assigneeFilter" :options="teamMemberFilterOptions" :label="t('crm.prospects.index.assigneeLabel')" :placeholder="t('crm.prospects.index.assigneePlaceholder')" name="assigneeFilter" />
           <UAlert
             color="info"
@@ -103,8 +103,35 @@
     >
       <template #card="{ item }">
         <div>
-          <p class="line-clamp-2 text-sm font-medium">{{ item.name }}</p>
+          <!-- Same layout as the Deals board's Lead cards: the name gets the
+               full width (Thai full names run long), chips wrap underneath.
+               No status chip: the lane already says it. -->
+          <p class="line-clamp-2 text-sm font-medium break-words">{{ item.name }}</p>
           <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
+          <div v-if="item.source || item.business_unit_item" class="mt-2 flex flex-wrap items-center gap-1.5">
+            <UBadge
+              v-if="item.source"
+              size="sm"
+              color="neutral"
+              variant="subtle"
+              icon="material-symbols:campaign-outline"
+              class="max-w-full rounded-full"
+              :title="`${t('crm.prospects.index.sourceLabel')}: ${item.source}`"
+            >
+              <span class="truncate">{{ item.source }}</span>
+            </UBadge>
+            <UBadge
+              v-if="item.business_unit_item"
+              size="sm"
+              color="info"
+              variant="subtle"
+              icon="material-symbols:category-outline"
+              class="max-w-full rounded-full"
+              :title="item.business_unit_item"
+            >
+              <span class="truncate">{{ item.business_unit_item }}</span>
+            </UBadge>
+          </div>
         </div>
         <div class="mt-2 flex items-center gap-1.5 border-t border-(--color-light-gray-2) pt-2">
           <UIcon name="material-symbols:person" class="size-3.5 shrink-0 text-(--color-gray)" />
@@ -203,7 +230,7 @@ const prospectsStore = useProspectsStore()
 const leadsStore = useLeadsStore()
 const teamMembersStore = useTeamMembersStore()
 const teamMemberFilterOptions = useTeamMemberFilterOptions()
-const prospectSourcesStore = useProspectSourcesStore()
+const leadSourcesStore = useLeadSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
 const companiesStore = useCompaniesStore()
 const { statusBadgeColor } = useProspectStageColor()
@@ -283,7 +310,7 @@ guardMounted(() => {
   loadConverted()
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  if (prospectSourcesStore.items.length === 0) prospectSourcesStore.fetchAll().catch(notifyApiError)
+  if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
 })
 
@@ -371,6 +398,13 @@ const {
   onChangePerPage,
 } = useServerListPage<Prospect>(params => prospectsStore.fetchList(params), buildParams, 10, { syncQuery: true })
 
+// Load the table when the page opens already in list view (`?view=list`, e.g.
+// Back from a Potential Customer's detail page), not only on a switch to it:
+// the watch below never fires when the view doesn't change, which left the
+// table empty until a refresh.
+guardMounted(() => {
+  if (viewMode.value === 'list' && rows.value.length === 0) fetch()
+})
 watch(viewMode, (mode) => {
   if (mode === 'list' && rows.value.length === 0) fetch()
 })

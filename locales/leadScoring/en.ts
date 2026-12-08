@@ -4,6 +4,7 @@ export default {
   signedPoints: '{points} pts',
   itemTimes: '{name} × {count}',
   marketingScore: 'Marketing Score',
+  scoreOutOf: 'Lead score {score}/100',
   salesScore: 'Sales Score',
   categories: {
     fit: {

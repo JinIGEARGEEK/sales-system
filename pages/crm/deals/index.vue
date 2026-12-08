@@ -98,17 +98,30 @@
         </template>
         <template v-else>
           <div>
-            <div class="flex items-center gap-1.5">
-              <p class="line-clamp-2 text-sm font-medium">{{ item.name }}</p>
-              <UBadge size="xs" color="neutral" variant="subtle">
+            <!-- Name gets the full card width (Thai full names run long);
+                 the chips wrap onto their own row underneath. -->
+            <p class="line-clamp-2 text-sm font-medium break-words">{{ item.name }}</p>
+            <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <UBadge size="sm" :color="leadStatusColor(item.status)" variant="subtle" class="rounded-full">
+                <span class="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
                 {{ leadStagesStore.isDisqualifiedStage(item.status) ? t('crm.deals.index.disqualifiedLeadBadge') : item.status }}
               </UBadge>
-              <!-- Score band (Cold…Hot / A–D); a Lead that never scored shows none. -->
-              <UBadge v-if="item.score_band || item.classification !== 'none'" size="xs" :color="leadScoreBadge(item).color" variant="subtle">
-                {{ leadScoreBadge(item).label }}
+              <!-- Score band (Cold…Hot / A–D) in words first, the number
+                   quieter after it; a Lead that never scored shows none. -->
+              <UBadge
+                v-if="item.score_band || item.classification !== 'none'"
+                size="sm"
+                :color="leadScoreBadge(item).color"
+                variant="subtle"
+                :icon="leadScoreBadge(item).icon"
+                class="rounded-full"
+                :title="t('leadScoring.scoreOutOf', { score: leadScoreBadge(item).score })"
+              >
+                {{ leadScoreBadge(item).name }}
+                <span class="opacity-70">{{ leadScoreBadge(item).score }}</span>
               </UBadge>
             </div>
-            <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
           </div>
           <div class="mt-2 flex items-center gap-1.5 border-t border-(--color-light-gray-2) pt-2">
             <UIcon name="material-symbols:person" class="size-3.5 shrink-0 text-(--color-gray)" />
@@ -154,6 +167,7 @@ import {
 
 const { t } = useI18n()
 const leadScoreBadge = useLeadScoreBadge()
+const { leadStatusColor } = useLeadStatusColor()
 
 useHead({ title: t('crm.deals.index.pageTitle') })
 

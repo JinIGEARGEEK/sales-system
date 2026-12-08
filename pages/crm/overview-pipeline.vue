@@ -173,7 +173,6 @@ const overviewStore = usePipelineOverviewStore()
 const teamMembersStore = useTeamMembersStore()
 const teamMemberFilterOptions = useTeamMemberFilterOptions()
 const businessUnitFilterOptions = useBusinessUnitFilterOptions()
-const prospectSourcesStore = useProspectSourcesStore()
 const leadSourcesStore = useLeadSourcesStore()
 const tagsStore = useTagsStore()
 const pipelineStagesStore = usePipelineStagesStore()
@@ -199,19 +198,12 @@ const periodRangeLabel = computed(() => t('crm.overviewPipeline.periodRange', {
   to: dateFormat(periodRange.value.date_to),
 }))
 
-// Prospect and Lead/Deal sources are separate admin lists; the filter offers
-// both, and the backend matches each record against its own source field.
-const sourceOptions = computed<Select[]>(() => {
-  const seen = new Set<string>()
-  const merged: Select[] = []
-  for (const option of [...prospectSourcesStore.activeOptions, ...leadSourcesStore.activeOptions]) {
-    const key = String(option.value)
-    if (seen.has(key)) continue
-    seen.add(key)
-    merged.push(option)
-  }
-  return [{ label: t('crm.overviewPipeline.filters.allSources'), value: 'all' }, ...merged]
-})
+// Prospects, Leads and Deals share one source list; the backend matches each
+// record against its own source field. A deep-linked retired source stays shown.
+const sourceOptions = computed<Select[]>(() => [
+  { label: t('crm.overviewPipeline.filters.allSources'), value: 'all' },
+  ...leadSourcesStore.optionsWith(sourceFilter.value === 'all' ? null : sourceFilter.value),
+])
 const tagOptions = computed<Select[]>(() => [
   { label: t('crm.overviewPipeline.filters.allTags'), value: 'all' },
   ...tagsStore.items.filter(tag => tag.status === 'active').map(tag => ({ label: tag.name, value: tag.name })),
@@ -268,7 +260,6 @@ const refresh = async () => {
 guardMounted(() => {
   refresh()
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  if (prospectSourcesStore.items.length === 0) prospectSourcesStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (tagsStore.items.length === 0) tagsStore.fetchAll().catch(notifyApiError)
   // Lane colors/descriptions come from the stage configs, same as the
