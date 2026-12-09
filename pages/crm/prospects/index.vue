@@ -133,6 +133,17 @@
             </UBadge>
           </div>
         </div>
+        <!-- When it converted (stage_entered_at, restamped by Convert), so the
+             newest hand-offs are easy to spot; the full date on hover. -->
+        <p
+          v-if="item.converted_lead_id && convertedAt(item)"
+          class="mt-2 flex items-center gap-1 text-xs text-(--color-success-text)"
+          :title="dateFormat(convertedAt(item)!)"
+          data-cy="prospect-card-converted-at"
+        >
+          <UIcon name="material-symbols:check-circle-outline" class="size-3.5 shrink-0" aria-hidden="true" />
+          {{ convertedAgo(convertedAt(item)!) }}
+        </p>
         <div class="mt-2 flex items-center gap-1.5 border-t border-(--color-light-gray-2) pt-2">
           <UIcon name="material-symbols:person" class="size-3.5 shrink-0 text-(--color-gray)" />
           <p class="min-w-0 flex-1 truncate text-xs text-(--color-gray)">{{ teamMembersStore.nameById(item.assigned_to) }}</p>
@@ -292,6 +303,17 @@ const loadConverted = () => prospectsStore.fetchConverted(CONVERTED_LANE_LIMIT)
   })
   .catch(notifyApiError)
 
+// A converted card's "Converted today / yesterday / N days ago", counted in
+// local calendar days.
+const convertedAt = (prospect: Prospect) => prospect.stage_entered_at ?? null
+const convertedAgo = (date: Date | string) => {
+  const day = new Date(date)
+  day.setHours(0, 0, 0, 0)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const days = Math.max(0, Math.round((today.getTime() - day.getTime()) / 86400000))
+  return t('crm.prospects.index.convertedAgo', { count: days }, days)
+}
 const boardColumns = computed(() => [
   ...prospectStagesStore.activeOptions,
   { label: t('crm.prospects.index.convertedLane'), value: CONVERTED },

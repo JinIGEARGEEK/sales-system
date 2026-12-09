@@ -4,11 +4,11 @@
       <PageHeader :title="lead.name" @back="goBack()">
         <UBadge size="sm" :color="leadStatusColor(lead.status)" variant="subtle">{{ lead.status }}</UBadge>
 
-        <!-- Score badge (score · band, in the band's colour) + its "how is
+        <!-- Score chip (band icon + name in its colour, the number after it) + its "how is
           this calculated" trigger, grouped tightly so the icon reads as an
           affordance on the score. A manual Sales Ready mark shows beside it. -->
         <div v-if="showScore" class="flex items-center gap-1" data-cy="lead-score-header">
-          <UBadge size="sm" :color="scoreBadge(lead).color" variant="subtle" data-cy="lead-score-badge">{{ scoreBadge(lead).label }}</UBadge>
+          <CrmLeadScoreChip :lead="lead" data-cy="lead-score-badge" />
           <CrmLeadScorePopover :lead="lead" />
         </div>
         <UBadge v-if="lead.sales_ready" size="sm" color="success" variant="outline" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
@@ -296,7 +296,6 @@ const lead = computed(() => leadsStore.items.find(l => l.id === leadId))
 // Lead Scoring is unused.
 const { showScore } = useLeadScoreVisibility(() => (lead.value ? [lead.value] : []))
 
-const scoreBadge = useLeadScoreBadge()
 
 // A logged activity/event or a Sales Ready toggle rescored the Lead
 // server-side: reload it (the score popover refetches on the change).

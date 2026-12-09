@@ -109,7 +109,7 @@ test('logging a signal on a lead rescores it', async ({ page }) => {
     'GET /tasks': route => json(route, []),
   })
   await page.goto('/crm/leads/7')
-  await expect(page.getByTestId('lead-score-badge')).toHaveText('18 · Cold')
+  await expect(page.getByTestId('lead-score-badge')).toHaveText(/^\s*Cold\s*18\s*$/)
 
   await page.getByTestId('lead-log-event').click()
   const dialog = page.getByRole('dialog', { name: 'Log a signal' })
@@ -120,5 +120,5 @@ test('logging a signal on a lead rescores it', async ({ page }) => {
   await expect.poll(() => posted.length).toBe(1)
   expect(posted[0]).toMatchObject({ type: 'demo_request' })
   await expect(page.getByTestId('lead-events-card')).toContainText('Requested demo')
-  await expect(page.getByTestId('lead-score-badge')).toHaveText('52 · MQL')
+  await expect(page.getByTestId('lead-score-badge')).toHaveText(/^\s*MQL\s*52\s*$/)
 })

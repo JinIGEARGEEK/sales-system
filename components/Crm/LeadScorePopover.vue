@@ -55,7 +55,7 @@
             <span data-cy="lead-score-total">{{ t('crm.leads.detail.scoreTotalLine', { exact: formatNumber(breakdown.score_exact), score: breakdown.score }) }}</span>
           </div>
           <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-(--color-gray)">
-            <UBadge size="sm" :color="leadScoreBandColor(breakdown.band)" variant="subtle">{{ t(`leadScoring.bands.${breakdown.band}.name`) }}</UBadge>
+            <CrmLeadScoreChip :lead="{ score: breakdown.score, score_band: breakdown.band, classification: 'none' }" hide-score />
             {{ t('crm.leads.detail.scoreOwner', { owner: t(`leadScoring.bands.${breakdown.band}.owner`) }) }}
           </div>
           <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
