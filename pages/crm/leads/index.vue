@@ -399,12 +399,18 @@ const displayRows = computed(() => {
 // lives up to its name; a 'none' Lead shows the bare score (neutral badge)
 // instead of "-", since there's always a real number to show, just one that
 // hasn't crossed the MQL threshold yet.
-// "72 · SQL" in the band's colour (useLeadScoreBadge), ★ for a manual Sales
-// Ready mark.
+// Same chip as the Deals board's Lead cards: the band's temperature icon and
+// name in its colour (useLeadScoreBadge), the number quieter after it, ★ for a
+// manual Sales Ready mark. A Lead with no band yet shows the gauge + number.
 const scoreBadge = useLeadScoreBadge()
 const classificationBadge = (lead: Lead) => {
   const badge = scoreBadge(lead)
-  return toBadge(lead.sales_ready ? `${badge.label} ★` : badge.label, badge.color)
+  return {
+    ...toBadge(badge.name, badge.color),
+    badgeIcon: badge.icon,
+    detail: lead.sales_ready ? `${badge.score} ★` : String(badge.score),
+    hint: t('leadScoring.scoreOutOf', { score: badge.score }),
+  }
 }
 
 const { leadStatusColor } = useLeadStatusColor()

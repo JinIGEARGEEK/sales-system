@@ -21,8 +21,19 @@
       <span v-if="props.items.title" class="sr-only">{{ props.items.title }}</span>
     </span>
     <div v-else class="flex flex-col items-start gap-1">
-      <UBadge :color="props.items.color || 'neutral'" variant="subtle" size="sm">
+      <!-- Optional `badgeIcon` (leading icon inside the pill) and `detail`
+      (a quieter second value after the title, e.g. a Lead's score next to its
+      band name); `hint` becomes the hover title. -->
+      <UBadge
+        :color="props.items.color || 'neutral'"
+        variant="subtle"
+        size="sm"
+        :icon="props.items.badgeIcon"
+        :class="{ 'rounded-full': props.items.badgeIcon }"
+        :title="props.items.hint"
+      >
         {{ props.items.title }}
+        <span v-if="props.items.detail" class="opacity-70">{{ props.items.detail }}</span>
       </UBadge>
       <!-- Optional second line for a related record's own live status (e.g. a
       converted Lead's linked Deal outcome): kept visually subordinate to the
