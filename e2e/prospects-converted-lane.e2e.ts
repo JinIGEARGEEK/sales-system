@@ -5,7 +5,11 @@ import { ADMIN, json, mockApi, signIn } from './support'
 // "Converted to Lead" lane (2026-12-08): they used to vanish once converted.
 const base = { company_id: null, assigned_to: null, source: 'Website', tags: [], email: '', phone: '', created_at: '2026-12-01T00:00:00Z', business_unit_item: null }
 const OPEN = { ...base, id: 1, name: 'Open One', status: 'New', position: 1, converted_lead_id: null }
-const CONVERTED = { ...base, id: 2, name: 'Converted One', status: 'Converted', position: 1, converted_lead_id: 77, stage_entered_at: '2026-12-07T03:00:00Z' }
+// Converted two days ago (local noon, so the day count is stable).
+const convertedAt = new Date()
+convertedAt.setDate(convertedAt.getDate() - 2)
+convertedAt.setHours(12, 0, 0, 0)
+const CONVERTED = { ...base, id: 2, name: 'Converted One', status: 'Converted', position: 1, converted_lead_id: 77, stage_entered_at: convertedAt.toISOString() }
 
 test.beforeEach(async ({ page }) => {
   await signIn(page)
@@ -33,6 +37,7 @@ test('converted Potential Customers show in a read-only lane that opens their Le
   const card = lane.getByTestId('pipeline-card-prospect-2')
   await expect(card).toHaveAttribute('draggable', 'false')
   await expect(card).toContainText('Open Lead')
+  await expect(card.getByTestId('prospect-card-converted-at')).toHaveText('Converted 2 days ago')
   await expect(page.getByTestId('pipeline-move-prospect-2')).toHaveCount(0)
   await expect(page.getByTestId('pipeline-add-Converted')).toHaveCount(0)
 

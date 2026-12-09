@@ -1,6 +1,7 @@
 export default {
   index: {
     convertedLane: 'แปลงเป็น Lead แล้ว',
+    convertedAgo: 'แปลงวันนี้ | แปลงเมื่อวาน | แปลงเมื่อ {count} วันที่แล้ว',
     openLead: 'เปิด Lead',
     convertedShowing: 'ล่าสุด {shown} จาก {total} รายการ',
     convertedViewAll: 'ดูทั้งหมดในมุมมองรายการ',

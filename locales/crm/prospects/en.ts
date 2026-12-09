@@ -1,6 +1,7 @@
 export default {
   index: {
     convertedLane: 'Converted to Lead',
+    convertedAgo: 'Converted today | Converted yesterday | Converted {count} days ago',
     openLead: 'Open Lead',
     convertedShowing: 'Latest {shown} of {total}',
     convertedViewAll: 'View all in the list',

@@ -109,18 +109,7 @@
               </UBadge>
               <!-- Score band (Cold…Hot / A–D) in words first, the number
                    quieter after it; a Lead that never scored shows none. -->
-              <UBadge
-                v-if="item.score_band || item.classification !== 'none'"
-                size="sm"
-                :color="leadScoreBadge(item).color"
-                variant="subtle"
-                :icon="leadScoreBadge(item).icon"
-                class="rounded-full"
-                :title="t('leadScoring.scoreOutOf', { score: leadScoreBadge(item).score })"
-              >
-                {{ leadScoreBadge(item).name }}
-                <span class="opacity-70">{{ leadScoreBadge(item).score }}</span>
-              </UBadge>
+              <CrmLeadScoreChip v-if="item.score_band || item.classification !== 'none'" :lead="item" />
             </div>
           </div>
           <div class="mt-2 flex items-center gap-1.5 border-t border-(--color-light-gray-2) pt-2">
@@ -166,7 +155,6 @@ import {
 } from '~/constants/mockData'
 
 const { t } = useI18n()
-const leadScoreBadge = useLeadScoreBadge()
 const { leadStatusColor } = useLeadStatusColor()
 
 useHead({ title: t('crm.deals.index.pageTitle') })
