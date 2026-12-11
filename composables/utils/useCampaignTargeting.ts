@@ -27,6 +27,8 @@ export const CAMPAIGN_DEFAULT_TYPE: Record<CampaignTarget['type'], CampaignType>
 // The default size limit of one campaign run. The real limit is Admin-set
 // (AppSettings.campaign_max_targets, 1 to 5000; useCampaignMaxTargets).
 export const CAMPAIGN_MAX_TARGETS = 200
+// The range an Admin may set it to (the API 422s outside it).
+export const CAMPAIGN_MAX_TARGETS_RANGE = { min: 1, max: 5000 } as const
 
 // The list APIs' per_page ceiling: the wizard loads matches this many at a
 // time, up to the run size limit.
