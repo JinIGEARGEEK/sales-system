@@ -60,7 +60,7 @@
             <InputSelect v-model="form.forecast_category" :options="FORECAST_CATEGORY_OPTIONS" :label="t('crm.deals.create.forecastCategory')" name="forecast_category" />
             <UBadge v-if="form.forecast_category" class="mt-1" :color="forecastCategoryColor(form.forecast_category)" variant="subtle">{{ form.forecast_category }}</UBadge>
           </div>
-          <InputDatePicker v-model="form.expected_close_date" :label="t('crm.deals.create.expectedCloseDate')" name="expected_close_date" />
+          <InputDatePicker v-model="form.expected_close_date" :label="t('crm.deals.create.expectedCloseDate')" name="expected_close_date" :rules="closeDateRules" data-cy="deal-expected-close-date" />
           <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
           <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
             <InputSelect
@@ -326,6 +326,8 @@ onMounted(offerRestoreIfFound)
 // A Deal created straight into Won (e.g. a Lead dropped on the board's Won
 // lane lands here with ?lead_id=&stage=) must carry a real value; that's
 // the revenue the dashboard counts the moment it's saved.
+// Required once the chosen stage is past the qualifying ones.
+const closeDateRules = useDealCloseDateRules(() => form.stage)
 const valueRules = computed(() => pipelineStagesStore.isWonStage(form.stage) ? 'required|positive_amount' : 'required')
 
 // Saving into Won runs the same hand-off as every other path into Won: the

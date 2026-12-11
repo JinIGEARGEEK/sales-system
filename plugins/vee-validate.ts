@@ -31,6 +31,10 @@ export default defineNuxtPlugin((nuxtApp) => {
   // formatted text ("250,000"), which min_value reads as NaN: strip the
   // separators first.
   defineRule('positive_amount', (value: unknown) => Number(String(value ?? '').replace(/,/g, '')) > 0)
+
+  // A Deal's Expected Close Date once it's past the early stages
+  // (useDealCloseDateRules decides when the rule applies).
+  defineRule('close_date_required', (value: unknown) => Boolean(String(value ?? '').trim()))
 })
 
 configure({
@@ -42,6 +46,7 @@ configure({
         phone: 'รูปแบบเบอร์โทรไม่ถูกต้อง',
         tax_id: 'เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลักที่ถูกต้อง',
         positive_amount: '{field} ต้องมากกว่า 0',
+        close_date_required: 'กรุณาระบุวันที่คาดว่าจะปิดดีล เมื่อดีลผ่านช่วงคัดกรองแล้ว',
       },
     },
     en: {
@@ -50,6 +55,7 @@ configure({
         phone: 'รูปแบบเบอร์โทรไม่ถูกต้อง',
         tax_id: 'Tax ID must be a valid 13-digit number',
         positive_amount: '{field} must be more than 0',
+        close_date_required: 'Set an expected close date: this deal is past the qualifying stages',
       },
     },
   }),

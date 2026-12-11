@@ -1,185 +1,102 @@
 <template>
-  <div v-if="deal" class="grid grid-cols-1 gap-4 lg:grid-cols-5">
-    <div class="lg:col-span-3">
-      <ContainerTemplate>
-        <UAlert
-          v-if="showContractGateWarning"
-          class="mb-4"
-          color="warning"
-          variant="subtle"
-          icon="material-symbols:warning-outline"
-          :title="t('crm.deals.detail.contractRequiredWarning')"
-        />
-        <Form @submit="onSave">
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <InputText v-model="form.title" :label="t('crm.deals.detail.dealTitle')" name="title" rules="required" />
-            <!-- While an Accepted quote drives the value (value_quote_id), the
-                 API owns it: read-only here, with a link to that quote. -->
-            <div>
-              <InputText
-                v-model="form.value"
-                :label="t('crm.deals.detail.dealValue')"
-                thousands
-                :decimals="2"
-                name="value"
-                rules="required"
-                :disable="valueFromQuote"
-                data-cy="deal-value-input"
-              />
-              <CrmDealValueQuoteHint :deal="deal" class="mt-1" />
-            </div>
-            <InputSelect v-model="form.stage" :options="pipelineStagesStore.activeOptions" :label="t('crm.deals.detail.stage')" name="stage" rules="required" />
-            <div>
-              <InputText
-                v-model.number="form.probability"
-                type="number"
-                min="0"
-                max="100"
-                :label="t('crm.deals.detail.probability')"
-                name="probability"
-                rules="required|min_value:0|max_value:100"
-              />
-              <UProgress class="mt-1" :model-value="form.probability" :color="probabilityColor" size="sm" />
-            </div>
-            <div>
-              <InputSelect v-model="form.forecast_category" :options="FORECAST_CATEGORY_OPTIONS" :label="t('crm.deals.detail.forecastCategory')" name="forecast_category" />
-              <UBadge v-if="form.forecast_category" class="mt-1" :color="forecastCategoryColor(form.forecast_category)" variant="subtle">{{ form.forecast_category }}</UBadge>
-            </div>
-            <InputDatePicker v-model="form.expected_close_date" :label="t('crm.deals.detail.expectedCloseDate')" name="expected_close_date" />
-            <!-- Anyone who can edit the deal may hand it on (audited
-                 server-side as "reassigned"). -->
-            <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
-            <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
-              <InputSelect
-                v-model="form.business_unit"
-                :options="BUSINESS_UNIT_OPTIONS"
-                :label="t('crm.deals.detail.businessUnit')"
-                :placeholder="t('crm.deals.detail.businessUnitPlaceholder')"
-                name="business_unit"
-              />
-              <CrmBusinessUnitItemField
-                v-if="form.business_unit"
-                v-model="form.business_unit_item"
-                :business-unit="form.business_unit"
-                :company-id="deal?.company_id ?? null"
-                :options="businessUnitItemOptions"
-              />
-            </div>
-            <InputSelect
-              v-if="pipelineStagesStore.isLostStage(form.stage)"
-              v-model="form.lost_reason"
-              :options="LOST_REASON_OPTIONS"
-              :label="t('crm.deals.detail.lostReason')"
-              :placeholder="t('crm.deals.detail.lostReasonPlaceholder')"
-              name="lost_reason"
-              rules="required"
-            />
-            <CrmAdAttributionFields v-model="form.attribution" />
-            <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" :stored="deal.custom_fields" />
-          </div>
-          <FormSaveBar
-            :dirty="dirty"
-            :loading="loading"
-            :save-label="t('crm.deals.detail.saveChanges')"
-            save-data-cy="deal-save"
-            @discard="discardChanges"
+  <ContainerTemplate v-if="deal">
+    <!-- The Overview tab's form; the page's right rail (Next step, Recent
+         activity, Linked Records, Owner History) is the detail layout's,
+         pages/crm/deals/[id].vue. -->
+    <UAlert
+      v-if="showContractGateWarning"
+      class="mb-4"
+      color="warning"
+      variant="subtle"
+      icon="material-symbols:warning-outline"
+      :title="t('crm.deals.detail.contractRequiredWarning')"
+    />
+    <Form @submit="onSave">
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <InputText v-model="form.title" :label="t('crm.deals.detail.dealTitle')" name="title" rules="required" />
+        <!-- While an Accepted quote drives the value (value_quote_id), the
+             API owns it: read-only here, with a link to that quote. -->
+        <div>
+          <InputText
+            v-model="form.value"
+            :label="t('crm.deals.detail.dealValue')"
+            thousands
+            :decimals="2"
+            name="value"
+            rules="required"
+            :disable="valueFromQuote"
+            data-cy="deal-value-input"
           />
-        </Form>
-      </ContainerTemplate>
-    </div>
-
-    <div class="lg:col-span-2">
-      <UCard>
-        <template #header>
-          <CardTitle>{{ t('crm.deals.detail.linkedRecords') }}</CardTitle>
-        </template>
-        <div class="flex flex-col gap-1 text-sm">
-          <NuxtLink
-            :to="`/crm/companies/${deal.company_id}`"
-            class="-mx-2 flex items-center justify-between gap-2 rounded-md px-2 py-1 transition-colors hover:bg-(--color-light-gray-1)"
-          >
-            <span class="text-(--color-gray)">{{ t('crm.deals.detail.company') }}</span>
-            <span class="flex items-center gap-1 font-medium text-(--color-primary)" :class="{ 'italic text-(--color-gray)': companyNameBlank }">
-              {{ companyName }}
-              <UIcon name="material-symbols:chevron-right" class="size-4" />
-            </span>
-          </NuxtLink>
-          <NuxtLink
-            :to="`/crm/contacts/${deal.contact_id}`"
-            class="-mx-2 flex items-center justify-between gap-2 rounded-md px-2 py-1 transition-colors hover:bg-(--color-light-gray-1)"
-          >
-            <span class="text-(--color-gray)">{{ t('crm.deals.detail.contact') }}</span>
-            <span class="flex items-center gap-1 font-medium text-(--color-primary)">
-              {{ contactName }}
-              <UIcon name="material-symbols:chevron-right" class="size-4" />
-            </span>
-          </NuxtLink>
-          <NuxtLink
-            v-if="linkedProject"
-            :to="`/crm/companies/${deal.company_id}`"
-            class="-mx-2 flex items-center justify-between gap-2 rounded-md px-2 py-1 transition-colors hover:bg-(--color-light-gray-1)"
-          >
-            <span class="text-(--color-gray)">{{ t('crm.deals.detail.project') }}</span>
-            <span class="flex items-center gap-1 font-medium text-(--color-primary)">
-              {{ linkedProject.name }}
-              <UIcon name="material-symbols:chevron-right" class="size-4" />
-            </span>
-          </NuxtLink>
-          <!-- The job behind a Won deal: its status, and Close job (note +
-          evidence) for whoever confirms it's delivered, Sales included. -->
-          <div v-if="linkedProject" class="flex items-center justify-between gap-2 px-2 py-1" data-cy="deal-project-status">
-            <UBadge :color="projectStatusBadgeColor(linkedProject.status)" variant="subtle">{{ projectStatusLabel(linkedProject.status) }}</UBadge>
-            <UButton
-              v-if="canCloseJobs && isProjectClosable(linkedProject)"
-              size="xs"
-              variant="outline"
-              color="primary"
-              icon="material-symbols:task-alt"
-              :label="t('crm.components.completeProjectModal.action')"
-              data-cy="deal-close-job"
-              @click="openCloseJob(linkedProject)"
+          <CrmDealValueQuoteHint :deal="deal" class="mt-1" />
+        </div>
+        <InputSelect v-model="form.stage" :options="pipelineStagesStore.activeOptions" :label="t('crm.deals.detail.stage')" name="stage" rules="required" />
+        <div>
+          <InputText
+            v-model.number="form.probability"
+            type="number"
+            min="0"
+            max="100"
+            :label="t('crm.deals.detail.probability')"
+            name="probability"
+            rules="required|min_value:0|max_value:100"
+          />
+          <UProgress class="mt-1" :model-value="form.probability" :color="probabilityColor" size="sm" />
+        </div>
+        <div>
+          <InputSelect v-model="form.forecast_category" :options="FORECAST_CATEGORY_OPTIONS" :label="t('crm.deals.detail.forecastCategory')" name="forecast_category" />
+          <UBadge v-if="form.forecast_category" class="mt-1" :color="forecastCategoryColor(form.forecast_category)" variant="subtle">{{ form.forecast_category }}</UBadge>
+        </div>
+        <!-- Required once the Deal is past the qualifying stages (useDealCloseDateRules). -->
+        <InputDatePicker
+          v-model="form.expected_close_date"
+          :label="t('crm.deals.detail.expectedCloseDate')"
+          name="expected_close_date"
+          :rules="closeDateRules"
+          data-cy="deal-expected-close-date"
+        />
+        <!-- Anyone who can edit the deal may hand it on (audited
+             server-side as "reassigned"). -->
+        <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
+        <InputSelect
+          v-if="pipelineStagesStore.isLostStage(form.stage)"
+          v-model="form.lost_reason"
+          :options="LOST_REASON_OPTIONS"
+          :label="t('crm.deals.detail.lostReason')"
+          :placeholder="t('crm.deals.detail.lostReasonPlaceholder')"
+          name="lost_reason"
+          rules="required"
+        />
+        <CrmCustomFieldInputs v-model="form.custom_fields" entity="deal" :stored="deal.custom_fields" />
+        <!-- Optional groups, folded while empty. -->
+        <CrmMoreDetails :filled="moreDetailsFilled" :fields="MORE_DETAILS_FIELDS" :hint="t('crm.components.recordDetail.moreDetails.dealHint')">
+          <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
+            <InputSelect
+              v-model="form.business_unit"
+              :options="BUSINESS_UNIT_OPTIONS"
+              :label="t('crm.deals.detail.businessUnit')"
+              :placeholder="t('crm.deals.detail.businessUnitPlaceholder')"
+              name="business_unit"
+            />
+            <CrmBusinessUnitItemField
+              v-if="form.business_unit"
+              v-model="form.business_unit_item"
+              :business-unit="form.business_unit"
+              :company-id="deal?.company_id ?? null"
+              :options="businessUnitItemOptions"
             />
           </div>
-          <CrmProjectClosureSummary v-if="linkedProject?.status === 'Completed' && linkedProject.completed_at" :project="linkedProject" class="mt-1" />
-          <div v-else class="flex items-center justify-between gap-2 px-2 py-1">
-            <span class="text-(--color-gray)">{{ t('crm.deals.detail.project') }}</span>
-            <span class="text-(--color-gray)">{{ deal.status === 'won' ? t('crm.deals.detail.projectNotCreatedYet') : '-' }}</span>
-          </div>
-        </div>
-      </UCard>
-
-      <UCard v-if="canViewOwnerHistory" class="mt-4">
-        <template #header>
-          <CardTitle>{{ t('crm.deals.detail.ownerHistory') }}</CardTitle>
-        </template>
-        <div v-if="ownerHistory.length === 0" class="py-6 text-center text-sm text-(--color-gray)">
-          {{ t('crm.deals.detail.noOwnerHistory') }}
-        </div>
-        <div v-else class="flex flex-col gap-4">
-          <div v-for="entry in ownerHistory" :key="entry.id" class="flex gap-3">
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--color-primary-bg)">
-              <UIcon name="material-symbols:swap-horiz" class="size-4 text-(--color-primary)" />
-            </div>
-            <div class="min-w-0 flex-1 border-b border-(--color-light-gray-2) pb-3 last:border-none">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-sm font-medium">
-                  {{ entry.before?.assigned_to
-                    ? t('crm.deals.detail.ownerHistoryReassigned', {
-                      from: teamMembersStore.nameById(entry.before.assigned_to as number ?? null),
-                      to: teamMembersStore.nameById(entry.after?.assigned_to as number ?? null),
-                    })
-                    : t('crm.deals.detail.ownerHistoryAssigned', { to: teamMembersStore.nameById(entry.after?.assigned_to as number ?? null) }) }}
-                </p>
-                <span class="shrink-0 text-xs text-(--color-gray)">{{ dateTimeFormat(entry.created_at.toISOString()) }}</span>
-              </div>
-              <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.deals.detail.ownerHistoryBy', { actor: actorName(entry.actor_id) }) }}</p>
-            </div>
-          </div>
-        </div>
-      </UCard>
-    </div>
-    <CrmCompleteProjectModal v-model:open="closeJobOpen" :project="closingProject" @submit="onCloseJob" />
-  </div>
+          <CrmAdAttributionFields v-model="form.attribution" />
+        </CrmMoreDetails>
+      </div>
+      <FormSaveBar
+        :dirty="dirty"
+        :loading="loading"
+        :save-label="t('crm.deals.detail.saveChanges')"
+        save-data-cy="deal-save"
+        @discard="discardChanges"
+      />
+    </Form>
+  </ContainerTemplate>
 </template>
 
 <script setup lang="ts">
@@ -193,24 +110,10 @@ const showFieldErrors = useApiFieldErrors()
 const { success } = useNotify()
 const notifyStageChangeError = useStageChangeErrorNotifier()
 const { notifyApiError } = useApiErrorNotifier()
-const { dateTimeFormat, toDateInputValue } = useFormatter()
-const { hasRole } = useRole()
-const companiesStore = useCompaniesStore()
-const contactsStore = useContactsStore()
-const projectsStore = useProjectsStore()
+const { toDateInputValue } = useFormatter()
 const productsStore = useProductsStore()
 const pipelineStagesStore = usePipelineStagesStore()
 const { definitions: customFieldDefs, fieldNames: customFieldNames } = useCustomFields('deal')
-const teamMembersStore = useTeamMembersStore()
-const usersStore = useUsersStore()
-const auditLogStore = useAuditLogStore()
-
-// Admin/Sales Manager only (FR-CRM-025/M-8): GET /audit-log hard-restricts
-// everyone else server-side to stage_changed entries only (see
-// internal/handlers/auditlog.go's List), so a Sales Rep would never get
-// reassigned/bulk_reassigned entries back anyway; this just avoids the
-// doomed request and hides the section for them.
-const canViewOwnerHistory = computed(() => hasRole('Admin', 'Sales Manager'))
 
 // Colors the Probability progress bar by simple magnitude thresholds; not
 // stage-derived like forecastCategoryColor, since a rep can freely override
@@ -227,16 +130,6 @@ const probabilityColor = computed<'neutral' | 'info' | 'warning' | 'success'>(()
 const { dealId, deal } = useCurrentDeal()
 // The value follows the Deal's Accepted quote (server-side sync): read-only.
 const valueFromQuote = computed(() => Boolean(deal.value?.value_quote_id))
-const linkedProject = computed(() => projectsStore.forDeal(dealId))
-const { projectStatusBadgeColor, projectStatusLabel } = useProjectStatusColor()
-const {
-  isClosable: isProjectClosable,
-  canClose: canCloseJobs,
-  open: closeJobOpen,
-  closing: closingProject,
-  openClose: openCloseJob,
-  onSubmit: onCloseJob,
-} = useProjectClosure()
 
 // FR-CRM-045's Won gate: surfaced here proactively (instead of only as a
 // generic 422 toast after the fact) so a rep sees it before trying to move
@@ -244,75 +137,14 @@ const {
 // the rule can't drift between the two.
 const { showContractGateWarning } = useContractGate(dealId, deal)
 
-// Targeted fetchOne for this Deal's own Company/Contact, not a blanket
-// fetchAll(); those stores' fetchAll caches are capped at 200 rows,
-// newest-first (see stores/companies.ts's fetchAll doc), so an older
-// Company/Contact linked to this Deal could otherwise never resolve here
-// even though the Deal itself loaded fine. Deal loads asynchronously
-// (useCurrentDeal), so this has to be a watcher, not a one-time onMounted
-// check.
-watch(deal, (value) => {
-  if (!value) return
-  if (!companiesStore.items.some(c => c.id === value.company_id)) companiesStore.fetchOne(value.company_id).catch(notifyApiError)
-  if (!contactsStore.items.some(c => c.id === value.contact_id)) contactsStore.fetchOne(value.contact_id).catch(notifyApiError)
-}, { immediate: true })
-
 onMounted(() => {
   if (productsStore.items.length === 0) productsStore.fetchAll().catch(notifyApiError)
   if (pipelineStagesStore.items.length === 0) pipelineStagesStore.fetchAll().catch(notifyApiError)
-  if (canViewOwnerHistory.value) {
-    if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-    // usersStore.fetchAll() hits the Admin-only /users endpoint (see
-    // TestRBAC_RouteGates); only call it as Admin, or a Sales Manager
-    // viewing this page would hit a 403 here, which the app's axios
-    // interceptor turns into a hard redirect away from this very page.
-    // actorName() below falls back to teamMembersStore for a Sales Manager.
-    if (hasRole('Admin') && usersStore.items.length === 0) usersStore.fetchAll().catch(notifyApiError)
-    // auditLogStore.fetchAll defaults to per_page: 20 (sized for the paginated
-    // admin/activity-log.vue list view). This call wants every audit-log row
-    // for one Deal so client-side filtering below doesn't miss older
-    // reassignments once other action types (updated/stage_changed/etc.) push
-    // them past row 20; there's no server-side `action` filter to narrow this
-    // to just reassignments (api-system-spec.md §8.5), so bump the bound
-    // instead, same 200-row convention used elsewhere for "fetch it all" cases.
-    auditLogStore.fetchAll({ entity_type: 'deal', entity_id: dealId, per_page: 200 }).catch(notifyApiError)
-  }
 })
-
-// Only reassignment-type audit actions belong in Owner History (created/updated
-// entries for unrelated field edits also land in the same audit_log table).
-const ownerHistory = computed(() => auditLogStore.items
-  .filter(entry => entry.entity_type === 'deal' && entry.entity_id === dealId && ['reassigned', 'bulk_reassigned'].includes(entry.action))
-  .sort((a, b) => b.created_at.getTime() - a.created_at.getTime()))
-
-const actorName = (actorId: number) => {
-  const user = usersStore.items.find(u => u.id === actorId)
-  if (user) return `${user.first_name} ${user.last_name}`
-  // usersStore is never populated for a Sales Manager (see onMounted above);
-  // teamMembersStore (the non-Admin-only /team-members endpoint) covers the
-  // same active-staff names instead, just without inactive users.
-  const member = teamMembersStore.items.find(m => m.id === actorId)
-  return member?.name ?? '-'
-}
-
-// Deal loads asynchronously (useCurrentDeal), so
-// company_id isn't known yet at onMounted: fetch this company's projects once
-// the deal resolves.
-watch(deal, (value) => {
-  if (value) projectsStore.fetchForCompany(value.company_id).catch(notifyApiError)
-}, { immediate: true })
-
-const { companyLabelById, isUnnamed: isUnnamedCompany } = useCompanyName()
-const linkedCompany = computed(() => deal.value ? companiesStore.items.find(c => c.id === deal.value!.company_id) : undefined)
-// A Company converted from a Prospect with no linked company has an empty
-// name (backend convert.go); show a muted placeholder instead of a blank link.
-const companyNameBlank = computed(() => Boolean(linkedCompany.value) && isUnnamedCompany(linkedCompany.value!.name))
-const companyName = computed(() => companyLabelById(deal.value?.company_id))
-const contactName = computed(() => deal.value ? contactsStore.items.find(c => c.id === deal.value!.contact_id)?.name || '-' : '-')
 
 // Provided by the detail layout (pages/crm/deals/[id].vue), which owns the
 // Create Project modal: saving Stage = Won here runs the same hand-off as
-// the header's Mark Won.
+// the stage stepper's Won.
 const { onDealWon } = injectDealWonHandoff()
 
 const form = reactive({
@@ -428,6 +260,11 @@ watch(() => form.stage, (newStage) => {
   form.forecast_category = stageDefaultForecastCategory(newStage)
   if (!pipelineStagesStore.isLostStage(newStage)) form.lost_reason = ''
 })
+
+// Business Unit + ad attribution: folded behind "More details" while empty.
+const MORE_DETAILS_FIELDS = ['business_unit', 'business_unit_item', ...AD_ATTRIBUTION_FIELD_NAMES]
+const moreDetailsFilled = computed(() => Boolean(form.business_unit) || hasAdAttribution(form.attribution))
+const closeDateRules = useDealCloseDateRules(() => form.stage)
 
 const { loading, guard } = useSubmitGuard()
 // The inputs above, by name: where a 422's `fields` can be shown.
