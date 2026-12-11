@@ -1,5 +1,8 @@
 <template>
-  <div class="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-[linear-gradient(135deg,#121b40_0%,#243a90_28%,#3f64d9_58%,#82a6f0_100%)] p-4">
+  <!-- Sign-in screens are a picture, not a document: no dragging a
+  highlight across the title, text or logos (select-none, no iOS long-press
+  callout). Typed fields stay selectable (see the style below). -->
+  <div class="auth-screen relative min-h-screen w-full select-none overflow-hidden flex items-center justify-center bg-[linear-gradient(135deg,#121b40_0%,#243a90_28%,#3f64d9_58%,#82a6f0_100%)] p-4">
     <div class="pointer-events-none absolute inset-0">
       <div class="absolute -top-24 -left-16 h-72 w-72 rounded-full bg-linear-to-br from-sky-400/50 to-blue-600/15 blur-3xl" />
       <div class="absolute top-1/3 -right-20 h-96 w-96 rounded-full bg-linear-to-br from-blue-400/40 to-indigo-700/15 blur-3xl" />
@@ -49,6 +52,18 @@ defineProps({
 </script>
 
 <style scoped>
+.auth-screen {
+  -webkit-touch-callout: none;
+}
+
+/* The fields the viewer types into keep normal selection (copy, paste,
+   select-all, moving the caret by dragging), Safari included. */
+.auth-screen :deep(:is(input, textarea)) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 .auth-card {
   --color-black: #ffffff;
   --color-gray: #cbd5e1;

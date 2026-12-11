@@ -63,7 +63,7 @@
       data-cy="powered-by"
     >
       {{ t('global.auth.poweredBy') }}
-      <img src="/images/igeargeek-logo.png" alt="I GEAR GEEK" class="h-5 w-auto rounded-sm">
+      <img src="/images/igeargeek-logo.png" alt="I GEAR GEEK" class="h-5 w-auto rounded-sm" draggable="false">
     </a>
   </AuthCard>
 </template>
