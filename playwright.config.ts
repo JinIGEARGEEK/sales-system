@@ -18,7 +18,8 @@ export default defineConfig({
   retries: 1,
   // E2E_WORKERS caps parallel browsers (e.g. E2E_WORKERS=2 on a busy laptop);
   // unset = Playwright's default (half the CPU cores).
-  workers: process.env.E2E_WORKERS || undefined,
+  // A number: Playwright rejects the env var's string form.
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : undefined,
   // 15s, not Playwright's 5s: the first render of a page (the production
   // SPA booting, then its fixture requests) passed 5s, then 10s, with several
   // workers on a busy machine (load 30-65 on 8 cores), while the page was
