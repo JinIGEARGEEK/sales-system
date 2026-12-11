@@ -71,6 +71,21 @@
       @select="onSelect"
       @add-in-column="onAddInColumn"
     >
+      <!-- Lane money: total deal value and, on open stages, the weighted
+           value (value x win probability). Leads sharing the first lane have
+           no value and aren't counted. Totals cover the loaded cards; a lane
+           with more to load says so ("of N loaded"). -->
+      <template #column-summary="{ column }">
+        <span
+          v-if="laneSummaries[String(column.value)]"
+          class="mt-0.5 text-xs font-medium text-white tabular-nums"
+          :title="laneSummaryTitle(String(column.value))"
+          :data-cy="`pipeline-lane-total-${column.value}`"
+        >
+          {{ laneSummaryText(String(column.value)) }}
+          <span v-if="hasMoreDeals(String(column.value))" class="block font-normal text-white/80">{{ t('crm.deals.index.laneOfLoaded', { count: laneSummaries[String(column.value)]!.count }) }}</span>
+        </span>
+      </template>
       <template #column-footer="{ column }">
         <button
           v-if="hasMoreDeals(String(column.value))"
@@ -88,9 +103,52 @@
             <p class="line-clamp-2 text-sm font-medium">{{ item.title }}</p>
             <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
           </div>
-          <p class="mt-2 text-sm font-medium text-(--color-primary)">
+          <p class="mt-2 text-sm font-medium text-(--color-primary) tabular-nums">
             {{ currencyCompact(item.value) }}
+            <span v-if="item.status === 'open' && item.probability !== null" class="text-xs font-normal text-(--color-gray)">· {{ item.probability }}%</span>
           </p>
+          <!-- Open deals only: when it should close (warning when past or
+               missing), how long it has sat in this stage (same chip and
+               stale rule as the Overview Pipeline), and its next open task. -->
+          <template v-if="item.status === 'open'">
+            <div class="mt-2 flex flex-wrap items-center gap-1">
+              <UBadge
+                size="sm"
+                variant="subtle"
+                :color="closeDateBadge(item).color"
+                :icon="closeDateBadge(item).icon"
+                :label="closeDateBadge(item).label"
+                :title="closeDateBadge(item).title"
+                :data-cy="`deal-card-close-${item.id}`"
+              />
+              <CrmStageAgeChip
+                :stage="item.stage"
+                :entered-at="item.stage_entered_at"
+                :created-at="item.created_at"
+                :stale-days="pipelineStagesStore.byName(item.stage)?.stale_days"
+                size="sm"
+              />
+            </div>
+            <p
+              v-if="nextTasks.get(item.id)"
+              class="mt-1.5 flex items-center gap-1 text-xs"
+              :class="nextTaskOverdue(item.id) ? 'text-(--color-danger-text)' : 'text-(--color-gray)'"
+              :title="nextTaskTitle(item.id)"
+              :data-cy="`deal-card-next-task-${item.id}`"
+            >
+              <UIcon name="material-symbols:task-alt" class="size-3.5 shrink-0" aria-hidden="true" />
+              <span class="truncate">{{ nextTasks.get(item.id)!.title }}</span>
+              <span class="shrink-0">· {{ dueLabel(nextTasks.get(item.id)!.due_date) }}</span>
+            </p>
+            <p
+              v-else-if="nextTasksComplete"
+              class="mt-1.5 flex items-center gap-1 text-xs text-(--color-gray)"
+              :data-cy="`deal-card-no-next-task-${item.id}`"
+            >
+              <UIcon name="material-symbols:assignment-late-outline" class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ t('crm.deals.index.card.noNextStep') }}
+            </p>
+          </template>
           <div class="mt-2 flex items-center gap-1.5 border-t border-(--color-light-gray-2) pt-2">
             <UIcon name="material-symbols:person" class="size-3.5 shrink-0 text-(--color-gray)" />
             <p class="truncate text-xs text-(--color-gray)">{{ teamMembersStore.nameById(item.assigned_to) }}</p>
@@ -143,6 +201,14 @@
       @confirm="onConfirmReopen"
     />
     <CrmWonHandoffProjectModal :handoff="wonHandoff" />
+    <CrmDealFollowUpModal
+      :open="!!pendingFollowUp"
+      :deal="pendingFollowUp?.item"
+      :stage="pendingFollowUp?.newStage"
+      :needs="pendingFollowUp?.needs"
+      @update:open="(value: boolean) => { if (!value) pendingFollowUp = null }"
+      @submit="onConfirmFollowUp"
+    />
   </div>
 </template>
 
@@ -150,6 +216,7 @@
 import { useI18n } from 'vue-i18n'
 import { isAxiosError } from 'axios'
 import { MANAGER_ROLES } from '~/constants/roles'
+import type { DealFollowUpNeeds, DealFollowUpSubmit, LaneValueSummary } from '~/composables/utils/useDealPipelineInsights'
 import {
   matchesAssigneeFilter,
 } from '~/constants/mockData'
@@ -159,7 +226,7 @@ const { leadStatusColor } = useLeadStatusColor()
 
 useHead({ title: t('crm.deals.index.pageTitle') })
 
-const { currencyCompact } = useFormatter()
+const { currencyCompact, dateFormat } = useFormatter()
 const { companyLabelById } = useCompanyName()
 const { success, error, warning } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
@@ -174,6 +241,7 @@ const businessUnitFilterOptions = useBusinessUnitFilterOptions()
 const pipelineStagesStore = usePipelineStagesStore()
 const leadStagesStore = useLeadStagesStore()
 const leadSourcesStore = useLeadSourcesStore()
+const tasksStore = useTasksStore()
 
 // Admin-configurable stage/source lists (replaces the previously hardcoded
 // DEAL_STAGE_OPTIONS/CHANNEL_OPTIONS constants): the Kanban board's columns
@@ -282,6 +350,7 @@ onMounted(async () => {
     boardLoading.value = false
   }
   leadsStore.fetchAll({ exclude_converted: true }).catch(notifyApiError)
+  loadNextTasks()
   if (companiesStore.items.length === 0) companiesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
@@ -448,6 +517,84 @@ const columnCounts = computed(() => {
   return result
 })
 
+// Lane money (the #column-summary slot): totals of the Deals loaded in each
+// lane, with the board's filters applied. GET /deals returns no per-stage
+// sums, so a lane with more to load is marked "of N loaded" rather than
+// passed off as the whole stage. Lanes with no Deal show nothing.
+const laneSummaries = computed(() => {
+  const byStage: Record<string, Deal[]> = {}
+  for (const deal of filteredDeals.value) (byStage[deal.stage] ||= []).push(deal)
+  const result: Record<string, LaneValueSummary> = {}
+  for (const [stage, deals] of Object.entries(byStage)) {
+    result[stage] = laneValueSummary(deals, pipelineStagesStore.defaultProbability)
+  }
+  return result
+})
+// Weighted only means something while the deals are open.
+const showWeighted = (stage: string) => pipelineStagesStore.statusForStage(stage) === 'open'
+const laneSummaryText = (stage: string) => {
+  const summary = laneSummaries.value[stage]
+  if (!summary) return ''
+  const total = currencyCompact(summary.value)
+  return showWeighted(stage) ? `${total} · ${t('crm.deals.index.laneWeighted', { value: currencyCompact(summary.weighted) })}` : total
+}
+const laneSummaryTitle = (stage: string) => {
+  const summary = laneSummaries.value[stage]
+  if (!summary) return ''
+  const key = showWeighted(stage) ? 'crm.deals.index.laneTotalTitleWeighted' : 'crm.deals.index.laneTotalTitle'
+  return t(key, { count: summary.count, value: currencyCompact(summary.value), weighted: currencyCompact(summary.weighted) })
+}
+
+// Each open Deal card's next step: the soonest-due pending Task, from one
+// GET /tasks (every pending Deal task, soonest first; the API has no
+// "these deal ids" filter, and a per-card request would be one per card).
+// When that page didn't hold every pending task, a card with none listed
+// may still have one, so "No next step" only shows when the list is whole.
+const NEXT_TASKS_LIMIT = 200
+const nextTasks = ref(new Map<number, Task>())
+const nextTasksComplete = ref(false)
+const loadNextTasks = async () => {
+  try {
+    const result = await tasksStore.fetchList({ related_type: 'deal', status: 'pending', sort: 'due_date', per_page: NEXT_TASKS_LIMIT })
+    nextTasks.value = nextTaskByDeal(result.items)
+    nextTasksComplete.value = result.total <= result.items.length
+  } catch {
+    // Only a card hint: leave the cards without it rather than toast.
+    nextTasksComplete.value = false
+  }
+}
+const nextTaskOverdue = (dealId: number) => {
+  const task = nextTasks.value.get(dealId)
+  return !!task && daysFromToday(task.due_date) < 0
+}
+const dueLabel = (due: Date) => {
+  const days = daysFromToday(due)
+  if (days < 0) return t('crm.deals.index.card.dueOverdue', { days: -days })
+  if (days === 0) return t('crm.deals.index.card.dueToday')
+  return t('crm.deals.index.card.dueIn', { days })
+}
+const nextTaskTitle = (dealId: number) => {
+  const task = nextTasks.value.get(dealId)
+  return task ? t('crm.deals.index.card.nextStepTitle', { title: task.title, date: dateFormat(task.due_date) }) : ''
+}
+
+// An open Deal's expected close date as a card chip: missing or past is a
+// warning (a forecast can't count on it), due within a week is amber.
+const closeDateBadge = (deal: Deal) => {
+  const cue = closeDateCue(deal.expected_close_date)
+  const title = deal.expected_close_date ? t('crm.deals.index.card.closeOn', { date: dateFormat(deal.expected_close_date) }) : t('crm.deals.index.card.noCloseDateHint')
+  switch (cue.tone) {
+    case 'missing':
+      return { color: 'warning' as const, icon: 'material-symbols:event-busy-outline', label: t('crm.deals.index.card.noCloseDate'), title }
+    case 'overdue':
+      return { color: 'error' as const, icon: 'material-symbols:event-busy-outline', label: t('crm.deals.index.card.closeOverdue', { days: cue.days }), title }
+    case 'today':
+      return { color: 'warning' as const, icon: 'material-symbols:event-outline', label: t('crm.deals.index.card.closeToday'), title }
+    default:
+      return { color: 'neutral' as const, icon: 'material-symbols:event-outline', label: t('crm.deals.index.card.closeIn', { days: cue.days }), title }
+  }
+}
+
 // Dragging (or, on phones, picking) a Deal into the Lost stage asks why
 // first, same as the Overview Pipeline's side panel; the move only happens
 // once a reason is chosen, and cancelling leaves the card where it was.
@@ -485,24 +632,96 @@ const onMove = async (item: (Deal & { _type: 'deal' }) | (Lead & { _type: 'lead'
       pendingReopen.value = { item, newStage, position }
       return
     }
+    if (await askFollowUp(item, newStage, position)) return
     await moveDeal(item, newStage, position)
     return
   }
   await moveLead(item, newStage, position)
 }
 
+// "Keep this deal moving": an open Deal moved to a later open stage with no
+// expected close date or no open task asks for them first
+// (dealFollowUpNeeds; never for Won/Lost targets or Leads). Nothing moves
+// until Save, so Cancel leaves the card where it was. Open tasks: the
+// board's next-task list says yes for sure; when it doesn't list one, one
+// small GET for this Deal decides (a failed check counts as "has one", so a
+// hiccup never blocks a move).
+const pendingFollowUp = ref<{ item: Deal & { _type: 'deal' }, newStage: string, position?: number, needs: DealFollowUpNeeds } | null>(null)
+const openStageNames = computed(() => openStageOrder(pipelineStagesStore.items))
+const hasOpenTask = async (dealId: number) => {
+  if (nextTasks.value.has(dealId)) return true
+  try {
+    const result = await tasksStore.fetchList({ related_type: 'deal', related_id: dealId, status: 'pending', per_page: 1 })
+    return result.total > 0
+  } catch {
+    return true
+  }
+}
+const askFollowUp = async (item: Deal & { _type: 'deal' }, newStage: string, position?: number) => {
+  // Cheap check first: only a forward open move can need the prompt.
+  if (!dealFollowUpNeeds({ ...item, expected_close_date: null }, newStage, openStageNames.value, false)) return false
+  const needs = dealFollowUpNeeds(item, newStage, openStageNames.value, await hasOpenTask(item.id))
+  if (!needs) return false
+  pendingFollowUp.value = { item, newStage, position, needs }
+  return true
+}
+
+// Save: the stage move as always (narrow PATCH), then the close date
+// (full-record PUT built from the moved Deal), then the task. A failed move
+// keeps the dialog open; a failed close date or task after a good move is
+// toasted on its own (the move stands).
+const onConfirmFollowUp = async (payload: DealFollowUpSubmit) => {
+  const pending = pendingFollowUp.value
+  if (!pending) return false
+  let savedExtra = false
+  const moved = await moveDeal(pending.item, pending.newStage, pending.position, undefined, async (updated) => {
+    if (payload.expected_close_date) {
+      try {
+        await dealsStore.update(updated.id, fullDealUpdatePayload(updated, { expected_close_date: dateOnlyToLocalNoon(payload.expected_close_date) }))
+        savedExtra = true
+      } catch (err) {
+        notifyApiError(err)
+      }
+    }
+    if (payload.task) {
+      try {
+        const task = await tasksStore.add({
+          related_type: 'deal',
+          related_id: updated.id,
+          title: payload.task.title,
+          description: '',
+          due_date: dateOnlyToLocalNoon(payload.task.due_date),
+          priority: 'medium',
+          assigned_to: updated.assigned_to,
+        })
+        const current = nextTasks.value.get(updated.id)
+        if (!current || task.due_date < current.due_date) nextTasks.value = new Map(nextTasks.value).set(updated.id, task)
+        savedExtra = true
+      } catch (err) {
+        notifyApiError(err)
+      }
+    }
+  })
+  if (!moved) return false
+  if (savedExtra) success(t('crm.deals.index.followUp.saved'))
+  return true
+}
+
 // Moving a Won deal with money attached out of Won: explained, or a
 // manager is asked for a reason and the move retried (useWonDealGuard).
 const wonDealGuard = useWonDealGuard()
 
-const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, position?: number, lostReason?: LostReason) => {
+// Resolves the moved Deal, or null when nothing moved. `afterMove` runs
+// once the move has landed, before the lanes refetch (the follow-up's close
+// date and task, so the refetched card already shows them).
+const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, position?: number, lostReason?: LostReason, afterMove?: (updated: Deal) => Promise<void>): Promise<Deal | null> => {
   const originStage = item.stage
   const stageChanged = originStage !== newStage
-  if (!stageChanged && position === undefined) return
+  if (!stageChanged && position === undefined) return null
   try {
     const updated = await wonDealGuard.updateStage(item.id, newStage as DealStage, { position, lostReason })
     // Explained or dismissed: nothing moved, the card stays where it was.
-    if (!updated) return
+    if (!updated) return null
     // A same-stage drop is just a within-lane reorder; no stage actually
     // changed, so skip the "moved to X" toast (misleading when nothing
     // moved between columns) and only refetch the one affected bucket.
@@ -519,15 +738,18 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
     // reports its own errors, and the board refresh below shouldn't wait on
     // (or be skipped by) it.
     if (item.status !== 'won' && updated.status === 'won') onDealWon(updated)
+    if (afterMove) await afterMove(updated)
     await Promise.all([
       refetchStageDeals(originStage),
       refetchStageDeals(newStage),
-    ])
+    ]).catch(notifyApiError)
+    return updated
   } catch (err) {
     // Nothing was mutated optimistically, so there's nothing to roll back:
     // the card simply stays put in its origin column (the mobile stage
     // select is bound to the card's lane, so it snaps back too).
     notifyStageChangeError(err)
+    return null
   }
 }
 
