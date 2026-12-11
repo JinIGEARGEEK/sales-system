@@ -4,7 +4,7 @@
     :data-cy="`table-empty${dataCySuffix}`"
     :data-empty-variant="filtered ? 'filtered' : 'empty'"
   >
-    <GlassIcon :name="iconName" class="mb-1" />
+    <GlassIcon :name="iconName" />
     <p class="text-sm font-medium text-(--color-black)">{{ titleText }}</p>
     <p v-if="descriptionText" class="max-w-sm text-xs text-(--color-gray)">{{ descriptionText }}</p>
 

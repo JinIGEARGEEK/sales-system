@@ -101,7 +101,7 @@
         <template v-if="overview">
           <div class="flex flex-col gap-4 transition-opacity" :class="loading ? 'opacity-60' : ''" :aria-busy="loading">
             <div v-if="isEmpty" class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-(--color-card-border) bg-white px-6 py-12 text-center">
-              <GlassIcon name="material-symbols:filter-list-off" class="mb-1" />
+              <GlassIcon name="material-symbols:filter-list-off" />
               <p class="font-medium">{{ t('crm.overviewPipeline.empty.title') }}</p>
               <p class="text-sm text-(--color-gray)">{{ t('crm.overviewPipeline.empty.body') }}</p>
               <ButtonPrimary v-if="hasFilters" outline class="mt-2" :label="t('crm.overviewPipeline.filters.clear')" @click="clearFilters" />

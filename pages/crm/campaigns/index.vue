@@ -26,7 +26,7 @@
         class="flex flex-col items-center gap-2 rounded-lg border border-dashed border-(--color-light-gray-2) px-4 py-10 text-center"
         data-cy="campaigns-empty"
       >
-        <GlassIcon name="material-symbols:campaign-outline" class="mb-1" />
+        <GlassIcon name="material-symbols:campaign-outline" />
         <p class="text-base font-medium">{{ t('crm.campaigns.index.emptyTitle') }}</p>
         <p class="max-w-md text-sm text-(--color-gray)">{{ t('crm.campaigns.index.emptyDescription') }}</p>
         <ButtonPrimary
