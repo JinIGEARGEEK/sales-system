@@ -21,7 +21,7 @@
         <!-- Most phone browsers can't show a PDF inside a page (the frame
              stays blank): say so and point at the buttons below instead. -->
         <div v-else-if="!canShowPdf" class="flex flex-col items-center gap-2 px-6 py-10 text-center" data-cy="file-preview-pdf-unsupported">
-          <UIcon name="material-symbols:picture-as-pdf-outline" class="size-10 text-(--color-gray)" />
+          <GlassIcon name="material-symbols:picture-as-pdf-outline" />
           <p class="text-sm text-(--color-dark-gray)">{{ t('crm.components.filePreview.pdfUnsupported') }}</p>
         </div>
         <iframe

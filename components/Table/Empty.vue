@@ -4,9 +4,7 @@
     :data-cy="`table-empty${dataCySuffix}`"
     :data-empty-variant="filtered ? 'filtered' : 'empty'"
   >
-    <div class="flex size-12 items-center justify-center rounded-full bg-(--color-light-gray-1)">
-      <UIcon :name="iconName" class="size-6 text-(--color-gray)" aria-hidden="true" />
-    </div>
+    <GlassIcon :name="iconName" class="mb-1" />
     <p class="text-sm font-medium text-(--color-black)">{{ titleText }}</p>
     <p v-if="descriptionText" class="max-w-sm text-xs text-(--color-gray)">{{ descriptionText }}</p>
 

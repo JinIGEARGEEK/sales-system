@@ -13,7 +13,7 @@
       @dragleave="dragging = false"
       @drop.prevent="onDrop"
     >
-      <UIcon name="material-symbols:upload-file-outline" class="size-8 text-(--color-gray)" />
+      <GlassIcon name="material-symbols:upload-file-outline" size="sm" />
       <span class="text-sm font-medium">
         {{ modelValue.length ? t('crm.components.multiFilePicker.addMore') : t('crm.components.multiFilePicker.choose', { max: MAX_FILES_PER_UPLOAD }) }}
       </span>
