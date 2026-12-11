@@ -133,6 +133,18 @@
             </UBadge>
           </div>
         </div>
+        <!-- Open cards: how long it has sat in this stage, with the same
+             stale chip and per-stage threshold as the Overview Pipeline. Not
+             on Converted or Disqualified cards (closed lanes). -->
+        <div v-if="isOpenProspect(item)" class="mt-2 flex flex-wrap items-center gap-1">
+          <CrmStageAgeChip
+            :stage="item.status"
+            :entered-at="item.stage_entered_at"
+            :created-at="item.created_at"
+            :stale-days="prospectStagesStore.byName(item.status)?.stale_days"
+            size="sm"
+          />
+        </div>
         <!-- When it converted (stage_entered_at, restamped by Convert), so the
              newest hand-offs are easy to spot; the full date on hover. -->
         <p
@@ -243,6 +255,8 @@ const teamMembersStore = useTeamMembersStore()
 const teamMemberFilterOptions = useTeamMemberFilterOptions()
 const leadSourcesStore = useLeadSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
+// Still being worked: not converted, not in the Disqualified stage.
+const isOpenProspect = (prospect: Prospect) => !prospect.converted_lead_id && prospect.status !== prospectStagesStore.disqualifiedStageName
 const companiesStore = useCompaniesStore()
 const { statusBadgeColor } = useProspectStageColor()
 
