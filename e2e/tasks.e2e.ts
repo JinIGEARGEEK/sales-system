@@ -4,8 +4,10 @@ import { ADMIN, json, mockApi, signIn } from './support'
 // Tasks page: each due-date group is its own server query (GET /tasks with
 // due_from/due_before), shown with its server total; bulk Mark done asks
 // for confirmation with the count before calling the API, while a single
-// task's Mark done saves at once with an Undo on the toast; an overdue /
-// due-today task's due-date badge opens a snooze menu.
+// task's Mark done saves at once with an Undo on the toast. Due dates read
+// relatively ("3 days overdue", full date on hover) and every open task's
+// due badge is a reschedule menu (Today / Tomorrow / Next Monday / Pick a
+// date); Edit and Delete sit in the row's "More actions" menu.
 const day = (offset: number) => {
   const d = new Date()
   d.setHours(12, 0, 0, 0)
@@ -29,12 +31,14 @@ test.describe('Tasks page', () => {
   let bulkDone: Array<Record<string, unknown>>
   let toggled: string[]
   let updates: Array<Record<string, unknown>>
+  let deleted: string[]
   const queries: URLSearchParams[] = []
 
   test.beforeEach(async ({ page }) => {
     bulkDone = []
     toggled = []
     updates = []
+    deleted = []
     queries.length = 0
     await signIn(page)
     await mockApi(page, {
@@ -55,6 +59,10 @@ test.describe('Tasks page', () => {
       'PATCH /tasks/1/toggle': (route) => {
         toggled.push(route.request().url())
         return json(route, { ...OVERDUE, status: toggled.length % 2 ? 'done' : 'pending' })
+      },
+      'DELETE /tasks/1': async (route) => {
+        deleted.push(route.request().url())
+        await route.fulfill({ status: 204 })
       },
       'PATCH /tasks/1': (route) => {
         const body = route.request().postDataJSON()
@@ -102,11 +110,56 @@ test.describe('Tasks page', () => {
     await expect.poll(() => toggled.length).toBe(2)
   })
 
-  test('snoozing an overdue task resends the full task with a new due date', async ({ page }) => {
-    await page.getByTestId('task-group-overdue').getByTestId('task-snooze-trigger').click()
-    await page.getByRole('menuitem', { name: 'Tomorrow' }).click()
+  test('due dates read relatively, with the full date on hover', async ({ page }) => {
+    const overdueBadge = page.getByTestId('task-group-overdue').getByTestId('task-due-badge')
+    await expect(overdueBadge).toHaveText('3 days overdue')
+    await expect(page.getByTestId('task-group-today').getByTestId('task-due-badge')).toHaveText('Due today')
+    await expect(page.getByTestId('task-group-upcoming').getByTestId('task-due-badge')).toHaveText('In 5 days')
+    await expect(page.getByTestId('task-group-overdue').getByTestId('task-reschedule-trigger')).toHaveAttribute('title', /^Due \d{2}\/\d{2}\/\d{4}$/)
+  })
+
+  test('the done control is a compact check with an accessible name', async ({ page }) => {
+    const toggle = page.getByTestId('task-group-overdue').getByTestId('task-toggle-done')
+    await expect(toggle).toHaveAccessibleName('Mark as done')
+    await expect(toggle).not.toContainText('Mark as done')
+  })
+
+  test('rescheduling from the due badge resends the full task with the new date', async ({ page }) => {
+    await page.getByTestId('task-group-overdue').getByTestId('task-reschedule-trigger').click()
+    await expect(page.getByRole('menuitem', { name: /Today/ })).toBeVisible()
+    await page.getByRole('menuitem', { name: /Tomorrow/ }).click()
     await expect.poll(() => updates.length).toBe(1)
     expect(updates[0]).toMatchObject({ title: OVERDUE.title, description: '', priority: 'medium', assigned_to: null })
     expect(new Date(updates[0]!.due_date as string).getTime()).toBeGreaterThan(Date.now())
+    await expect(page.getByText(/^Task rescheduled to /)).toBeVisible()
+  })
+
+  test('reschedule works from the keyboard, including Pick a date', async ({ page }) => {
+    const trigger = page.getByTestId('task-group-overdue').getByTestId('task-reschedule-trigger')
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const pick = page.getByRole('menuitem', { name: /Pick a date/ })
+    await expect(pick).toBeVisible()
+    await pick.focus()
+    await page.keyboard.press('Enter')
+    const dialog = page.getByRole('dialog', { name: 'Reschedule task' })
+    await expect(dialog).toBeVisible()
+    // The calendar opens on this month; pick the 28th.
+    await dialog.getByRole('button', { name: /28/ }).first().click()
+    await expect.poll(() => updates.length).toBe(1)
+    expect(new Date(updates[0]!.due_date as string).getDate()).toBe(28)
+    await expect(dialog).toHaveCount(0)
+  })
+
+  test('delete lives in the row menu and still confirms', async ({ page }) => {
+    const overdue = page.getByTestId('task-group-overdue')
+    await expect(overdue.getByRole('button', { name: 'Delete task' })).toHaveCount(0)
+    await overdue.getByTestId('task-row-menu').click()
+    await page.getByRole('menuitem', { name: 'Delete task' }).click()
+    const dialog = page.getByRole('dialog').filter({ hasText: 'Chase overdue invoice' })
+    await expect(dialog).toBeVisible()
+    expect(deleted).toHaveLength(0)
+    await dialog.getByTestId('confirm-delete-confirm').click()
+    await expect.poll(() => deleted.length).toBe(1)
   })
 })

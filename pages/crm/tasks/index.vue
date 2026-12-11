@@ -256,7 +256,7 @@ const enrich = (tasks: Task[]) => tasks.map(task => ({
   campaignLabel: task.campaign_id ? campaignsStore.nameById(task.campaign_id) : undefined,
 }))
 
-// CrmTaskList saves a done toggle / its Undo / a snooze itself; each can move
+// CrmTaskList saves a done toggle / its Undo / a reschedule itself; each can move
 // the task to another group (pending <-> done, overdue -> upcoming), so re-read.
 const onTaskChanged = () => refresh()
 

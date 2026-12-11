@@ -22,6 +22,13 @@ const SUMMARY = {
 }
 // The 30 days before 1–30 Nov: won ฿3.456M (so ▲ 25%), win rate 40% (▼ 6 pts).
 const PREVIOUS = { ...SUMMARY, won_value: 3_456_000, win_rate: 40 }
+// Nothing won or lost yet, and no goal/target set: every ratio/average says
+// so instead of a red 0.
+const NO_DATA = {
+  ...SUMMARY, won_value: 0, win_rate: 0, avg_deal_size: 0, avg_sales_cycle_days: 0,
+  pipeline_coverage_ratio: 0, quarterly_sales_target: 0, annual_revenue_goal: 0,
+  annual_revenue_actual: 0, annual_revenue_progress_ratio: 0, annual_revenue_trend: [],
+}
 const TAGS = [
   { id: 1, name: 'Tier 1', category: 'Tier', description: '', status: 'active', created_at: null },
   { id: 2, name: 'Retired', category: 'Tier', description: '', status: 'inactive', created_at: null },
@@ -30,17 +37,19 @@ const TAGS = [
 test.describe('Dashboard', () => {
   let summaryParams: URLSearchParams[]
   let stalled: unknown[]
+  let summary: typeof SUMMARY
 
   test.beforeEach(async ({ page }) => {
     summaryParams = []
     stalled = []
+    summary = SUMMARY
     await signIn(page)
     await mockApi(page, {
       'GET /auth/me': route => json(route, ADMIN),
       'GET /tags': route => json(route, TAGS),
       'GET /dashboard/summary': (route, url) => {
         summaryParams.push(url.searchParams)
-        return json(route, url.searchParams.get('date_from') === '2026-10-02' ? PREVIOUS : SUMMARY)
+        return json(route, url.searchParams.get('date_from') === '2026-10-02' ? PREVIOUS : summary)
       },
       'GET /dashboard/lead-summary': route => json(route, { total_leads: 0, new_leads: 0, qualified_leads: 0, disqualified_leads: 0, status_breakdown: [], source_breakdown: [] }),
       'GET /reports/stalled-deals': route => json(route, stalled),
@@ -100,5 +109,44 @@ test.describe('Dashboard', () => {
     await expect(page.getByTestId('dashboard-my-day-clear')).toBeVisible()
     await expect(page.getByTestId('dashboard-scope-tag').filter({ hasText: 'Ignores filters' }).first()).toBeVisible()
     await expect(page.getByTestId('dashboard-annual-pace-status')).toHaveText('Behind pace by ฿4.5M')
+  })
+
+  test('figures with nothing behind them say so, neutrally', async ({ page }) => {
+    summary = NO_DATA
+    await page.goto('/')
+    for (const id of ['dashboard-kpi-win-rate', 'dashboard-kpi-avg-deal-size', 'dashboard-kpi-sales-cycle']) {
+      await expect(page.getByTestId(id)).toContainText('Not enough data yet')
+    }
+    await expect(page.getByTestId('dashboard-kpi-sales-cycle')).not.toContainText('0 days')
+    const coverage = page.getByTestId('dashboard-kpi-coverage')
+    await expect(coverage).toContainText('No target set')
+    await expect(coverage).not.toContainText('0.0x')
+    await expect(coverage).not.toContainText('Below target')
+    const goal = page.getByTestId('dashboard-kpi-annual-goal')
+    await expect(goal).toContainText('No target set')
+    // An Admin can go and set it.
+    await expect(goal.getByTestId('dashboard-set-target-link')).toHaveAttribute('href', '/admin/pipeline-config?tab=revenue')
+  })
+
+  test('the annual goal shows where the team should be by today', async ({ page }) => {
+    await page.goto('/')
+    const goal = page.getByTestId('dashboard-kpi-annual-goal')
+    // ฿17.5M of ฿24M = 73%; the expected share depends on today's date.
+    await expect(goal).toContainText('73%')
+    await expect(goal).toContainText(/expected \d+% by today/)
+    await expect(goal.getByTestId('dashboard-goal-pace-status')).toHaveText(/^(Ahead of pace|On pace|Behind pace)$/)
+    await expect(goal.getByTestId('dashboard-goal-pace-bar')).toHaveAttribute('aria-label', /73% of the goal won, \d+% expected by today/)
+  })
+
+  test('the Sales / Marketing switch sits on the title row, sized to its labels', async ({ page }) => {
+    await page.goto('/')
+    const tabs = page.getByTestId('dashboard-tabs')
+    await expect(tabs.getByRole('tab', { name: 'Sales' })).toBeVisible()
+    const heading = await page.getByRole('heading', { name: 'Sales Pipeline Dashboard' }).boundingBox()
+    const box = await tabs.boundingBox()
+    const viewport = page.viewportSize()!
+    expect(box!.width).toBeLessThan(viewport.width / 2)
+    // Same row as the title on desktop.
+    expect(Math.abs(box!.y - heading!.y)).toBeLessThan(40)
   })
 })
