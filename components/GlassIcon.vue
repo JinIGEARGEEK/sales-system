@@ -1,69 +1,100 @@
 <template>
-  <!-- A frosted-glass tile with a periwinkle-to-violet gradient glyph: the
-       one look for a big standalone icon in a wide, otherwise empty area
-       (empty states, upload drop zones, "can't show this" placeholders).
+  <!-- The glyph itself is a small blue-white glass object, turned a little
+       in 3D and floating over a soft shadow on the "floor": the one look
+       for a big standalone icon in a wide, otherwise empty area (empty
+       states, upload drop zones, "can't show this" placeholders).
        Decorative: the text next to it carries the meaning. -->
-  <span
-    class="glass-icon relative inline-grid shrink-0 place-items-center overflow-hidden"
-    :class="sizeClasses.tile"
-    aria-hidden="true"
-  >
-    <span class="glass-icon-sheen pointer-events-none absolute inset-0" />
-    <span class="glass-icon-glyph relative">
-      <UIcon :name="name" mode="css" class="glass-icon-fill block" :class="sizeClasses.icon" />
+  <span class="glass-icon inline-flex shrink-0 flex-col items-center" aria-hidden="true">
+    <span class="glass-icon-body relative" :class="sizeClass">
+      <UIcon :name="solidName" mode="css" class="glass-icon-depth absolute inset-0 block" :class="sizeClass" />
+      <UIcon :name="solidName" mode="css" class="glass-icon-base relative block" :class="sizeClass" />
+      <UIcon :name="solidName" mode="css" class="glass-icon-sheen absolute inset-0 block" :class="sizeClass" />
     </span>
+    <span class="glass-icon-floor" />
   </span>
 </template>
 
 <script setup lang="ts">
 const props = withDefaults(defineProps<{
+  // Any Material Symbols name; an `-outline` one is drawn from its filled
+  // twin (every outline icon the app uses has one), since glass needs a
+  // solid body, not thin strokes.
   name: string
-  // md: empty states (56px tile). sm: inside upload drop zones (48px).
+  // md: empty states (44px glyph). sm: inside upload drop zones (32px).
   size?: 'sm' | 'md'
 }>(), {
   size: 'md',
 })
 
-const sizeClasses = computed(() => (props.size === 'sm'
-  ? { tile: 'size-12 rounded-2xl', icon: 'size-6' }
-  : { tile: 'size-14 rounded-[1.25rem]', icon: 'size-8' }))
+const solidName = computed(() => props.name.replace(/-outline$/, ''))
+const sizeClass = computed(() => (props.size === 'sm' ? 'size-8' : 'size-11'))
 </script>
 
 <style scoped>
-.glass-icon {
-  background:
-    linear-gradient(160deg, rgb(255 255 255 / 0.85) 0%, rgb(236 238 252 / 0.55) 55%, rgb(214 218 246 / 0.45) 100%);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 -6px 12px rgb(169 185 238 / 0.25),
-    0 8px 20px -6px rgb(107 92 165 / 0.35),
-    0 2px 6px rgb(27 34 51 / 0.06);
-  backdrop-filter: blur(10px) saturate(1.4);
+/* Turned like an object on a desk: top tipped back, right side receding.
+   The drop-shadows follow the glyph's own shape (a white rim, then soft
+   blue depth); they sit on this wrapper because a filter on a masked
+   element is clipped away by its own mask. */
+.glass-icon-body {
+  transform: perspective(240px) rotateX(14deg) rotateY(-22deg) rotateZ(-4deg);
+  filter:
+    drop-shadow(0 0 0.5px rgb(255 255 255 / 0.95))
+    drop-shadow(0 4px 6px rgb(36 58 144 / 0.22));
 }
 
-/* The soft specular glint across the top-left, like light on glass. */
-.glass-icon-sheen {
-  background: radial-gradient(120% 70% at 25% 0%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 60%);
-}
-
-/* Depth under the glyph. On the wrapper: a filter on the masked icon itself
-   would be clipped away by its own mask. */
-.glass-icon-glyph {
-  filter: drop-shadow(0 3px 4px rgb(107 92 165 / 0.35));
-}
-
-/* The glyph is an Iconify CSS-mode mask, so a background gradient fills
-   just its shape. */
-.glass-icon-fill {
+/* Each layer is an Iconify CSS-mode mask, so its background fills just the
+   glyph's shape. Colours are the app shell's blues (#C3D3F2/#A9C0EC) deepening
+   to the sign-in screen's #3F64D9, so it sits in the same family as the
+   blue backdrop the glass panels blur against. */
+.glass-icon-base {
   background-color: transparent;
-  background-image: linear-gradient(155deg, #C9C2F5 0%, #9B8BE0 45%, #6B5CA5 100%);
+  background-image: linear-gradient(150deg,
+    rgb(255 255 255 / 0.96) 0%,
+    rgb(195 211 242 / 0.92) 32%,
+    rgb(169 192 236 / 0.9) 58%,
+    rgb(95 128 221 / 0.88) 85%,
+    rgb(63 100 217 / 0.9) 100%);
+}
+
+/* The glass's thickness: a deeper blue copy just behind and below. */
+.glass-icon-depth {
+  background-color: transparent;
+  background-image: linear-gradient(150deg, rgb(63 100 217 / 0.55), rgb(36 58 144 / 0.75));
+  transform: translate(1.5px, 2px);
+}
+
+/* Light catching the top-left face. */
+.glass-icon-sheen {
+  background-color: transparent;
+  background-image:
+    radial-gradient(80% 55% at 28% 12%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 70%),
+    linear-gradient(150deg, rgb(255 255 255 / 0) 55%, rgb(255 255 255 / 0.35) 62%, rgb(255 255 255 / 0) 70%);
+}
+
+/* The soft shadow it floats over. */
+.glass-icon-floor {
+  width: 80%;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(36 58 144 / 0.28), rgb(36 58 144 / 0));
 }
 
 @media (forced-colors: active) {
-  .glass-icon-fill {
+  .glass-icon-body {
+    transform: none;
+    filter: none;
+  }
+
+  .glass-icon-base {
     background-image: none;
     background-color: CanvasText;
+  }
+
+  .glass-icon-depth,
+  .glass-icon-sheen,
+  .glass-icon-floor {
+    display: none;
   }
 }
 </style>
