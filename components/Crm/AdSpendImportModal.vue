@@ -153,7 +153,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import * as XLSX from 'xlsx'
 
 const { t } = useI18n()
 const { currency } = useFormatter()
@@ -228,6 +227,8 @@ const onFileChange = async (event: Event) => {
   fileError.value = ''
   fileName.value = file.name
   try {
+    // SheetJS (~150 KB gzip) loads only when a file is picked, not with the page.
+    const XLSX = await import('xlsx')
     // raw: keep every cell as its text, so a date stays "2026-11-01" rather
     // than being re-formatted by the sheet parser.
     const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: true })

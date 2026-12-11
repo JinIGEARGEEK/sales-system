@@ -1,7 +1,6 @@
 import { configure, defineRule, Form, Field, ErrorMessage } from 'vee-validate'
 // 4.15 dropped the default export; `all` is the same name → rule map.
 import { all as AllRules } from '@vee-validate/rules'
-import { parsePhoneNumber } from 'awesome-phonenumber'
 import { localize, setLocale } from '@vee-validate/i18n'
 import en from '@vee-validate/i18n/dist/locale/en.json'
 import th from '@vee-validate/i18n/dist/locale/th.json'
@@ -17,9 +16,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     defineRule(rule, validator)
   })
 
-  defineRule('phone', (value: string) => {
+  // awesome-phonenumber carries every country's metadata (~340 KB raw, the
+  // biggest library in the app), so it loads the first time a phone field
+  // validates rather than with every page; vee-validate awaits async rules.
+  defineRule('phone', async (value: string) => {
     const regex = /\D/g
     const phoneNumber = value.replace(regex, '') || ''
+    const { parsePhoneNumber } = await import('awesome-phonenumber')
     const pn = parsePhoneNumber(phoneNumber, { regionCode: 'TH' })
     return pn.valid
   })
