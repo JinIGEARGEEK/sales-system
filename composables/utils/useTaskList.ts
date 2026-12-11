@@ -61,7 +61,7 @@ export const useTaskList = (relatedType: TaskRelatedType, relatedId: number, add
     }
   }
 
-  // The done toggle (with its Undo toast) and the snooze menu are saved by
+  // The done toggle (with its Undo toast) and the reschedule menu are saved by
   // CrmTaskList itself (useTaskQuickActions); toggleDone/update refresh the
   // store's `items`, which `tasks` above reads, so nothing to wire here.
 

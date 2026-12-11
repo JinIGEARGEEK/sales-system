@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { apiResponse } from '../factories'
-import { snoozedDueDate } from '~/composables/utils/useTaskQuickActions'
 
 // useTaskQuickActions / useApiErrorNotifier call useI18n() directly; same
 // mocking approach as tests/utils/useContractGate.nuxt.spec.ts.
@@ -28,22 +27,6 @@ const makeTask = (overrides: Partial<Task> = {}): Task => ({
   assigned_to: 3,
   created_at: new Date(2026, 8, 1),
   ...overrides,
-})
-
-// Thursday 1 Oct 2026, early morning local time.
-const NOW = new Date(2026, 9, 1, 6, 30)
-
-describe('snoozedDueDate', () => {
-  it('counts from the local today, pinned to local noon', () => {
-    expect(snoozedDueDate('tomorrow', NOW)).toEqual(new Date(2026, 9, 2, 12))
-    expect(snoozedDueDate('threeDays', NOW)).toEqual(new Date(2026, 9, 4, 12))
-    // "Next week" is a flat +7 days, not next Monday.
-    expect(snoozedDueDate('nextWeek', NOW)).toEqual(new Date(2026, 9, 8, 12))
-  })
-
-  it('crosses a month end on the local calendar', () => {
-    expect(snoozedDueDate('nextWeek', new Date(2026, 9, 28, 23, 50))).toEqual(new Date(2026, 10, 4, 12))
-  })
 })
 
 describe('useTaskQuickActions', () => {
@@ -123,16 +106,25 @@ describe('useTaskQuickActions', () => {
     expect(errorMock).toHaveBeenCalled()
   })
 
-  it('snoozes with the full-record payload, only due_date changed', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(NOW)
+  it('shows no success toast when a reschedule fails', async () => {
+    vi.spyOn(useNuxtApp().$api, 'patch').mockRejectedValueOnce(new Error('boom'))
+    const onChanged = vi.fn()
+
+    const { reschedule } = useTaskQuickActions(onChanged)
+    expect(await reschedule(makeTask(), new Date(2026, 9, 4, 12))).toBe(false)
+
+    expect(onChanged).not.toHaveBeenCalled()
+    expect(successMock).not.toHaveBeenCalled()
+  })
+
+  it('reschedules with the full-record payload, only due_date changed', async () => {
     const task = makeTask()
     const patchSpy = vi.spyOn(useNuxtApp().$api, 'patch')
       .mockResolvedValueOnce(apiResponse({ ...task, due_date: new Date(2026, 9, 4, 12) }) as never)
     const onChanged = vi.fn()
 
-    const { snooze } = useTaskQuickActions(onChanged)
-    expect(await snooze(task, 'threeDays')).toBe(true)
+    const { reschedule } = useTaskQuickActions(onChanged)
+    expect(await reschedule(task, new Date(2026, 9, 4, 12))).toBe(true)
 
     expect(patchSpy).toHaveBeenCalledWith('/tasks/5', {
       title: 'Call back',
@@ -142,6 +134,6 @@ describe('useTaskQuickActions', () => {
       assigned_to: 3,
     })
     expect(onChanged).toHaveBeenCalledWith(5)
-    expect(successMock).toHaveBeenCalledWith('crm.components.taskList.snoozeSuccess')
+    expect(successMock).toHaveBeenCalledWith('crm.components.taskList.reschedule.success')
   })
 })

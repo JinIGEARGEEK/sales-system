@@ -26,7 +26,7 @@
           class="flex min-w-0 max-w-full items-center gap-1.5 hover:underline"
         >
           <span class="truncate">{{ task.title }}</span>
-          <span class="shrink-0 text-xs text-(--color-gray)">{{ dateFormat(task.due_date) }}</span>
+          <span class="shrink-0 text-xs text-(--color-gray)" :title="dateFormat(task.due_date)">{{ dueText(task.due_date) }}</span>
         </NuxtLink>
       </template>
     </div>
@@ -72,8 +72,8 @@
               <p class="truncate text-sm font-medium" :title="task.title">{{ task.title }}</p>
               <p class="truncate text-xs text-(--color-gray)" :title="`${task.relatedLabel} · ${task.assignedToName}`">{{ task.relatedLabel }} · {{ task.assignedToName }}</p>
             </div>
-            <UBadge :color="taskDueColor(task)" variant="subtle" class="shrink-0">
-              {{ dateFormat(task.due_date) }}
+            <UBadge :color="taskDueColor(task)" variant="subtle" class="shrink-0" :title="dateFormat(task.due_date)">
+              {{ dueText(task.due_date) }}
             </UBadge>
           </NuxtLink>
           <NuxtLink to="/crm/tasks" class="text-center text-xs font-medium text-(--color-primary) hover:underline">
@@ -97,8 +97,8 @@
               <p class="truncate text-sm font-medium" :title="task.title">{{ task.title }}</p>
               <p class="truncate text-xs text-(--color-gray)">{{ task.relatedLabel }}</p>
             </div>
-            <UBadge :color="taskDueColor(task)" variant="subtle" class="shrink-0">
-              {{ task.isOverdue ? dateFormat(task.due_date) : t('crm.dashboard.dueToday') }}
+            <UBadge :color="taskDueColor(task)" variant="subtle" class="shrink-0" :title="dateFormat(task.due_date)">
+              {{ dueText(task.due_date) }}
             </UBadge>
           </NuxtLink>
           <NuxtLink
@@ -120,7 +120,7 @@
             class="flex items-center justify-between gap-3 rounded-md px-2 py-1 text-sm hover:bg-(--color-light-gray-1)"
           >
             <span class="min-w-0 truncate" :title="task.title">{{ task.title }}</span>
-            <span class="shrink-0 text-xs text-(--color-gray)">{{ dateFormat(task.due_date) }}</span>
+            <span class="shrink-0 text-xs text-(--color-gray)" :title="dateFormat(task.due_date)">{{ dueText(task.due_date) }}</span>
           </NuxtLink>
         </div>
       </UCard>
@@ -165,9 +165,14 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { taskDueText } from '~/composables/utils/useTaskDue'
 
 const { t } = useI18n()
 const { dateFormat } = useFormatter()
+
+// Every row here is a pending task: its due date in words ("2 days
+// overdue", "Due today", "In 3 days"), the full date on hover.
+const dueText = (dueDate: Date) => taskDueText({ status: 'pending', due_date: dueDate }, t, dateFormat)
 const userStore = useUserStore()
 
 // The Tasks page filtered to the viewer, so its list matches these counts.
@@ -175,7 +180,7 @@ const myTasksLink = computed(() => `/crm/tasks?assigned_to=${userStore.id}`)
 
 const props = defineProps<{
   // The signed-in user's pending tasks due today or earlier, most overdue first.
-  tasks: { id: number, title: string, due_date: Date, status: TaskStatus, isOverdue: boolean, relatedLabel: string, path: string }[]
+  tasks: { id: number, title: string, due_date: Date, status: TaskStatus, relatedLabel: string, path: string }[]
   overdueTotal: number
   todayTotal: number
   // Open deals assigned to the user that have sat in their stage past that
