@@ -1,3 +1,7 @@
+import type { DropdownMenuItem } from '@nuxt/ui'
+import { useI18n } from 'vue-i18n'
+import { SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
+
 // The topbar Quick Add's Log activity / Add task modals (components/Crm/QuickAdd.vue,
 // rendered once in the default layout), opened from anywhere: a list row's
 // menu, the Deal header's buttons, or the topbar "+" itself. A `target`
@@ -48,4 +52,29 @@ export const useQuickAdd = () => {
     openActivity: (target?: QuickAddTarget | null) => open('activity', target),
     openTask: (target?: QuickAddTarget | null) => open('task', target),
   }
+}
+
+// The Quick Add menu's entries, gated like the pages they add to (Activities:
+// SALES_PIPELINE_ROLES, Tasks: TASK_ROLES). Shared by the topbar "+"
+// (CrmQuickAdd, which also binds the Shift+A / Shift+T shortcuts from `kbds`)
+// and the phone bottom bar's centre "+" (MobileBottomNav); both just send a
+// request that CrmQuickAdd answers by opening the modal.
+export const useQuickAddMenu = () => {
+  const { t } = useI18n()
+  const { hasRole } = useRole()
+  const { openActivity, openTask } = useQuickAdd()
+
+  const canLogActivity = computed(() => hasRole(...SALES_PIPELINE_ROLES))
+  const canAddTask = computed(() => hasRole(...TASK_ROLES))
+
+  const items = computed<DropdownMenuItem[]>(() => [
+    ...(canLogActivity.value
+      ? [{ label: t('layout.quickAdd.logActivity'), icon: 'material-symbols:edit-note-outline', kbds: ['shift', 'a'], onSelect: () => openActivity() }]
+      : []),
+    ...(canAddTask.value
+      ? [{ label: t('layout.quickAdd.addTask'), icon: 'material-symbols:task-alt', kbds: ['shift', 't'], onSelect: () => openTask() }]
+      : []),
+  ])
+
+  return { items, canLogActivity, canAddTask }
 }

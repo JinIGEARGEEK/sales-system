@@ -2,28 +2,15 @@
   <div class="p-5">
     <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.deals.index.heading') }}</h2>
-      <div class="flex flex-wrap items-center gap-3">
-        <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.deals.index.viewKanban')" :list-label="t('crm.deals.index.viewList')" />
-
-        <div class="flex items-center gap-2 border-l border-(--color-light-gray-2) pl-3">
-          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="deals-filter-bar" @toggle="toggleFilters" />
-          <ButtonPrimary
-            v-if="canExport"
-            outline
-            fit-content
-            :ui="{ base: 'h-9' }"
-            :label="t('crm.deals.index.exportCsv')"
-            icon="material-symbols:download"
-            @click="onExport"
-          />
-          <ButtonPrimary
-            :ui="{ base: 'h-9' }"
-            :label="t('crm.deals.index.addDeal')"
-            icon="material-symbols:add"
-            @click="navigateTo('/crm/deals/create')"
-          />
-        </div>
-      </div>
+      <CrmHeaderActions
+        :actions="headerActions"
+        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'deals-filter-bar' }"
+        @toggle-filters="toggleFilters"
+      >
+        <template #leading>
+          <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.deals.index.viewKanban')" :list-label="t('crm.deals.index.viewList')" />
+        </template>
+      </CrmHeaderActions>
     </div>
     <!-- What this stage of the funnel is, like the Potential Customers page. -->
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="deals-description">{{ t('crm.deals.index.description') }}</p>
@@ -255,6 +242,14 @@ const channelFilterOptions = computed(() => [
 // bulkRoles gate as the Deals bulk-action bar (components/Crm/DealsTable.vue).
 const canExport = computed(() => hasRole(...MANAGER_ROLES))
 const onExport = () => downloadCsvBlob('/deals/export', 'deals.csv')
+
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  ...(canExport.value
+    ? [{ key: 'export', label: t('crm.deals.index.exportCsv'), icon: 'material-symbols:download', onSelect: onExport, attrs: { fitContent: true, ui: { base: 'h-9' } } }]
+    : []),
+  { key: 'add', label: t('crm.deals.index.addDeal'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/deals/create'), attrs: { ui: { base: 'h-9' } } },
+])
 
 // The Kanban board no longer loads Deals via dealsStore.fetchAll() (capped at
 // per_page: 200; would silently truncate columns once Deal volume exceeds

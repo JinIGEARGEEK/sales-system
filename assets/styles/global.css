@@ -255,6 +255,9 @@ summary {
    * hardcoding `h-14` twice, so they can't drift out of sync if one changes.
    */
   --layout-header-height: 3.5rem;
+  /* The phone bottom bar's height (MobileBottomNav, below md), without the
+   * safe-area inset it adds under itself. */
+  --layout-bottom-nav-height: 3.5rem;
 
   /*
    * Authenticated-app content background (layouts/default.vue's <main>). Kept as

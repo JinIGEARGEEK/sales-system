@@ -3,31 +3,12 @@
     <AccessGate :can-access="canAccess">
     <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.prospects.index.heading') }}</h2>
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- View switcher: shared component; see CrmViewModeToggle. -->
-        <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.prospects.index.viewKanban')" :list-label="t('crm.prospects.index.viewList')" />
-
-        <div class="flex items-center gap-2 border-l border-(--color-light-gray-2) pl-3">
-          <ButtonPrimary
-            v-if="canBulkManage && viewMode === 'list'"
-            outline
-            :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-            :disabled="!isSelectMode && rows.length === 0"
-            @click="toggleSelectMode"
-          />
-          <ButtonPrimary
-            outline
-            :label="t('crm.prospects.index.viewReport')"
-            icon="material-symbols:query-stats"
-            @click="navigateTo('/crm/reports/prospect-source')"
-          />
-          <ButtonPrimary
-            :label="t('crm.prospects.index.addProspect')"
-            icon="material-symbols:add"
-            @click="navigateTo('/crm/prospects/create')"
-          />
-        </div>
-      </div>
+      <CrmHeaderActions :actions="headerActions">
+        <template #leading>
+          <!-- View switcher: shared component; see CrmViewModeToggle. -->
+          <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.prospects.index.viewKanban')" :list-label="t('crm.prospects.index.viewList')" />
+        </template>
+      </CrmHeaderActions>
     </div>
     <!-- What a Potential Customer is, and how it differs from a Lead: the two
     are easy to mix up. -->
@@ -467,14 +448,29 @@ const displayRows = computed(() => rows.value.map(prospect => ({
 
 const { isSelectMode, selected, selectedIds, toggleSelectMode } = useBulkSelection<Prospect>()
 
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  ...(canBulkManage.value && viewMode.value === 'list'
+    ? [{
+        key: 'select',
+        label: isSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+        menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+        disabled: !isSelectMode.value && rows.value.length === 0,
+        onSelect: toggleSelectMode,
+      }]
+    : []),
+  { key: 'report', label: t('crm.prospects.index.viewReport'), icon: 'material-symbols:query-stats', onSelect: () => navigateTo('/crm/reports/prospect-source') },
+  { key: 'add', label: t('crm.prospects.index.addProspect'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/prospects/create') },
+])
+
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.prospects.index.columns.name'), align: 'left', field: 'name', isSort: true },
-  { label: t('crm.prospects.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180 },
-  { label: t('crm.prospects.index.columns.source'), align: 'left', field: 'source', width: 140 },
-  { label: t('crm.prospects.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
-  { label: t('crm.prospects.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160 },
-  { label: t('crm.prospects.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130 },
+  { label: t('crm.prospects.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', mobileTo: row => `/crm/prospects/${row.id}` },
+  { label: t('crm.prospects.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
+  { label: t('crm.prospects.index.columns.source'), align: 'left', field: 'source', width: 140, mobile: 'subtitle' },
+  { label: t('crm.prospects.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140, mobile: 'chip' },
+  { label: t('crm.prospects.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta' },
+  { label: t('crm.prospects.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
   {
     label: t('crm.prospects.index.columns.action'),
     align: 'left',

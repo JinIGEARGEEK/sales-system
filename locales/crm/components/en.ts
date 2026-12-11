@@ -562,6 +562,10 @@ export default {
     leads: 'Leads',
     prospects: 'Potential Customers',
     quotes: 'Quotes',
+    overlayTitle: 'Search',
+    overlayHint: 'Type at least 2 letters to search deals, companies, contacts, leads, potential customers and quotes',
+    closeOverlay: 'Close search',
+    clear: 'Clear search',
   },
   // Shared by the Deals table and Leads list's "toggle bulk-select mode"
   // button; both used to declare their own copy of this identical pair.

@@ -5,7 +5,7 @@
       :color="isFocused ? 'warning' : 'neutral'"
       size="md"
       trailing-icon="material-symbols:keyboard-arrow-down-rounded"
-      class="role-focus-trigger gap-2 rounded-full px-3 font-medium transition-colors"
+      class="role-focus-trigger gap-1.5 rounded-full px-2 font-medium transition-colors sm:gap-2 sm:px-3"
       :class="isFocused
         ? 'role-focus-trigger-active'
         : 'role-focus-trigger-idle border border-white/20 bg-white/10 text-white shadow-[0_4px_16px_rgba(0,0,0,0.15)] backdrop-blur-md hover:bg-white/20'"
@@ -14,7 +14,10 @@
     >
       <span v-if="isFocused" class="role-focus-trigger-dot" aria-hidden="true" />
       <UIcon name="material-symbols:switch-account-outline" class="size-4" />
-      <span class="max-w-24 truncate sm:max-w-none">{{ triggerLabel }}</span>
+      <!-- Icon-only below sm (the aria-label above names it) so the topbar
+      fits a 360px phone; the role in focus still shows as the amber trigger
+      and the banner under the bar. -->
+      <span class="hidden truncate sm:inline">{{ triggerLabel }}</span>
     </UButton>
   </UDropdownMenu>
 </template>
