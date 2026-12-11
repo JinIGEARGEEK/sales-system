@@ -6,6 +6,13 @@ import { defineConfig, devices } from '@playwright/test'
 // (see e2e/support.ts), so no backend or database is needed.
 const PORT = Number(process.env.E2E_PORT || 3100)
 
+function e2eWorkers (value: string | undefined): number | string | undefined {
+  if (!value) return undefined
+  if (value.endsWith('%')) return value
+  const count = Number(value)
+  return Number.isInteger(count) && count > 0 ? count : undefined
+}
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
@@ -16,9 +23,11 @@ export default defineConfig({
   // slow. A test that passes on retry is reported as "flaky", not passed, so
   // a real breakage (fails twice) still fails the run.
   retries: 1,
-  // E2E_WORKERS caps parallel browsers (e.g. E2E_WORKERS=2 on a busy laptop);
-  // unset = Playwright's default (half the CPU cores).
-  workers: process.env.E2E_WORKERS || undefined,
+  // E2E_WORKERS caps parallel browsers (e.g. E2E_WORKERS=2 on a busy laptop,
+  // or a share of the cores like E2E_WORKERS=50%); unset = Playwright's
+  // default (half the CPU cores). Env vars are strings and Playwright only
+  // takes a number or a "N%" string, so a plain count is converted.
+  workers: e2eWorkers(process.env.E2E_WORKERS),
   // 15s, not Playwright's 5s: the first render of a page (the production
   // SPA booting, then its fixture requests) passed 5s, then 10s, with several
   // workers on a busy machine (load 30-65 on 8 cores), while the page was
