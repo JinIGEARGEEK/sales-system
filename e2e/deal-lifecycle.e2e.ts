@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { ADMIN, json, mockApi, signIn } from './support'
 
-// Deal lifecycle hand-offs: Mark Lost from the detail header sends the loss
-// reason, Add Deal from a Contact pre-fills the create form, and a milestone
+// Deal lifecycle hand-offs: Lost on the detail page's stage stepper sends the
+// loss reason (the stepper's Won/Lost are the page's only close buttons), Add Deal from a Contact pre-fills the create form, and a milestone
 // payment schedule splits 30/40/30.
 const STAGES = ['Discovery', 'Negotiation', 'Won', 'Lost'].map((name, i) => ({
   id: i + 1, name, sort_order: i, is_active: true, is_won_stage: name === 'Won', is_lost_stage: name === 'Lost', stale_days: null, created_at: null,
@@ -43,9 +43,13 @@ test.describe('Deal lifecycle', () => {
     })
   })
 
-  test('Mark Lost on the deal header asks for a reason and sends it', async ({ page }) => {
+  test('Lost on the stage stepper asks for a reason and sends it', async ({ page }) => {
     await page.goto('/crm/deals/31')
-    await page.getByTestId('deal-mark-lost').click()
+    // One place to close a Deal: no header Mark Won / Mark Lost duplicates.
+    await expect(page.getByTestId('deal-stage-stepper')).toBeVisible()
+    await expect(page.getByTestId('deal-mark-lost')).toHaveCount(0)
+    await expect(page.getByTestId('deal-mark-won')).toHaveCount(0)
+    await page.getByTestId('deal-stage-step-Lost').click()
     const dialog = page.getByRole('dialog', { name: /Why was this deal lost/ })
     await expect(dialog).toBeVisible()
 
@@ -56,9 +60,9 @@ test.describe('Deal lifecycle', () => {
     expect(stageMoves[0]).toMatchObject({ stage: 'Lost', lost_reason: 'price' })
   })
 
-  test('Mark Won asks for confirmation first', async ({ page }) => {
+  test('Won on the stage stepper asks for confirmation first', async ({ page }) => {
     await page.goto('/crm/deals/31')
-    await page.getByTestId('deal-mark-won').click()
+    await page.getByTestId('deal-stage-step-Won').click()
     const dialog = page.getByRole('dialog', { name: 'Mark this deal as Won?' })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Cancel' }).click()

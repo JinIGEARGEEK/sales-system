@@ -128,13 +128,17 @@ test('Lead: LINE ID with its chat link, and the save bar once edited', async ({ 
   })
   await page.goto('/crm/leads/7')
   await expect(page.getByTestId('contact-action-line')).toHaveAttribute('href', 'https://line.me/ti/p/~pim.k')
-  await expect(page.getByTestId('form-save-bar')).toHaveCount(0)
-
-  await page.locator('input[name="line_id"]').fill('@pim.shop')
+  // The same sticky bottom save bar as Deal/Company: always there, and it
+  // says so once something changed. No second Save at the top.
   const bar = page.getByTestId('form-save-bar')
   await expect(bar).toBeVisible()
-  await bar.getByTestId('lead-save-bar').click()
+  await expect(page.getByTestId('lead-save')).toHaveCount(1)
+  await expect(bar.getByTestId('form-save-bar-dirty')).toHaveCount(0)
+
+  await page.locator('input[name="line_id"]').fill('@pim.shop')
+  await expect(bar.getByTestId('form-save-bar-dirty')).toBeVisible()
+  await bar.getByTestId('lead-save').click()
   await expect.poll(() => puts.length).toBe(1)
   expect(puts[0]).toMatchObject({ line_id: '@pim.shop' })
-  await expect(bar).toHaveCount(0)
+  await expect(bar.getByTestId('form-save-bar-dirty')).toHaveCount(0)
 })

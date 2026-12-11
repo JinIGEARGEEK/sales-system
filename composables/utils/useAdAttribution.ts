@@ -31,6 +31,10 @@ export const emptyAdAttribution = (): AdAttributionFields => ({
   click_id: '',
 })
 
+// Whether a record carries any ad attribution (a campaign or a tracking tag).
+export const hasAdAttribution = (value: AdAttributionFields): boolean =>
+  value.ad_campaign_id !== null || AD_TRACKING_KEYS.some(key => Boolean(value[key]?.trim()))
+
 // A record's attribution as form values (missing keys from an older API
 // build read as empty).
 export const adAttributionOf = (record: Partial<AdAttributionFields> | null | undefined): AdAttributionFields => ({
