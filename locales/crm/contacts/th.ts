@@ -60,6 +60,7 @@ export default {
     createSuccess: 'สร้างผู้ติดต่อสำเร็จ',
   },
   detail: {
+    infoHeading: 'ข้อมูลผู้ติดต่อ',
     pageTitle: 'รายละเอียดผู้ติดต่อ',
     fullName: 'ชื่อ-นามสกุล',
     company: 'บริษัท',

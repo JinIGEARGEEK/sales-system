@@ -38,7 +38,12 @@
       @add-task="onAddTask"
       @create-quote="onCreateQuote"
       @delete="requestDelete"
-    />
+    >
+      <!-- Muted "Unnamed company" for a blank name (useCompanyName). -->
+      <template #cell-companyName="{ row }">
+        <CrmCompanyLabel :company-id="Number(row.company_id)" />
+      </template>
+    </TableData>
 
     <CrmBulkActionBar
       v-if="selectedIds.length > 0"

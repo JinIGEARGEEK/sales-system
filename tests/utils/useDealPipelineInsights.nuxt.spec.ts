@@ -5,8 +5,8 @@ import {
   dealFollowUpNeeds,
   laneValueSummary,
   nextTaskByDeal,
-  openStageOrder,
 } from '~/composables/utils/useDealPipelineInsights'
+import { openStageOrder } from '~/composables/utils/useDealCloseDate'
 
 const NOW = new Date(2026, 11, 12, 9, 0)
 

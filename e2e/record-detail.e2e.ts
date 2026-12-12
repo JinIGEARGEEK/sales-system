@@ -200,3 +200,123 @@ test('Company: summary strip, and an API error inside a closed More details open
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByLabel('Legal Name')).toBeVisible()
 })
+
+test('Contact: shared layout with company, open deals, last contact and the rail', async ({ page }) => {
+  await signIn(page)
+  const contact = { ...CONTACT, id: 5, name: 'Somchai', status: 'active', custom_fields: {} }
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /contacts/5': route => json(route, contact),
+    'GET /companies/1': route => json(route, COMPANY),
+    'GET /deals': route => json(route, [{ ...DEAL, contact_id: 5, value: 900000 }, { ...DEAL, id: 33, contact_id: 5, status: 'won', stage: 'Won' }]),
+    'GET /tasks': route => json(route, [task(5, 'contact', 5, 'Send brochure', 1)]),
+    'GET /activities': route => json(route, [activity(5, 'contact', 5, 'Met at expo', 70)]),
+  })
+  await page.goto('/crm/contacts/5')
+  const summary = page.getByTestId('record-summary')
+  await expect(summary.getByTestId('summary-company')).toContainText('Golden Grain')
+  await expect(summary.getByTestId('summary-open-deals')).toContainText('1 · ฿900K')
+  await expect(summary.getByTestId('summary-last-contact')).toContainText('days ago')
+  await expect(summary.getByTestId('summary-next-task')).toContainText('Send brochure')
+  await expect(summary.getByTestId('summary-next-task')).toContainText('Due tomorrow')
+
+  const rail = page.getByTestId('record-rail')
+  await expect(rail.getByTestId('next-step-task')).toContainText('Send brochure')
+  await expect(rail.getByTestId('recent-activity-item')).toHaveCount(1)
+  await expect(rail.getByTestId('contact-linked-deals')).toContainText('Factory Automation')
+  await expect(page.getByTestId('contact-save')).toBeVisible()
+
+  // The company opens its preview from the summary.
+  await summary.getByTestId('summary-company-open').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
+test.describe('Potential Customer detail', () => {
+  const PROSPECT = {
+    id: 8, name: 'Mali', company_id: null, email: '', phone: '', line_id: '', source: 'Website', status: 'Contacted',
+    notes: '', assigned_to: 9, tags: [], converted_lead_id: null, business_unit: null, business_unit_item: null, position: 1,
+    stage_entered_at: daysFromNow(-20), created_at: daysFromNow(-30),
+  }
+  const PROSPECT_STAGES = ['New', 'Contacted', 'Disqualified'].map((name, i) => ({
+    id: i + 1, name, sort_order: i, is_active: true, is_disqualified_stage: name === 'Disqualified', stale_days: null, description: null, created_at: null,
+  }))
+  let puts: Array<Record<string, unknown>>
+
+  test.beforeEach(async ({ page }) => {
+    puts = []
+    await signIn(page)
+  })
+
+  const mock = (page: import('@playwright/test').Page, prospect: Record<string, unknown>) => mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /team-members': route => json(route, TEAM),
+    'GET /admin/prospect-stages': route => json(route, PROSPECT_STAGES),
+    'GET /prospects/8': route => json(route, prospect),
+    'GET /leads/70': route => json(route, { id: 70, name: 'Mali (Lead)', status: 'New', source: 'Website', company_id: null, tags: [], created_at: daysFromNow(-1) }),
+    'GET /tasks': route => json(route, [task(6, 'prospect', 8, 'Call Mali', 0)]),
+    'PUT /prospects/8': async (route) => {
+      const body = route.request().postDataJSON()
+      puts.push(body)
+      await json(route, { ...prospect, ...body })
+    },
+  })
+
+  test('summary strip, rail and More details', async ({ page }) => {
+    await mock(page, PROSPECT)
+    await page.goto('/crm/prospects/8')
+    const summary = page.getByTestId('record-summary')
+    await expect(summary.getByTestId('summary-status')).toContainText('Contacted')
+    await expect(summary.getByTestId('summary-days-in-stage')).toContainText('20d')
+    await expect(summary.getByTestId('summary-owner')).toContainText('Nina Sales')
+    await expect(summary.getByTestId('summary-source')).toContainText('Website')
+    await expect(summary.getByTestId('summary-next-task')).toContainText('Due today')
+    await expect(summary.getByTestId('summary-converted-lead')).toHaveCount(0)
+    await expect(page.getByTestId('record-rail').getByTestId('next-step-task')).toContainText('Call Mali')
+    await expect(page.getByTestId('record-rail').getByTestId('prospect-attachments')).toBeVisible()
+
+    const toggle = page.getByTestId('more-details-toggle')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByTestId('ad-attribution-fields')).toBeHidden()
+  })
+
+  test('a name needs 2 letters or digits, saved trimmed; "-" reads Unnamed', async ({ page }) => {
+    await mock(page, { ...PROSPECT, name: '-' })
+    await page.goto('/crm/prospects/8')
+    await expect(page.getByRole('heading', { name: 'Unnamed' })).toBeVisible()
+    await page.getByTestId('prospect-save').click()
+    await expect(page.getByText('needs at least 2 letters or digits')).toBeVisible()
+    expect(puts).toHaveLength(0)
+
+    await page.locator('input[name="name"]').fill('  Mali S.  ')
+    await page.getByTestId('prospect-save').click()
+    await expect.poll(() => puts.length).toBe(1)
+    expect(puts[0]).toMatchObject({ name: 'Mali S.' })
+  })
+
+  test('a converted one links to its Lead', async ({ page }) => {
+    await mock(page, { ...PROSPECT, status: 'Converted', converted_lead_id: 70 })
+    await page.goto('/crm/prospects/8')
+    const link = page.getByTestId('summary-converted-lead-link')
+    await expect(link).toHaveText('Mali (Lead)')
+    await expect(page.getByTestId('summary-days-in-stage')).toHaveCount(0)
+    await link.click()
+    await expect(page).toHaveURL(/\/crm\/leads\/70$/)
+  })
+})
+
+test('creating a Potential Customer named "-" is refused', async ({ page }) => {
+  const posts: unknown[] = []
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'POST /prospects': async (route) => {
+      posts.push(route.request().postDataJSON())
+      await json(route, {}, 500)
+    },
+  })
+  await page.goto('/crm/prospects/create')
+  await page.locator('input[name="name"]').fill('-')
+  await page.getByTestId('prospect-create-submit').click()
+  await expect(page.getByText('needs at least 2 letters or digits')).toBeVisible()
+  expect(posts).toHaveLength(0)
+})

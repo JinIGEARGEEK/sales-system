@@ -136,3 +136,18 @@ test.describe('Overview Pipeline', () => {
     await expect(panel.locator('[role="combobox"][data-cy="overview-panel-stage"]')).toContainText('Pick a stage')
   })
 })
+
+// A Potential Customer saved as "-" (before the name rule) reads "Unnamed".
+test('a card with no real name reads Unnamed', async ({ page }) => {
+  const fixture = overviewFixture()
+  const prospectZone = fixture.zones.find((z: { key: string }) => z.key === 'prospect')!
+  prospectZone.lanes[0]!.cards[0]!.name = '-'
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /pipeline/overview': route => json(route, fixture),
+  })
+  await page.goto('/crm/overview-pipeline?period=quarter')
+  const card = page.locator('[data-cy="overview-card-prospect-1"]')
+  await expect(card.locator('p').first()).toHaveText('Unnamed')
+})

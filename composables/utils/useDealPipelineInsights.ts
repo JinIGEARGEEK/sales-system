@@ -3,6 +3,10 @@
 // asks for its next step ("Keep this deal moving"). Kept out of the page so
 // they can be unit-tested without mounting it.
 
+// Explicit: the close-date rule lives in useDealCloseDate (one rule for the
+// Deal forms and this prompt).
+import { closeDateRequiredAt } from './useDealCloseDate'
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -47,17 +51,12 @@ export const closeDateCue = (date: Date | string | null | undefined, now = new D
   return { tone: days <= 7 ? 'soon' : 'later', days }
 }
 
-// Open stage names in board order (active, not Won/Lost-flagged).
-export const openStageOrder = (stages: Pick<PipelineStage, 'name' | 'sort_order' | 'is_active' | 'is_won_stage' | 'is_lost_stage'>[]) => [...stages]
-  .filter(s => s.is_active && !s.is_won_stage && !s.is_lost_stage)
-  .sort((a, b) => a.sort_order - b.sort_order)
-  .map(s => s.name)
-
 export interface DealFollowUpNeeds {
   // Ask for the expected close date (the deal has none).
   askCloseDate: boolean
   // ...and it can't be skipped: the target stage is past the first
   // qualifying stage (the second open stage), where a forecast needs a date.
+  // Same rule as the Deal forms (closeDateRequiredAt, useDealCloseDate).
   closeDateRequired: boolean
   // Ask for a next step (the deal has no open task).
   askNextStep: boolean
@@ -88,7 +87,7 @@ export const dealFollowUpNeeds = (
   const askCloseDate = !deal.expected_close_date
   const askNextStep = !hasOpenTask
   if (!askCloseDate && !askNextStep) return null
-  return { askCloseDate, closeDateRequired: askCloseDate && to >= 2, askNextStep }
+  return { askCloseDate, closeDateRequired: askCloseDate && closeDateRequiredAt(openOrder, target), askNextStep }
 }
 
 // The soonest-due pending Task of each Deal, from one GET /tasks page sorted

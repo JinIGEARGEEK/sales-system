@@ -1,164 +1,200 @@
 <template>
   <div class="p-5">
-    <div v-if="contact">
-      <PageHeader :title="contact.name" @back="goBack()">
-        <UBadge v-if="contact.is_primary" color="primary" variant="subtle">{{ t('crm.contacts.detail.primaryBadge') }}</UBadge>
-        <UBadge v-for="tag in contact.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
-        <CrmMarketingConsent entity="contact" :record="contact" />
-        <template #actions>
-          <div class="flex flex-wrap gap-2">
-            <ButtonPrimary
-              v-if="canMerge"
-              :label="t('crm.components.mergeDuplicates.open')"
-              icon="material-symbols:merge"
-              outline
-              data-cy="contact-merge-open"
-              @click="openMerge"
-            />
-            <ButtonPrimary
-              :label="t('crm.components.campaignBulkActionBar.addToCampaign')"
-              icon="material-symbols:campaign-outline"
-              outline
-              data-cy="contact-add-to-campaign"
-              @click="openCampaignModal"
-            />
-          </div>
-        </template>
-      </PageHeader>
-
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <div class="lg:col-span-3">
-          <ContainerTemplate>
-            <Form @submit="onSave">
-              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <InputText v-model="form.name" :label="t('crm.contacts.detail.fullName')" name="name" rules="required" />
-                <InputCompanySelect v-model="form.company_id" :label="t('crm.contacts.detail.company')" name="company_id" rules="required" />
-                <InputSelect v-model="form.role_title" :options="roleTitleOptions" :label="t('crm.contacts.detail.roleTitle')" name="role_title" />
-                <InputText v-model="form.email" :label="t('crm.contacts.detail.email')" name="email">
-                  <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
-                </InputText>
-                <InputText v-model="form.phone" :label="t('crm.contacts.detail.phone')" name="phone">
-                  <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
-                </InputText>
-                <InputText v-model="form.line_id" :label="t('crm.contacts.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="contact-line-id">
-                  <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
-                </InputText>
-                <InputText v-model="form.tags" :label="t('crm.contacts.detail.tags')" :placeholder="t('crm.contacts.detail.tagsPlaceholder')" name="tags" />
-                <UCheckbox v-model="form.is_primary" :label="t('crm.contacts.detail.isPrimary')" />
-                <CrmCustomFieldInputs v-model="form.custom_fields" entity="contact" :stored="contact.custom_fields" />
-              </div>
-              <FormSaveBar
-                :dirty="dirty"
-                :loading="loading"
-                :save-label="t('crm.contacts.detail.saveChanges')"
-                save-data-cy="contact-save"
-                @discard="discardChanges"
-              >
-                <ButtonPrimary
-                  :label="t('crm.contacts.detail.viewCompany')"
-                  outline
-                  fit-content
-                  type="button"
-                  data-cy="contact-view-company"
-                  @click="companyPreviewOpen = true"
-                />
-              </FormSaveBar>
-            </Form>
-          </ContainerTemplate>
-        </div>
-
-        <div class="lg:col-span-2">
-          <UCard class="mb-4">
-            <template #header>
-              <div class="flex items-center justify-between">
-                <CardTitle>{{ t('crm.contacts.detail.linkedDeals') }}</CardTitle>
-                <ButtonPrimary
-                  v-if="canManageProjects"
-                  :label="t('crm.contacts.detail.addDeal')"
-                  icon="material-symbols:add"
-                  small
-                  data-cy="contact-add-deal"
-                  @click="navigateTo({ path: '/crm/deals/create', query: { contact_id: contact.id, company_id: contact.company_id } })"
-                />
-              </div>
-            </template>
-            <div v-if="linkedDeals.length === 0" class="text-sm text-(--color-gray)">{{ t('crm.contacts.detail.noLinkedDeals') }}</div>
-            <div v-else class="flex flex-col gap-2">
-              <TableCardLink
-                v-for="deal in linkedDeals"
-                :key="deal.id"
-                :items="{ path: `/crm/deals/${deal.id}`, label: `${deal.title} · ${deal.stage}` }"
+    <CrmRecordDetailLayout v-if="contact">
+      <template #header>
+        <PageHeader :title="contact.name" @back="goBack()">
+          <UBadge v-if="contact.is_primary" color="primary" variant="subtle">{{ t('crm.contacts.detail.primaryBadge') }}</UBadge>
+          <UBadge v-for="tag in contact.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
+          <CrmMarketingConsent entity="contact" :record="contact" />
+          <template #actions>
+            <div class="flex flex-wrap gap-2">
+              <ButtonPrimary
+                v-if="canMerge"
+                :label="t('crm.components.mergeDuplicates.open')"
+                icon="material-symbols:merge"
+                outline
+                data-cy="contact-merge-open"
+                @click="openMerge"
+              />
+              <ButtonPrimary
+                :label="t('crm.components.campaignBulkActionBar.addToCampaign')"
+                icon="material-symbols:campaign-outline"
+                outline
+                data-cy="contact-add-to-campaign"
+                @click="openCampaignModal"
               />
             </div>
-          </UCard>
-          <UCard class="mb-4">
-            <template #header>
-              <div class="flex items-center justify-between">
-                <CardTitle>{{ t('crm.contacts.detail.linkedProjects') }}</CardTitle>
-                <ButtonPrimary
-                  v-if="canManageProjects"
-                  :label="t('crm.contacts.detail.addProject')"
-                  icon="material-symbols:add"
-                  small
-                  data-cy="contact-add-project"
-                  @click="openAddProject"
-                />
-              </div>
-            </template>
-            <div v-if="contactCompanyProjects.length === 0" class="text-sm text-(--color-gray)">{{ t('crm.contacts.detail.noLinkedProjects') }}</div>
-            <div v-else class="flex flex-col gap-2">
-              <button
-                v-for="project in contactCompanyProjects"
-                :key="project.id"
-                type="button"
-                class="flex items-center justify-between rounded-lg border border-(--color-light-gray-2) px-4 py-3 text-left hover:bg-(--color-light-gray-1)"
-                @click="openEditProject(project)"
-              >
-                <div>
-                  <p class="text-sm font-medium">{{ project.name }}</p>
-                  <p v-if="project.deal_id" class="text-xs text-(--color-gray)">
-                    {{ t('crm.contacts.detail.projectLinkedDeal', { title: dealTitleById(project.deal_id) }) }}
-                  </p>
-                  <p class="text-xs text-(--color-gray)">
-                    {{ project.target_end_date ? t('crm.contacts.detail.projectTargetEndDate', { date: dateFormat(project.target_end_date.toISOString()) }) : '-' }}
-                  </p>
-                </div>
-                <UBadge :color="projectStatusBadgeColor(project.status)" variant="subtle">{{ projectStatusLabel(project.status) }}</UBadge>
-              </button>
+          </template>
+        </PageHeader>
+      </template>
+
+      <!-- Company, this Contact's open deals, last contact, next task.
+           A Contact has no owner of its own (its Deals do). -->
+      <template #summary>
+        <CrmSummaryItem :label="t('crm.contacts.detail.company')" icon="material-symbols:domain" data-cy="summary-company">
+          <button
+            type="button"
+            class="max-w-56 cursor-pointer truncate text-left hover:underline"
+            :title="t('crm.contacts.detail.viewCompany')"
+            data-cy="summary-company-open"
+            @click="companyPreviewOpen = true"
+          >
+            <CrmCompanyLabel :company-id="contact.company_id" />
+          </button>
+        </CrmSummaryItem>
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.openDeals')"
+          icon="material-symbols:work-outline"
+          :tone="openDeals.length > 0 ? 'default' : 'muted'"
+          :value="t('crm.components.recordDetail.openDealsValue', { count: openDeals.length, value: currencyCompact(openDealsValue) })"
+          data-cy="summary-open-deals"
+        />
+        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" last-contact />
+      </template>
+
+      <ContainerTemplate>
+        <Form @submit="onSave">
+          <CardTitle class="mb-4">{{ t('crm.contacts.detail.infoHeading') }}</CardTitle>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <InputText v-model="form.name" :label="t('crm.contacts.detail.fullName')" name="name" rules="required" />
+            <InputCompanySelect v-model="form.company_id" :label="t('crm.contacts.detail.company')" name="company_id" rules="required" />
+            <InputSelect v-model="form.role_title" :options="roleTitleOptions" :label="t('crm.contacts.detail.roleTitle')" name="role_title" />
+            <InputText v-model="form.email" :label="t('crm.contacts.detail.email')" name="email">
+              <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
+            </InputText>
+            <InputText v-model="form.phone" :label="t('crm.contacts.detail.phone')" name="phone">
+              <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
+            </InputText>
+            <InputText v-model="form.line_id" :label="t('crm.contacts.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="contact-line-id">
+              <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
+            </InputText>
+            <InputText v-model="form.tags" :label="t('crm.contacts.detail.tags')" :placeholder="t('crm.contacts.detail.tagsPlaceholder')" name="tags" />
+            <UCheckbox v-model="form.is_primary" :label="t('crm.contacts.detail.isPrimary')" />
+            <CrmCustomFieldInputs v-model="form.custom_fields" entity="contact" :stored="contact.custom_fields" />
+          </div>
+          <FormSaveBar
+            :dirty="dirty"
+            :loading="loading"
+            :save-label="t('crm.contacts.detail.saveChanges')"
+            save-data-cy="contact-save"
+            @discard="discardChanges"
+          >
+            <ButtonPrimary
+              :label="t('crm.contacts.detail.viewCompany')"
+              outline
+              fit-content
+              type="button"
+              data-cy="contact-view-company"
+              @click="companyPreviewOpen = true"
+            />
+          </FormSaveBar>
+        </Form>
+      </ContainerTemplate>
+
+      <!-- Same Activity + Tasks pair as Lead/Potential Customer detail. -->
+      <div class="mt-4 grid grid-cols-1 gap-4 2xl:grid-cols-2">
+        <UCard id="contact-activity">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <CardTitle>{{ t('crm.contacts.detail.activityTitle') }}</CardTitle>
             </div>
-          </UCard>
-          <UCard class="mb-4">
-            <template #header>
-              <div class="flex items-center justify-between">
-                <CardTitle>{{ t('crm.contacts.detail.activityTitle') }}</CardTitle>
+          </template>
+          <CrmActivityComposer related-type="contact" :related-id="contactId" :success-message="t('crm.contacts.detail.addActivitySuccess')" />
+          <CrmActivityTimeline :items="contactActivity" />
+        </UCard>
+        <UCard id="contact-tasks">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <CardTitle>{{ t('crm.contacts.detail.tasksTitle') }}</CardTitle>
+                <UBadge v-if="contactOverdueTaskCount > 0" color="error" variant="subtle">
+                  {{ t('crm.contacts.detail.overdueCount', { count: contactOverdueTaskCount }) }}
+                </UBadge>
               </div>
-            </template>
-            <CrmActivityComposer related-type="contact" :related-id="contactId" :success-message="t('crm.contacts.detail.addActivitySuccess')" />
-            <CrmActivityTimeline :items="contactActivity" />
-          </UCard>
-          <UCard>
-            <template #header>
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <CardTitle>{{ t('crm.contacts.detail.tasksTitle') }}</CardTitle>
-                  <UBadge v-if="contactOverdueTaskCount > 0" color="error" variant="subtle">
-                    {{ t('crm.contacts.detail.overdueCount', { count: contactOverdueTaskCount }) }}
-                  </UBadge>
-                </div>
-                <ButtonPrimary
-                  :label="t('crm.contacts.detail.addTask')"
-                  icon="material-symbols:add"
-                  small
-                  data-cy="contact-add-task"
-                  @click="openAddTask"
-                />
-              </div>
-            </template>
-            <CrmTaskList :tasks="contactTasks" @edit="openEditTask" />
-          </UCard>
-        </div>
+              <ButtonPrimary
+                :label="t('crm.contacts.detail.addTask')"
+                icon="material-symbols:add"
+                small
+                data-cy="contact-add-task"
+                @click="openAddTask"
+              />
+            </div>
+          </template>
+          <CrmTaskList :tasks="contactTasks" @edit="openEditTask" />
+        </UCard>
       </div>
-    </div>
+
+      <template #rail>
+        <CrmNextStepCard
+          related-type="contact"
+          :related-id="contactId"
+          :open-tasks="openTasks"
+          can-add
+          view-all
+          @view-all="scrollToSection('contact-tasks')"
+        />
+        <CrmRecentActivityCard :items="contactActivity" @view-all="scrollToSection('contact-activity')" />
+        <UCard data-cy="contact-linked-deals">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <CardTitle>{{ t('crm.contacts.detail.linkedDeals') }}</CardTitle>
+              <ButtonPrimary
+                v-if="canManageProjects"
+                :label="t('crm.contacts.detail.addDeal')"
+                icon="material-symbols:add"
+                small
+                data-cy="contact-add-deal"
+                @click="navigateTo({ path: '/crm/deals/create', query: { contact_id: contact.id, company_id: contact.company_id } })"
+              />
+            </div>
+          </template>
+          <div v-if="linkedDeals.length === 0" class="text-sm text-(--color-gray)">{{ t('crm.contacts.detail.noLinkedDeals') }}</div>
+          <div v-else class="flex flex-col gap-2">
+            <TableCardLink
+              v-for="deal in linkedDeals"
+              :key="deal.id"
+              :items="{ path: `/crm/deals/${deal.id}`, label: `${deal.title} · ${deal.stage}` }"
+            />
+          </div>
+        </UCard>
+        <UCard data-cy="contact-linked-projects">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <CardTitle>{{ t('crm.contacts.detail.linkedProjects') }}</CardTitle>
+              <ButtonPrimary
+                v-if="canManageProjects"
+                :label="t('crm.contacts.detail.addProject')"
+                icon="material-symbols:add"
+                small
+                data-cy="contact-add-project"
+                @click="openAddProject"
+              />
+            </div>
+          </template>
+          <div v-if="contactCompanyProjects.length === 0" class="text-sm text-(--color-gray)">{{ t('crm.contacts.detail.noLinkedProjects') }}</div>
+          <div v-else class="flex flex-col gap-2">
+            <button
+              v-for="project in contactCompanyProjects"
+              :key="project.id"
+              type="button"
+              class="flex items-center justify-between rounded-lg border border-(--color-light-gray-2) px-4 py-3 text-left hover:bg-(--color-light-gray-1)"
+              @click="openEditProject(project)"
+            >
+              <div>
+                <p class="text-sm font-medium">{{ project.name }}</p>
+                <p v-if="project.deal_id" class="text-xs text-(--color-gray)">
+                  {{ t('crm.contacts.detail.projectLinkedDeal', { title: dealTitleById(project.deal_id) }) }}
+                </p>
+                <p class="text-xs text-(--color-gray)">
+                  {{ project.target_end_date ? t('crm.contacts.detail.projectTargetEndDate', { date: dateFormat(project.target_end_date.toISOString()) }) : '-' }}
+                </p>
+              </div>
+              <UBadge :color="projectStatusBadgeColor(project.status)" variant="subtle">{{ projectStatusLabel(project.status) }}</UBadge>
+            </button>
+          </div>
+        </UCard>
+      </template>
+    </CrmRecordDetailLayout>
 
     <DetailSkeleton v-else-if="recordPending" />
     <NotFoundState v-else :message="t('crm.contacts.detail.contactNotFound')" back-to="/crm/contacts" />
@@ -220,7 +256,7 @@ const route = useRoute()
 const { success } = useNotify()
 const { notifyApiError, notifyLoadError } = useApiErrorNotifier()
 const { pending: recordPending, track: trackRecord } = useRecordPending()
-const { parseTags, dateFormat } = useFormatter()
+const { parseTags, dateFormat, currencyCompact } = useFormatter()
 const { projectStatusBadgeColor, projectStatusLabel } = useProjectStatusColor()
 const { hasRole } = useRole()
 const contactsStore = useContactsStore()
@@ -307,7 +343,11 @@ const linkedDeals = computed(() => companyDeals.value.filter(d => d.contact_id =
 // companyDeals (fetched above) already covers it, same reasoning as
 // pages/crm/companies/[id].vue's own dealTitleById.
 const dealTitleById = (dealId: number) => companyDeals.value.find(d => d.id === dealId)?.title ?? `#${dealId}`
-const contactActivity = computed(() => activitiesStore.forRelated('contact', contactId))
+// The summary strip / right rail: next open task, latest activity (newest
+// first; the timeline below shows them all), this Contact's open deals.
+const { openTasks, nextTask, activities: contactActivity, lastActivity } = useRecordFollowUp('contact', contactId)
+const { openDeals, openValue: openDealsValue } = useDealMetrics(() => linkedDeals.value)
+const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager, not
 // Operation); same role set as SALES_PIPELINE_ROLES, so reuse it. Deal

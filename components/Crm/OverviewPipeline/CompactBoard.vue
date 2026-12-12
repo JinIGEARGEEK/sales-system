@@ -57,7 +57,7 @@
                 data-cy="overview-compact-line"
                 @click="emit('select', { zone: zone.key, lane, card })"
               >
-                {{ card.company_name || card.name }}
+                {{ card.company_name || recordName(card.name) }}
               </button>
             </li>
             <li v-if="lane.count > lane.cards.length">
@@ -88,10 +88,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { recordName } = useRecordName()
 const { numberFormat, currencyCompact } = useFormatter()
 const { laneHeader, laneBody, laneBorder, laneLabel, laneSubtitle, zoneLabel, zoneMeta } = useOverviewLaneStyle()
 
 // The line shows the company; hovering names the record too.
 const lineTitle = (card: PipelineOverviewCard) =>
-  (card.company_name && card.company_name !== card.name ? `${card.company_name} · ${card.name}` : card.name)
+  (card.company_name && card.company_name !== card.name ? `${card.company_name} · ${recordName(card.name)}` : recordName(card.name))
 </script>

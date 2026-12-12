@@ -19,7 +19,7 @@
           <p class="text-xs font-medium tracking-wider uppercase" :style="{ color: OVERVIEW_ZONES[selection.zone].color }">
             {{ t(`crm.overviewPipeline.panel.kind.${selection.zone}`) }} · #{{ selection.card.id }}
           </p>
-          <h3 class="mt-0.5 text-lg font-medium text-balance">{{ selection.card.name || '-' }}</h3>
+          <h3 class="mt-0.5 text-lg font-medium text-balance">{{ recordName(selection.card.name) }}</h3>
           <div class="mt-1.5 flex flex-wrap items-center gap-1 text-xs">
             <template v-for="(step, index) in lineage" :key="step">
               <UIcon v-if="index > 0" name="material-symbols:chevron-right" class="size-4 text-(--color-gray)" />
@@ -161,6 +161,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { recordName } = useRecordName()
 const { currency, dateTimeFormat } = useFormatter()
 const { success, error } = useNotify()
 const notifyStageChangeError = useStageChangeErrorNotifier()
@@ -174,7 +175,7 @@ const prospectsStore = useProspectsStore()
 
 // The dialog's accessible name/description (rendered visually hidden: the
 // visible header shows the same facts in its own layout).
-const dialogTitle = computed(() => (props.selection ? props.selection.card.name || `#${props.selection.card.id}` : t('crm.overviewPipeline.panel.dialogTitle')))
+const dialogTitle = computed(() => (props.selection ? recordName(props.selection.card.name) : t('crm.overviewPipeline.panel.dialogTitle')))
 const dialogDescription = computed(() => (props.selection ? `${t(`crm.overviewPipeline.panel.kind.${props.selection.zone}`)} · #${props.selection.card.id}` : undefined))
 
 const ACTIVITY_ICONS: Record<ActivityType, string> = {

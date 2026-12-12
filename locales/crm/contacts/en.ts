@@ -60,6 +60,7 @@ export default {
     createSuccess: 'Contact created',
   },
   detail: {
+    infoHeading: 'Contact Information',
     pageTitle: 'Contact Detail',
     fullName: 'Full Name',
     company: 'Company',
