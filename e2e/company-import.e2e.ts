@@ -20,7 +20,7 @@ const CSV = [
 
 test('imports tax fields into Company columns and matches by tax ID', async ({ page }) => {
   const posts: Array<Record<string, unknown>> = []
-  const puts: Array<Record<string, unknown>> = []
+  const patches: Array<Record<string, unknown>> = []
   await signIn(page)
   await mockApi(page, {
     'GET /auth/me': route => json(route, ADMIN),
@@ -30,9 +30,9 @@ test('imports tax fields into Company columns and matches by tax ID', async ({ p
       posts.push(body)
       await json(route, { ...body, id: 6 })
     },
-    'PUT /companies/5': async (route) => {
+    'PATCH /companies/5': async (route) => {
       const body = route.request().postDataJSON()
-      puts.push(body)
+      patches.push(body)
       await json(route, { ...EXISTING, ...body })
     },
     'POST /contacts': route => json(route, { id: 1, company_id: 6, name: 'Somchai', tags: [], created_at: '2026-01-01' }),
@@ -53,8 +53,9 @@ test('imports tax fields into Company columns and matches by tax ID', async ({ p
   expect(posts[0]!.notes).not.toContain('เลขผู้เสียภาษี')
   expect(posts[0]!.notes).not.toContain('ที่อยู่')
 
-  expect(puts).toHaveLength(1)
-  expect(puts[0]).toMatchObject({ name: 'Acme', industry: 'Software', notes: 'VIP', tax_id: EXISTING.tax_id, branch_code: '00000', postal_code: '10500', address: '1 Silom Rd' })
+  // A partial PATCH: only the blanks the row fills in, nothing else resent.
+  expect(patches).toHaveLength(1)
+  expect(patches[0]).toEqual({ postal_code: '10500', address: '1 Silom Rd' })
 })
 
 // Generic import (CrmImportMappedModal): any file's columns are matched to

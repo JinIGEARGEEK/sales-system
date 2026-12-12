@@ -7,18 +7,6 @@ const parseDates = (task: Task): Task => ({
   created_at: new Date(task.created_at),
 })
 
-// PATCH /tasks/:id replaces every editable field (TaskUpdatePayload), so an
-// update() built from a loaded Task resends them all with just `changes`
-// swapped in; same as fullCompanyUpdatePayload() in stores/companies.ts.
-export const fullTaskUpdatePayload = (task: Task, changes: Partial<TaskUpdatePayload> = {}): TaskUpdatePayload => ({
-  title: task.title,
-  description: task.description,
-  due_date: task.due_date,
-  priority: task.priority,
-  assigned_to: task.assigned_to,
-  ...changes,
-})
-
 // In-flight fetchForRelated requests, keyed by related_type:related_id.
 const relatedFetches = new Map<string, Promise<Task[]>>()
 

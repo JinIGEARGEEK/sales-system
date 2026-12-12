@@ -35,14 +35,14 @@ const page1 = (route: Route, data: unknown[], total = data.length) =>
 test.describe('Deals Kanban follow-up', () => {
   let calls: string[]
   let stageMoves: Array<Record<string, unknown>>
-  let puts: Array<Record<string, unknown>>
+  let patches: Array<Record<string, unknown>>
   let tasks: Array<Record<string, unknown>>
   let deals: Record<number, Record<string, unknown>>
 
   test.beforeEach(async ({ page }) => {
     calls = []
     stageMoves = []
-    puts = []
+    patches = []
     tasks = []
     deals = { 31: { ...STALLED }, 32: { ...HEALTHY }, 35: { ...BIG } }
     await signIn(page)
@@ -73,10 +73,10 @@ test.describe('Deals Kanban follow-up', () => {
         deals[32] = { ...deals[32], stage: body.stage }
         await json(route, deals[32])
       },
-      'PUT /deals/31': async (route) => {
+      'PATCH /deals/31': async (route) => {
         const body = route.request().postDataJSON()
-        calls.push('put')
-        puts.push(body)
+        calls.push('patch')
+        patches.push(body)
         deals[31] = { ...deals[31], ...body }
         await json(route, deals[31])
       },
@@ -134,11 +134,11 @@ test.describe('Deals Kanban follow-up', () => {
     await dialog.getByTestId('follow-up-save').click()
     await expect(dialog).toBeHidden()
 
-    await expect.poll(() => calls).toEqual(['stage', 'put', 'task'])
+    await expect.poll(() => calls).toEqual(['stage', 'patch', 'task'])
     expect(stageMoves[0]).toMatchObject({ stage: 'Proposal Sent' })
-    // Full-record PUT: the rest of the deal goes along unchanged.
-    expect(puts[0]).toMatchObject({ title: 'Stalled Deal', value: 1_000_000, stage: 'Proposal Sent', probability: 50, assigned_to: 5, channel: 'Website' })
-    const due = new Date(String(puts[0]!.expected_close_date))
+    // Partial PATCH: only the close date, the rest of the deal is kept server-side.
+    expect(Object.keys(patches[0]!)).toEqual(['expected_close_date'])
+    const due = new Date(String(patches[0]!.expected_close_date))
     const inTwoWeeks = new Date()
     inTwoWeeks.setDate(inTwoWeeks.getDate() + 14)
     expect(due.toDateString()).toBe(inTwoWeeks.toDateString())

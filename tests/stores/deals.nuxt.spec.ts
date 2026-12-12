@@ -21,6 +21,26 @@ mockNuxtImport('useNuxtApp', original => (...args: unknown[]) => new Proxy(origi
   get: (nuxtApp, key) => (key === '$api' ? mockApi : Reflect.get(nuxtApp, key)),
 }))
 
+// A full PUT body built from a record (update() is the full-record PUT; the
+// app's one-field edits use patch()).
+const putPayload = (deal: Deal, changes: Partial<DealUpdatePayload> = {}): DealUpdatePayload => ({
+  company_id: deal.company_id,
+  contact_id: deal.contact_id,
+  title: deal.title,
+  value: deal.value,
+  stage: deal.stage,
+  status: deal.status,
+  probability: deal.probability,
+  lost_reason: deal.lost_reason,
+  forecast_category: deal.forecast_category,
+  expected_close_date: deal.expected_close_date,
+  assigned_to: deal.assigned_to,
+  channel: deal.channel,
+  business_unit: deal.business_unit,
+  business_unit_item: deal.business_unit_item,
+  ...changes,
+})
+
 describe('stores/deals', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -101,7 +121,7 @@ describe('stores/deals', () => {
     const updated = makeDeal({ id: 1, title: 'New title' })
     mockApi.put.mockResolvedValueOnce(apiResponse(updated))
 
-    const result = await store.update(1, fullDealUpdatePayload(makeDeal({ id: 1 }), { title: 'New title' }))
+    const result = await store.update(1, putPayload(makeDeal({ id: 1 }), { title: 'New title' }))
 
     expect(mockApi.put).toHaveBeenCalledWith('/deals/1', expect.objectContaining({ title: 'New title' }))
     expect(result.title).toBe('New title')
@@ -115,47 +135,47 @@ describe('stores/deals', () => {
     const updated = makeDeal({ id: 99, title: 'Untracked' })
     mockApi.put.mockResolvedValueOnce(apiResponse(updated))
 
-    await store.update(99, fullDealUpdatePayload(makeDeal({ id: 99 }), { title: 'Untracked' }))
+    await store.update(99, putPayload(makeDeal({ id: 99 }), { title: 'Untracked' }))
 
     expect(store.items).toHaveLength(1)
     expect(store.items[0]?.id).toBe(1)
   })
 
-  it('fullDealUpdatePayload carries every PUT field from the record, with changes swapped in', () => {
-    const deal = makeDeal({ id: 7, title: 'ERP', value: 500, probability: 40, business_unit_item: 'x' })
-    expect(fullDealUpdatePayload(deal, { value: 900 })).toEqual({
-      company_id: 1,
-      contact_id: 1,
-      title: 'ERP',
-      value: 900,
-      stage: 'Lead',
-      status: 'open',
-      probability: 40,
-      lost_reason: null,
-      forecast_category: null,
-      expected_close_date: null,
-      assigned_to: null,
-      channel: 'Referral',
-      business_unit: null,
-      business_unit_item: 'x',
-    })
+  it('patch PATCHes only the given keys to /deals/:id and replaces the item in place', async () => {
+    const store = useDealsStore()
+    const deal = makeDeal({ id: 7, title: 'ERP', custom_fields: { seats: 3 } })
+    store.items = [deal]
+    const closeDate = new Date(2027, 0, 15, 12)
+    mockApi.patch.mockResolvedValueOnce(apiResponse({ ...deal, expected_close_date: closeDate.toISOString() }))
+
+    const result = await store.patch(7, { expected_close_date: closeDate })
+
+    expect(mockApi.patch).toHaveBeenCalledWith('/deals/7', { expected_close_date: closeDate })
+    expect(result.expected_close_date).toBeInstanceOf(Date)
+    expect(store.items[0]?.expected_close_date?.getTime()).toBe(closeDate.getTime())
+    expect(store.items[0]?.title).toBe('ERP')
+    expect(store.items[0]?.custom_fields).toEqual({ seats: 3 })
   })
 
-  // FR-CRM-081: the API keeps every stored custom value when custom_fields is
-  // omitted, so a payload built from the record (Kanban drag, one-field edit)
-  // must never carry them; resending a stale copy could overwrite a
-  // concurrent edit, and an empty object would trip required fields.
-  it('fullDealUpdatePayload leaves custom_fields out unless a form passes them', async () => {
-    const deal = makeDeal({ id: 7, custom_fields: { budget_code: 'BC-1', seats: 3 } })
-    expect(fullDealUpdatePayload(deal, { title: 'Renamed' })).not.toHaveProperty('custom_fields')
-    expect(fullDealUpdatePayload(deal, { custom_fields: { seats: null } }).custom_fields).toEqual({ seats: null })
-
+  it('patch passes an explicit null through (clears a nullable field) and a manager\'s ?reason=', async () => {
     const store = useDealsStore()
-    store.items = [deal]
-    mockApi.put.mockResolvedValueOnce(apiResponse({ ...deal, title: 'Renamed' }))
-    await store.update(7, fullDealUpdatePayload(deal, { title: 'Renamed' }))
-    expect(mockApi.put.mock.calls[0]?.[1]).not.toHaveProperty('custom_fields')
-    expect(store.items[0]?.custom_fields).toEqual({ budget_code: 'BC-1', seats: 3 })
+    store.items = [makeDeal({ id: 1, status: 'won' })]
+    mockApi.patch.mockResolvedValueOnce(apiResponse(makeDeal({ id: 1, stage: 'Negotiation', status: 'open', assigned_to: null })))
+
+    await store.patch(1, { stage: 'Negotiation', status: 'open', assigned_to: null }, 'Wrong stage')
+
+    expect(mockApi.patch).toHaveBeenCalledWith('/deals/1', { stage: 'Negotiation', status: 'open', assigned_to: null }, { params: { reason: 'Wrong stage' } })
+    expect(store.items[0]?.status).toBe('open')
+  })
+
+  it('patch leaves items untouched when the deal is not loaded', async () => {
+    const store = useDealsStore()
+    store.items = [makeDeal({ id: 1 })]
+    mockApi.patch.mockResolvedValueOnce(apiResponse(makeDeal({ id: 99, title: 'Untracked' })))
+
+    await store.patch(99, { title: 'Untracked' })
+
+    expect(store.items.map(d => d.id)).toEqual([1])
   })
 
   it('updateStage PATCHes /deals/:id/stage with the new stage and replaces the item in place', async () => {
@@ -213,7 +233,7 @@ describe('stores/deals', () => {
     mockApi.patch.mockResolvedValueOnce(apiResponse(makeDeal({ id: 1, stage: 'Lost', status: 'lost' })))
     mockApi.delete.mockResolvedValueOnce({})
 
-    await store.update(1, fullDealUpdatePayload(deal, { stage: 'Negotiation', status: 'open' }), 'Wrong stage')
+    await store.update(1, putPayload(deal, { stage: 'Negotiation', status: 'open' }), 'Wrong stage')
     await store.updateStage(1, 'Lost', undefined, 'price', 'Customer pulled out')
     await store.remove(1, 'Duplicate')
 

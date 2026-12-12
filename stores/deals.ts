@@ -8,30 +8,11 @@ const parseDates = (deal: Deal): Deal => ({
   deleted_at: deal.deleted_at ? new Date(deal.deleted_at) : deal.deleted_at,
 })
 
-// PUT /deals/:id replaces every mapped field (CLAUDE.md, design-system.md §8)
-// and Deal has no narrow "edit these fields" endpoint, so every update()
-// resends the whole current record with just `changes` swapped in. The one
-// list of those fields: DealUpdatePayload makes a missing one a compile error.
-// custom_fields is deliberately left out: the API keeps every stored custom
-// value when the key is omitted (a Kanban drag or a one-field edit must never
-// wipe them); only a form rendering CrmCustomFieldInputs passes it in `changes`.
-export const fullDealUpdatePayload = (deal: Deal, changes: Partial<DealUpdatePayload> = {}): DealUpdatePayload => ({
-  company_id: deal.company_id,
-  contact_id: deal.contact_id,
-  title: deal.title,
-  value: deal.value,
-  stage: deal.stage,
-  status: deal.status,
-  probability: deal.probability,
-  lost_reason: deal.lost_reason,
-  forecast_category: deal.forecast_category,
-  expected_close_date: deal.expected_close_date,
-  assigned_to: deal.assigned_to,
-  channel: deal.channel,
-  business_unit: deal.business_unit,
-  business_unit_item: deal.business_unit_item,
-  ...changes,
-})
+// Two writes for a Deal's own fields (CLAUDE.md, design-system.md §8):
+// update() is PUT /deals/:id, which replaces every mapped field
+// (DealUpdatePayload makes a missing one a compile error; custom_fields and
+// ad attribution are kept when omitted); patch() is PATCH /deals/:id, which
+// changes only the keys sent. One- or few-field edits use patch().
 
 // Only single-deal responses (GET/PUT/PATCH /deals/:id) carry
 // value_quote_number; a list row whose value follows a quote leaves it out.

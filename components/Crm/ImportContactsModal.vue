@@ -152,7 +152,7 @@ const lookupTaxIdMatches = async (rows: FlowAccountRow[]) => {
 
 // The Company fields an existing record is missing that this row can fill.
 const backfillFor = (company: Company, row: FlowAccountRow) => {
-  const changes: Partial<CompanyUpdatePayload> = {}
+  const changes: CompanyPatchPayload = {}
   const address = flowAccountAddress(row)
   if (!company.tax_id && row.validTaxId) changes.tax_id = row.validTaxId
   if (!company.branch_code && row.validBranchCode) changes.branch_code = row.validBranchCode
@@ -295,12 +295,11 @@ const onConfirm = async () => {
         const changes = backfillFor(company, row)
         if (Object.keys(changes).length > 0) {
           try {
-            // Full-record PUT (the API overwrites every field): resend the
-            // whole Company with only the blanks filled in.
-            company = await companiesStore.update(company.id, fullCompanyUpdatePayload(company, changes))
+            // PATCH: only the blanks this row fills in; every other field
+            // (and any since-deactivated option it holds) is left alone.
+            company = await companiesStore.patch(company.id, changes)
           } catch {
-            // Best-effort: e.g. a size option since deactivated fails the
-            // PUT's validation; keep importing the rest.
+            // Best-effort: e.g. a duplicate tax ID (409); keep importing the rest.
           }
         }
         if (tag) companiesStore.addTag(company.id, tag)

@@ -2,9 +2,9 @@
   <!-- Edits a linked Company's general details without leaving the record
        (Potential Customer / Lead detail): name, industry, province, size,
        revenue, business category, website, address. Everything else (tax
-       ID, tags, status, notes, custom fields) is kept as saved
-       (fullCompanyUpdatePayload; custom_fields omitted = kept) and stays on
-       the Company page. -->
+       ID, tags, status, notes, custom fields) is kept as saved: Save sends
+       PATCH /companies/:id with only the fields changed here. Everything
+       else stays on the Company page. -->
   <UModal
     :open="open"
     :title="t('crm.components.companyQuickEdit.title')"
@@ -143,8 +143,7 @@ const onSubmit = guard(async () => {
   const current = company.value
   if (!current) return
   try {
-    const saved = await companiesStore.update(current.id, {
-      ...fullCompanyUpdatePayload(current),
+    const edited: CompanyPatchPayload = {
       name: form.name.trim(),
       industry: form.industry,
       province: form.province.trim() || null,
@@ -153,7 +152,17 @@ const onSubmit = guard(async () => {
       revenue_size: form.revenue_size,
       website: form.website.trim(),
       address: form.address.trim() || null,
-    })
+    }
+    // Only what differs from the saved record: an untouched field (say a
+    // size option an Admin has since deactivated) isn't resent or re-checked.
+    const changes = Object.fromEntries(Object.entries(edited)
+      .filter(([key, value]) => value !== (current[key as keyof Company] ?? null))) as CompanyPatchPayload
+    if (!Object.keys(changes).length) {
+      markClean()
+      emit('update:open', false)
+      return
+    }
+    const saved = await companiesStore.patch(current.id, changes)
     success(t('crm.companies.detail.updateSuccess'))
     markClean()
     emit('saved', saved)

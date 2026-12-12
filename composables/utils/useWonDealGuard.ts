@@ -12,7 +12,7 @@ import WonDealReasonModal from '~/components/Crm/WonDealReasonModal.vue'
 // Resolves `fn`'s result, or `null` when nothing happened (explained, or the
 // reason prompt was dismissed): the caller then reverts anything it showed
 // optimistically and skips its success toast. Every other error is rethrown
-// for the caller's usual notifier. `updateStage`/`update`/`patch`/`remove` are the
+// for the caller's usual notifier. `updateStage`/`patch`/`remove` are the
 // guarded dealsStore writes (same arguments, minus the reason).
 export const WON_DEAL_PROTECTED = 'WON_DEAL_PROTECTED'
 export const REASON_REQUIRED = 'REASON_REQUIRED'
@@ -55,9 +55,6 @@ export const useWonDealGuard = (options: { askReason?: AskOverrideReason } = {})
   const updateStage = (id: number, stage: DealStage, options: { position?: number, lostReason?: LostReason } = {}) =>
     run('unwin', reason => dealsStore.updateStage(id, stage, options.position, options.lostReason, reason))
 
-  const update = (id: number, changes: DealUpdatePayload) =>
-    run('unwin', reason => dealsStore.update(id, changes, reason))
-
   const patch = (id: number, changes: DealPatchPayload) =>
     run('unwin', reason => dealsStore.patch(id, changes, reason))
 
@@ -67,5 +64,5 @@ export const useWonDealGuard = (options: { askReason?: AskOverrideReason } = {})
     return true
   })
 
-  return { run, updateStage, update, patch, remove }
+  return { run, updateStage, patch, remove }
 }
