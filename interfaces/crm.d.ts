@@ -305,6 +305,13 @@ interface MergeResult<T> {
 // merges by key; see CustomFieldChanges.
 type CompanyUpdatePayload = Required<Pick<Company, 'name' | 'industry' | 'size' | 'revenue_size' | 'website' | 'tags' | 'notes' | 'legal_name' | 'address' | 'tax_id'>> & Partial<Pick<Company, 'status' | 'branch_code' | 'postal_code' | 'business_category' | 'province'>> & CustomFieldsUpdate
 type ContactUpdatePayload = Required<Pick<Contact, 'name' | 'email' | 'phone' | 'role_title' | 'tags' | 'is_primary'>> & Partial<Pick<Contact, 'status' | 'company_id' | 'line_id'>> & CustomFieldsUpdate
+// stores/companies.ts / stores/contacts.ts patch() parameter types: PATCH
+// /companies/:id and /contacts/:id (API 2026-12-12) change only the keys sent,
+// so every key is optional. A key takes the same values as on the PUT, null
+// included where the record's field is nullable (it clears the field); the API
+// 422s a null on a required one. custom_fields merges by key as on PUT.
+type CompanyPatchPayload = Partial<CompanyUpdatePayload>
+type ContactPatchPayload = Partial<ContactUpdatePayload>
 
 // ── Custom fields (FR-CRM-081) ───────────────────────────────────
 // Admin-defined extra fields on Deals, Companies and Contacts:
@@ -521,6 +528,10 @@ type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | '
   & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id'>>
   & { classification?: LeadClassification }
   & Partial<AdAttributionFields>
+// stores/leads.ts's patch() parameter type: PATCH /leads/:id (API
+// 2026-12-12) changes only the keys sent (null clears a nullable field, 422 on
+// a required one), so every LeadUpdatePayload key is optional here.
+type LeadPatchPayload = Partial<LeadUpdatePayload>
 
 // The pre-Lead marketing funnel entity (§3.1a): Marketing works a Prospect,
 // with an optional linked Company (same nullable-FK shape as Lead.company_id),
@@ -575,6 +586,9 @@ interface Prospect extends MarketingConsentFields, Partial<AdAttributionFields> 
 // call site that means "leave tags alone" must pass the record's current
 // `tags` back, not omit the key.
 type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'tags' | 'notes'>> & Partial<Pick<Prospect, 'line_id'>> & Partial<AdAttributionFields>
+// stores/prospects.ts's patch() parameter type (PATCH /prospects/:id): only
+// the keys sent change, same as LeadPatchPayload.
+type ProspectPatchPayload = Partial<ProspectUpdatePayload>
 
 // stores/deals.ts's update() parameter type; same reasoning as
 // LeadUpdatePayload: PUT /deals/:id overwrites every field of the API's
@@ -583,6 +597,11 @@ type ProspectUpdatePayload = Required<Pick<Prospect, 'name' | 'company_id' | 'em
 // custom_fields (CustomFieldsUpdate) and the ad attribution keys are the
 // optional exceptions: omitted = kept.
 type DealUpdatePayload = Required<Pick<Deal, 'company_id' | 'contact_id' | 'title' | 'value' | 'stage' | 'status' | 'expected_close_date' | 'assigned_to' | 'channel' | 'business_unit' | 'business_unit_item' | 'probability' | 'lost_reason' | 'forecast_category'>> & CustomFieldsUpdate & Partial<AdAttributionFields>
+// stores/deals.ts's patch() parameter type (PATCH /deals/:id): only the keys
+// sent change, same as LeadPatchPayload. A `value` while value_quote_id is set
+// is a 422 (synced_from_quote), as on PUT; a stage/status move out of Won goes
+// through useWonDealGuard's patch() for the 409s.
+type DealPatchPayload = Partial<DealUpdatePayload>
 
 interface Deal extends Partial<AdAttributionFields> {
   id: number
@@ -1332,12 +1351,14 @@ interface Task {
 // not_interested count as "reached" in a campaign's response rate.
 type TaskOutcome = 'interested' | 'not_now' | 'not_interested' | 'no_answer' | 'wrong_contact'
 
-// stores/tasks.ts update() parameter type. PATCH /tasks/:id (despite the verb)
-// overwrites all five fields unconditionally (TaskHandler.Update in
-// sales-system-api), so none is optional; editing one field of a loaded Task
-// goes through fullTaskUpdatePayload(). status has its own toggle endpoint;
+// stores/tasks.ts update() parameter type: the Task edit form sends all five
+// editable fields. Editing one field of a loaded Task uses patch() with just
+// that key (TaskPatchPayload below). status has its own toggle endpoint;
 // related_type/related_id are immutable.
 type TaskUpdatePayload = Pick<Task, 'title' | 'description' | 'due_date' | 'priority' | 'assigned_to'>
+// stores/tasks.ts's patch() parameter type: since the API's 2026-12-12
+// change PATCH /tasks/:id keeps every key the body omits.
+type TaskPatchPayload = Partial<TaskUpdatePayload>
 
 // A batch of Tasks created together against a set of targets (see
 // CampaignTarget/CampaignType above).

@@ -120,6 +120,17 @@ export const useCompaniesStore = defineStore('companies', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
+    // Partial update (PATCH /companies/:id, API 2026-12-12): only the keys in
+    // `changes` change server-side; an explicit null clears a nullable field.
+    // For one- or few-field edits of a loaded record; full forms use update().
+    async patch (id: number, changes: CompanyPatchPayload): Promise<Company> {
+      const { $api } = useNuxtApp()
+      const response = await $api.patch<ApiResponse<Company>>(`/companies/${id}`, changes)
+      const updated = parseDates(response.data.data)
+      const index = this.items.findIndex(c => c.id === id)
+      if (index !== -1) this.items[index] = updated
+      return updated
+    },
     // Official registry (DBD) lookup by tax ID, for prefilling a Company form.
     // The API answers 404 REGISTRY_NOT_FOUND / 503 REGISTRY_UNAVAILABLE:
     // the form explains both inline, so no redirect on the 404.

@@ -76,6 +76,17 @@ export const useLeadsStore = defineStore('leads', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
+    // Partial update (PATCH /leads/:id, API 2026-12-12): only the keys in
+    // `changes` change server-side; an explicit null clears a nullable field.
+    // For one- or few-field edits of a loaded record; full forms use update().
+    async patch (id: number, changes: LeadPatchPayload): Promise<Lead> {
+      const { $api } = useNuxtApp()
+      const response = await $api.patch<ApiResponse<Lead>>(`/leads/${id}`, changes)
+      const updated = parseDates(response.data.data)
+      const index = this.items.findIndex(l => l.id === id)
+      if (index !== -1) this.items[index] = updated
+      return updated
+    },
     // Kanban board's own narrow move endpoint (status+position only); unlike
     // update() above, this never risks blanking the rest of the record, so
     // the board's drag-move no longer needs to resend the Lead's full state.

@@ -64,8 +64,8 @@ export const useTaskQuickActions = (onChanged?: (id: number) => Promise<void> | 
   // dueDate: rescheduledDueDate(option) or a picked day at local noon.
   const reschedule = async (task: Task, dueDate: Date): Promise<boolean> => {
     try {
-      // Full-record payload: PATCH /tasks/:id overwrites every editable field.
-      await tasksStore.update(task.id, fullTaskUpdatePayload(task, { due_date: dueDate }))
+      // PATCH /tasks/:id keeps every key it isn't sent: just the new date.
+      await tasksStore.patch(task.id, { due_date: dueDate })
     } catch (err) {
       notifyApiError(err)
       return false

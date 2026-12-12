@@ -137,6 +137,21 @@ export const useDealsStore = defineStore('deals', {
       if (index !== -1) this.items[index] = updated
       return updated
     },
+    // Partial update (PATCH /deals/:id, API 2026-12-12): only the keys in
+    // `changes` change server-side; an explicit null clears a nullable field.
+    // For one- or few-field edits of a loaded Deal; full forms use update().
+    // Same 409s as update() (WON_DEAL_PROTECTED / REASON_REQUIRED with
+    // `reason`) when `changes` moves a Won Deal out of Won, so pages call it
+    // through useWonDealGuard's patch(); same 422 synced_from_quote on a
+    // `value` while value_quote_id is set.
+    async patch (id: number, changes: DealPatchPayload, reason?: string): Promise<Deal> {
+      const { $api } = useNuxtApp()
+      const response = await $api.patch<ApiResponse<Deal>>(`/deals/${id}`, changes, ...reasonParams(reason))
+      const updated = parseDates(response.data.data)
+      const index = this.items.findIndex(d => d.id === id)
+      if (index !== -1) this.items[index] = updated
+      return updated
+    },
     // position is the Kanban board's own computed drop-index within the
     // destination stage lane (PipelineBoard.vue): omitted for the mobile
     // dropdown-move, which has no drag geometry to compute one from; the

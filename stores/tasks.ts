@@ -76,7 +76,14 @@ export const useTasksStore = defineStore('tasks', {
       this.items.push(created)
       return created
     },
-    async update (id: number, changes: TaskUpdatePayload): Promise<Task> {
+    // The Task edit form: every editable field (TaskUpdatePayload).
+    update (id: number, changes: TaskUpdatePayload): Promise<Task> {
+      return this.patch(id, changes)
+    },
+    // PATCH /tasks/:id is a real partial update since the API's 2026-12-12
+    // change: only the keys in `changes` change (assigned_to: null unassigns).
+    // A reschedule or reassign sends just that key.
+    async patch (id: number, changes: TaskPatchPayload): Promise<Task> {
       const { $api } = useNuxtApp()
       const response = await $api.patch<ApiResponse<Task>>(`/tasks/${id}`, changes)
       const updated = parseDates(response.data.data)

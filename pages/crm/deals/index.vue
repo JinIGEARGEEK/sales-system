@@ -674,7 +674,7 @@ const askFollowUp = async (item: Deal & { _type: 'deal' }, newStage: string, pos
 }
 
 // Save: the stage move as always (narrow PATCH), then the close date
-// (full-record PUT built from the moved Deal), then the task. A failed move
+// (PATCH /deals/:id with just expected_close_date), then the task. A failed move
 // keeps the dialog open; a failed close date or task after a good move is
 // toasted on its own (the move stands).
 const onConfirmFollowUp = async (payload: DealFollowUpSubmit) => {
@@ -684,7 +684,7 @@ const onConfirmFollowUp = async (payload: DealFollowUpSubmit) => {
   const moved = await moveDeal(pending.item, pending.newStage, pending.position, undefined, async (updated) => {
     if (payload.expected_close_date) {
       try {
-        await dealsStore.update(updated.id, fullDealUpdatePayload(updated, { expected_close_date: dateOnlyToLocalNoon(payload.expected_close_date) }))
+        await dealsStore.patch(updated.id, { expected_close_date: dateOnlyToLocalNoon(payload.expected_close_date) })
         savedExtra = true
       } catch (err) {
         notifyApiError(err)

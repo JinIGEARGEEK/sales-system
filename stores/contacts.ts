@@ -84,6 +84,18 @@ export const useContactsStore = defineStore('contacts', {
       if (updated.is_primary) this.clearOtherPrimaries(updated.company_id, updated.id)
       return updated
     },
+    // Partial update (PATCH /contacts/:id, API 2026-12-12): only the keys in
+    // `changes` change server-side; an explicit null clears a nullable field.
+    // For one- or few-field edits of a loaded record; full forms use update().
+    async patch (id: number, changes: ContactPatchPayload): Promise<Contact> {
+      const { $api } = useNuxtApp()
+      const response = await $api.patch<ApiResponse<Contact>>(`/contacts/${id}`, changes)
+      const updated = parseDates(response.data.data)
+      const index = this.items.findIndex(c => c.id === id)
+      if (index !== -1) this.items[index] = updated
+      if (updated.is_primary) this.clearOtherPrimaries(updated.company_id, updated.id)
+      return updated
+    },
     async remove (id: number) {
       const { $api } = useNuxtApp()
       await $api.delete(`/contacts/${id}`)
