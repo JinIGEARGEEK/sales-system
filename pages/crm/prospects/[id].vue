@@ -1,154 +1,198 @@
 <template>
   <div class="p-5">
     <AccessGate :can-access="canAccess">
-    <div v-if="prospect">
-      <PageHeader :title="prospect.name" @back="goBack()">
-        <UBadge :color="statusBadgeColor(prospect.status)" variant="subtle">{{ prospect.status }}</UBadge>
-        <UBadge v-for="tag in prospect.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
-        <CrmMarketingConsent entity="prospect" :record="prospect" />
-        <CrmAdCampaignBadge :campaign-id="prospect.ad_campaign_id" />
+    <CrmRecordDetailLayout v-if="prospect">
+      <template #header>
+        <PageHeader :title="recordName(prospect.name)" @back="goBack()">
+          <UBadge v-for="tag in prospect.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
+          <CrmMarketingConsent entity="prospect" :record="prospect" />
+          <CrmAdCampaignBadge :campaign-id="prospect.ad_campaign_id" />
 
-        <template #actions>
-          <div class="flex flex-wrap gap-2">
-            <ButtonPrimary
-              v-if="prospect.converted_lead_id"
-              :label="t('crm.prospects.detail.viewLead')"
-              icon="material-symbols:open-in-new"
-              data-cy="prospect-view-lead"
-              @click="navigateTo(`/crm/leads/${prospect.converted_lead_id}`)"
-            />
-            <UTooltip v-else-if="prospect.status !== prospectStagesStore.disqualifiedStageName" :text="t('crm.prospects.detail.convertToLeadHint')">
+          <template #actions>
+            <div class="flex flex-wrap gap-2">
               <ButtonPrimary
-                :label="t('crm.prospects.detail.convertToLead')"
-                icon="material-symbols:swap-horiz"
-                data-cy="prospect-convert"
-                @click="requestConvert"
+                v-if="prospect.converted_lead_id"
+                :label="t('crm.prospects.detail.viewLead')"
+                icon="material-symbols:open-in-new"
+                data-cy="prospect-view-lead"
+                @click="navigateTo(`/crm/leads/${prospect.converted_lead_id}`)"
               />
-            </UTooltip>
-          </div>
-        </template>
-      </PageHeader>
+              <UTooltip v-else-if="prospect.status !== prospectStagesStore.disqualifiedStageName" :text="t('crm.prospects.detail.convertToLeadHint')">
+                <ButtonPrimary
+                  :label="t('crm.prospects.detail.convertToLead')"
+                  icon="material-symbols:swap-horiz"
+                  data-cy="prospect-convert"
+                  @click="requestConvert"
+                />
+              </UTooltip>
+            </div>
+          </template>
+        </PageHeader>
+      </template>
 
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <div class="lg:col-span-3">
-          <ContainerTemplate>
-            <Form @submit="onSave">
-              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <InputText v-model="form.name" :label="t('crm.prospects.detail.fullName')" name="name" rules="required" />
-                <div class="flex items-end gap-2">
-                  <div class="min-w-0 flex-1">
-                    <InputCompanySelect v-model="form.company_id" :label="t('crm.prospects.detail.companyName')" name="company_id" />
-                  </div>
-                  <UTooltip v-if="form.company_id" :text="t('crm.components.companyQuickEdit.open')">
-                    <UButton
-                      icon="material-symbols:edit-outline"
-                      variant="outline"
-                      color="neutral"
-                      :aria-label="t('crm.components.companyQuickEdit.open')"
-                      data-cy="company-quick-edit-open"
-                      @click="() => { companyEditOpen = true }"
-                    />
-                  </UTooltip>
-                </div>
-                <InputText v-model="form.email" :label="t('crm.prospects.detail.email')" name="email">
-                  <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
-                </InputText>
-                <InputText v-model="form.phone" :label="t('crm.prospects.detail.phone')" name="phone">
-                  <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
-                </InputText>
-                <InputText v-model="form.line_id" :label="t('crm.prospects.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id">
-                  <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
-                </InputText>
-                <InputSelect v-model="form.source" :options="sourceOptions" :label="t('crm.prospects.detail.source')" name="source" rules="required" />
+      <!-- Status (moved here from the header) + days in it, owner, source,
+           next task, last activity; a converted one links to its Lead. -->
+      <template #summary>
+        <CrmSummaryItem :label="t('crm.components.recordDetail.status')" icon="material-symbols:flag-outline" data-cy="summary-status">
+          <UBadge size="sm" :color="statusBadgeColor(prospect.status)" variant="subtle">{{ prospect.status }}</UBadge>
+        </CrmSummaryItem>
+        <CrmSummaryItem v-if="showStageAge" :label="t('crm.prospects.detail.daysInStage')" icon="material-symbols:schedule-outline" data-cy="summary-days-in-stage">
+          <CrmStageAgeChip
+            :stage="prospect.status"
+            :entered-at="prospect.stage_entered_at"
+            :created-at="prospect.created_at"
+            :stale-days="prospectStagesStore.byName(prospect.status)?.stale_days"
+            size="sm"
+          />
+        </CrmSummaryItem>
+        <CrmSummaryItem v-if="prospect.converted_lead_id" :label="t('crm.prospects.detail.convertedTo')" icon="material-symbols:swap-horiz" data-cy="summary-converted-lead">
+          <NuxtLink :to="`/crm/leads/${prospect.converted_lead_id}`" class="max-w-56 truncate text-(--color-primary) hover:underline" data-cy="summary-converted-lead-link">
+            {{ convertedLeadLabel }}
+          </NuxtLink>
+        </CrmSummaryItem>
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.owner')"
+          icon="material-symbols:person-outline"
+          :tone="prospect.assigned_to ? 'default' : 'muted'"
+          :value="prospect.assigned_to ? teamMembersStore.nameById(prospect.assigned_to) : t('crm.components.recordDetail.unassigned')"
+          data-cy="summary-owner"
+        />
+        <CrmSummaryItem :label="t('crm.components.recordDetail.source')" icon="material-symbols:call-received" :tone="prospect.source ? 'default' : 'muted'" :value="prospect.source || '-'" data-cy="summary-source" />
+        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+      </template>
+
+      <ContainerTemplate>
+        <Form @submit="onSave">
+          <CardTitle class="mb-4">{{ t('crm.prospects.detail.infoHeading') }}</CardTitle>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <InputText v-model="form.name" :label="t('crm.prospects.detail.fullName')" name="name" rules="required|record_name" data-cy="prospect-name" />
+            <div class="flex items-end gap-2">
+              <div class="min-w-0 flex-1">
+                <InputCompanySelect v-model="form.company_id" :label="t('crm.prospects.detail.companyName')" name="company_id" />
+              </div>
+              <UTooltip v-if="form.company_id" :text="t('crm.components.companyQuickEdit.open')">
+                <UButton
+                  icon="material-symbols:edit-outline"
+                  variant="outline"
+                  color="neutral"
+                  :aria-label="t('crm.components.companyQuickEdit.open')"
+                  data-cy="company-quick-edit-open"
+                  @click="() => { companyEditOpen = true }"
+                />
+              </UTooltip>
+            </div>
+            <InputText v-model="form.email" :label="t('crm.prospects.detail.email')" name="email">
+              <template #label-suffix><CrmContactAction kind="email" :value="form.email" /></template>
+            </InputText>
+            <InputText v-model="form.phone" :label="t('crm.prospects.detail.phone')" name="phone">
+              <template #label-suffix><CrmContactAction kind="phone" :value="form.phone" /></template>
+            </InputText>
+            <InputText v-model="form.line_id" :label="t('crm.prospects.detail.lineId')" :placeholder="t('crm.prospects.create.lineIdPlaceholder')" name="line_id" rules="max:64" data-cy="prospect-line-id">
+              <template #label-suffix><CrmContactAction kind="line" :value="form.line_id" /></template>
+            </InputText>
+            <InputSelect v-model="form.source" :options="sourceOptions" :label="t('crm.prospects.detail.source')" name="source" rules="required" />
+            <InputSelect
+              v-model="form.status"
+              :options="prospectStagesStore.activeOptions"
+              :label="t('crm.prospects.detail.status')"
+              name="status"
+              rules="required"
+            />
+            <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
+            <InputText v-model="form.tags" :label="t('crm.prospects.detail.tags')" :placeholder="t('crm.prospects.detail.tagsPlaceholder')" name="tags" />
+            <div class="md:col-span-2">
+              <InputTextarea v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" autoresize />
+            </div>
+            <!-- Business Unit and ad attribution: folded while empty. -->
+            <CrmMoreDetails :filled="moreDetailsFilled" :fields="MORE_DETAILS_FIELDS" :hint="t('crm.components.recordDetail.moreDetails.prospectHint')">
+              <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
                 <InputSelect
-                  v-model="form.status"
-                  :options="prospectStagesStore.activeOptions"
-                  :label="t('crm.prospects.detail.status')"
-                  name="status"
-                  rules="required"
+                  v-model="form.business_unit"
+                  :options="BUSINESS_UNIT_OPTIONS"
+                  :label="t('crm.prospects.detail.businessUnit')"
+                  :placeholder="t('crm.prospects.detail.businessUnitPlaceholder')"
+                  name="business_unit"
                 />
-                <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
-                <InputText v-model="form.tags" :label="t('crm.prospects.detail.tags')" :placeholder="t('crm.prospects.detail.tagsPlaceholder')" name="tags" />
-                <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
-                  <InputSelect
-                    v-model="form.business_unit"
-                    :options="BUSINESS_UNIT_OPTIONS"
-                    :label="t('crm.prospects.detail.businessUnit')"
-                    :placeholder="t('crm.prospects.detail.businessUnitPlaceholder')"
-                    name="business_unit"
-                  />
-                  <CrmBusinessUnitItemField
-                    v-if="form.business_unit"
-                    v-model="form.business_unit_item"
-                    :business-unit="form.business_unit"
-                    :company-id="form.company_id"
-                    :options="businessUnitItemOptions"
-                    early-stage
-                  />
-                </div>
-                <CrmAdAttributionFields v-model="form.attribution" />
-                <div class="md:col-span-2">
-                  <InputTextarea v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" autoresize />
-                </div>
-              </div>
-              <FormSaveBar
-                :dirty="dirty"
-                :loading="loading"
-                :save-label="t('crm.prospects.detail.saveChanges')"
-                save-data-cy="prospect-save"
-                @discard="discardChanges"
-              >
-                <ButtonPrimary
-                  v-if="prospect.company_id"
-                  :label="t('crm.prospects.detail.viewCompany')"
-                  outline
-                  fit-content
-                  type="button"
-                  data-cy="prospect-view-company"
-                  @click="companyPreviewOpen = true"
-                />
-              </FormSaveBar>
-            </Form>
-          </ContainerTemplate>
-
-        </div>
-
-        <div class="lg:col-span-2">
-          <UCard class="mb-4">
-            <template #header>
-              <div class="flex items-center justify-between">
-                <CardTitle>{{ t('crm.prospects.detail.activityTitle') }}</CardTitle>
-              </div>
-            </template>
-            <CrmActivityComposer related-type="prospect" :related-id="prospectId" :success-message="t('crm.prospects.detail.addActivitySuccess')" />
-            <CrmActivityTimeline :items="prospectActivity" />
-          </UCard>
-
-          <UCard>
-            <template #header>
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <CardTitle>{{ t('crm.prospects.detail.tasksTitle') }}</CardTitle>
-                  <UBadge v-if="prospectOverdueTaskCount > 0" color="error" variant="subtle">
-                    {{ t('crm.prospects.detail.overdueCount', { count: prospectOverdueTaskCount }) }}
-                  </UBadge>
-                </div>
-                <ButtonPrimary
-                  :label="t('crm.prospects.detail.addTask')"
-                  icon="material-symbols:add"
-                  small
-                  data-cy="prospect-add-task"
-                  @click="openAddTask"
+                <CrmBusinessUnitItemField
+                  v-if="form.business_unit"
+                  v-model="form.business_unit_item"
+                  :business-unit="form.business_unit"
+                  :company-id="form.company_id"
+                  :options="businessUnitItemOptions"
+                  early-stage
                 />
               </div>
-            </template>
-            <CrmTaskList :tasks="prospectTasks" @edit="openEditTask" />
-          </UCard>
+              <CrmAdAttributionFields v-model="form.attribution" />
+            </CrmMoreDetails>
+          </div>
+          <FormSaveBar
+            :dirty="dirty"
+            :loading="loading"
+            :save-label="t('crm.prospects.detail.saveChanges')"
+            save-data-cy="prospect-save"
+            @discard="discardChanges"
+          >
+            <ButtonPrimary
+              v-if="prospect.company_id"
+              :label="t('crm.prospects.detail.viewCompany')"
+              outline
+              fit-content
+              type="button"
+              data-cy="prospect-view-company"
+              @click="companyPreviewOpen = true"
+            />
+          </FormSaveBar>
+        </Form>
+      </ContainerTemplate>
 
-          <!-- Files sit with Activity and Tasks: the form column is already
-               the long one. -->
-          <ContainerTemplate class="mt-4">
-            <div class="mb-4 flex items-center justify-between">
+      <!-- Same Activity + Tasks pair as Lead/Contact detail. -->
+      <div class="mt-4 grid grid-cols-1 gap-4 2xl:grid-cols-2">
+        <UCard id="prospect-activity">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <CardTitle>{{ t('crm.prospects.detail.activityTitle') }}</CardTitle>
+            </div>
+          </template>
+          <CrmActivityComposer related-type="prospect" :related-id="prospectId" :success-message="t('crm.prospects.detail.addActivitySuccess')" />
+          <CrmActivityTimeline :items="prospectActivity" />
+        </UCard>
+
+        <UCard id="prospect-tasks">
+          <template #header>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <CardTitle>{{ t('crm.prospects.detail.tasksTitle') }}</CardTitle>
+                <UBadge v-if="prospectOverdueTaskCount > 0" color="error" variant="subtle">
+                  {{ t('crm.prospects.detail.overdueCount', { count: prospectOverdueTaskCount }) }}
+                </UBadge>
+              </div>
+              <ButtonPrimary
+                :label="t('crm.prospects.detail.addTask')"
+                icon="material-symbols:add"
+                small
+                data-cy="prospect-add-task"
+                @click="openAddTask"
+              />
+            </div>
+          </template>
+          <CrmTaskList :tasks="prospectTasks" @edit="openEditTask" />
+        </UCard>
+      </div>
+
+      <template #rail>
+        <CrmNextStepCard
+          related-type="prospect"
+          :related-id="prospectId"
+          :open-tasks="openTasks"
+          can-add
+          view-all
+          @view-all="scrollToSection('prospect-tasks')"
+        />
+        <CrmRecentActivityCard :items="prospectActivity" @view-all="scrollToSection('prospect-activity')" />
+        <!-- Files sit in the rail: the form column is the long one. -->
+        <UCard data-cy="prospect-attachments">
+          <template #header>
+            <div class="flex items-center justify-between">
               <CardTitle>{{ t('crm.leads.detail.attachmentsHeading') }}</CardTitle>
               <ButtonPrimary
                 v-if="canManageAttachments"
@@ -159,11 +203,11 @@
                 @click="addAttachmentOpen = true"
               />
             </div>
-            <CrmAttachmentList :attachments="prospectAttachments" @remove="onRemoveAttachment" />
-          </ContainerTemplate>
-        </div>
-      </div>
-    </div>
+          </template>
+          <CrmAttachmentList :attachments="prospectAttachments" @remove="onRemoveAttachment" />
+        </UCard>
+      </template>
+    </CrmRecordDetailLayout>
 
     <DetailSkeleton v-else-if="recordPending" />
     <NotFoundState v-else :message="t('crm.prospects.detail.prospectNotFound')" back-to="/crm/prospects" />
@@ -190,7 +234,7 @@
     <CrmConfirmDeleteModal
       v-model:open="confirmConvertOpen"
       :title="t('crm.prospects.detail.confirmConvertToLeadTitle')"
-      :body="t('crm.prospects.detail.confirmConvertToLeadBody', { name: prospect?.name || '' })"
+      :body="t('crm.prospects.detail.confirmConvertToLeadBody', { name: prospect ? recordName(prospect.name) : '' })"
       :confirm-label="t('crm.prospects.detail.confirmConvertToLeadButton')"
       confirm-color="primary"
       @confirm="onConvert"
@@ -202,8 +246,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
-import { BUSINESS_UNIT_OPTIONS } from '~/constants/mockData'
 import { PROSPECT_ROLES, SALES_PIPELINE_ROLES } from '~/constants/roles'
+import { BUSINESS_UNIT_OPTIONS, PROSPECT_CONVERTED_STATUS } from '~/constants/mockData'
 
 const { t } = useI18n()
 
@@ -243,11 +287,34 @@ guardMounted(() => {
   trackRecord(prospectsStore.items.some(p => p.id === prospectId) ? undefined : prospectsStore.fetchOne(prospectId).catch(notifyLoadError))
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
+  if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   attachmentsStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)
   activitiesStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)
 })
 
-const prospectActivity = computed(() => activitiesStore.forRelated('prospect', prospectId))
+// The summary strip / right rail: next open task, latest activity (newest
+// first; the timeline below shows them all).
+const { openTasks, nextTask, activities: prospectActivity, lastActivity } = useRecordFollowUp('prospect', prospectId)
+const teamMembersStore = useTeamMembersStore()
+const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// "-" or a blank name reads "Unnamed" (useRecordName).
+const { recordName } = useRecordName()
+// Days in its status, for a working stage only: Converted and the
+// Disqualified-flagged stage are closed (same rule as the Overview cards).
+const showStageAge = computed(() => Boolean(prospect.value)
+  && !prospect.value!.converted_lead_id
+  && prospect.value!.status !== PROSPECT_CONVERTED_STATUS
+  && !prospectStagesStore.byName(prospect.value!.status)?.is_disqualified_stage)
+// The converted Lead's name once it's loaded (fetched below), else its number.
+const convertedLeadLabel = computed(() => {
+  const leadId = prospect.value?.converted_lead_id
+  if (!leadId) return ''
+  const lead = leadsStore.items.find(l => l.id === leadId)
+  return lead ? recordName(lead.name) : t('crm.prospects.detail.viewLead')
+})
+watch(() => prospect.value?.converted_lead_id, (leadId) => {
+  if (leadId && !leadsStore.items.some(l => l.id === leadId)) leadsStore.fetchOne(leadId).catch(() => {})
+}, { immediate: true })
 
 const prospectAttachments = computed(() => attachmentsStore.forRelated('prospect', prospectId))
 const addAttachmentOpen = ref(false)
@@ -327,6 +394,10 @@ const discardChanges = () => {
   if (prospect.value) hydrate(prospect.value)
 }
 
+// Business Unit and ad attribution: folded behind "More details" while empty.
+const MORE_DETAILS_FIELDS = ['business_unit', 'business_unit_item', ...AD_ATTRIBUTION_FIELD_NAMES]
+const moreDetailsFilled = computed(() => Boolean(form.business_unit) || hasAdAttribution(form.attribution))
+
 const businessUnitItemOptions = useBusinessUnitItemOptions(
   toRef(form, 'business_unit'),
   toRef(form, 'company_id'),
@@ -341,7 +412,7 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
   if (!prospect.value) return
   try {
     await prospectsStore.update(prospect.value.id, {
-      name: form.name,
+      name: form.name.trim(),
       company_id: form.company_id,
       email: form.email,
       phone: form.phone,

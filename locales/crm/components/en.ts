@@ -766,6 +766,7 @@ export default {
       dealHint: 'Business unit, ad campaign, UTM tracking',
       leadHint: 'Business unit, job title, location, decision maker, budget, ad campaign',
       companyHint: 'Tax ID, branch, legal name, business category, size, revenue',
+      prospectHint: 'Business unit, ad campaign, UTM tracking',
     },
   },
 }

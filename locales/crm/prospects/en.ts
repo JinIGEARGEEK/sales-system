@@ -82,6 +82,9 @@ export default {
     duplicateWarningBody: 'A potential customer with this email or phone number already exists:',
   },
   detail: {
+    infoHeading: 'Potential Customer Information',
+    convertedTo: 'Converted to',
+    daysInStage: 'In stage',
     pageTitle: 'Potential Customer Detail',
     convertToLead: 'Convert to Lead',
     convertToLeadHint: 'Creates a Lead from this Potential Customer\'s info (and a Company/Contact if needed) and hands it off to Sales. No specific status is required first, just that it isn\'t Disqualified.',

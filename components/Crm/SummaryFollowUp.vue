@@ -14,7 +14,13 @@
     </template>
     <template v-else>{{ t('crm.components.recordDetail.noNextTask') }}</template>
   </CrmSummaryItem>
+  <!-- `last-contact` (Contact, like Company): the latest Activity as the
+       "Last contact" badge (useLastContact's tiers) instead of "N days ago". -->
+  <CrmSummaryItem v-if="lastContact" :label="t('crm.components.recordDetail.lastContact')" icon="material-symbols:history" data-cy="summary-last-contact">
+    <UBadge :color="lastContactBadge.color" variant="subtle" size="sm" class="whitespace-nowrap">{{ lastContactBadge.label }}</UBadge>
+  </CrmSummaryItem>
   <CrmSummaryItem
+    v-else
     :label="t('crm.components.recordDetail.lastActivity')"
     icon="material-symbols:history"
     :tone="lastActivity ? lastActivityTone : 'muted'"
@@ -29,6 +35,7 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{
   nextTask?: Task
   lastActivity: Date | null
+  lastContact?: boolean
 }>()
 
 const { t } = useI18n()
@@ -46,6 +53,7 @@ const lastActivityText = computed(() => {
   if (days === 1) return t('crm.components.recordDetail.activityYesterday')
   return t('crm.components.recordDetail.activityDaysAgo', { count: days }, days)
 })
+const lastContactBadge = computed(() => lastContactInfo(props.lastActivity))
 // Quiet unless it's gone stale (useLastContact's tiers: amber from 60
 // days, red from 120), design-system §5.7's "colour means severity".
 const lastActivityTone = computed(() => {

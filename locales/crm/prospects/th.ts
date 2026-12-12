@@ -82,6 +82,9 @@ export default {
     duplicateWarningBody: 'พบ Potential Customer ที่ใช้อีเมลหรือเบอร์โทรศัพท์นี้อยู่แล้ว:',
   },
   detail: {
+    infoHeading: 'ข้อมูล Potential Customer',
+    convertedTo: 'แปลงเป็น',
+    daysInStage: 'อยู่ในสถานะ',
     pageTitle: 'รายละเอียด Potential Customer',
     convertToLead: 'แปลงเป็น Lead',
     convertToLeadHint: 'สร้าง Lead จากข้อมูล Potential Customer นี้ (พร้อมบริษัท/ผู้ติดต่อถ้ายังไม่มี) และส่งต่อให้ทีมขาย ไม่ต้องมีสถานะเฉพาะก่อน ขอแค่ไม่ใช่ Disqualified',
