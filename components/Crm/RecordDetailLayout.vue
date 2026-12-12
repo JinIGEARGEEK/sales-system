@@ -9,7 +9,7 @@
     <slot name="header" />
     <section
       v-if="$slots.summary"
-      class="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-white p-3 shadow-sm sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
+      class="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-white p-3 shadow-sm sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]"
       :aria-label="t('crm.components.recordDetail.summaryLabel')"
       data-cy="record-summary"
     >

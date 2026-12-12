@@ -150,7 +150,7 @@ test('tabs: the rail\'s View all goes to Activity, with the signals beside it', 
     'GET /activities': route => json(route, [{ id: 3, type: 'call', subject: 'First call', notes: 'Intro', related_type: 'lead', related_id: 7, created_by: 'Nina Sales', created_at: daysAgo(4) }]),
   })
   await page.goto('/crm/leads/7')
-  await expect(page.getByTestId('summary-age')).toContainText('first contact after 1 day')
+  await expect(page.getByTestId('summary-age-contact')).toHaveText('1st contact: 1 day')
   await page.getByTestId('recent-activity-view-all').click()
   await expect(page).toHaveURL(/tab=activity/)
   await expect(page.getByTestId('lead-events-card')).toBeVisible()

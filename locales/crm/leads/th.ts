@@ -152,7 +152,7 @@ export default {
     background: 'ข้อมูลพื้นหลัง',
     backgroundHint: 'ข้อมูลที่ควรเห็นเสมอเกี่ยวกับ Lead นี้ ส่วนการโทร อีเมล และการประชุม ให้บันทึกเป็นกิจกรรม',
     fitNudge: 'เพิ่มข้อมูลความเหมาะสมที่ยังขาด {count} รายการเพื่อให้คะแนนแม่นขึ้น | เพิ่มข้อมูลความเหมาะสมที่ยังขาด {count} รายการเพื่อให้คะแนนแม่นขึ้น',
-    fitNudgeShort: '+ ข้อมูลความเหมาะสมที่ขาด {count} รายการ | + ข้อมูลความเหมาะสมที่ขาด {count} รายการ',
+    fitNudgeShort: '+{count} ข้อมูล | +{count} ข้อมูล',
     tabs: {
       overview: 'ภาพรวม',
       activity: 'กิจกรรม',
@@ -166,12 +166,12 @@ export default {
       converted: 'แปลงเป็น Deal แล้ว จึงเปลี่ยนสถานะไม่ได้',
     },
     age: {
-      label: 'อายุ Lead',
+      label: 'อายุ',
       minutes: '{count} นาที | {count} นาที',
       hours: '{count} ชม. | {count} ชม.',
       days: '{count} วัน | {count} วัน',
-      notContacted: '{age} · ยังไม่ได้ติดต่อ',
-      contacted: '{age} · ติดต่อครั้งแรกหลัง {gap}',
+      noContact: 'ยังไม่ได้ติดต่อ',
+      firstContact: 'ติดต่อแรกใน {gap}',
       createdOn: 'สร้างเมื่อ {date}',
     },
     logPrompt: {

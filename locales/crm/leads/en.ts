@@ -152,7 +152,7 @@ export default {
     background: 'Background',
     backgroundHint: 'Context that stays at the top of this lead. Log calls, emails and meetings as activities instead.',
     fitNudge: 'Add the missing fit fact to improve the score | Add {count} missing fit facts to improve the score',
-    fitNudgeShort: '+ 1 missing fit fact | + {count} missing fit facts',
+    fitNudgeShort: '+1 fit fact | +{count} fit facts',
     tabs: {
       overview: 'Overview',
       activity: 'Activity',
@@ -166,12 +166,12 @@ export default {
       converted: 'Converted to a deal: the status no longer changes',
     },
     age: {
-      label: 'Lead age',
+      label: 'Age',
       minutes: '{count} min | {count} min',
       hours: '{count} h | {count} h',
       days: '{count} day | {count} days',
-      notContacted: '{age} · not contacted yet',
-      contacted: '{age} · first contact after {gap}',
+      noContact: 'Not contacted',
+      firstContact: '1st contact: {gap}',
       createdOn: 'Created {date}',
     },
     logPrompt: {

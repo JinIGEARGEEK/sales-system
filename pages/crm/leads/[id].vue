@@ -56,38 +56,43 @@
           :icon="showScore ? 'material-symbols:speed-outline' : 'material-symbols:star-outline'"
           data-cy="summary-score"
         >
+          <template #label-suffix>
+            <UTooltip v-if="showFitNudge" :text="t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length)">
+              <button
+                type="button"
+                class="cursor-pointer rounded-full bg-white px-1.5 text-xs leading-4 font-normal text-(--color-primary) ring-1 ring-(--color-primary)/30 hover:bg-(--color-primary-bg) focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+                :aria-label="t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length)"
+                data-cy="lead-fit-nudge"
+                @click="goToFitFacts"
+              >
+                {{ t('crm.leads.detail.fitNudgeShort', { count: fitGaps.length }, fitGaps.length) }}
+              </button>
+            </UTooltip>
+          </template>
           <span v-if="showScore" class="flex items-center gap-1" data-cy="lead-score-header">
             <CrmLeadScoreChip :lead="lead" data-cy="lead-score-badge" />
             <CrmLeadScorePopover :lead="lead" />
           </span>
-          <UButton
-            v-if="canToggleSalesReady"
-            size="xs"
-            :color="lead.sales_ready ? 'success' : 'neutral'"
-            :variant="lead.sales_ready ? 'soft' : 'outline'"
-            :icon="lead.sales_ready ? 'material-symbols:star' : 'material-symbols:star-outline'"
-            :label="lead.sales_ready ? t('crm.leads.detail.salesReadyBadge') : t('crm.leads.detail.markSql')"
-            :aria-pressed="Boolean(lead.sales_ready)"
-            :title="lead.sales_ready ? t('crm.leads.detail.unmarkSql') : undefined"
-            :loading="salesReadySaving"
-            :data-cy="lead.sales_ready ? 'lead-unmark-sales-ready' : 'lead-mark-sales-ready'"
-            @click="onSetSalesReady(!lead.sales_ready)"
-          />
-          <UBadge v-else-if="lead.sales_ready" size="sm" color="success" variant="outline" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
+          <!-- One line: unmarked is a star button (its name in the
+               tooltip), marked reads "Sales Ready" so the state is plain. -->
+          <UTooltip v-if="canToggleSalesReady" :text="lead.sales_ready ? t('crm.leads.detail.unmarkSql') : t('crm.leads.detail.markSql')">
+            <UButton
+              size="xs"
+              :color="lead.sales_ready ? 'success' : 'neutral'"
+              :variant="lead.sales_ready ? 'soft' : 'ghost'"
+              :icon="lead.sales_ready ? 'material-symbols:star' : 'material-symbols:star-outline'"
+              :label="lead.sales_ready ? t('crm.leads.detail.salesReadyBadge') : undefined"
+              :aria-label="lead.sales_ready ? t('crm.leads.detail.unmarkSql') : t('crm.leads.detail.markSql')"
+              :aria-pressed="Boolean(lead.sales_ready)"
+              :loading="salesReadySaving"
+              :data-cy="lead.sales_ready ? 'lead-unmark-sales-ready' : 'lead-mark-sales-ready'"
+              @click="onSetSalesReady(!lead.sales_ready)"
+            />
+          </UTooltip>
+          <UBadge v-else-if="lead.sales_ready" size="sm" color="success" variant="soft" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
             {{ t('crm.leads.detail.salesReadyBadge') }}
           </UBadge>
           <span v-else-if="!showScore" class="text-(--color-gray)">-</span>
-          <button
-            v-if="showFitNudge"
-            type="button"
-            class="basis-full cursor-pointer text-left text-xs font-normal text-(--color-primary) underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
-            :title="t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length)"
-            :aria-label="t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length)"
-            data-cy="lead-fit-nudge"
-            @click="goToFitFacts"
-          >
-            {{ t('crm.leads.detail.fitNudgeShort', { count: fitGaps.length }, fitGaps.length) }}
-          </button>
         </CrmSummaryItem>
         <CrmSummaryItem
           :label="t('crm.components.recordDetail.owner')"
@@ -102,9 +107,22 @@
           icon="material-symbols:hourglass-top"
           :tone="ageInfo.tone"
           :title="t('crm.leads.detail.age.createdOn', { date: dateTimeFormat(lead.created_at) })"
+          :value="durationInWords(ageInfo.ageHours)"
           data-cy="summary-age"
         >
-          {{ ageText }}
+          <!-- Speed to lead beside the label: "Not contacted" (coloured by
+               how late it is) or how soon the first contact came. -->
+          <template #label-suffix>
+            <UBadge
+              size="sm"
+              variant="subtle"
+              :color="ageContactColor"
+              class="px-1.5 py-0 text-xs leading-4"
+              data-cy="summary-age-contact"
+            >
+              {{ ageContactText }}
+            </UBadge>
+          </template>
         </CrmSummaryItem>
         <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
       </template>
@@ -511,11 +529,15 @@ const ageInfo = computed(() => {
   const waiting = !current.converted_deal_id && leadStagesStore.meaningOf(current.status) === 'normal'
   return leadAgeInfo(current.created_at, firstActivityAt.value, waiting)
 })
-const ageText = computed(() => {
-  const info = ageInfo.value
-  const age = durationInWords(info.ageHours)
-  if (info.firstContactHours === null) return t('crm.leads.detail.age.notContacted', { age })
-  return t('crm.leads.detail.age.contacted', { age, gap: durationInWords(info.firstContactHours) })
+const ageContactText = computed(() => {
+  const gap = ageInfo.value.firstContactHours
+  return gap === null ? t('crm.leads.detail.age.noContact') : t('crm.leads.detail.age.firstContact', { gap: durationInWords(gap) })
+})
+const ageContactColor = computed<BadgeColor>(() => {
+  const tone = ageInfo.value.tone
+  if (tone === 'error') return 'error'
+  if (tone === 'warning') return 'warning'
+  return 'neutral'
 })
 
 // The manual Sales Ready mark: a one-key PATCH, so unsaved edits in the form
