@@ -87,7 +87,7 @@ describe('TableData compact mobile rows', () => {
   it('renders a #cell slot (e.g. an inline status select) in its mobile place', async () => {
     const component = await mountSuspended(TableData, {
       props: { columns: leadColumns, rows: leadRows },
-      slots: { 'cell-status': ({ row }: { row: { id: number } }) => h('button', { 'data-cy': 'status-select' }, `status ${row.id}`) },
+      slots: { 'cell-status': ({ row }: { row: TableRowData }) => h('button', { 'data-cy': 'status-select' }, `status ${String(row.id)}`) },
     })
     const rowsOnMobile = component.find('.md\\:hidden').findAll('[data-cy="table-mobile-row"]')
     // Shown even where the value is empty, since the page renders it.
