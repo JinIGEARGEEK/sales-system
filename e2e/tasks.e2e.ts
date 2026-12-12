@@ -124,12 +124,12 @@ test.describe('Tasks page', () => {
     await expect(toggle).not.toContainText('Mark as done')
   })
 
-  test('rescheduling from the due badge resends the full task with the new date', async ({ page }) => {
+  test('rescheduling from the due badge sends only the new date', async ({ page }) => {
     await page.getByTestId('task-group-overdue').getByTestId('task-reschedule-trigger').click()
     await expect(page.getByRole('menuitem', { name: /Today/ })).toBeVisible()
     await page.getByRole('menuitem', { name: /Tomorrow/ }).click()
     await expect.poll(() => updates.length).toBe(1)
-    expect(updates[0]).toMatchObject({ title: OVERDUE.title, description: '', priority: 'medium', assigned_to: null })
+    expect(Object.keys(updates[0]!)).toEqual(['due_date'])
     expect(new Date(updates[0]!.due_date as string).getTime()).toBeGreaterThan(Date.now())
     await expect(page.getByText(/^Task rescheduled to /)).toBeVisible()
   })
@@ -147,6 +147,7 @@ test.describe('Tasks page', () => {
     // The calendar opens on this month; pick the 28th.
     await dialog.getByRole('button', { name: /28/ }).first().click()
     await expect.poll(() => updates.length).toBe(1)
+    expect(Object.keys(updates[0]!)).toEqual(['due_date'])
     expect(new Date(updates[0]!.due_date as string).getDate()).toBe(28)
     await expect(dialog).toHaveCount(0)
   })

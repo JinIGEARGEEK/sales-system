@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import { ADMIN, json, mockApi, signIn } from './support'
 
 // Quick edit: a Lead's linked Company is edited from the Lead page in a
-// dialog. The save is a full PUT that keeps the fields the dialog doesn't
-// show (tax ID, notes, tags…), and the picker shows the new name.
+// dialog. The save is a PATCH carrying only the fields changed in the
+// dialog (everything else is kept server-side), and the picker shows the new name.
 const now = new Date().toISOString()
 const COMPANY = {
   id: 3, name: 'Palm Springs', industry: 'Tech', size: '', revenue_size: '', website: '', tags: [], notes: 'VIP',
@@ -19,16 +19,16 @@ const LEAD = {
 
 test('edits the linked company from the Lead page', async ({ page }) => {
   let company: Record<string, unknown> = { ...COMPANY }
-  const puts: Record<string, unknown>[] = []
+  const patches: Record<string, unknown>[] = []
   await signIn(page)
   await mockApi(page, {
     'GET /auth/me': route => json(route, ADMIN),
     'GET /leads/7': route => json(route, LEAD),
     'GET /companies/3': route => json(route, company),
     'GET /industry-options': route => json(route, [{ id: 1, name: 'Tech', is_active: true }]),
-    'PUT /companies/3': async (route) => {
+    'PATCH /companies/3': async (route) => {
       const body = route.request().postDataJSON()
-      puts.push(body)
+      patches.push(body)
       company = { ...company, ...body }
       await json(route, company)
     },
@@ -43,8 +43,7 @@ test('edits the linked company from the Lead page', async ({ page }) => {
   await dialog.getByTestId('company-quick-edit-save').click()
 
   await expect(dialog).toBeHidden()
-  expect(puts).toHaveLength(1)
-  expect(puts[0]).toMatchObject({ name: 'Palm Springs Resort', province: 'เชียงใหม่', tax_id: '0105551234567', notes: 'VIP', industry: 'Tech' })
-  expect(puts[0]).not.toHaveProperty('registry')
+  expect(patches).toHaveLength(1)
+  expect(patches[0]).toEqual({ name: 'Palm Springs Resort' })
   await expect(page.getByText('Company updated', { exact: true })).toBeVisible()
 })

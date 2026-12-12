@@ -34,11 +34,11 @@ const activity = (id: number, related_type: string, related_id: number, subject:
 })
 
 test.describe('Deal detail layout', () => {
-  let puts: Array<Record<string, unknown>>
+  let patches: Array<Record<string, unknown>>
   let toggles: number[]
 
   test.beforeEach(async ({ page }) => {
-    puts = []
+    patches = []
     toggles = []
     await signIn(page)
     await mockApi(page, {
@@ -55,9 +55,9 @@ test.describe('Deal detail layout', () => {
         toggles.push(1)
         await json(route, { ...task(1, 'deal', 31, 'Send revised proposal', 2), status: 'done' })
       },
-      'PUT /deals/31': async (route) => {
+      'PATCH /deals/31': async (route) => {
         const body = route.request().postDataJSON()
-        puts.push(body)
+        patches.push(body)
         await json(route, { ...DEAL, ...body })
       },
     })
@@ -110,14 +110,18 @@ test.describe('Deal detail layout', () => {
     await expect(page.locator('input[name="title"]')).toHaveValue('Factory Automation')
     await page.getByTestId('deal-save').click()
     await expect(page.getByText('Set an expected close date: this deal is past the qualifying stages')).toBeVisible()
-    expect(puts).toHaveLength(0)
+    expect(patches).toHaveLength(0)
 
     // Back in an early stage it's optional again.
     await page.locator('[role="combobox"]').filter({ hasText: 'Proposal' }).first().click()
     await page.getByRole('option', { name: 'Qualified' }).click()
     await page.getByTestId('deal-save').click()
-    await expect.poll(() => puts.length).toBe(1)
-    expect(puts[0]).toMatchObject({ stage: 'Qualified', expected_close_date: null })
+    await expect.poll(() => patches.length).toBe(1)
+    expect(patches[0]).toMatchObject({ stage: 'Qualified', expected_close_date: null })
+    // The form's own fields only: Company, Contact and Channel aren't on it, so they're kept server-side.
+    expect(patches[0]).not.toHaveProperty('company_id')
+    expect(patches[0]).not.toHaveProperty('contact_id')
+    expect(patches[0]).not.toHaveProperty('channel')
   })
 })
 

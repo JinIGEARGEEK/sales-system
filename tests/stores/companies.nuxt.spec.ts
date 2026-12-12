@@ -37,36 +37,15 @@ describe('stores/companies', () => {
     useCompaniesStore().$reset()
   })
 
-  it('fullCompanyUpdatePayload carries every PUT field, nulling the optional ones the record lacks', () => {
-    expect(fullCompanyUpdatePayload(makeCompany(), { address: '1 Silom Rd' })).toEqual({
-      name: 'Acme',
-      industry: 'Retail',
-      size: '11-50',
-      revenue_size: '10-50M',
-      website: 'https://acme.co.th',
-      tags: ['vip'],
-      notes: 'Key account',
-      status: 'active',
-      legal_name: null,
-      address: '1 Silom Rd',
-      tax_id: null,
-      branch_code: null,
-      postal_code: null,
-      business_category: null,
-      province: null,
-    })
-  })
-
-  // Omitted custom_fields = kept by the API (FR-CRM-081).
-  it('fullCompanyUpdatePayload never carries custom_fields from the record', () => {
-    const payload = fullCompanyUpdatePayload(makeCompany({ custom_fields: { region: 'North' } }), { name: 'Acme Co' })
-    expect(payload).not.toHaveProperty('custom_fields')
-  })
-
   it('update PUTs /companies/:id and replaces the item in place with dates parsed', async () => {
     const store = useCompaniesStore()
     store.items = [makeCompany({ id: 1 })]
-    const payload = fullCompanyUpdatePayload(makeCompany({ id: 1 }), { name: 'Acme Co' })
+    const company = makeCompany({ id: 1 })
+    const payload: CompanyUpdatePayload = {
+      name: 'Acme Co', industry: company.industry, size: company.size, revenue_size: company.revenue_size,
+      website: company.website, tags: company.tags, notes: company.notes, status: company.status,
+      legal_name: null, address: null, tax_id: null,
+    }
     mockApi.put.mockResolvedValueOnce(apiResponse({
       ...makeCompany({ id: 1, name: 'Acme Co' }),
       created_at: '2026-01-01T00:00:00.000Z',
@@ -78,6 +57,23 @@ describe('stores/companies', () => {
     expect(mockApi.put).toHaveBeenCalledWith('/companies/1', payload)
     expect(store.items[0]?.name).toBe('Acme Co')
     expect(store.items[0]?.updated_at).toBeInstanceOf(Date)
+  })
+
+  it('patch PATCHes only the given keys and replaces the item in place', async () => {
+    const store = useCompaniesStore()
+    store.items = [makeCompany({ id: 1, custom_fields: { region: 'North' } })]
+    mockApi.patch.mockResolvedValueOnce(apiResponse({
+      ...makeCompany({ id: 1, province: 'Chiang Mai', custom_fields: { region: 'North' } }),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-03T00:00:00.000Z',
+    }))
+
+    const result = await store.patch(1, { province: 'Chiang Mai', address: null })
+
+    expect(mockApi.patch).toHaveBeenCalledWith('/companies/1', { province: 'Chiang Mai', address: null })
+    expect(mockApi.put).not.toHaveBeenCalled()
+    expect(result.updated_at).toBeInstanceOf(Date)
+    expect(store.items[0]).toMatchObject({ province: 'Chiang Mai', name: 'Acme', custom_fields: { region: 'North' } })
   })
 
   it('registryLookup GETs the lookup without the 404 redirect', async () => {

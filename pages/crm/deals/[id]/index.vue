@@ -277,10 +277,11 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
   if (!deal.value) return
   const wasWon = deal.value.status === 'won'
   try {
-    // Company/Contact/Channel aren't editable here but the full-record PUT
-    // needs them, so they come from the current record.
+    // PATCH with the fields this form renders: Company/Contact/Channel
+    // aren't editable here, so they're left out and kept server-side (a full
+    // PUT would resend this page's possibly stale copy of them).
     const id = deal.value.id
-    const payload = fullDealUpdatePayload(deal.value, {
+    const payload: DealPatchPayload = {
       title: form.title,
       value: Number(form.value) || 0,
       stage: form.stage as DealStage,
@@ -297,8 +298,8 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
       custom_fields: customFieldChanges(customFieldDefs.value, form.custom_fields),
       // Rendered by CrmAdAttributionFields, so this form owns them (omitted = kept).
       ...adAttributionPayload(form.attribution),
-    })
-    const updated = await wonDealGuard.update(id, payload)
+    }
+    const updated = await wonDealGuard.patch(id, payload)
     if (!updated) return
     markClean()
     success(t('crm.deals.detail.updateSuccess'))

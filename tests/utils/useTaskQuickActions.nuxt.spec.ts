@@ -117,7 +117,7 @@ describe('useTaskQuickActions', () => {
     expect(successMock).not.toHaveBeenCalled()
   })
 
-  it('reschedules with the full-record payload, only due_date changed', async () => {
+  it('reschedules with a partial PATCH carrying only due_date', async () => {
     const task = makeTask()
     const patchSpy = vi.spyOn(useNuxtApp().$api, 'patch')
       .mockResolvedValueOnce(apiResponse({ ...task, due_date: new Date(2026, 9, 4, 12) }) as never)
@@ -126,13 +126,7 @@ describe('useTaskQuickActions', () => {
     const { reschedule } = useTaskQuickActions(onChanged)
     expect(await reschedule(task, new Date(2026, 9, 4, 12))).toBe(true)
 
-    expect(patchSpy).toHaveBeenCalledWith('/tasks/5', {
-      title: 'Call back',
-      description: 'About the renewal',
-      due_date: new Date(2026, 9, 4, 12),
-      priority: 'high',
-      assigned_to: 3,
-    })
+    expect(patchSpy).toHaveBeenCalledWith('/tasks/5', { due_date: new Date(2026, 9, 4, 12) })
     expect(onChanged).toHaveBeenCalledWith(5)
     expect(successMock).toHaveBeenCalledWith('crm.components.taskList.reschedule.success')
   })

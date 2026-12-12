@@ -7,18 +7,6 @@ const parseDates = (task: Task): Task => ({
   created_at: new Date(task.created_at),
 })
 
-// PATCH /tasks/:id replaces every editable field (TaskUpdatePayload), so an
-// update() built from a loaded Task resends them all with just `changes`
-// swapped in; same as fullCompanyUpdatePayload() in stores/companies.ts.
-export const fullTaskUpdatePayload = (task: Task, changes: Partial<TaskUpdatePayload> = {}): TaskUpdatePayload => ({
-  title: task.title,
-  description: task.description,
-  due_date: task.due_date,
-  priority: task.priority,
-  assigned_to: task.assigned_to,
-  ...changes,
-})
-
 // In-flight fetchForRelated requests, keyed by related_type:related_id.
 const relatedFetches = new Map<string, Promise<Task[]>>()
 
@@ -76,7 +64,14 @@ export const useTasksStore = defineStore('tasks', {
       this.items.push(created)
       return created
     },
-    async update (id: number, changes: TaskUpdatePayload): Promise<Task> {
+    // The Task edit form: every editable field (TaskUpdatePayload).
+    update (id: number, changes: TaskUpdatePayload): Promise<Task> {
+      return this.patch(id, changes)
+    },
+    // PATCH /tasks/:id is a real partial update since the API's 2026-12-12
+    // change: only the keys in `changes` change (assigned_to: null unassigns).
+    // A reschedule or reassign sends just that key.
+    async patch (id: number, changes: TaskPatchPayload): Promise<Task> {
       const { $api } = useNuxtApp()
       const response = await $api.patch<ApiResponse<Task>>(`/tasks/${id}`, changes)
       const updated = parseDates(response.data.data)
