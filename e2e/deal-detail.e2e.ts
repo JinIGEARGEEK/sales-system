@@ -48,7 +48,7 @@ test.describe('Deal detail', () => {
   test('shows the value with separators and a placeholder for a blank company name', async ({ page }) => {
     await page.goto('/crm/deals/31')
     await expect(page.getByTestId('deal-value-input')).toHaveValue('500,000')
-    await expect(page.getByText('(Unnamed company)')).toBeVisible()
+    await expect(page.getByText('Unnamed company')).toBeVisible()
   })
 
   test('unsaved edits ask before switching tabs', async ({ page }) => {

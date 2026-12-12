@@ -1,8 +1,10 @@
-// Converting a Prospect with no linked company creates a Company with an
-// empty name (backend convert.go, by design): rendered raw, that's a blank
-// list row / blank link nobody can identify or click. Every place that shows
-// a company name as its primary label runs it through this instead, getting
-// a translated "(Unnamed company)" placeholder for a blank name.
+// One wording for a missing company name, everywhere (design-system §5.7):
+// - a record with no company at all: a muted "No company" in tables and
+//   summary strips (companyLabelById / CrmCompanyLabel), and no line at all
+//   on a Kanban/Overview card (companyCardLine returns null), never "-";
+// - a Company whose name is blank: "Unnamed company". Converting a Prospect
+//   with no linked company creates one (backend convert.go, by design), and
+//   rendered raw that's a blank row or link nobody can identify or click.
 export const useCompanyName = () => {
   const { t } = useI18n()
   const companiesStore = useCompaniesStore()
@@ -11,11 +13,16 @@ export const useCompanyName = () => {
 
   const companyName = (name?: string | null) => (isUnnamed(name) ? t('global.unnamedCompany') : name!.trim())
 
-  // A loaded Company's label by id; '-' for no id or a Company not loaded yet.
+  // A record's company by id: "No company" for no id, the name (or
+  // "Unnamed company") once loaded, '-' while that Company isn't loaded yet.
   const companyLabelById = (id: number | null | undefined) => {
-    const company = id ? companiesStore.items.find(c => c.id === id) : undefined
+    if (!id) return t('global.noCompany')
+    const company = companiesStore.items.find(c => c.id === id)
     return company ? companyName(company.name) : '-'
   }
 
-  return { companyName, isUnnamed, companyLabelById }
+  // A card's company line: null (leave the line out) for no company.
+  const companyCardLine = (id: number | null | undefined): string | null => (id ? companyLabelById(id) : null)
+
+  return { companyName, isUnnamed, companyLabelById, companyCardLine }
 }

@@ -14,7 +14,7 @@
     @click="emit('select')"
   >
     <div class="w-full">
-      <p class="line-clamp-2 text-sm font-medium">{{ card.name || '-' }}</p>
+      <p class="line-clamp-2 text-sm font-medium">{{ recordName(card.name) }}</p>
       <p v-if="card.company_name" class="mt-1 truncate text-xs text-(--color-gray)" :title="card.company_name">{{ card.company_name }}</p>
     </div>
 
@@ -87,6 +87,7 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [] }>()
 
 const { t } = useI18n()
+const { recordName } = useRecordName()
 const { dateFormat, currencyCompact } = useFormatter()
 const teamMembersStore = useTeamMembersStore()
 
@@ -111,5 +112,5 @@ const movedTooltip = computed(() => {
 })
 const lostReasonLabel = computed(() => (props.card.lost_reason ? labelForLostReason(props.card.lost_reason) : ''))
 const ownerName = computed(() => props.card.assigned_to ? teamMembersStore.nameById(props.card.assigned_to) : t('crm.overviewPipeline.card.unassigned'))
-const ariaLabel = computed(() => [props.card.name, props.card.company_name, stageName.value, ownerName.value].filter(Boolean).join(', '))
+const ariaLabel = computed(() => [recordName(props.card.name), props.card.company_name, stageName.value, ownerName.value].filter(Boolean).join(', '))
 </script>

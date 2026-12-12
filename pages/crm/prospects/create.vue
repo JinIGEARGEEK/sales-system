@@ -38,7 +38,7 @@
     <ContainerTemplate>
       <Form @submit="onSubmit">
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <InputText v-model="form.name" :label="t('crm.prospects.create.fullName')" :placeholder="t('crm.prospects.create.fullNamePlaceholder')" name="name" rules="required" />
+          <InputText v-model="form.name" :label="t('crm.prospects.create.fullName')" :placeholder="t('crm.prospects.create.fullNamePlaceholder')" name="name" rules="required|record_name" data-cy="prospect-name" />
           <InputCompanySelect
             v-model="form.company_id"
             :label="t('crm.prospects.create.companyName')"
@@ -150,7 +150,7 @@ const { markClean } = useUnsavedChangesGuard(() => form)
 // Same server-side duplicate/422 handling as pages/crm/leads/create.vue.
 const { conflict, loading, onSubmit, createAnyway, dismiss } = useCreateWithDuplicateCheck({
   create: allowDuplicate => prospectsStore.add({
-    name: form.name,
+    name: form.name.trim(),
     company_id: form.company_id,
     email: form.email,
     phone: form.phone,
