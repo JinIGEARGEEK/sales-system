@@ -69,13 +69,14 @@ test('an Admin adds a status with a meaning in Pipeline Config', async ({ page }
   await page.getByTestId('lead-stage-add').click()
   const dialog = page.getByRole('dialog', { name: 'Add Lead Status' })
   await dialog.locator('input[name="name"]').fill('On hold')
-  await dialog.locator('input[name="sort_order"]').fill('5')
+  // No order input: a new status goes after the last one (5), and is
+  // moved by dragging it in the list.
   await dialog.getByRole('radio', { name: 'Parked' }).check()
   await dialog.getByTestId('lead-stage-save').click()
 
   await expect(page.getByText('Lead status saved', { exact: true })).toBeVisible()
   expect(posts).toEqual([{
-    name: 'On hold', sort_order: 5, is_active: true,
+    name: 'On hold', sort_order: 6, is_active: true,
     is_qualified_stage: false, is_parked_stage: true, is_disqualified_stage: false,
     stale_days: null, description: null,
   }])

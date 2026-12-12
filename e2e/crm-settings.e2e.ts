@@ -105,8 +105,9 @@ test('quote document: company details save', async ({ page }) => {
   await expect(page.getByText('Company details saved').first()).toBeVisible()
 })
 
+// Below lg the sections are the one-row tab strip (lg+ has the sub-nav).
 test('tabs that don\'t fit get arrows and the wheel scrolls them', async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.setViewportSize({ width: 900, height: 800 })
   await signIn(page)
   await mockApi(page, {
     'GET /auth/me': route => json(route, ADMIN),
@@ -126,4 +127,87 @@ test('tabs that don\'t fit get arrows and the wheel scrolls them', async ({ page
   await page.mouse.wheel(0, 2000)
   await expect(lastTab).toBeInViewport({ ratio: 1 })
   await expect(page.getByTestId('pipeline-config-tabs-scroll-right')).toBeHidden()
+})
+
+test('lg+: grouped sub-navigation, ?tab= deep link, and the URL follows the section', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /admin/settings': route => json(route, SETTINGS),
+  })
+  await page.goto('/admin/pipeline-config?tab=revenue')
+  const nav = page.getByTestId('pipeline-config-subnav')
+  await expect(nav).toBeVisible()
+  await expect(page.getByTestId('pipeline-config-tabs')).toBeHidden()
+  await expect(nav).toContainText('Sales pipeline')
+  await expect(nav).toContainText('Automation')
+  await expect(page.getByRole('tab', { name: /Sales Quota/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByTestId('weekly-digest-card')).toBeVisible()
+
+  await page.getByRole('tab', { name: 'Notification Rules' }).click()
+  await expect(page).toHaveURL(/\?tab=notifications$/)
+  await expect(page.getByTestId('notifications-email-status')).toBeVisible()
+
+  // Arrow keys move along the vertical tablist.
+  await page.keyboard.press('ArrowDown')
+  await expect(page).toHaveURL(/\?tab=documents$/)
+  await expect(page.getByTestId('company-profile-card')).toBeVisible()
+})
+
+test('stages reorder by drag and by keyboard, one PATCH per moved row', async ({ page }) => {
+  const stage = (id: number, name: string, sortOrder: number, flags: Record<string, boolean> = {}) => ({
+    id, name, sort_order: sortOrder, is_active: true, is_won_stage: false, is_lost_stage: false,
+    stale_days: null, description: null, default_probability: 50, created_at: null, ...flags,
+  })
+  let stages = [stage(1, 'Discovery', 1), stage(2, 'Proposal', 2), stage(3, 'Negotiation', 3), stage(4, 'Won', 4, { is_won_stage: true })]
+  const patches: Array<{ id: number, body: Record<string, unknown> }> = []
+  let failNext = false
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await signIn(page)
+  await mockApi(page, {
+    'GET /auth/me': route => json(route, ADMIN),
+    'GET /admin/settings': route => json(route, SETTINGS),
+    'GET /admin/pipeline-stages': route => json(route, stages),
+    ...Object.fromEntries([1, 2, 3, 4].map(id => [`PATCH /admin/pipeline-stages/${id}`, async (route: import('@playwright/test').Route) => {
+      const body = route.request().postDataJSON()
+      if (failNext) {
+        failNext = false
+        return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { message: 'boom' } }) })
+      }
+      patches.push({ id, body })
+      stages = stages.map(s => (s.id === id ? { ...s, ...body } : s))
+      await json(route, stages.find(s => s.id === id))
+    }])),
+  })
+  await page.goto('/admin/pipeline-config')
+  const list = page.getByTestId('pipeline-stages-order')
+  const names = () => list.getByTestId('stage-order-row').evaluateAll(rows => rows.map(r => r.getAttribute('data-stage-name')))
+  await expect.poll(names).toEqual(['Discovery', 'Proposal', 'Negotiation', 'Won'])
+
+  // Drag Negotiation onto Discovery: it goes first, the two it passed shift.
+  await list.getByTestId('stage-order-row').nth(2).dragTo(list.getByTestId('stage-order-row').nth(0))
+  await expect.poll(() => patches.length).toBe(3)
+  expect(patches).toEqual([
+    { id: 3, body: { name: 'Negotiation', sort_order: 1, is_won_stage: false, is_lost_stage: false, is_active: true } },
+    { id: 1, body: { name: 'Discovery', sort_order: 2, is_won_stage: false, is_lost_stage: false, is_active: true } },
+    { id: 2, body: { name: 'Proposal', sort_order: 3, is_won_stage: false, is_lost_stage: false, is_active: true } },
+  ])
+  await expect(page.getByText('Order saved').first()).toBeVisible()
+  await expect.poll(names).toEqual(['Negotiation', 'Discovery', 'Proposal', 'Won'])
+
+  // Keyboard: Alt+Down on Proposal's handle swaps it with Won.
+  patches.length = 0
+  const handle = list.getByTestId('stage-order-row').nth(2).getByTestId('stage-order-handle')
+  await handle.focus()
+  await page.keyboard.press('Alt+ArrowDown')
+  await expect.poll(() => patches.map(p => [p.id, p.body.sort_order])).toEqual([[4, 3], [2, 4]])
+  await expect.poll(names).toEqual(['Negotiation', 'Discovery', 'Won', 'Proposal'])
+  await expect(list.getByTestId('stage-order-row').nth(3).getByTestId('stage-order-handle')).toBeFocused()
+
+  // A failed save puts the order back.
+  failNext = true
+  await list.getByTestId('stage-order-row').nth(1).getByTestId('stage-order-up').click()
+  await expect(page.getByText('boom').first()).toBeVisible()
+  await expect.poll(names).toEqual(['Negotiation', 'Discovery', 'Won', 'Proposal'])
 })

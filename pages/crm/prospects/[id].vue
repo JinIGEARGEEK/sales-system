@@ -267,6 +267,7 @@ const { hasRole } = useRole()
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const prospectsStore = useProspectsStore()
 const leadsStore = useLeadsStore()
+const teamMembersStore = useTeamMembersStore()
 const attachmentsStore = useAttachmentsStore()
 const activitiesStore = useActivitiesStore()
 const leadSourcesStore = useLeadSourcesStore()
@@ -295,7 +296,6 @@ guardMounted(() => {
 // The summary strip / right rail: next open task, latest activity (newest
 // first; the timeline below shows them all).
 const { openTasks, nextTask, activities: prospectActivity, lastActivity } = useRecordFollowUp('prospect', prospectId)
-const teamMembersStore = useTeamMembersStore()
 const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 // "-" or a blank name reads "Unnamed" (useRecordName).
 const { recordName } = useRecordName()
