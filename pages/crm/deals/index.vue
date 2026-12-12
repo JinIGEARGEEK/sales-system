@@ -1,22 +1,17 @@
 <template>
-  <div class="p-5">
-    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-medium">{{ t('crm.deals.index.heading') }}</h2>
-      <CrmHeaderActions
-        :actions="headerActions"
-        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'deals-filter-bar' }"
-        @toggle-filters="toggleFilters"
-      >
-        <template #leading>
-          <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.deals.index.viewKanban')" :list-label="t('crm.deals.index.viewList')" />
-        </template>
-      </CrmHeaderActions>
-    </div>
-    <!-- What this stage of the funnel is, like the Potential Customers page. -->
-    <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="deals-description">{{ t('crm.deals.index.description') }}</p>
+  <CrmListPage
+    page-key="deals"
+    :title="t('crm.deals.index.heading')"
+    :description="t('crm.deals.index.description')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearFilters"
+  >
+    <template #header-leading>
+      <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.deals.index.viewKanban')" :list-label="t('crm.deals.index.viewList')" />
+    </template>
 
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="deals-filter-bar" class="mb-4">
+    <template #filters>
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-48">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.deals.index.searchPlaceholder')" name="search" />
@@ -36,7 +31,7 @@
           </div>
         </CrmMoreFilters>
       </div>
-    </CrmFilterBar>
+    </template>
 
     <!-- Small, low-emphasis Admin-only shortcut to this board's stage
     config: sits just above the lanes it configures rather than in the
@@ -88,7 +83,7 @@
         <template v-if="item._type === 'deal'">
           <div>
             <p class="line-clamp-2 text-sm font-medium">{{ item.title }}</p>
-            <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
+            <p v-if="companyCardLine(item.company_id)" class="mt-1 truncate text-xs text-(--color-gray)">{{ companyCardLine(item.company_id) }}</p>
           </div>
           <p class="mt-2 text-sm font-medium text-(--color-primary) tabular-nums">
             {{ currencyCompact(item.value) }}
@@ -146,7 +141,7 @@
             <!-- Name gets the full card width (Thai full names run long);
                  the chips wrap onto their own row underneath. -->
             <p class="line-clamp-2 text-sm font-medium break-words">{{ item.name }}</p>
-            <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
+            <p v-if="companyCardLine(item.company_id)" class="mt-1 truncate text-xs text-(--color-gray)">{{ companyCardLine(item.company_id) }}</p>
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
               <UBadge size="sm" :color="leadStatusColor(item.status)" variant="subtle" class="rounded-full">
                 <span class="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
@@ -167,6 +162,7 @@
 
     <CrmDealsTable
       v-else
+      v-model:select-mode="dealsSelectMode"
       :search="search"
       :assignee-filter="assigneeFilter"
       :business-unit-filter="businessUnitFilter"
@@ -180,6 +176,7 @@
       :filtered="hasActiveFilters"
       @clear-filters="clearFilters"
     />
+    <template #modals>
     <CrmLostReasonModal v-model:open="lostReasonOpen" @confirm="onConfirmLostReason" />
     <CrmDealReopenConfirmModal
       :deal="pendingReopen?.item"
@@ -196,7 +193,8 @@
       @update:open="(value: boolean) => { if (!value) pendingFollowUp = null }"
       @submit="onConfirmFollowUp"
     />
-  </div>
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -214,7 +212,7 @@ const { leadStatusColor } = useLeadStatusColor()
 useHead({ title: t('crm.deals.index.pageTitle') })
 
 const { currencyCompact, dateFormat } = useFormatter()
-const { companyLabelById } = useCompanyName()
+const { companyCardLine } = useCompanyName()
 const { success, error, warning } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const { hasRole } = useRole()
@@ -244,7 +242,21 @@ const canExport = computed(() => hasRole(...MANAGER_ROLES))
 const onExport = () => downloadCsvBlob('/deals/export', 'deals.csv')
 
 // Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+// List view's row selection for bulk reassign/tag/archive (Admin/Sales
+// Manager, like those endpoints); CrmDealsTable owns the selection itself.
+const canBulkManage = computed(() => hasRole(...MANAGER_ROLES))
+const dealsSelectMode = ref(false)
+
 const headerActions = computed<CrmHeaderAction[]>(() => [
+  ...(viewMode.value === 'list' && canBulkManage.value
+    ? [{
+        key: 'select',
+        label: dealsSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+        menuIcon: dealsSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+        dataCy: 'deals-select-toggle',
+        onSelect: () => { dealsSelectMode.value = !dealsSelectMode.value },
+      }]
+    : []),
   ...(canExport.value
     ? [{ key: 'export', label: t('crm.deals.index.exportCsv'), icon: 'material-symbols:download', onSelect: onExport, attrs: { fitContent: true, ui: { base: 'h-9' } } }]
     : []),
@@ -367,6 +379,8 @@ const stageFilter = useQuerySyncedRef('stage')
 // as ?view=kanban and survives a refresh.
 const hasDeepLinkFilter = assigneeFilter.value !== 'all' || businessUnitFilter.value !== 'all' || channelFilter.value !== 'all' || stageFilter.value !== 'all'
 const viewMode = useQuerySyncedRef<'kanban' | 'list'>('view', hasDeepLinkFilter ? 'list' : 'kanban', 0, ['kanban', 'list'])
+// The table (and its selection) goes away on the board.
+watch(() => viewMode.value, () => { dealsSelectMode.value = false })
 
 // Business unit/channel/stage collapse behind "More filters" below md
 // (CrmMoreFilters); search + assignee stay visible.
@@ -379,8 +393,6 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activ
     { ref: stageFilter, secondary: true },
   ],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('deals')
 
 // Kanban's own board fetch (fetchStageDeals) needs a re-fetch whenever
 // `search` changes while Kanban is showing (debounced, same 400ms as List

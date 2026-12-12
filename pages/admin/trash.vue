@@ -1,22 +1,21 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-medium">{{ t('admin.trash.title') }}</h2>
-          <p class="text-sm text-(--color-gray)">{{ t('admin.trash.subtitle') }}</p>
-        </div>
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="trash-filter-bar" @toggle="toggleFilters" />
-      </div>
-
+  <CrmListPage
+    page-key="trash"
+    :title="t('admin.trash.title')"
+    :description="t('admin.trash.subtitle')"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="search = ''"
+  >
+    <template #tabs>
       <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
+    </template>
 
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="search = ''" />
-      <CrmFilterBar v-show="filtersOpen" id="trash-filter-bar" class="mb-4">
+    <template #filters>
         <div class="max-w-sm">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('admin.trash.searchPlaceholder')" name="search" />
         </div>
-      </CrmFilterBar>
+      </template>
 
       <div v-if="activeTab === 'deals'">
         <TableData
@@ -113,8 +112,7 @@
         @update:open="(value: boolean) => { if (!value) closeRestore() }"
         @confirm="onConfirmRestore"
       />
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -150,8 +148,6 @@ const activeTab = useQuerySyncedRef('tab', 'deals', 0, TRASH_TABS)
 const search = useQuerySyncedRef('search', '', 400)
 // Trash filters by search only.
 const activeFilterCount = computed(() => (search.value ? 1 : 0))
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('trash')
 const tabItems = computed(() => [
   { label: t('admin.trash.tabs.deals'), value: 'deals' },
   { label: t('admin.trash.tabs.prospects'), value: 'prospects' },

@@ -1,20 +1,14 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h2 class="text-xl font-medium">{{ t('crm.tasks.index.heading') }}</h2>
-        <p class="text-sm text-(--color-gray)">{{ t('crm.tasks.index.subheading') }}</p>
-      </div>
-      <CrmHeaderActions
-        :actions="headerActions"
-        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'tasks-filter-bar' }"
-        @toggle-filters="toggleFilters"
-      />
-    </div>
-
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="tasks-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="tasks"
+    :title="t('crm.tasks.index.heading')"
+    :description="t('crm.tasks.index.subheading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-56">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.tasks.index.searchPlaceholder')" name="search" />
@@ -55,7 +49,7 @@
           @click="clearFilters"
         />
       </div>
-    </CrmFilterBar>
+    </template>
 
     <ContainerTemplate>
       <div v-if="initialLoading" class="flex flex-col gap-2">
@@ -137,8 +131,7 @@
       @submit="onSubmitTask"
       @update="onUpdateTask"
     />
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -183,8 +176,6 @@ const secondaryFilterCount = computed(() => [assigneeFilter, businessUnitFilter,
 const hasActiveFilters = computed(() => Boolean(search.value) || statusFilter.value !== 'pending' || secondaryFilterCount.value > 0)
 // Search, a status other than the default Pending, and the secondary selects.
 const activeFilterCount = computed(() => (search.value ? 1 : 0) + (statusFilter.value !== 'pending' ? 1 : 0) + secondaryFilterCount.value)
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('tasks')
 const clearFilters = () => {
   search.value = ''
   statusFilter.value = 'pending'

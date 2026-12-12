@@ -1,23 +1,14 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-medium">{{ t('crm.activities.index.heading') }}</h2>
-          <p class="text-sm text-(--color-gray)">{{ t('crm.activities.index.subheading') }}</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="activities-filter-bar" @toggle="toggleFilters" />
-          <ButtonPrimary
-            :label="t('crm.activities.index.addActivity')"
-            icon="material-symbols:add"
-            @click="addActivityOpen = true"
-          />
-        </div>
-      </div>
-
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-      <CrmFilterBar v-show="filtersOpen" id="activities-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="activities"
+    :title="t('crm.activities.index.heading')"
+    :description="t('crm.activities.index.subheading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
         <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <div class="flex-1 sm:min-w-56">
             <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.activities.index.searchPlaceholder')" name="search" />
@@ -52,7 +43,7 @@
             @click="clearFilters"
           />
         </div>
-      </CrmFilterBar>
+      </template>
 
       <TableData
         v-model:page="page"
@@ -79,8 +70,7 @@
         show-related-picker
         @submit="onSubmitActivity"
       />
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -119,13 +109,16 @@ const secondaryFilterCount = computed(() => [typeFilter, relatedTypeFilter].filt
 const hasActiveFilters = computed(() => Boolean(search.value) || secondaryFilterCount.value > 0)
 // Search plus the type/related-record selects (secondaryFilterCount).
 const activeFilterCount = computed(() => (search.value ? 1 : 0) + secondaryFilterCount.value)
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('activities')
 const clearFilters = () => {
   search.value = ''
   typeFilter.value = 'all'
   relatedTypeFilter.value = 'all'
 }
+
+// Header buttons (CrmHeaderActions: inline from md, Add on a phone).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  { key: 'add', label: t('crm.activities.index.addActivity'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => { addActivityOpen.value = true } },
+])
 
 const typeFilterOptions = computed<Select[]>(() => [
   { label: t('crm.activities.index.allTypes'), value: 'all' },

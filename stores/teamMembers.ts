@@ -38,6 +38,10 @@ export const useTeamMembersStore = defineStore('teamMembers', {
       ...state.items.map(toOption),
     ],
     nameById: state => (id: number | null) => state.items.find(m => m.id === id)?.name || 'Unassigned',
+    // '' (not "Unassigned") for no owner or one not loaded: a table row
+    // mapping's owner cell, whose column shows its own `emptyText` on
+    // desktop and drops the item from the phone row.
+    nameOrBlank: state => (id: number | null) => state.items.find(m => m.id === id)?.name ?? '',
   },
   actions: {
     async fetchAll () {

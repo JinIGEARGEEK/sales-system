@@ -184,7 +184,7 @@ describe('TableData STATUS cell (TableCardStatus)', () => {
 
 describe('TableData compact mobile rows', () => {
   const leadColumns: TableDataColumn[] = [
-    { label: 'Name', field: 'name', mobile: 'title', mobileTo: row => `/crm/leads/${row.id}` },
+    { label: 'Name', field: 'name', mobile: 'title', to: row => `/crm/leads/${row.id}` },
     { label: 'Company', field: 'company', mobile: 'subtitle' },
     { label: 'Source', field: 'source', mobile: 'subtitle' },
     { label: 'Status', field: 'status', type: TABLE_CARD_TYPE.STATUS, mobile: 'chip' },
