@@ -13,7 +13,8 @@
       variant="ghost"
       size="xs"
       class="-my-1 text-(--color-primary)"
-      :data-cy="`contact-action-${kind}`"
+      :data-cy="placement === 'header' ? `header-contact-action-${kind}` : `contact-action-${kind}`"
+      @click="emit('used', kind)"
     />
   </UTooltip>
 </template>
@@ -25,7 +26,13 @@ import type { ContactKind } from '~/composables/utils/useContactHref'
 const props = defineProps<{
   kind: ContactKind
   value: string | null | undefined
+  // 'header': the record header's copy (its own data-cy, so the form label's
+  // button stays the one a test or a tour finds as contact-action-*).
+  placement?: 'header'
 }>()
+
+// After the link opened the call/email/chat: the Lead page offers to log it.
+const emit = defineEmits<{ used: [kind: ContactKind] }>()
 
 const { t } = useI18n()
 

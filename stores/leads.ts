@@ -93,9 +93,15 @@ export const useLeadsStore = defineStore('leads', {
     // position is the board's own computed drop-index within the destination
     // status lane (PipelineBoard.vue): omitted for the mobile dropdown-move,
     // which the backend then auto-appends to the end of the destination lane.
-    async updateStatus (id: number, status: LeadStatus, position?: number): Promise<Lead> {
+    // `disqualifiedReason` goes with a move into the Disqualified stage
+    // (useLeadStatusMove asks for it); the API clears it on any other move.
+    async updateStatus (id: number, status: LeadStatus, position?: number, disqualifiedReason?: LeadDisqualifyReason): Promise<Lead> {
       const { $api } = useNuxtApp()
-      const response = await $api.patch<ApiResponse<Lead>>(`/leads/${id}/status`, { status, position })
+      const response = await $api.patch<ApiResponse<Lead>>(`/leads/${id}/status`, {
+        status,
+        position,
+        ...(disqualifiedReason ? { disqualified_reason: disqualifiedReason } : {}),
+      })
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(l => l.id === id)
       if (index !== -1) this.items[index] = updated
@@ -120,6 +126,14 @@ export const useLeadsStore = defineStore('leads', {
     async fetchScoreBreakdown (id: number): Promise<LeadScoreBreakdown> {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<LeadScoreBreakdown>>(`/leads/${id}/score-breakdown`)
+      return response.data.data
+    },
+    // GET /leads/:id/duplicates (API 2026-12-12): other Leads and Contacts
+    // sharing this Lead's email or phone. Not cached; the detail page's
+    // "Possible duplicate" note reads it on load and after a save.
+    async fetchDuplicates (id: number): Promise<LeadDuplicates> {
+      const { $api } = useNuxtApp()
+      const response = await $api.get<ApiResponse<LeadDuplicates>>(`/leads/${id}/duplicates`, { skipErrorRedirect: true })
       return response.data.data
     },
     // Folds in a Lead returned by POST /prospects/:id/convert (raw, unparsed

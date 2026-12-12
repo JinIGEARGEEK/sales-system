@@ -760,6 +760,7 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
   }
 }
 
+const leadStatusMove = useLeadStatusMove()
 const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, position?: number) => {
   const lead = leadsStore.items.find(l => l.id === item.id)
   if (!lead) return
@@ -770,12 +771,19 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
   if (newStatus) {
     const statusChanged = lead.status !== newStatus
     if (!statusChanged && position === undefined) return
+    // Disqualified asks why, a parked status offers a revisit task
+    // (useLeadStatusMove); cancelling leaves the card in its lane.
+    const answer = statusChanged ? await leadStatusMove.ask(lead, newStatus) : {}
+    if (!answer) return
     try {
       // PATCH /leads/:id/status only ever touches status/position, unlike
       // the full-record PUT /leads/:id; no risk of blanking the rest of the
       // record on a drag-move (see leadsStore.updateStatus's own doc).
-      await leadsStore.updateStatus(lead.id, newStatus, position)
-      if (statusChanged) success(t('crm.deals.index.leadStatusUpdated', { status: newStatus }))
+      await leadsStore.updateStatus(lead.id, newStatus, position, answer.disqualifiedReason)
+      if (statusChanged) {
+        const taskAdded = await leadStatusMove.addRevisitTask(lead, answer.revisit)
+        success(t('crm.deals.index.leadStatusUpdated', { status: newStatus }), undefined, taskAdded ? { description: t('crm.leads.nurture.taskAdded') } : {})
+      }
     } catch (err) {
       error(getApiErrorMessage(err, t('global.genericError')))
     }
