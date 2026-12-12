@@ -30,9 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui'
 import { useI18n } from 'vue-i18n'
-import { SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 
 // Topbar "+" next to Global Search: log an activity or add a task from any
 // page, picking the record in the modal's own Relates-to picker (the same
@@ -41,14 +39,14 @@ import { SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 // open them directly (prefilled with the detail page's record, see useQuickAdd); Nuxt UI's defineShortcuts ignores them while typing in
 // an input, so a capital letter in a form never triggers one.
 const { t } = useI18n()
-const { hasRole } = useRole()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const { logActivity } = useLogActivity()
 const tasksStore = useTasksStore()
 
-const canLogActivity = computed(() => hasRole(...SALES_PIPELINE_ROLES))
-const canAddTask = computed(() => hasRole(...TASK_ROLES))
+// Menu entries and their role gates: useQuickAddMenu (shared with the phone
+// bottom bar's "+").
+const { items: menuItems, canLogActivity, canAddTask } = useQuickAddMenu()
 
 const activityOpen = ref(false)
 const taskOpen = ref(false)
@@ -75,15 +73,6 @@ watch(request, (value) => {
   if (value.kind === 'activity' && canLogActivity.value) openActivity(value.target)
   if (value.kind === 'task' && canAddTask.value) openTask(value.target)
 })
-
-const menuItems = computed<DropdownMenuItem[]>(() => [
-  ...(canLogActivity.value
-    ? [{ label: t('layout.quickAdd.logActivity'), icon: 'material-symbols:edit-note-outline', kbds: ['shift', 'a'], onSelect: () => openActivity() }]
-    : []),
-  ...(canAddTask.value
-    ? [{ label: t('layout.quickAdd.addTask'), icon: 'material-symbols:task-alt', kbds: ['shift', 't'], onSelect: () => openTask() }]
-    : []),
-])
 
 defineShortcuts(computed(() => extractShortcuts(menuItems.value)))
 

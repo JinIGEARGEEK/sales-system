@@ -556,6 +556,10 @@ export default {
     leads: 'Lead',
     prospects: 'Potential Customer',
     quotes: 'ใบเสนอราคา',
+    overlayTitle: 'ค้นหา',
+    overlayHint: 'พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้นหา Deal บริษัท ผู้ติดต่อ Lead Potential Customer และใบเสนอราคา',
+    closeOverlay: 'ปิดการค้นหา',
+    clear: 'ล้างคำค้นหา',
   },
   tableSelect: {
     selectRows: 'เลือกรายการ',

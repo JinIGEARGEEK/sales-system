@@ -2,30 +2,11 @@
   <div class="p-5">
     <div class="mb-1 flex items-center justify-between">
       <h2 class="text-xl font-medium">{{ t('crm.leads.index.heading') }}</h2>
-      <div class="flex items-center gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="leads-filter-bar" @toggle="toggleFilters" />
-        <UButton
-          to="/crm/lead-scoring"
-          icon="material-symbols:menu-book-outline"
-          variant="ghost"
-          color="neutral"
-          :label="t('crm.leads.index.scoringGuide')"
-          class="hidden sm:inline-flex"
-          data-cy="leads-scoring-guide-link"
-        />
-        <ButtonPrimary
-          v-if="canBulkManage || canCreateCampaign"
-          outline
-          :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-          :disabled="!isSelectMode && displayRows.length === 0"
-          @click="toggleSelectMode"
-        />
-        <ButtonPrimary
-          :label="t('crm.leads.index.addLead')"
-          icon="material-symbols:add"
-          @click="navigateTo('/crm/leads/create')"
-        />
-      </div>
+      <CrmHeaderActions
+        :actions="headerActions"
+        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'leads-filter-bar' }"
+        @toggle-filters="toggleFilters"
+      />
     </div>
     <!-- What this stage of the funnel is, like the Potential Customers page. -->
     <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="leads-description">{{ t('crm.leads.index.description') }}</p>
@@ -434,12 +415,27 @@ const dealOutcomeBadge = (lead: Lead, dealsById: Map<number, Deal>) => {
 
 const { isSelectMode, selected, selectedIds, toggleSelectMode } = useBulkSelection<Lead>()
 
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  { key: 'scoring-guide', label: t('crm.leads.index.scoringGuide'), icon: 'material-symbols:menu-book-outline', to: '/crm/lead-scoring', variant: 'ghost', dataCy: 'leads-scoring-guide-link' },
+  ...(canBulkManage.value || canCreateCampaign.value
+    ? [{
+        key: 'select',
+        label: isSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+        menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+        disabled: !isSelectMode.value && displayRows.value.length === 0,
+        onSelect: toggleSelectMode,
+      }]
+    : []),
+  { key: 'add', label: t('crm.leads.index.addLead'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/leads/create') },
+])
+
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.leads.index.columns.name'), align: 'left', field: 'name', isSort: true },
-  { label: t('crm.leads.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180 },
-  { label: t('crm.leads.index.columns.source'), align: 'left', field: 'source', width: 140 },
-  { label: t('crm.leads.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, isSort: true, width: 140 },
+  { label: t('crm.leads.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', mobileTo: row => `/crm/leads/${row.id}` },
+  { label: t('crm.leads.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
+  { label: t('crm.leads.index.columns.source'), align: 'left', field: 'source', width: 140, mobile: 'subtitle' },
+  { label: t('crm.leads.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, isSort: true, width: 140, mobile: 'chip' },
   ...(showScoreColumn.value
     ? [{
         label: t('crm.leads.index.columns.classification'),
@@ -449,10 +445,11 @@ const columns = computed<TableDataColumn[]>(() => [
         isSort: true,
         tooltip: t('crm.leads.index.columns.classificationTooltip'),
         width: 160,
+        mobile: 'chip' as const,
       }]
     : []),
-  { label: t('crm.leads.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160 },
-  { label: t('crm.leads.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130 },
+  { label: t('crm.leads.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta' },
+  { label: t('crm.leads.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
   {
     label: t('crm.leads.index.columns.action'),
     align: 'left',

@@ -6,21 +6,11 @@
         <h2 class="text-xl font-medium">{{ t('crm.tasks.index.heading') }}</h2>
         <p class="text-sm text-(--color-gray)">{{ t('crm.tasks.index.subheading') }}</p>
       </div>
-      <div class="flex items-center gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="tasks-filter-bar" @toggle="toggleFilters" />
-        <ButtonPrimary
-          outline
-          :label="isSelectMode ? t('crm.tasks.index.cancelSelectMode') : t('crm.tasks.index.enterSelectMode')"
-          :disabled="!isSelectMode && totalCount === 0"
-          @click="toggleSelectMode"
-        />
-        <ButtonPrimary
-          :label="t('crm.tasks.index.addTask')"
-          icon="material-symbols:add"
-          data-cy="tasks-add"
-          @click="openAddTask"
-        />
-      </div>
+      <CrmHeaderActions
+        :actions="headerActions"
+        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'tasks-filter-bar' }"
+        @toggle-filters="toggleFilters"
+      />
     </div>
 
     <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
@@ -269,6 +259,18 @@ const openAddTask = () => {
   editingTask.value = null
   addTaskOpen.value = true
 }
+
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  {
+    key: 'select',
+    label: isSelectMode.value ? t('crm.tasks.index.cancelSelectMode') : t('crm.tasks.index.enterSelectMode'),
+    menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+    disabled: !isSelectMode.value && totalCount.value === 0,
+    onSelect: toggleSelectMode,
+  },
+  { key: 'add', label: t('crm.tasks.index.addTask'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, dataCy: 'tasks-add', onSelect: openAddTask },
+])
 
 const openEditTask = (task: Task) => {
   editingTask.value = task

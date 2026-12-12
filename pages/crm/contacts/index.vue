@@ -2,33 +2,18 @@
   <div class="p-5">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-xl font-medium">{{ t('crm.contacts.index.heading') }}</h2>
-      <div class="flex flex-wrap gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="contacts-filter-bar" @toggle="toggleFilters" />
-        <ButtonPrimary
-          outline
-          :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-          :disabled="!isSelectMode && displayContacts.length === 0"
-          data-cy="contacts-select-mode-toggle"
-          @click="toggleSelectMode"
-        />
-        <ButtonPrimary
-          v-if="canExport"
-          :label="t('crm.contacts.index.exportCsv')"
-          icon="material-symbols:download"
-          outline
-          @click="onExport"
-        />
-        <CrmImportMenu
-          :label="t('crm.contacts.index.import')"
-          @imported="onImported"
-          @mapped-imported="fetch()"
-        />
-        <ButtonPrimary
-          :label="t('crm.contacts.index.addContact')"
-          icon="material-symbols:add"
-          @click="navigateTo('/crm/contacts/create')"
-        />
-      </div>
+      <CrmHeaderActions
+        :actions="headerActions"
+        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'contacts-filter-bar' }"
+        @toggle-filters="toggleFilters"
+      />
+      <!-- Hosts the import dialogs; its button is the header's Import action. -->
+      <CrmImportMenu
+        ref="importMenu"
+        hide-trigger
+        @imported="onImported"
+        @mapped-imported="fetch()"
+      />
     </div>
 
     <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
@@ -147,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import type { DropdownMenuItem } from '@nuxt/ui'
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
@@ -201,6 +187,26 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activ
 const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('contacts')
 
 const onExport = () => downloadCsvBlob('/contacts/export', 'contacts.csv')
+
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+// Import's choices come from the (trigger-less) CrmImportMenu, which owns
+// the import dialogs.
+const importMenu = useTemplateRef<{ items: DropdownMenuItem[] }>('importMenu')
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  {
+    key: 'select',
+    label: isSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+    menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+    disabled: !isSelectMode.value && displayContacts.value.length === 0,
+    dataCy: 'contacts-select-mode-toggle',
+    onSelect: toggleSelectMode,
+  },
+  ...(canExport.value
+    ? [{ key: 'export', label: t('crm.contacts.index.exportCsv'), icon: 'material-symbols:download', onSelect: onExport }]
+    : []),
+  { key: 'import', label: t('crm.contacts.index.import'), icon: 'material-symbols:upload-file-outline', children: importMenu.value?.items ?? [], dataCy: 'import-menu' },
+  { key: 'add', label: t('crm.contacts.index.addContact'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/contacts/create') },
+])
 
 // The Company filter searches the server as the rep types instead of
 // filtering a capped preloaded list (companiesStore.fetchAll() is capped at
@@ -297,13 +303,13 @@ const onMerged = () => {
 
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left' as const, field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.contacts.index.columns.name'), align: 'left', field: 'name', isSort: true },
-  { label: t('crm.contacts.index.columns.primary'), align: 'left', field: 'primaryBadge', type: TABLE_CARD_TYPE.STATUS, width: 100 },
-  { label: t('crm.contacts.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180 },
-  { label: t('crm.contacts.index.columns.role'), align: 'left', field: 'role_title', width: 160 },
-  { label: t('crm.contacts.index.columns.email'), align: 'left', field: 'email', isSort: true, width: 200 },
-  { label: t('crm.contacts.index.columns.phone'), align: 'left', field: 'phone', width: 140 },
-  { label: t('crm.contacts.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
+  { label: t('crm.contacts.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', mobileTo: row => `/crm/contacts/${row.id}` },
+  { label: t('crm.contacts.index.columns.primary'), align: 'left', field: 'primaryBadge', type: TABLE_CARD_TYPE.STATUS, width: 100, mobile: 'chip' },
+  { label: t('crm.contacts.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
+  { label: t('crm.contacts.index.columns.role'), align: 'left', field: 'role_title', width: 160, mobile: 'subtitle' },
+  { label: t('crm.contacts.index.columns.email'), align: 'left', field: 'email', isSort: true, width: 200, mobile: 'meta' },
+  { label: t('crm.contacts.index.columns.phone'), align: 'left', field: 'phone', width: 140, mobile: 'meta' },
+  { label: t('crm.contacts.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140, mobile: 'chip' },
   {
     label: t('crm.contacts.index.columns.action'),
     align: 'left',
