@@ -21,7 +21,7 @@
     :title="t('crm.components.globalSearch.overlayTitle')"
     :close="false"
     :content="{ onOpenAutoFocus: focusInput }"
-    :ui="{ header: 'hidden', body: 'p-0 sm:p-0 flex flex-col' }"
+    :ui="{ content: 'bg-white', header: 'hidden', body: 'p-0 sm:p-0 flex flex-col' }"
     data-cy="global-search-overlay"
   >
     <template #body>
@@ -40,8 +40,9 @@
           v-model="query"
           size="lg"
           icon="material-symbols:search"
-          type="search"
+          inputmode="search"
           enterkeyhint="search"
+          autocomplete="off"
           variant="none"
           class="min-w-0 flex-1"
           :placeholder="t('crm.components.globalSearch.placeholder')"
