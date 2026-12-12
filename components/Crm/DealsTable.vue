@@ -41,7 +41,7 @@
     >
       <!-- Muted "Unnamed company" for a blank name (useCompanyName). -->
       <template #cell-companyName="{ row }">
-        <CrmCompanyLabel :company-id="(row as Deal).company_id" />
+        <CrmCompanyLabel :company-id="Number(row.company_id)" />
       </template>
     </TableData>
 

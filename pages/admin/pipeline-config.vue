@@ -26,7 +26,39 @@
       </div>
     </UCard>
 
-    <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" data-cy="pipeline-config-tabs" />
+    <!-- Small screens: the one-row tab strip. lg+: a grouped sub-navigation
+         on the left (8 sections overflowed the strip). Both are tablists, so
+         `?tab=` deep links and getByRole('tab') work at any width. -->
+    <TabStrip v-model="activeTab" class="mb-4 lg:hidden" :items="tabItems" data-cy="pipeline-config-tabs" />
+
+    <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-5">
+    <nav
+      class="sticky top-4 hidden rounded-xl bg-white p-2 shadow-sm lg:block"
+      :aria-label="t('admin.pipelineConfig.nav.label')"
+      data-cy="pipeline-config-subnav"
+    >
+      <div role="tablist" aria-orientation="vertical" class="flex flex-col gap-3" @keydown="onSubnavKeydown">
+        <div v-for="group in NAV_GROUPS" :key="group.key" class="flex flex-col gap-0.5">
+          <p class="px-2 pt-1 text-xs text-(--color-gray)" aria-hidden="true">{{ t(`admin.pipelineConfig.nav.groups.${group.key}`) }}</p>
+          <button
+            v-for="tab in group.tabs"
+            :key="tab"
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === tab"
+            :tabindex="activeTab === tab ? 0 : -1"
+            class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+            :class="activeTab === tab ? 'bg-(--color-primary-bg) font-medium text-(--color-primary)' : 'text-(--color-dark-gray) hover:bg-(--color-light-gray-1)'"
+            :data-cy="`pipeline-config-nav-${tab}`"
+            @click="activeTab = tab"
+          >
+            <UIcon :name="TAB_ICONS[tab]" class="size-4 shrink-0" aria-hidden="true" />
+            <span class="min-w-0">{{ t(`admin.pipelineConfig.tabs.${tab}`) }}</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <div class="min-w-0">
 
     <div v-if="activeTab === 'stages'">
       <AdminPipelineConfigStagesPanel :loading="stagesLoading" />
@@ -81,6 +113,8 @@
     <div v-else-if="activeTab === 'documents'">
       <AdminPipelineConfigCompanyProfileCard />
     </div>
+    </div>
+    </div>
     </AccessGate>
   </div>
 </template>
@@ -118,29 +152,60 @@ const jobTitleOptionsStore = useJobTitleOptionsStore()
 const productCategoryOptionsStore = useProductCategoryOptionsStore()
 const customFieldsStore = useCustomFieldsStore()
 
-// Local-state tabs (no child routes, resets to the default on reload);
-// same convention as pages/crm/companies/[id].vue/pages/admin/trash.vue,
-// used instead of one long scrolling page of stacked UCards now that this
-// page has grown to 6 config sections. Seeded once from ?tab= (added
-// 2026-09-09) so a "Manage Stages" shortcut button on e.g. Deals/Prospects'
-// own list pages can deep-link straight to the right tab; one-time only,
-// same as the status-filter deep links elsewhere; switching tabs afterward
-// doesn't rewrite the URL.
-// Single source of truth for tab values: tabItems below derives its labels
-// from this same list instead of re-listing the six values a second time,
-// so adding/renaming a tab can't drift the two lists out of sync (which
-// would otherwise make a deep link silently fall back to 'stages' with no
-// error). `typeof … === 'string'` (not an `as string` cast) matches the
-// narrowing useQueryFilter/other query-param reads use elsewhere in this
-// codebase, since route.query.tab is string | string[] | undefined.
+// One section at a time (no child routes), picked by the tab strip (small
+// screens) or the grouped sub-navigation (lg+). `?tab=` selects it, so a
+// shortcut elsewhere (e.g. the Dashboard's `?tab=revenue`, the Leads pills'
+// `?tab=leads`) lands on the right section, and switching rewrites it
+// (replace, not push) so a reload or a shared link keeps the section.
+// TAB_VALUES is the single list of sections: the strip's items and the
+// sub-nav's groups derive from it, so a deep link can't drift out of sync.
 const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'customFields', 'notifications', 'documents'] as const
-const activeTab = ref<string>(
-  typeof route.query.tab === 'string' && TAB_VALUES.includes(route.query.tab as typeof TAB_VALUES[number])
-    ? route.query.tab
-    : 'stages',
-)
+type TabValue = typeof TAB_VALUES[number]
+const isTab = (value: unknown): value is TabValue => typeof value === 'string' && TAB_VALUES.includes(value as TabValue)
+
+const NAV_GROUPS: { key: string, tabs: TabValue[] }[] = [
+  { key: 'salesPipeline', tabs: ['stages', 'revenue'] },
+  { key: 'leads', tabs: ['leads', 'prospects'] },
+  { key: 'data', tabs: ['company', 'customFields'] },
+  { key: 'automation', tabs: ['notifications'] },
+  { key: 'documents', tabs: ['documents'] },
+]
+const TAB_ICONS: Record<TabValue, string> = {
+  stages: 'material-symbols:view-kanban-outline',
+  revenue: 'material-symbols:target',
+  leads: 'material-symbols:person-search-outline',
+  prospects: 'material-symbols:group-add-outline',
+  company: 'material-symbols:domain',
+  customFields: 'material-symbols:dataset-outline',
+  notifications: 'material-symbols:notifications-outline',
+  documents: 'material-symbols:description-outline',
+}
+
+const router = useRouter()
+const activeTab = ref<string>(isTab(route.query.tab) ? route.query.tab : 'stages')
+watch(activeTab, (tab) => {
+  if (route.query.tab !== tab) router.replace({ query: { ...route.query, tab } })
+})
+// Back/forward or a link to another section while on this page.
+watch(() => route.query.tab, (tab) => {
+  if (isTab(tab) && tab !== activeTab.value) activeTab.value = tab
+})
 
 const tabItems = computed(() => TAB_VALUES.map(value => ({ label: t(`admin.pipelineConfig.tabs.${value}`), value })))
+
+// Arrow keys move between the sub-nav's sections (a vertical tablist).
+const onSubnavKeydown = (event: KeyboardEvent) => {
+  const keys: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 }
+  let index = TAB_VALUES.indexOf(activeTab.value as TabValue)
+  if (event.key in keys) index = (index + keys[event.key]! + TAB_VALUES.length) % TAB_VALUES.length
+  else if (event.key === 'Home') index = 0
+  else if (event.key === 'End') index = TAB_VALUES.length - 1
+  else return
+  event.preventDefault()
+  const list = event.currentTarget as HTMLElement | null
+  activeTab.value = TAB_VALUES[index]!
+  nextTick(() => list?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus())
+}
 
 const stagesLoading = ref(false)
 const sourcesLoading = ref(false)

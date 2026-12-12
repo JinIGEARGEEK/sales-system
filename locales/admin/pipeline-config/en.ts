@@ -28,6 +28,26 @@ export default {
   staleDaysColumn: 'Stale after',
   staleDaysValue: '{days} days',
   staleDaysDefaultTag: '(default)',
+  staleAfter: 'Stale after {days} days',
+  order: {
+    empty: 'Nothing here yet',
+    hint: 'Drag a row, or use the arrows, to change the order. On the handle, Alt + Up/Down moves it too.',
+    handle: 'Reorder {name} (position {position} of {total}). Alt + Up or Down to move it',
+    moveUp: 'Move {name} up',
+    moveDown: 'Move {name} down',
+    actions: 'More actions for {name}',
+    saved: 'Order saved',
+  },
+  nav: {
+    label: 'CRM Settings sections',
+    groups: {
+      salesPipeline: 'Sales pipeline',
+      leads: 'Leads',
+      data: 'Data',
+      automation: 'Automation',
+      documents: 'Documents',
+    },
+  },
   stages: {
     heading: 'Pipeline Stages',
     addStage: 'Add Stage',
