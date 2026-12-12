@@ -143,7 +143,7 @@
           :title="t('crm.leads.detail.readOnly')"
           data-cy="lead-read-only"
         />
-        <CrmLeadDuplicatesNote :lead-id="leadId" :email="lead.email" :phone="lead.phone" />
+        <CrmLeadDuplicatesNote :lead-id="leadId" :email="lead.email" :phone="lead.phone" :company-id="lead.company_id" />
 
         <ContainerTemplate v-if="canManageLead" class="mb-4">
           <CardTitle class="mb-3">{{ t('crm.leads.detail.logHeading') }}</CardTitle>

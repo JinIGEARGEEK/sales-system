@@ -159,10 +159,12 @@ test('tabs: the rail\'s View all goes to Activity, with the signals beside it', 
 })
 
 test('other records with the same email show as a possible duplicate', async ({ page }) => {
-  await mock(page, LEAD, {
+  // Contact 30 is at the Lead's own company (made with it when a Potential
+  // Customer was converted): this person, not a duplicate.
+  await mock(page, { ...LEAD, company_id: 4 }, {
     'GET /leads/7/duplicates': route => json(route, {
       leads: [{ id: 12, name: 'Pim K.', email: 'pim@example.com', phone: '', status: 'New', converted_deal_id: null, matched: ['email'] }],
-      contacts: [],
+      contacts: [{ id: 30, name: 'Pim', company_id: 4, email: 'pim@example.com', phone: '', matched: ['email'] }],
     }),
   })
   await page.goto('/crm/leads/7')
@@ -170,4 +172,5 @@ test('other records with the same email show as a possible duplicate', async ({ 
   await expect(note).toContainText('Possible duplicate: 1 record has the same email or phone')
   await expect(note.getByTestId('lead-duplicate-lead-12')).toHaveAttribute('href', '/crm/leads/12')
   await expect(note).toContainText('Lead · New · same email')
+  await expect(note.getByTestId('lead-duplicate-contact-30')).toHaveCount(0)
 })

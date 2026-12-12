@@ -10,6 +10,7 @@
     variant="subtle"
     icon="material-symbols:content-copy-outline"
     class="mb-4"
+    :ui="DUPLICATE_ALERT_UI"
     :title="t('crm.leads.detail.duplicates.title', { count: total }, total)"
     close
     data-cy="lead-duplicates"
@@ -18,7 +19,7 @@
     <template #description>
       <ul class="mt-1 flex flex-col gap-1">
         <li v-for="row in rows" :key="`${row.kind}-${row.id}`" class="flex flex-wrap items-center gap-x-2">
-          <NuxtLink :to="row.to" class="font-medium underline underline-offset-2" :data-cy="`lead-duplicate-${row.kind}-${row.id}`">{{ recordName(row.name) }}</NuxtLink>
+          <NuxtLink :to="row.to" class="font-medium text-(--color-primary) underline underline-offset-2 hover:no-underline" :data-cy="`lead-duplicate-${row.kind}-${row.id}`">{{ recordName(row.name) }}</NuxtLink>
           <span class="text-xs text-(--color-dark-gray)">{{ row.detail }}</span>
         </li>
       </ul>
@@ -34,7 +35,21 @@ const props = defineProps<{
   // The saved values: a change re-reads the matches.
   email: string
   phone: string
+  // A Contact at the Lead's own Company is this person (converting a
+  // Potential Customer creates it with the Lead), not a duplicate. The API
+  // leaves those out too; this also covers an API from before that fix.
+  companyId?: number | null
 }>()
+
+// Amber title on a white-ish amber tint, not Nuxt UI's subtle warning (amber
+// text on a grey wash, hard to read): dark text, the colour in the icon and edge.
+const DUPLICATE_ALERT_UI = {
+  root: 'bg-amber-50 ring-1 ring-inset ring-amber-300 text-amber-900',
+  icon: 'text-amber-600',
+  title: 'text-amber-900',
+  description: 'text-(--color-dark-gray)',
+  close: 'text-amber-700',
+}
 
 const { t } = useI18n()
 const { recordName } = useRecordName()
@@ -69,7 +84,7 @@ const rows = computed(() => [
     to: `/crm/leads/${lead.id}`,
     detail: t('crm.leads.detail.duplicates.leadDetail', { status: lead.status, on: matchedOn(lead.matched) }),
   })),
-  ...(matches.value?.contacts ?? []).map(contact => ({
+  ...(matches.value?.contacts ?? []).filter(contact => !props.companyId || contact.company_id !== props.companyId).map(contact => ({
     kind: 'contact',
     id: contact.id,
     name: contact.name,

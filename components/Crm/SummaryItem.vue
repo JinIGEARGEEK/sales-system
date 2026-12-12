@@ -10,7 +10,9 @@
     <span v-if="icon" class="hidden size-7 shrink-0 items-center justify-center rounded-md sm:flex" :class="palette.badge" aria-hidden="true">
       <UIcon :name="icon" class="size-4" />
     </span>
-    <div class="flex min-w-0 flex-col">
+    <!-- A gap between label and value, wider when the label carries a pill
+         so its outline doesn't touch a chip or button in the value row. -->
+    <div class="flex min-w-0 flex-col" :class="$slots['label-suffix'] ? 'gap-1' : 'gap-0.5'">
       <span class="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-(--color-gray)">
         <span class="truncate">{{ label }}</span>
         <!-- A small extra beside the label (e.g. the Lead's "+4 fit facts"),
