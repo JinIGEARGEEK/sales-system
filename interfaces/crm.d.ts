@@ -350,8 +350,8 @@ type CustomFieldValues = Record<string, CustomFieldValue>
 // sent keep their stored values (the API merges by key).
 type CustomFieldChanges = Record<string, CustomFieldValue | null>
 // The one exception to the full-record PUT rule (design-system.md §8): an
-// omitted custom_fields keeps every stored value, so fullDealUpdatePayload()/
-// fullCompanyUpdatePayload() leave it out and a Kanban drag or a one-field
+// omitted custom_fields keeps every stored value, so a patch() or a write
+// that doesn't render the custom fields leaves it out and a Kanban drag or a one-field
 // edit can never wipe them. Only a form that renders the custom fields sends it.
 interface CustomFieldsUpdate {
   custom_fields?: CustomFieldChanges
@@ -365,8 +365,8 @@ type CustomFieldFormValues = Record<string, string | boolean>
 // came from. Same 7 keys on all three records and in their API responses.
 // Optional on the record types only because older API builds didn't send
 // them. On the full-record PUTs they are optional too (omitted = the API
-// keeps the stored value, like custom_fields), so the full*UpdatePayload()
-// builders leave them out; only a form that renders CrmAdAttributionFields
+// keeps the stored value, like custom_fields), so a patch() leaves them
+// out; only a form that renders CrmAdAttributionFields
 // sends them. Conversions (Prospect -> Lead -> Deal) carry them over server-side.
 type AdPlatform = 'facebook' | 'google' | 'tiktok' | 'line' | 'linkedin' | 'other'
 type AdCampaignStatus = 'active' | 'ended'
@@ -592,8 +592,8 @@ type ProspectPatchPayload = Partial<ProspectUpdatePayload>
 
 // stores/deals.ts's update() parameter type; same reasoning as
 // LeadUpdatePayload: PUT /deals/:id overwrites every field of the API's
-// dealForm, so all 14 are required. Build one with fullDealUpdatePayload()
-// (stores/deals.ts) from the current record rather than by hand.
+// dealForm, so all 14 are required. Editing a few fields of a loaded Deal
+// uses patch() (DealPatchPayload below) instead of building one.
 // custom_fields (CustomFieldsUpdate) and the ad attribution keys are the
 // optional exceptions: omitted = kept.
 type DealUpdatePayload = Required<Pick<Deal, 'company_id' | 'contact_id' | 'title' | 'value' | 'stage' | 'status' | 'expected_close_date' | 'assigned_to' | 'channel' | 'business_unit' | 'business_unit_item' | 'probability' | 'lost_reason' | 'forecast_category'>> & CustomFieldsUpdate & Partial<AdAttributionFields>
