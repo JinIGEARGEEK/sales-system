@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "lint-fix": "eslint --fix .",
-    "typecheck": "nuxi typecheck"
+    "typecheck": "nuxi typecheck",
+    "rules:sync": "node scripts/sync-api-rules.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

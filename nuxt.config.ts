@@ -12,6 +12,9 @@ export default defineNuxtConfig({
       // matter what the deploy environment actually set.
       SENTRY_DSN: process.env.SENTRY_DSN || '',
       APP_ENV: process.env.APP_ENV || 'development',
+      // Share of page loads Sentry traces, 0..1. Empty = 0.1 when
+      // APP_ENV=production, 1.0 elsewhere (composables/utils/sentrySampling.ts).
+      SENTRY_TRACES_SAMPLE_RATE: process.env.SENTRY_TRACES_SAMPLE_RATE || '',
     },
   },
 

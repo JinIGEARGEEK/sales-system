@@ -76,7 +76,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import * as XLSX from 'xlsx'
 import { duplicateFieldsLabel } from '~/composables/utils/useDuplicateConflict'
 import type { FlowAccountRow } from '~/composables/utils/flowAccountImport'
 
@@ -176,6 +175,8 @@ const onFileChange = async (event: Event) => {
 
   try {
     const buffer = await file.arrayBuffer()
+    // SheetJS (~150 KB gzip) loads only when a file is picked, not with the page.
+    const XLSX = await import('xlsx')
     const workbook = XLSX.read(buffer, { type: 'array' })
     const firstSheetName = workbook.SheetNames[0]
     const sheet = firstSheetName ? workbook.Sheets[firstSheetName] : undefined

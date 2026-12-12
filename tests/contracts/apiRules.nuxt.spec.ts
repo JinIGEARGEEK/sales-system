@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest'
+import rules from '~/contracts/api-rules.json'
+import enCampaigns from '~/locales/crm/campaigns/en'
+import thCampaigns from '~/locales/crm/campaigns/th'
+import { CAMPAIGN_MAX_TARGETS, CAMPAIGN_MAX_TARGETS_RANGE, CAMPAIGN_TYPES } from '~/composables/utils/useCampaignTargeting'
+import { VAT_PERCENT } from '~/composables/utils/useMoney'
+import { MAX_ATTACHMENT_SIZE, MAX_FILES_PER_UPLOAD } from '~/constants/ui'
+import { QUOTE_STATUS_TRANSITIONS, allowedQuoteStatuses, isQuoteLocked } from '~/composables/utils/useQuoteLifecycle'
+import {
+  AD_CAMPAIGN_ROLES,
+  PRODUCT_CATALOG_ROLES,
+  PROJECT_CLOSE_ROLES,
+  PROJECT_FIELD_LIMITED_ROLES,
+  SALES_PIPELINE_ROLES,
+  TASK_ASSIGNEE_ROLES,
+  USER_ROLES,
+} from '~/constants/roles'
+import {
+  DEFAULT_LEAD_SCORING_MODEL,
+  LEAD_EVENT_TYPES,
+  LEAD_SCORE_CATEGORIES,
+  LEAD_SCORE_GRADES,
+  LEAD_SCORE_STAGES,
+  LEAD_SCORING_FIELDS,
+} from '~/composables/utils/useLeadScoring'
+
+// contracts/api-rules.json is sales-system-api's generated rules contract
+// (`pnpm rules:sync` refreshes it, see README). The frontend hand-mirrors
+// these rules; each test here fails when a mirror drifts from the API, so
+// "change both together" is checked instead of remembered. When one fails
+// after a sync, fix the mirror (or, if the API is wrong, the API), never the
+// JSON by hand.
+
+const sorted = <T>(list: readonly T[]) => [...list].sort()
+
+describe('API rules contract', () => {
+  it('is a contract version this spec understands', () => {
+    expect(rules.version).toBe(1)
+  })
+
+  describe('money and uploads', () => {
+    it('VAT_PERCENT', () => {
+      expect(VAT_PERCENT).toBe(rules.vat_percent)
+    })
+
+    it('MAX_ATTACHMENT_SIZE and MAX_FILES_PER_UPLOAD', () => {
+      expect(MAX_ATTACHMENT_SIZE).toBe(rules.uploads.max_file_bytes)
+      expect(MAX_FILES_PER_UPLOAD).toBe(rules.uploads.max_files_per_upload)
+    })
+  })
+
+  describe('campaigns', () => {
+    it('offers exactly the API\'s current campaign types, in its order', () => {
+      expect(CAMPAIGN_TYPES).toEqual(rules.campaigns.types)
+    })
+
+    it('never offers a retired type, but still labels it for older campaigns', () => {
+      for (const type of rules.campaigns.retired_types) {
+        expect(CAMPAIGN_TYPES).not.toContain(type)
+        expect(enCampaigns.index.type).toHaveProperty(type)
+        expect(thCampaigns.index.type).toHaveProperty(type)
+      }
+    })
+
+    it('labels every current type in both languages', () => {
+      for (const type of rules.campaigns.types) {
+        expect(enCampaigns.index.type).toHaveProperty(type)
+        expect(thCampaigns.index.type).toHaveProperty(type)
+      }
+    })
+
+    it('run size limit: default and the Admin-settable range', () => {
+      expect(CAMPAIGN_MAX_TARGETS).toBe(rules.campaigns.max_targets.default)
+      expect(CAMPAIGN_MAX_TARGETS_RANGE).toEqual({ min: rules.campaigns.max_targets.min, max: rules.campaigns.max_targets.max })
+    })
+  })
+
+  describe('quotes', () => {
+    it('knows every stored status', () => {
+      expect(sorted(Object.keys(QUOTE_STATUS_TRANSITIONS))).toEqual(sorted(rules.quotes.statuses))
+    })
+
+    it('allows the same status moves', () => {
+      for (const status of rules.quotes.statuses) {
+        const apiMoves = rules.quotes.transitions[status as keyof typeof rules.quotes.transitions]
+        expect(sorted(QUOTE_STATUS_TRANSITIONS[status as keyof typeof QUOTE_STATUS_TRANSITIONS]), status).toEqual(sorted(apiMoves))
+      }
+    })
+
+    it('offers an expired quote only the API\'s expired moves', () => {
+      // allowedQuoteStatuses lists the quote's own (stored) status first.
+      const [own, ...moves] = allowedQuoteStatuses('expired')
+      expect(own).toBe('sent')
+      expect(sorted(moves)).toEqual(sorted(rules.quotes.expired_transitions))
+    })
+
+    it('locks exactly the API\'s locked statuses', () => {
+      for (const status of rules.quotes.statuses) {
+        expect(isQuoteLocked(status as QuoteStatus), status).toBe(rules.quotes.locked_statuses.includes(status))
+      }
+    })
+  })
+
+  describe('roles', () => {
+    it.each([
+      ['all', USER_ROLES],
+      ['sales_pipeline', SALES_PIPELINE_ROLES],
+      ['task_assignee', TASK_ASSIGNEE_ROLES],
+      ['product_catalog', PRODUCT_CATALOG_ROLES],
+      ['project_close', PROJECT_CLOSE_ROLES],
+      ['project_field_limited', PROJECT_FIELD_LIMITED_ROLES],
+      // The Ad campaign picker on record forms: no constant of its own, the
+      // Sales roles read the list.
+      ['ad_campaign_read', SALES_PIPELINE_ROLES],
+      ['ad_campaign_write', AD_CAMPAIGN_ROLES],
+      ['ad_report', AD_CAMPAIGN_ROLES],
+    ] as const)('%s', (key, mirror) => {
+      expect(sorted(mirror)).toEqual(sorted(rules.roles[key]))
+    })
+
+    // The API lets Operation upload attachments too (it works Projects), but
+    // the frontend's upload gates (canManageAttachments on the Lead,
+    // Prospect, Company and Deal pages) use SALES_PIPELINE_ROLES, and those
+    // are pages Operation doesn't use. Not a stale copy: there's no single
+    // attachment-roles mirror to compare yet. Left for a decision on whether
+    // Operation should upload anywhere in the UI (e.g. Project files).
+    it.todo('attachment_upload (API includes Operation; UI gates use SALES_PIPELINE_ROLES)')
+  })
+
+  describe('lead scoring', () => {
+    const scoring = rules.lead_scoring
+    const defaults = scoring.defaults
+
+    it('parts and bands', () => {
+      expect(LEAD_SCORE_CATEGORIES).toEqual(scoring.parts)
+      expect(LEAD_SCORE_STAGES.map(band => band.key)).toEqual(scoring.bands.stages)
+      expect(LEAD_SCORE_GRADES.map(band => band.key)).toEqual(scoring.bands.grades)
+    })
+
+    it('default model: weights, full points, recency tiers, decay, band style, thresholds', () => {
+      expect(DEFAULT_LEAD_SCORING_MODEL.weights).toEqual(defaults.weights)
+      expect(DEFAULT_LEAD_SCORING_MODEL.full_points).toEqual(defaults.full_points)
+      expect(DEFAULT_LEAD_SCORING_MODEL.recency_tiers).toEqual(defaults.recency_tiers)
+      expect(DEFAULT_LEAD_SCORING_MODEL.decay_percent).toBe(defaults.decay_percent)
+      expect(DEFAULT_LEAD_SCORING_MODEL.decay_period_days).toBe(defaults.decay_period_days)
+      expect(DEFAULT_LEAD_SCORING_MODEL.band_style).toBe(defaults.band_style)
+      expect(DEFAULT_LEAD_SCORING_MODEL.stage_thresholds).toEqual(defaults.stage_thresholds)
+      expect(DEFAULT_LEAD_SCORING_MODEL.grade_thresholds).toEqual(defaults.grade_thresholds)
+    })
+
+    it('knows the same criterion fields', () => {
+      expect(sorted(Object.keys(LEAD_SCORING_FIELDS))).toEqual(sorted(Object.keys(scoring.fields)))
+    })
+
+    it.each(Object.entries(scoring.fields))('field %s: categories, match value, threshold, default track', (key, api) => {
+      const mirror = LEAD_SCORING_FIELDS[key as keyof typeof LEAD_SCORING_FIELDS]
+      expect(mirror).toBeDefined()
+      expect(mirror.categories).toEqual(api.categories)
+      expect(mirror.match !== 'none').toBe(api.needs_match_value)
+      expect(mirror.threshold === 'none' ? '' : mirror.threshold).toBe(api.threshold)
+      expect(mirror.minThreshold ?? 0).toBe(api.min_threshold)
+      expect(mirror.defaultTrack ?? '').toBe(api.default_track)
+    })
+
+    it('knows the same event types, with their track and negative flag', () => {
+      expect(sorted(Object.keys(LEAD_EVENT_TYPES))).toEqual(sorted(Object.keys(scoring.event_types)))
+      for (const [key, api] of Object.entries(scoring.event_types)) {
+        const mirror = LEAD_EVENT_TYPES[key as keyof typeof LEAD_EVENT_TYPES]
+        expect(mirror.track, key).toBe(api.track)
+        expect(mirror.negative ?? false, key).toBe(api.negative)
+      }
+    })
+
+    it('tracks', () => {
+      // LeadScoreTrack is a type only ('' | 'marketing' | 'sales'); compare
+      // against the values the mirrors actually use.
+      const used = new Set<string>(['', ...Object.values(LEAD_EVENT_TYPES).map(e => e.track), ...Object.values(LEAD_SCORING_FIELDS).map(f => f.defaultTrack ?? '')])
+      expect(sorted([...used])).toEqual(sorted(scoring.tracks))
+    })
+  })
+})
