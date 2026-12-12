@@ -184,7 +184,7 @@ describe('TableData STATUS cell (TableCardStatus)', () => {
 
 describe('TableData compact mobile rows', () => {
   const leadColumns: TableDataColumn[] = [
-    { label: 'Name', field: 'name', mobile: 'title', mobileTo: row => `/crm/leads/${row.id}` },
+    { label: 'Name', field: 'name', mobile: 'title', to: row => `/crm/leads/${row.id}` },
     { label: 'Company', field: 'company', mobile: 'subtitle' },
     { label: 'Source', field: 'source', mobile: 'subtitle' },
     { label: 'Status', field: 'status', type: TABLE_CARD_TYPE.STATUS, mobile: 'chip' },
@@ -233,5 +233,56 @@ describe('TableData compact mobile rows', () => {
     })
     const title = component.find('.md\\:hidden [data-cy="table-mobile-title"] a')
     expect(title.classes()).not.toContain('row-stretched-link')
+  })
+})
+
+describe('TableData linked name column (`to`)', () => {
+  const linkColumns: TableDataColumn[] = [
+    { label: 'Name', field: 'name', to: row => (row.id === 3 ? undefined : `/crm/companies/${row.id}`) },
+    { label: 'Owner', field: 'owner', mobile: 'meta', emptyText: 'Unassigned' },
+  ]
+  const linkRows = [
+    { id: 1, name: 'Acme', owner: 'Nok' },
+    { id: 3, name: 'No link', owner: '' },
+  ]
+
+  it('renders the name as a real link to the record on desktop', async () => {
+    const component = await mountSuspended(TableData, { props: { columns: linkColumns, rows: linkRows } })
+    const links = desktop(component).findAll('[data-cy="table-cell-link"]')
+
+    expect(links).toHaveLength(1)
+    expect(links[0]!.element.tagName).toBe('A')
+    expect(links[0]!.attributes('href')).toBe('/crm/companies/1')
+    expect(links[0]!.text()).toBe('Acme')
+    expect(links[0]!.classes()).toEqual(expect.arrayContaining(['hover:underline', 'hover:text-(--color-primary)']))
+    // No target: plain text, not a dead link.
+    expect(desktop(component).findAll('tbody tr')[1]!.find('a').exists()).toBe(false)
+    expect(desktop(component).findAll('tbody tr')[1]!.text()).toContain('No link')
+  })
+
+  it('uses the same link for the phone title', async () => {
+    const component = await mountSuspended(TableData, { props: { columns: linkColumns, rows: linkRows } })
+    const title = component.find('.md\\:hidden [data-cy="table-mobile-title"] a')
+    expect(title.attributes('href')).toBe('/crm/companies/1')
+  })
+
+  it('lets a #cell slot replace the link', async () => {
+    const component = await mountSuspended(TableData, {
+      props: { columns: linkColumns, rows: linkRows },
+      slots: { 'cell-name': ({ row }: { row: TableRowData }) => h('span', { 'data-cy': 'custom-name' }, String(row.name)) },
+    })
+    expect(desktop(component).find('[data-cy="table-cell-link"]').exists()).toBe(false)
+    expect(desktop(component).findAll('[data-cy="custom-name"]')).toHaveLength(2)
+  })
+
+  it('shows `emptyText` for an empty cell on desktop and drops it from the phone row', async () => {
+    const component = await mountSuspended(TableData, { props: { columns: linkColumns, rows: linkRows } })
+    const [, unowned] = desktop(component).findAll('tbody tr')
+    expect(unowned!.text()).toContain('Unassigned')
+
+    const phoneRows = component.find('.md\\:hidden').findAll('[data-cy="table-mobile-row"]')
+    expect(phoneRows[0]!.find('[data-cy="table-mobile-meta"]').text()).toContain('Nok')
+    expect(phoneRows[1]!.find('[data-cy="table-mobile-meta"]').exists()).toBe(false)
+    expect(phoneRows[1]!.text()).not.toContain('Unassigned')
   })
 })

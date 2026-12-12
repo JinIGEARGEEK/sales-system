@@ -1,21 +1,18 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-    <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-medium">{{ t('crm.prospects.index.heading') }}</h2>
-      <CrmHeaderActions :actions="headerActions">
-        <template #leading>
-          <!-- View switcher: shared component; see CrmViewModeToggle. -->
-          <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.prospects.index.viewKanban')" :list-label="t('crm.prospects.index.viewList')" />
-        </template>
-      </CrmHeaderActions>
-    </div>
-    <!-- What a Potential Customer is, and how it differs from a Lead: the two
-    are easy to mix up. -->
-    <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="prospects-description">{{ t('crm.prospects.index.description') }}</p>
+  <CrmListPage
+    page-key="prospects"
+    :title="t('crm.prospects.index.heading')"
+    :description="t('crm.prospects.index.description')"
+    :actions="headerActions"
+    :can-access="canAccess"
+  >
+    <template #header-leading>
+      <!-- View switcher: shared component; see CrmViewModeToggle. -->
+      <CrmViewModeToggle v-model="viewMode" :kanban-label="t('crm.prospects.index.viewKanban')" :list-label="t('crm.prospects.index.viewList')" />
+    </template>
 
-    <!-- One row so the board gets the screen: search stays inline, and
-    status/source/assignee (plus the conversion note and the Admin's stage
+    <!-- No hideable filter bar (#filters) here. One row so the board gets
+    the screen: search stays inline, and status/source/assignee (plus the conversion note and the Admin's stage
     settings shortcut) live in the Filters dialog. -->
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <div class="min-w-48 flex-1">
@@ -88,7 +85,7 @@
                full width (Thai full names run long), chips wrap underneath.
                No status chip: the lane already says it. -->
           <p class="line-clamp-2 text-sm font-medium break-words">{{ item.name }}</p>
-          <p class="mt-1 truncate text-xs text-(--color-gray)">{{ companyLabelById(item.company_id) }}</p>
+          <p v-if="companyCardLine(item.company_id)" class="mt-1 truncate text-xs text-(--color-gray)">{{ companyCardLine(item.company_id) }}</p>
           <div v-if="item.source || item.business_unit_item" class="mt-2 flex flex-wrap items-center gap-1.5">
             <UBadge
               v-if="item.source"
@@ -186,7 +183,11 @@
         @convert="onConvert"
         @view-lead="onViewLead"
         @delete="requestDelete"
-      />
+      >
+        <template #cell-companyName="{ row }">
+          <CrmCompanyLabel :company-id="Number(row.company_id) || null" />
+        </template>
+      </TableData>
 
       <CrmBulkActionBar
         v-if="selectedIds.length > 0"
@@ -199,14 +200,15 @@
       />
     </template>
 
-    <CrmConfirmDeleteModal
-      v-model:open="open"
-      :name="target?.name || ''"
-      restorable
-      @confirm="confirmDelete"
-    />
-    </AccessGate>
-  </div>
+    <template #modals>
+      <CrmConfirmDeleteModal
+        v-model:open="open"
+        :name="target?.name || ''"
+        restorable
+        @confirm="confirmDelete"
+      />
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -222,7 +224,7 @@ useHead({ title: t('crm.prospects.index.pageTitle') })
 const { dateFormat, toBadge } = useFormatter()
 const { success, error, warning } = useNotify()
 const { notifyDeletedWithUndo } = useUndoDelete()
-const { companyLabelById } = useCompanyName()
+const { companyLabelById, companyCardLine } = useCompanyName()
 const { notifyApiError } = useApiErrorNotifier()
 const { hasRole } = useRole()
 // Matches the backend's RequireRoles(Admin, Marketing, Sales Manager) gate on
@@ -442,7 +444,7 @@ const displayRows = computed(() => rows.value.map(prospect => ({
   ...prospect,
   statusBadge: toBadge(prospect.status, statusBadgeColor(prospect.status)),
   createdDate: dateFormat(prospect.created_at.toISOString()),
-  assignedToName: teamMembersStore.nameById(prospect.assigned_to),
+  assignedToName: teamMembersStore.nameOrBlank(prospect.assigned_to),
   companyName: companyLabelById(prospect.company_id),
 })))
 
@@ -465,11 +467,11 @@ const headerActions = computed<CrmHeaderAction[]>(() => [
 
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.prospects.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', mobileTo: row => `/crm/prospects/${row.id}` },
+  { label: t('crm.prospects.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/prospects/${row.id}` },
   { label: t('crm.prospects.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
   { label: t('crm.prospects.index.columns.source'), align: 'left', field: 'source', width: 140, mobile: 'subtitle' },
   { label: t('crm.prospects.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140, mobile: 'chip' },
-  { label: t('crm.prospects.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta' },
+  { label: t('crm.prospects.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
   { label: t('crm.prospects.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
   {
     label: t('crm.prospects.index.columns.action'),

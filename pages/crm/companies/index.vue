@@ -1,23 +1,12 @@
 <template>
-  <div class="p-5">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-medium">{{ t('crm.companies.index.heading') }}</h2>
-      <CrmHeaderActions
-        :actions="headerActions"
-        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'companies-filter-bar' }"
-        @toggle-filters="toggleFilters"
-      />
-      <!-- Hosts the import dialogs; its button is the header's Import action. -->
-      <CrmImportMenu
-        ref="importMenu"
-        hide-trigger
-        @imported="onImported"
-        @mapped-imported="fetch()"
-      />
-    </div>
-
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="companies-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="companies"
+    :title="t('crm.companies.index.heading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
       <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="statusOptions" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -65,7 +54,7 @@
           </CrmMoreFilters>
         </div>
       </div>
-    </CrmFilterBar>
+    </template>
 
     <TableData
       v-model:page="page"
@@ -97,6 +86,7 @@
       @delete="requestDelete"
     />
 
+    <template #bulk-bar>
     <CrmCampaignBulkActionBar
       v-if="selectedIds.length > 0"
       :selected-ids="selectedIds"
@@ -116,7 +106,16 @@
         @click="openBulkMerge"
       />
     </CrmCampaignBulkActionBar>
+    </template>
 
+    <template #modals>
+    <!-- Hosts the import dialogs; its button is the header's Import action. -->
+    <CrmImportMenu
+      ref="importMenu"
+      hide-trigger
+      @imported="onImported"
+      @mapped-imported="fetch()"
+    />
     <CrmMergeDuplicatesModal
       v-if="canMerge"
       v-model:open="mergeOpen"
@@ -138,7 +137,8 @@
       :default-type="CAMPAIGN_DEFAULT_TYPE.company"
       @submit="onSubmitCampaign"
     />
-  </div>
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -203,8 +203,6 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activ
     { ref: hasWonDealFilter, secondary: true },
   ],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('companies')
 
 const onExport = () => downloadCsvBlob('/companies/export', 'companies.csv')
 
@@ -310,7 +308,7 @@ const onMerged = () => {
 
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left' as const, field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.companies.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', mobileTo: row => `/crm/companies/${row.id}` },
+  { label: t('crm.companies.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/companies/${row.id}` },
   { label: t('crm.companies.index.columns.industry'), align: 'left', field: 'industry', isSort: true, width: 160, mobile: 'subtitle' },
   { label: t('crm.companies.index.columns.size'), align: 'left', field: 'size', width: 140, mobile: 'subtitle' },
   { label: t('crm.companies.index.columns.tags'), align: 'left', field: 'tagsDisplay', width: 160, mobile: 'meta' },

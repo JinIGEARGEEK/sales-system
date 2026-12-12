@@ -22,9 +22,15 @@ interface TableDataColumn {
   // `mobileRowLayout` (useTableMobileLayout.ts) from the column's type and
   // order, so a table without it still reads well.
   mobile?: TableMobileSlot
-  // Phone only: makes the title a link to the record (and the whole row
-  // tappable), for a title column that's plain text on desktop.
-  mobileTo?: (row: TableRowData) => string
+  // The record this cell opens (the name column of a list): a real link on
+  // desktop (primary + underline on hover, cmd/middle-click opens a new tab)
+  // and, as the phone title, a link that makes the whole row tappable. For a
+  // plain-text column (no `type`); an empty result renders plain text.
+  to?: (row: TableRowData) => string | undefined
+  // Desktop text for an empty plain cell (e.g. "Unassigned" for a record
+  // with no owner). The phone row leaves an empty cell out instead, so the
+  // row mapping passes '' rather than the placeholder.
+  emptyText?: string
 }
 
 type TableMobileSlot = 'title' | 'subtitle' | 'chip' | 'meta' | 'hide'

@@ -1,19 +1,12 @@
 <template>
-  <div class="p-5">
-    <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-xl font-medium">{{ t('crm.tags.index.heading') }}</h2>
-      <div class="flex items-center gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="tags-filter-bar" @toggle="toggleFilters" />
-        <ButtonPrimary
-          :label="t('crm.tags.index.addTag')"
-          icon="material-symbols:add"
-          @click="navigateTo('/crm/tags/create')"
-        />
-      </div>
-    </div>
-
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="tags-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="tags"
+    :title="t('crm.tags.index.heading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
       <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="TAG_STATUS_OPTIONS" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -35,7 +28,7 @@
           </div>
         </div>
       </div>
-    </CrmFilterBar>
+    </template>
 
     <TableData
       v-model:page="page"
@@ -62,12 +55,14 @@
       @delete="requestDelete"
     />
 
+    <template #modals>
     <CrmConfirmDeleteModal
       v-model:open="open"
       :name="target?.name || ''"
       @confirm="confirmDelete"
     />
-  </div>
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -95,8 +90,11 @@ const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clea
   search,
   filters: [{ ref: categoryFilter }, { ref: statusFilter }],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('tags')
+
+// Header buttons (CrmHeaderActions: inline from md, Add on a phone).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  { key: 'add', label: t('crm.tags.index.addTag'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/tags/create') },
+])
 
 // Matches the backend's ApplySort allowlist for GET /tags (name/created_at only).
 const SORT_FIELD_MAP: Record<string, string> = { createdDate: 'created_at' }

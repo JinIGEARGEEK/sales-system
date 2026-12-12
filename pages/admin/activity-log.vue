@@ -1,16 +1,13 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-medium">{{ t('admin.activityLog.title') }}</h2>
-          <p class="text-sm text-(--color-gray)">{{ t('admin.activityLog.subtitle') }}</p>
-        </div>
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="activity-log-filter-bar" @toggle="toggleFilters" />
-      </div>
-
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-      <CrmFilterBar v-show="filtersOpen" id="activity-log-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="activity-log"
+    :title="t('admin.activityLog.title')"
+    :description="t('admin.activityLog.subtitle')"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
         <div class="flex flex-wrap items-center gap-2">
           <UIcon name="material-symbols:filter-alt-outline" class="size-4 shrink-0 text-(--color-gray)" />
           <div class="w-full sm:w-48">
@@ -38,7 +35,7 @@
             @click="clearFilters"
           />
         </div>
-      </CrmFilterBar>
+      </template>
 
       <TableData
         v-model:page="page"
@@ -79,8 +76,7 @@
           </div>
         </template>
       </UModal>
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -129,8 +125,6 @@ const dateRange = computed<{ start: string, end: string } | null>({
 const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clearFilters } = useListFilters({
   filters: [{ ref: entityTypeFilter }, { ref: dateFrom, default: '' }, { ref: dateTo, default: '' }],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('activity-log')
 
 const loading = ref(false)
 const { page, perPage, totalPage, onChangePage: onChangePageBase, onChangePerPage: onChangePerPageBase } = useTablePagination(() => auditLogStore.total)

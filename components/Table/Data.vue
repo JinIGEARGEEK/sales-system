@@ -21,8 +21,8 @@
         `mobile` or its type/order): the title with the row's ⋮ menu, a
         "·"-joined subtitle line, a line of chips (status, score, inline
         selects) and a small muted "Label value" line. A title with a link
-        (LINK type or `mobileTo`) stretches over the row, so tapping anywhere
-        opens the record; the checkbox, chips and menu sit above it. -->
+        (LINK type or the column's `to`) stretches over the row, so tapping
+        anywhere opens the record; the checkbox, chips and menu sit above it. -->
         <div
           v-for="(row, rowIndex) in paginatedRows"
           :key="`row-${rowIndex}`"
@@ -48,8 +48,8 @@
                   {{ (row[mobileLayout.title.field] as TableTypeLink).label }}
                 </NuxtLink>
                 <NuxtLink
-                  v-else-if="mobileLayout.title.mobileTo && !mobileLayout.title.type"
-                  :to="mobileLayout.title.mobileTo(row)"
+                  v-else-if="mobileLayout.title.to && !mobileLayout.title.type && mobileLayout.title.to(row)"
+                  :to="mobileLayout.title.to(row)"
                   class="focus-visible:outline-2 focus-visible:outline-(--color-focus)"
                   :class="{ 'row-stretched-link': !hasSelectColumn }"
                 >
@@ -234,7 +234,21 @@
                   </div>
                   <div v-else>
                     <slot :name="`cell-${col.field}`" :row="row" :is-mobile="false">
-                      <TableCardType :type="col.type" :item="row[col.field]" />
+                      <!-- A column with `to` (the record's name): a real link,
+                      so it can be focused, middle/cmd-clicked into a new tab
+                      and reads as clickable (primary + underline on hover). -->
+                      <NuxtLink
+                        v-if="col.to && !col.type && col.to(row)"
+                        :to="col.to(row)"
+                        class="rounded-sm underline-offset-2 hover:text-(--color-primary) hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus)"
+                        data-cy="table-cell-link"
+                      >
+                        {{ row[col.field] }}
+                      </NuxtLink>
+                      <!-- `emptyText` (e.g. "Unassigned"): shown, muted, for an
+                      empty plain cell on desktop; the phone row just drops it. -->
+                      <span v-else-if="col.emptyText && !col.type && !hasMobileCellValue(row[col.field])" class="text-(--color-gray)">{{ col.emptyText }}</span>
+                      <TableCardType v-else :type="col.type" :item="row[col.field]" />
                     </slot>
                   </div>
                 </td>

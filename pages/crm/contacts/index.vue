@@ -1,23 +1,12 @@
 <template>
-  <div class="p-5">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-medium">{{ t('crm.contacts.index.heading') }}</h2>
-      <CrmHeaderActions
-        :actions="headerActions"
-        :filters="{ open: filtersOpen, count: activeFilterCount, controls: 'contacts-filter-bar' }"
-        @toggle-filters="toggleFilters"
-      />
-      <!-- Hosts the import dialogs; its button is the header's Import action. -->
-      <CrmImportMenu
-        ref="importMenu"
-        hide-trigger
-        @imported="onImported"
-        @mapped-imported="fetch()"
-      />
-    </div>
-
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="contacts-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="contacts"
+    :title="t('crm.contacts.index.heading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
       <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="statusOptions" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -55,7 +44,7 @@
           </CrmMoreFilters>
         </div>
       </div>
-    </CrmFilterBar>
+    </template>
 
     <TableData
       v-model:page="page"
@@ -85,8 +74,14 @@
       @add-task="onAddTask"
       @add-to-campaign="(row: Contact) => openCampaignModal([row])"
       @delete="requestDelete"
-    />
+    >
+      <!-- Muted "Unnamed company" for a blank name (useCompanyName). -->
+      <template #cell-companyName="{ row }">
+        <CrmCompanyLabel :company-id="Number(row.company_id) || null" />
+      </template>
+    </TableData>
 
+    <template #bulk-bar>
     <CrmCampaignBulkActionBar
       v-if="selectedIds.length > 0"
       :selected-ids="selectedIds"
@@ -106,7 +101,16 @@
         @click="openBulkMerge"
       />
     </CrmCampaignBulkActionBar>
+    </template>
 
+    <template #modals>
+    <!-- Hosts the import dialogs; its button is the header's Import action. -->
+    <CrmImportMenu
+      ref="importMenu"
+      hide-trigger
+      @imported="onImported"
+      @mapped-imported="fetch()"
+    />
     <CrmMergeDuplicatesModal
       v-if="canMerge"
       v-model:open="mergeOpen"
@@ -128,7 +132,8 @@
       :default-type="CAMPAIGN_DEFAULT_TYPE.contact"
       @submit="onSubmitCampaign"
     />
-  </div>
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -183,8 +188,6 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activ
     { ref: tagFilter, secondary: true },
   ],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('contacts')
 
 const onExport = () => downloadCsvBlob('/contacts/export', 'contacts.csv')
 
@@ -303,7 +306,7 @@ const onMerged = () => {
 
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left' as const, field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.contacts.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', mobileTo: row => `/crm/contacts/${row.id}` },
+  { label: t('crm.contacts.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/contacts/${row.id}` },
   { label: t('crm.contacts.index.columns.primary'), align: 'left', field: 'primaryBadge', type: TABLE_CARD_TYPE.STATUS, width: 100, mobile: 'chip' },
   { label: t('crm.contacts.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
   { label: t('crm.contacts.index.columns.role'), align: 'left', field: 'role_title', width: 160, mobile: 'subtitle' },
