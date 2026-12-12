@@ -110,7 +110,9 @@ test('list rows are compact on a phone and the page never scrolls sideways', asy
   await expect(row.getByTestId('table-mobile-title').getByRole('link')).toHaveAttribute('href', '/crm/leads/41')
   await expect(row.getByTestId('table-mobile-subtitle')).toContainText('Acme Co')
   await expect(row.getByTestId('table-mobile-subtitle')).toContainText('Website')
-  await expect(row.getByTestId('table-mobile-meta')).toContainText('Assigned To')
+  // Unowned: the owner drops out of the meta line ("Assigned To Unassigned").
+  await expect(row.getByTestId('table-mobile-meta')).toContainText('Created')
+  await expect(row.getByTestId('table-mobile-meta')).not.toContainText('Assigned To')
   // No "Name"/"Company"/"Source" label per field any more.
   await expect(row).not.toContainText('Company')
   const box = await row.boundingBox()
