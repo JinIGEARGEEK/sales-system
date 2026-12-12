@@ -1,86 +1,88 @@
 <template>
   <div class="p-5">
-    <div v-if="lead">
-      <PageHeader :title="lead.name" @back="goBack()">
-        <UBadge size="sm" :color="leadStatusColor(lead.status)" variant="subtle">{{ lead.status }}</UBadge>
+    <CrmRecordDetailLayout v-if="lead">
+      <template #header>
+        <PageHeader :title="lead.name" @back="goBack()">
+          <UBadge v-if="lead.sales_ready" size="sm" color="success" variant="outline" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
+            {{ t('crm.leads.detail.salesReadyBadge') }}
+          </UBadge>
+          <CrmMarketingConsent entity="lead" :record="lead" />
+          <CrmAdCampaignBadge :campaign-id="lead.ad_campaign_id" />
 
-        <!-- Score chip (band icon + name in its colour, the number after it) + its "how is
-          this calculated" trigger, grouped tightly so the icon reads as an
-          affordance on the score. A manual Sales Ready mark shows beside it. -->
-        <div v-if="showScore" class="flex items-center gap-1" data-cy="lead-score-header">
-          <CrmLeadScoreChip :lead="lead" data-cy="lead-score-badge" />
-          <CrmLeadScorePopover :lead="lead" />
-        </div>
-        <UBadge v-if="lead.sales_ready" size="sm" color="success" variant="outline" icon="material-symbols:star" data-cy="lead-sales-ready-badge">
-          {{ t('crm.leads.detail.salesReadyBadge') }}
-        </UBadge>
-        <CrmMarketingConsent entity="lead" :record="lead" />
-        <CrmAdCampaignBadge :campaign-id="lead.ad_campaign_id" />
+          <template #actions>
+            <div class="flex flex-wrap gap-2">
+              <!-- FR-CRM-007's manual "sales-ready" override: the only classification
+              a rep can set directly; mql/none stay entirely score-driven. Both this
+              and Convert to Deal are Sales-pipeline actions (backend-enforced too,
+              PUT/convert on /leads/:id; see internal/routes/routes.go). Marketing
+              has had them too since 2026-09-23; Operation can still reach this
+              page read-only via a direct link, without these buttons. -->
+              <ButtonPrimary
+                v-if="canManageLead && !lead.sales_ready"
+                :label="t('crm.leads.detail.markSql')"
+                icon="material-symbols:star-outline"
+                outline
+                data-cy="lead-mark-sales-ready"
+                @click="onSetSalesReady(true)"
+              />
+              <ButtonPrimary
+                v-else-if="canManageLead"
+                :label="t('crm.leads.detail.unmarkSql')"
+                icon="material-symbols:star"
+                outline
+                data-cy="lead-unmark-sales-ready"
+                @click="onSetSalesReady(false)"
+              />
+              <ButtonPrimary
+                v-if="lead.converted_deal_id"
+                :label="t('crm.leads.index.actions.viewDeal')"
+                icon="material-symbols:open-in-new"
+                @click="navigateTo(`/crm/deals/${lead.converted_deal_id}`)"
+              />
+              <ButtonPrimary
+                v-else-if="canManageLead && !leadStagesStore.isDisqualifiedStage(lead.status)"
+                :label="t('crm.leads.detail.convertToDeal')"
+                icon="material-symbols:swap-horiz"
+                @click="requestConvert"
+              />
+              <ButtonPrimary
+                :label="t('crm.components.campaignBulkActionBar.addToCampaign')"
+                icon="material-symbols:campaign-outline"
+                outline
+                @click="openCampaignModal"
+              />
+            </div>
+          </template>
+        </PageHeader>
+      </template>
 
-        <template #actions>
-          <div class="flex flex-wrap gap-2">
-            <!-- FR-CRM-007's manual "sales-ready" override: the only classification
-            a rep can set directly; mql/none stay entirely score-driven. Both this
-            and Convert to Deal are Sales-pipeline actions (backend-enforced too,
-            PUT/convert on /leads/:id; see internal/routes/routes.go). Marketing
-            has had them too since 2026-09-23; Operation can still reach this
-            page read-only via a direct link, without these buttons. -->
-            <ButtonPrimary
-              v-if="canManageLead && !lead.sales_ready"
-              :label="t('crm.leads.detail.markSql')"
-              icon="material-symbols:star-outline"
-              outline
-              data-cy="lead-mark-sales-ready"
-              @click="onSetSalesReady(true)"
-            />
-            <ButtonPrimary
-              v-else-if="canManageLead"
-              :label="t('crm.leads.detail.unmarkSql')"
-              icon="material-symbols:star"
-              outline
-              data-cy="lead-unmark-sales-ready"
-              @click="onSetSalesReady(false)"
-            />
-            <ButtonPrimary
-              v-if="lead.converted_deal_id"
-              :label="t('crm.leads.index.actions.viewDeal')"
-              icon="material-symbols:open-in-new"
-              @click="navigateTo(`/crm/deals/${lead.converted_deal_id}`)"
-            />
-            <ButtonPrimary
-              v-else-if="canManageLead && !leadStagesStore.isDisqualifiedStage(lead.status)"
-              :label="t('crm.leads.detail.convertToDeal')"
-              icon="material-symbols:swap-horiz"
-              @click="requestConvert"
-            />
-            <ButtonPrimary
-              :label="t('crm.components.campaignBulkActionBar.addToCampaign')"
-              icon="material-symbols:campaign-outline"
-              outline
-              @click="openCampaignModal"
-            />
-          </div>
-        </template>
-      </PageHeader>
+      <template #summary>
+        <CrmSummaryItem :label="t('crm.components.recordDetail.status')" icon="material-symbols:flag-outline" data-cy="summary-status">
+          <UBadge size="sm" :color="leadStatusColor(lead.status)" variant="subtle">{{ lead.status }}</UBadge>
+        </CrmSummaryItem>
+        <!-- Score chip (band icon + name in its colour, the number after it)
+             + its "how is this calculated" trigger, grouped tightly so the
+             icon reads as an affordance on the score. -->
+        <CrmSummaryItem v-if="showScore" :label="t('crm.components.recordDetail.score')" icon="material-symbols:speed-outline" data-cy="summary-score">
+          <span class="flex items-center gap-1" data-cy="lead-score-header">
+            <CrmLeadScoreChip :lead="lead" data-cy="lead-score-badge" />
+            <CrmLeadScorePopover :lead="lead" />
+          </span>
+        </CrmSummaryItem>
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.owner')"
+          icon="material-symbols:person-outline"
+          :tone="lead.assigned_to ? 'default' : 'muted'"
+          :value="lead.assigned_to ? teamMembersStore.nameById(lead.assigned_to) : t('crm.components.recordDetail.unassigned')"
+          data-cy="summary-owner"
+        />
+        <CrmSummaryItem :label="t('crm.components.recordDetail.source')" icon="material-symbols:call-received" :value="lead.source || '-'" data-cy="summary-source" />
+        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+      </template>
 
       <ContainerTemplate>
         <Form @submit="onSave">
-          <!-- Save heads its own section, inside the <Form> so every field's
-          rules run before the PUT. Hidden (not left to 403 on submit) for a
-          read-only viewer (Operation, via a direct link); same
-          canManageLead gate as Mark SQL/Convert to Deal above. -->
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <CardTitle>{{ t('crm.leads.detail.infoHeading') }}</CardTitle>
-            <ButtonPrimary
-              v-if="canManageLead"
-              :label="t('crm.leads.detail.saveChanges')"
-              icon="material-symbols:save-outline"
-              type="submit"
-              small
-              :loading="loading"
-              data-cy="lead-save"
-            />
-          </div>
+          <CardTitle class="mb-4">{{ t('crm.leads.detail.infoHeading') }}</CardTitle>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <InputText v-model="form.name" :label="t('crm.leads.detail.fullName')" name="name" rules="required" />
             <div class="flex items-end gap-2">
@@ -122,68 +124,58 @@
               rules="required"
             />
             <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
-            <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
-              <InputSelect
-                v-model="form.business_unit"
-                :options="BUSINESS_UNIT_OPTIONS"
-                :label="t('crm.leads.detail.businessUnit')"
-                :placeholder="t('crm.leads.detail.businessUnitPlaceholder')"
-                name="business_unit"
-              />
-              <CrmBusinessUnitItemField
-                v-if="form.business_unit"
-                v-model="form.business_unit_item"
-                :business-unit="form.business_unit"
-                :company-id="form.company_id"
-                :options="businessUnitItemOptions"
-                early-stage
-              />
-            </div>
-            <!-- Fit facts used by lead scoring (job title, decision maker,
-            location, budget). -->
-            <div class="grid grid-cols-1 gap-3 rounded-lg border border-(--color-light-gray-2) p-3 md:col-span-2 md:grid-cols-2" data-cy="lead-scoring-fields">
-              <p class="text-xs text-(--color-gray) md:col-span-2">{{ t('crm.leads.detail.scoringFieldsHelp') }}</p>
-              <InputText v-model="form.job_title" :label="t('crm.leads.detail.jobTitle')" :placeholder="t('crm.leads.detail.jobTitlePlaceholder')" name="job_title" />
-              <InputText v-model="form.location" :label="t('crm.leads.detail.location')" :placeholder="t('crm.leads.detail.locationPlaceholder')" name="location" />
-              <UCheckbox v-model="form.is_decision_maker" :label="t('crm.leads.detail.isDecisionMaker')" data-cy="lead-decision-maker" />
-              <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" data-cy="lead-budget-identified" />
-            </div>
-            <CrmAdAttributionFields v-model="form.attribution" />
             <div class="md:col-span-2">
               <InputTextarea v-model="form.notes" :label="t('crm.leads.detail.notes')" name="notes" rows="4" autoresize />
             </div>
+            <!-- Optional groups, folded while empty. -->
+            <CrmMoreDetails :filled="moreDetailsFilled" :fields="MORE_DETAILS_FIELDS" :hint="t('crm.components.recordDetail.moreDetails.leadHint')">
+              <div class="grid grid-cols-1 gap-3 rounded-lg border border-sky-300 bg-sky-50 p-3 md:col-span-2 md:grid-cols-2">
+                <InputSelect
+                  v-model="form.business_unit"
+                  :options="BUSINESS_UNIT_OPTIONS"
+                  :label="t('crm.leads.detail.businessUnit')"
+                  :placeholder="t('crm.leads.detail.businessUnitPlaceholder')"
+                  name="business_unit"
+                />
+                <CrmBusinessUnitItemField
+                  v-if="form.business_unit"
+                  v-model="form.business_unit_item"
+                  :business-unit="form.business_unit"
+                  :company-id="form.company_id"
+                  :options="businessUnitItemOptions"
+                  early-stage
+                />
+              </div>
+              <!-- Fit facts used by lead scoring (job title, decision maker,
+              location, budget). -->
+              <div class="grid grid-cols-1 gap-3 rounded-lg border border-(--color-light-gray-2) p-3 md:col-span-2 md:grid-cols-2" data-cy="lead-scoring-fields">
+                <p class="text-xs text-(--color-gray) md:col-span-2">{{ t('crm.leads.detail.scoringFieldsHelp') }}</p>
+                <InputText v-model="form.job_title" :label="t('crm.leads.detail.jobTitle')" :placeholder="t('crm.leads.detail.jobTitlePlaceholder')" name="job_title" />
+                <InputText v-model="form.location" :label="t('crm.leads.detail.location')" :placeholder="t('crm.leads.detail.locationPlaceholder')" name="location" />
+                <UCheckbox v-model="form.is_decision_maker" :label="t('crm.leads.detail.isDecisionMaker')" data-cy="lead-decision-maker" />
+                <UCheckbox v-model="form.budget_identified" :label="t('crm.leads.detail.budgetIdentified')" data-cy="lead-budget-identified" />
+              </div>
+              <CrmAdAttributionFields v-model="form.attribution" />
+            </CrmMoreDetails>
           </div>
-          <!-- Save is also at the top; this bar appears once there are edits,
-               so the form can be saved from wherever it was edited. -->
+          <!-- Same sticky save bar as Deal/Company detail. Hidden (not left to
+               403 on submit) for a read-only viewer (Operation, via a direct
+               link); same canManageLead gate as Mark SQL/Convert to Deal. -->
           <FormSaveBar
-            v-if="canManageLead && dirty"
-            dirty
+            v-if="canManageLead"
+            :dirty="dirty"
             :loading="loading"
             :save-label="t('crm.leads.detail.saveChanges')"
-            save-data-cy="lead-save-bar"
+            save-data-cy="lead-save"
             @discard="discardChanges"
           />
         </Form>
       </ContainerTemplate>
 
-      <ContainerTemplate class="mt-4">
-        <div class="mb-4 flex items-center justify-between">
-          <CardTitle>{{ t('crm.leads.detail.attachmentsHeading') }}</CardTitle>
-          <ButtonPrimary
-            v-if="canManageAttachments"
-            :label="t('crm.leads.detail.addAttachment')"
-            icon="material-symbols:add"
-            small
-            @click="addAttachmentOpen = true"
-          />
-        </div>
-        <CrmAttachmentList :attachments="leadAttachments" @remove="onRemoveAttachment" />
-      </ContainerTemplate>
-
       <!-- Same Activity + Tasks pair as Contact/Prospect detail, so the calls
            and follow-ups worked on a Lead before it converts live on it. -->
-      <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <UCard>
+      <div class="mt-4 grid grid-cols-1 gap-4 2xl:grid-cols-2">
+        <UCard id="lead-activity">
           <template #header>
             <div class="flex items-center justify-between">
               <CardTitle>{{ t('crm.leads.detail.activityTitle') }}</CardTitle>
@@ -194,7 +186,7 @@
           <CrmActivityComposer v-if="canManageLead" related-type="lead" :related-id="leadId" :success-message="t('crm.leads.detail.addActivitySuccess')" @saved="refreshLead" />
           <CrmActivityTimeline :items="leadActivity" @saved="refreshLead" />
         </UCard>
-        <UCard>
+        <UCard id="lead-tasks">
           <template #header>
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -217,9 +209,35 @@
         </UCard>
       </div>
 
+      <ContainerTemplate class="mt-4">
+        <div class="mb-4 flex items-center justify-between">
+          <CardTitle>{{ t('crm.leads.detail.attachmentsHeading') }}</CardTitle>
+          <ButtonPrimary
+            v-if="canManageAttachments"
+            :label="t('crm.leads.detail.addAttachment')"
+            icon="material-symbols:add"
+            small
+            @click="addAttachmentOpen = true"
+          />
+        </div>
+        <CrmAttachmentList :attachments="leadAttachments" @remove="onRemoveAttachment" />
+      </ContainerTemplate>
+
       <div class="mt-4">
         <CrmLeadEventsCard :lead-id="leadId" :can-manage="canManageLead" @changed="refreshLead" />
       </div>
+
+      <template #rail>
+        <CrmNextStepCard
+          related-type="lead"
+          :related-id="leadId"
+          :open-tasks="openTasks"
+          :can-add="canManageLead"
+          view-all
+          @view-all="scrollToSection('lead-tasks')"
+        />
+        <CrmRecentActivityCard :items="leadActivity" @view-all="scrollToSection('lead-activity')" />
+      </template>
 
       <CrmAddTaskModal
         v-model:open="addTaskOpen"
@@ -250,7 +268,7 @@
       />
 
       <CrmCompanyQuickEditModal v-model:open="companyEditOpen" :company-id="form.company_id || null" />
-    </div>
+    </CrmRecordDetailLayout>
 
     <DetailSkeleton v-else-if="recordPending" />
     <NotFoundState v-else :message="t('crm.leads.detail.leadNotFound')" back-to="/crm/leads" />
@@ -308,6 +326,7 @@ onMounted(() => {
   // a Lead past that cutoff would otherwise never load here at all.
   trackRecord(leadsStore.items.some(l => l.id === leadId) ? undefined : leadsStore.fetchOne(leadId).catch(notifyLoadError))
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
+  if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
   attachmentsStore.fetchForRelated('lead', leadId).catch(notifyApiError)
   activitiesStore.fetchForRelated('lead', leadId).catch(notifyApiError)
 })
@@ -319,7 +338,11 @@ const sourceOptions = computed<Select[]>(() => leadSourcesStore.optionsWith(lead
 
 const leadAttachments = computed(() => attachmentsStore.forRelated('lead', leadId))
 
-const leadActivity = computed(() => activitiesStore.forRelated('lead', leadId))
+// The summary strip / right rail: next open task, latest activity (newest
+// first; the timeline below loads them).
+const { openTasks, nextTask, activities: leadActivity, lastActivity } = useRecordFollowUp('lead', leadId)
+const teamMembersStore = useTeamMembersStore()
+const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const { tasks: leadTasks, overdueCount: leadOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('lead', leadId, 'crm.leads.detail.addTaskSuccess', 'crm.leads.detail.editTaskSuccess')
 const addAttachmentOpen = ref(false)
 const { open: confirmConvertOpen, request: requestConvert, close: closeConvertConfirm } = useConfirmGate()
@@ -382,6 +405,12 @@ const form = reactive({
 // Re-baselined (markClean) once each loaded Lead has been hydrated into the
 // form below, and after every successful save/Mark SQL.
 const { markClean, dirty } = useUnsavedChangesGuard(() => form)
+
+// Business Unit, the scoring facts and ad attribution: folded behind
+// "More details" while empty.
+const MORE_DETAILS_FIELDS = ['business_unit', 'business_unit_item', 'job_title', 'location', ...AD_ATTRIBUTION_FIELD_NAMES]
+const moreDetailsFilled = computed(() => Boolean(form.business_unit || form.job_title || form.location || form.is_decision_maker || form.budget_identified)
+  || hasAdAttribution(form.attribution))
 
 // Lead loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time. `hydrating` (a ref,

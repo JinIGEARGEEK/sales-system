@@ -1,26 +1,13 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-medium">{{ t('admin.users.index.heading') }}</h2>
-        <div class="flex items-center gap-2">
-          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="users-filter-bar" @toggle="toggleFilters" />
-          <ButtonPrimary
-            outline
-            :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-            :disabled="!isSelectMode && displayUsers.length === 0"
-            @click="toggleSelectMode"
-          />
-          <ButtonPrimary
-            :label="t('admin.users.index.addStaff')"
-            icon="material-symbols:add"
-            @click="navigateTo('/admin/users/create')"
-          />
-        </div>
-      </div>
-
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-      <CrmFilterBar v-show="filtersOpen" id="users-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="users"
+    :title="t('admin.users.index.heading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
         <div class="flex flex-wrap items-center gap-2">
           <CrmStatusPill v-model="statusFilter" :options="STATUS_OPTIONS" />
           <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -42,7 +29,7 @@
             </div>
           </div>
         </div>
-      </CrmFilterBar>
+      </template>
 
       <TableData
         v-model:page="page"
@@ -85,8 +72,7 @@
       >
         <AdminReassignRecordsSelect v-model="deleteReassignTo" :exclude-ids="target ? [target.id] : []" />
       </CrmConfirmDeleteModal>
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -131,8 +117,6 @@ const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clea
   search,
   filters: [{ ref: roleFilter }, { ref: statusFilter }],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('users')
 
 const buildParams = () => ({
   search: search.value || undefined,
@@ -160,6 +144,18 @@ watch(search, () => refetchDebounced())
 watch([roleFilter, statusFilter], () => refetchFromStart())
 
 const { isSelectMode, selected, selectedIds, toggleSelectMode } = useBulkSelection<AdminUser>()
+
+// Header buttons (CrmHeaderActions: inline from md, Add + ⋮ on a phone).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  {
+    key: 'select',
+    label: isSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+    menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+    disabled: !isSelectMode.value && displayUsers.value.length === 0,
+    onSelect: toggleSelectMode,
+  },
+  { key: 'add', label: t('admin.users.index.addStaff'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/admin/users/create') },
+])
 
 // Selection is scoped to the currently visible page: a page/filter change
 // invalidates whatever was selected before it, same as Leads' own list page.

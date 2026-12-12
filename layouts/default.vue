@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen bg-linear-to-br from-(--color-app-shell-gradient-from) via-(--color-app-shell-gradient-via) to-(--color-app-shell-gradient-to)">
+  <div class="flex h-screen pb-[calc(var(--layout-bottom-nav-height)+env(safe-area-inset-bottom))] md:pb-0 bg-linear-to-br from-(--color-app-shell-gradient-from) via-(--color-app-shell-gradient-via) to-(--color-app-shell-gradient-to)">
     <!-- The logo goes in the #title slot (not a custom #header) so it renders
     inside Reka's DialogTitle and the drawer has an accessible name
     ("CRM System, Navigation menu") instead of an unnamed dialog. -->
@@ -185,14 +185,22 @@
           @click="() => { drawer = true }"
         />
         <!-- Wider from lg/xl so the search reads as the bar's main control;
-        it still shrinks first when the bar is crowded (min-w-0). -->
-        <div class="relative w-full min-w-0 max-w-md lg:max-w-xl xl:max-w-2xl">
+        it still shrinks first when the bar is crowded (min-w-0). Below md
+        it's a search icon opening a full-screen search instead, since the
+        bar has no room left to type in. -->
+        <div class="relative hidden w-full min-w-0 max-w-md md:block lg:max-w-xl xl:max-w-2xl">
           <CrmGlobalSearch />
         </div>
-        <div class="relative shrink-0">
+        <div class="relative shrink-0 md:hidden">
+          <CrmGlobalSearchMobile />
+        </div>
+        <!-- Below md the bottom bar's centre "+" opens this same menu, so the
+        topbar trigger hides there; the component (and its modals) stays
+        mounted either way. -->
+        <div class="relative hidden shrink-0 md:block">
           <CrmQuickAdd />
         </div>
-        <div class="relative ml-auto flex shrink-0 items-center gap-3">
+        <div class="relative ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <Transition
             enter-active-class="transition duration-200 ease-out"
             enter-from-class="opacity-0 translate-x-2"
@@ -231,18 +239,22 @@
       </div>
       <slot />
     </main>
+
+    <!-- Phones: the root's bottom padding (below md) keeps <main> and its
+    sticky bottom bars (bulk actions, FormSaveBar) clear of this fixed bar. -->
+    <MobileBottomNav @open-menu="() => { drawer = true }" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { AD_CAMPAIGN_ROLES, PROSPECT_ROLES, SALES_PIPELINE_ROLES, TASK_ASSIGNEE_ROLES, TASK_ROLES } from '~/constants/roles'
+import type { NavMenuGroup } from '~/composables/utils/useNavMenu'
 
 const { t } = useI18n()
 const route = useRoute()
 const drawer = ref(false)
 const { logout } = useAuth()
-const { hasRole, roleLabel } = useRole()
+const { roleLabel } = useRole()
 const userStore = useUserStore()
 const { first_name, last_name, email, role, focusRole } = storeToRefs(userStore)
 const isAdmin = computed(() => role.value === 'Admin')
@@ -250,130 +262,17 @@ const isAdmin = computed(() => role.value === 'Admin')
 const userDisplayName = computed(() => `${first_name.value} ${last_name.value}`.trim() || t('layout.user.defaultName'))
 const userInitials = computed(() => `${first_name.value[0] || ''}${last_name.value[0] || ''}`.toUpperCase() || 'AD')
 
-type NavSection = 'overview' | 'marketing' | 'sales' | 'records' | 'delivery' | 'admin' | 'help'
-
-interface MenuItem {
-  icon: string
-  label: string
-  path: string
-  // Which nav section the item sits in (top-level entries only); the
-  // divider after an item is derived from it in `menuList`.
-  section?: NavSection
-  // Set by `menuList`: the section heading shown above this entry.
-  heading?: string
-  // Set by `menuList`: draw a divider after this entry.
-  separator?: boolean
-  // Omitted = every role can see it. Sections the backend actually restricts
-  // (internal/routes/routes.go's RequireRoles) should set this to match.
-  // Exception: the sales-pipeline items below (Leads/Deals/Tasks/Companies/
-  // Contacts/Tags) are readable by any role at the route level, but exclude
-  // Operation anyway; user-story.md §4 is explicit that the delivery team
-  // is not a full user of this CRM (it keeps Projects current and works its
-  // Tasks), so this is a deliberate nav-only UX match to
-  // that stated scope, not a security boundary (the backend still allows
-  // Operation's own read access to those resources; nothing here removes
-  // that, it just isn't surfaced as a primary nav destination).
-  roles?: Role[]
-}
-
-// A collapsible group of related nav items (currently just "Settings",
-// Pipeline Config/Staff/API Keys), everything a plain MenuItem has except
-// `path` (a group header toggles, it doesn't navigate anywhere itself),
-// plus its own children and a stable `key` the collapsed/expanded state is
-// persisted under (useCollapsedNavGroups). Derived via Omit rather than
-// hand-repeating icon/label/separator/roles, so a future field added to
-// MenuItem doesn't need a matching manual edit here to reach MenuGroup too.
-type MenuGroup = Omit<MenuItem, 'path'> & {
-  key: string
-  children: MenuItem[]
-}
-
-type MenuEntry = MenuItem | MenuGroup
-
-const isMenuGroup = (entry: MenuEntry): entry is MenuGroup => 'children' in entry
-
-// Sections, top to bottom: the overviews (Dashboard, Reports, Overview
-// Pipeline), Marketing's funnel (Potential Customers, then the Campaigns and
-// Ad campaigns that feed it), Sales' daily work (Leads, Deals, Tasks), the
-// shared records (Companies, Contacts, Activities, Tags), delivery, admin.
-// Section starts are worked out from what the viewer can see, so hiding a
-// section's last item for a role (Ad campaigns for a Sales Rep) never merges
-// two sections or leaves a double line. A section named after its stage in
-// the customer's journey (Find customers, Sell, Records, Deliver, Manage)
-// starts with that heading; the others (the overviews, the Guideline) with a
-// plain divider.
-const SECTION_HEADINGS: Partial<Record<NavSection, string>> = {
-  marketing: 'layout.nav.sections.marketing',
-  sales: 'layout.nav.sections.sales',
-  records: 'layout.nav.sections.records',
-  delivery: 'layout.nav.sections.delivery',
-  admin: 'layout.nav.sections.admin',
-}
-const menuList = computed<MenuEntry[]>(() => {
-  const items: MenuEntry[] = [
-    { section: 'overview', icon: 'material-symbols:monitoring', label: t('layout.nav.salesDashboard'), path: '/' },
-    { section: 'overview', icon: 'material-symbols:bar-chart-outline', label: t('layout.nav.reports'), path: '/crm/reports', roles: ['Admin', 'Sales Manager'] },
-    // Overview Pipeline (FR-CRM-123); Prospect, Lead and Deal lanes on one
-    // board for the weekly review, so it sits with the other overviews.
-    { section: 'overview', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', roles: SALES_PIPELINE_ROLES },
-    // Prospects (§3.1a), the pre-Lead marketing funnel. Gated on its own
-    // PROSPECT_ROLES rather than SALES_PIPELINE_ROLES (set-equal today, but
-    // separate rules).
-    { section: 'marketing', icon: 'material-symbols:contact-mail-outline', label: t('layout.nav.prospects'), path: '/crm/prospects', roles: PROSPECT_ROLES },
-    { section: 'marketing', icon: 'material-symbols:campaign-outline', label: t('layout.nav.campaigns'), path: '/crm/campaigns', roles: TASK_ROLES },
-    { section: 'marketing', icon: 'material-symbols:ads-click', label: t('layout.nav.adCampaigns'), path: '/crm/ad-campaigns', roles: AD_CAMPAIGN_ROLES },
-    { section: 'sales', icon: 'material-symbols:person-search-outline', label: t('layout.nav.leads'), path: '/crm/leads', roles: SALES_PIPELINE_ROLES },
-    { section: 'sales', icon: 'material-symbols:handshake-outline', label: t('layout.nav.deals'), path: '/crm/deals', roles: SALES_PIPELINE_ROLES },
-    { section: 'sales', icon: 'material-symbols:checklist', label: t('layout.nav.tasks'), path: '/crm/tasks', roles: TASK_ASSIGNEE_ROLES },
-    { section: 'records', icon: 'material-symbols:apartment-outline', label: t('layout.nav.companies'), path: '/crm/companies', roles: SALES_PIPELINE_ROLES },
-    { section: 'records', icon: 'material-symbols:contacts-outline', label: t('layout.nav.contacts'), path: '/crm/contacts', roles: SALES_PIPELINE_ROLES },
-    { section: 'records', icon: 'material-symbols:history-edu', label: t('layout.nav.activities'), path: '/crm/activities', roles: SALES_PIPELINE_ROLES },
-    { section: 'records', icon: 'material-symbols:sell-outline', label: t('layout.nav.tags'), path: '/crm/tags', roles: SALES_PIPELINE_ROLES },
-    { section: 'delivery', icon: 'material-symbols:engineering-outline', label: t('layout.nav.projects'), path: '/crm/projects' },
-    {
-      section: 'admin',
-      key: 'settings',
-      icon: 'material-symbols:settings-outline',
-      label: t('layout.nav.settingsGroup'),
-      roles: ['Admin'],
-      children: [
-        { icon: 'material-symbols:tune', label: t('layout.nav.pipelineConfig'), path: '/admin/pipeline-config' },
-        { icon: 'material-symbols:group-outline', label: t('layout.nav.customers'), path: '/admin/users' },
-        { icon: 'material-symbols:key-outline', label: t('layout.nav.apiKeys'), path: '/admin/api-keys' },
-      ],
-    },
-    { section: 'admin', icon: 'material-symbols:manage-history', label: t('layout.nav.adminActivities'), path: '/admin/activity-log', roles: ['Admin'] },
-    { section: 'admin', icon: 'material-symbols:delete-outline', label: t('layout.nav.trash'), path: '/admin/trash', roles: ['Admin', 'Sales Manager'] },
-    { section: 'help', icon: 'material-symbols:menu-book-outline', label: t('layout.nav.guideline'), path: '/admin/guideline' },
-  ]
-  const visible = items
-    .filter(item => !item.roles || hasRole(...item.roles))
-    .map(item => (isMenuGroup(item) ? { ...item, children: item.children.filter(child => !child.roles || hasRole(...child.roles)) } : item))
-  // Operation sees only Tasks in the Sales section: "Sell" would mislabel it,
-  // so that section shows its heading only alongside Leads or Deals.
-  const salesHasPipeline = visible.some(item => item.section === 'sales' && !isMenuGroup(item) && item.path !== '/crm/tasks')
-  const headingOf = (section?: NavSection) => {
-    if (!section || (section === 'sales' && !salesHasPipeline)) return undefined
-    const key = SECTION_HEADINGS[section]
-    return key ? t(key) : undefined
-  }
-  return visible.map((item, i) => {
-    const prev = visible[i - 1]
-    const next = visible[i + 1]
-    const heading = (!prev || prev.section !== item.section) ? headingOf(item.section) : undefined
-    // A divider ends a section unless the next one opens with its heading.
-    const separator = !!next && next.section !== item.section && !headingOf(next.section)
-    return { ...item, heading, separator }
-  })
-})
+// The nav list (sections, role gating) lives in useNavMenu so the phone
+// bottom bar (MobileBottomNav) shows exactly what this sidebar does.
+const { menuList, isMenuGroup, isActive } = useNavMenu()
 
 const { isCollapsed: isGroupCollapsed, toggle: toggleGroup } = useCollapsedNavGroups()
 // A group whose currently-active route lives inside it always renders
 // expanded, regardless of the persisted collapse flag; otherwise landing
 // directly on e.g. /admin/api-keys (a fresh load, a bookmark) would show no
 // nav item highlighted at all, with no visible indication of where you are.
-const isGroupChildActive = (group: MenuGroup) => group.children.some(child => isActive(child.path))
-const isGroupExpanded = (group: MenuGroup) => !isGroupCollapsed(group.key) || isGroupChildActive(group)
+const isGroupChildActive = (group: NavMenuGroup) => group.children.some(child => isActive(child.path))
+const isGroupExpanded = (group: NavMenuGroup) => !isGroupCollapsed(group.key) || isGroupChildActive(group)
 
 // No change-password button while the API only accepts Google sign-in.
 const { load: loadSignInConfig, passwordLoginEnabled } = useSignInConfig()
@@ -443,9 +342,4 @@ const observePageTitle = () => {
 onMounted(observePageTitle)
 watch(() => route.fullPath, observePageTitle)
 onUnmounted(() => titleObserver?.disconnect())
-
-const isActive = (path: string) => {
-  if (path === '/admin/activity-log' || path === '/') return route.path === path
-  return route.path.startsWith(path)
-}
 </script>

@@ -30,37 +30,47 @@
           :aria-label="t('crm.components.taskList.selectTask')"
           @update:model-value="toggleSelect(task.id)"
         />
-        <!-- An open campaign follow-up asks how it went on the way to done
+        <!-- Done is a compact round check (the selection checkbox, when
+        shown, is the square one); its name is the tooltip + aria-label.
+        An open campaign follow-up asks how it went on the way to done
         (feeds the campaign's response rate); "Just mark done" skips it. -->
-        <UDropdownMenu
-          v-if="asksOutcome(task)"
-          :items="outcomeItems(task)"
-          :content="{ align: 'start' }"
+        <UTooltip v-if="asksOutcome(task)" :text="t('crm.components.taskList.markDoneTooltip')" class="shrink-0">
+          <UDropdownMenu
+            :items="outcomeItems(task)"
+            :content="{ align: 'start' }"
+          >
+            <UButton
+              icon="material-symbols:radio-button-unchecked"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              square
+              :aria-label="t('crm.components.taskList.markDone')"
+              :loading="busyIds.includes(task.id)"
+              :ui="{ leadingIcon: 'size-5 text-(--color-gray)' }"
+              data-cy="task-toggle-done"
+            />
+          </UDropdownMenu>
+        </UTooltip>
+        <UTooltip
+          v-else
+          :text="t(task.status === 'done' ? 'crm.components.taskList.markPending' : 'crm.components.taskList.markDoneTooltip')"
+          class="shrink-0"
         >
           <UButton
-            icon="material-symbols:radio-button-unchecked"
-            :label="t('crm.components.taskList.markDone')"
-            trailing-icon="material-symbols:expand-more"
-            color="neutral"
-            variant="subtle"
-            size="xs"
-            class="shrink-0"
+            :icon="task.status === 'done' ? 'material-symbols:check-circle' : 'material-symbols:radio-button-unchecked'"
+            :color="task.status === 'done' ? 'success' : 'neutral'"
+            variant="ghost"
+            size="sm"
+            square
+            :aria-label="t(task.status === 'done' ? 'crm.components.taskList.markPending' : 'crm.components.taskList.markDone')"
+            :aria-pressed="task.status === 'done'"
             :loading="busyIds.includes(task.id)"
+            :ui="{ leadingIcon: task.status === 'done' ? 'size-5' : 'size-5 text-(--color-gray)' }"
             data-cy="task-toggle-done"
+            @click="onToggleClick(task)"
           />
-        </UDropdownMenu>
-        <UButton
-          v-else
-          :icon="task.status === 'done' ? 'material-symbols:check-circle' : 'material-symbols:radio-button-unchecked'"
-          :label="t(task.status === 'done' ? 'crm.components.taskList.markPending' : 'crm.components.taskList.markDone')"
-          :color="task.status === 'done' ? 'success' : 'neutral'"
-          variant="subtle"
-          size="xs"
-          class="shrink-0"
-          :loading="busyIds.includes(task.id)"
-          data-cy="task-toggle-done"
-          @click="onToggleClick(task)"
-        />
+        </UTooltip>
 
         <div class="min-w-35 flex-1">
           <button
@@ -95,19 +105,21 @@
         <UBadge :color="taskPriorityColor(task.priority)" variant="subtle" class="shrink-0">
           {{ t(`crm.components.taskList.priority.${task.priority}`) }}
         </UBadge>
-        <!-- Overdue carries an icon and the word too, not only the red colour.
-        An open task that's overdue or due today gets a snooze menu on it. -->
+        <!-- The due date in words ("2 days overdue", "Due today"), the
+        full date on hover; overdue keeps its icon and red, due today the
+        primary accent. On an open task the badge is the reschedule menu. -->
         <UDropdownMenu
-          v-if="isSnoozable(task)"
-          :items="snoozeItems(task)"
+          v-if="task.status !== 'done'"
+          :items="rescheduleItems(task)"
           :content="{ align: 'end' }"
         >
           <button
             type="button"
             class="shrink-0 cursor-pointer rounded-md"
-            :aria-label="t('crm.components.taskList.snoozeLabel', { date: dateFormat(task.due_date) })"
+            :title="t('crm.components.taskList.dueOn', { date: dateFormat(task.due_date) })"
+            :aria-label="t('crm.components.taskList.reschedule.label', { due: dueText(task), date: dateFormat(task.due_date) })"
             :disabled="busyIds.includes(task.id)"
-            data-cy="task-snooze-trigger"
+            data-cy="task-reschedule-trigger"
           >
             <UBadge
               :color="taskDueColor(task)"
@@ -116,31 +128,50 @@
               trailing-icon="material-symbols:expand-more"
               data-cy="task-due-badge"
             >
-              <template v-if="taskDueBucket(task) === 'overdue'">{{ t('crm.tasks.index.groups.overdue') }} · </template>{{ dateFormat(task.due_date) }}
+              {{ dueText(task) }}
             </UBadge>
           </button>
+          <template #item-trailing="{ item }">
+            <span v-if="'hint' in item && item.hint" class="ms-3 text-xs text-(--color-gray)">{{ item.hint }}</span>
+          </template>
         </UDropdownMenu>
         <UBadge
           v-else
           :color="taskDueColor(task)"
           variant="subtle"
           class="shrink-0"
+          :title="t('crm.components.taskList.dueOn', { date: dateFormat(task.due_date) })"
           data-cy="task-due-badge"
         >
-          {{ dateFormat(task.due_date) }}
+          {{ dueText(task) }}
         </UBadge>
-        <UTooltip :text="t('crm.components.taskList.removeTask')" class="shrink-0">
+        <UDropdownMenu :items="rowMenuItems(task)" :content="{ align: 'end' }">
           <UButton
-            icon="material-symbols:delete-outline"
+            icon="material-symbols:more-vert"
             variant="ghost"
-            color="error"
+            color="neutral"
             size="xs"
-            :aria-label="t('crm.components.taskList.removeTask')"
-            @click="requestDelete(task)"
+            square
+            class="shrink-0"
+            :aria-label="t('crm.components.taskList.rowMenu')"
+            data-cy="task-row-menu"
           />
-        </UTooltip>
+        </UDropdownMenu>
       </div>
     </div>
+
+    <!-- "Pick a date..." from the reschedule menu. -->
+    <UModal
+      v-model:open="pickOpen"
+      :title="t('crm.components.taskList.reschedule.pickTitle')"
+      :description="pickTask ? t('crm.components.taskList.reschedule.pickDescription', { title: pickTask.title }) : undefined"
+    >
+      <template #body>
+        <div class="flex justify-center" data-cy="task-reschedule-calendar">
+          <InputCalendar :model-value="pickValue" @update:model-value="onPickDate" />
+        </div>
+      </template>
+    </UModal>
 
     <CrmConfirmDeleteModal
       v-model:open="open"
@@ -152,10 +183,14 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { DateValue } from '@internationalized/date'
+import type { DropdownMenuItem } from '@nuxt/ui'
+import { dateOnlyToLocalNoon } from '~/composables/utils/useDateOnly'
+import { rescheduledDueDate, taskDueText, taskRescheduleOptions } from '~/composables/utils/useTaskDue'
 import { taskDueBucket } from '~/composables/utils/useTaskGroups'
-import { REACHED_TASK_OUTCOMES, TASK_OUTCOMES, TASK_SNOOZE_OPTIONS } from '~/composables/utils/useTaskQuickActions'
+import { REACHED_TASK_OUTCOMES, TASK_OUTCOMES } from '~/composables/utils/useTaskQuickActions'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { dateFormat } = useFormatter()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
@@ -187,7 +222,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  // Emitted after a saved done toggle (or its Undo) or snooze, for a caller
+  // Emitted after a saved done toggle (or its Undo) or reschedule, for a caller
   // that must refresh a server-paged list (the all-tasks page): the store's
   // cached `items` (the detail pages' Tasks tabs) are updated in place.
   changed: [id: number]
@@ -232,9 +267,9 @@ const onConfirmRemove = async () => {
   }
 }
 
-// Marking done saves at once and toasts an Undo (no confirm); the snooze
-// menu moves an open overdue/due-today task's due date (useTaskQuickActions).
-const { toggleDone, snooze } = useTaskQuickActions(id => emit('changed', id))
+// Marking done saves at once and toasts an Undo (no confirm); the
+// reschedule menu moves an open task's due date (useTaskQuickActions).
+const { toggleDone, reschedule } = useTaskQuickActions(id => emit('changed', id))
 
 // Rows with a save in flight: blocks a double-click from toggling twice.
 const busyIds = ref<number[]>([])
@@ -266,14 +301,60 @@ const outcomeItems = (task: Task) => [
   }],
 ]
 
-const isSnoozable = (task: Task) => ['overdue', 'today'].includes(taskDueBucket(task))
+const dueText = (task: Task) => taskDueText(task, t, dateFormat)
 
-const snoozeItems = (task: Task) => [
-  [{ type: 'label' as const, label: t('crm.components.taskList.snoozeMenuTitle') }],
-  TASK_SNOOZE_OPTIONS.map(option => ({
-    label: t(`crm.components.taskList.snooze.${option}`),
-    icon: 'material-symbols:snooze-outline',
-    onSelect: () => runBusy(task.id, () => snooze(task, option)),
-  })),
+// "Mon 14 Dec" beside each reschedule target, so Next Monday isn't a guess.
+const shortDay = (date: Date) => new Intl.DateTimeFormat(locale.value === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(date)
+
+const rescheduleTo = (task: Task, dueDate: Date) => runBusy(task.id, () => reschedule(task, dueDate))
+
+const rescheduleItems = (task: Task): DropdownMenuItem[][] => [
+  [{ type: 'label' as const, label: t('crm.components.taskList.reschedule.menuTitle') }],
+  taskRescheduleOptions(task).map((option) => {
+    const dueDate = rescheduledDueDate(option)
+    return {
+      label: t(`crm.components.taskList.reschedule.${option}`),
+      icon: 'material-symbols:event-upcoming-outline',
+      hint: shortDay(dueDate),
+      onSelect: () => rescheduleTo(task, dueDate),
+    }
+  }),
+  [{
+    label: t('crm.components.taskList.reschedule.pick'),
+    icon: 'material-symbols:calendar-month-outline',
+    onSelect: () => openPicker(task),
+  }],
+]
+
+const pickOpen = ref(false)
+const pickTask = ref<Task | null>(null)
+const pickValue = ref<DateValue | undefined>(undefined)
+
+const openPicker = (task: Task) => {
+  pickTask.value = task
+  pickValue.value = undefined
+  pickOpen.value = true
+}
+
+// Picking a day saves it at once (local noon, like the quick targets).
+const onPickDate = (value: DateValue | DateValue[] | null | undefined) => {
+  const task = pickTask.value
+  if (!task || !value || Array.isArray(value)) return
+  pickOpen.value = false
+  rescheduleTo(task, dateOnlyToLocalNoon(value.toString()))
+}
+
+const rowMenuItems = (task: Task): DropdownMenuItem[][] => [
+  [{
+    label: t('crm.components.taskList.edit'),
+    icon: 'material-symbols:edit-outline',
+    onSelect: () => emit('edit', task),
+  }],
+  [{
+    label: t('crm.components.taskList.removeTask'),
+    icon: 'material-symbols:delete-outline',
+    color: 'error' as const,
+    onSelect: () => requestDelete(task),
+  }],
 ]
 </script>

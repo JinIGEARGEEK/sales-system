@@ -1,115 +1,148 @@
 <template>
   <div class="p-5">
-    <div v-if="company">
-      <PageHeader :title="companyName(company.name)" @back="navigateTo('/crm/companies')">
-        <UBadge :color="activeStatusColor(company.status === 'active')" variant="subtle">
-          {{ company.status === 'active' ? t('crm.companies.detail.statusActive') : t('crm.companies.detail.statusArchived') }}
-        </UBadge>
-        <UBadge v-for="tag in company.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
-        <template #actions>
-          <div class="flex flex-wrap gap-2">
-            <ButtonPrimary
-              v-if="canMerge"
-              :label="t('crm.components.mergeDuplicates.open')"
-              outline
-              icon="material-symbols:merge"
-              data-cy="company-merge-open"
-              @click="openMerge"
-            />
-            <ButtonPrimary :label="t('crm.components.campaignBulkActionBar.addToCampaign')" outline icon="material-symbols:campaign-outline" @click="openCampaignModal" />
-          </div>
-        </template>
-      </PageHeader>
-
-      <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
-
-      <div v-if="activeTab === 'overview'" class="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <div class="lg:col-span-3">
-          <ContainerTemplate>
-            <Form @submit="onSave">
-              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <InputText v-model="form.name" :label="t('crm.companies.detail.companyName')" name="name" rules="required" />
-                <InputCombobox v-model="form.industry" :options="industryOptions" :label="t('crm.companies.detail.industry')" :placeholder="t('crm.companies.detail.industryPlaceholder')" name="industry" />
-                <CrmCompanyTaxFields
-                  v-model:tax-id="form.tax_id"
-                  v-model:branch-code="form.branch_code"
-                  v-model:postal-code="form.postal_code"
-                  :exclude-id="companyId"
-                >
-                  <template #tax-id-action>
-                    <CrmCompanyRegistryLookup
-                      :tax-id="form.tax_id"
-                      :form="{ name: form.name, legal_name: form.legal_name, business_category: form.business_category, province: form.province, address: form.address }"
-                      @apply="changes => Object.assign(form, changes)"
-                      @found="rememberLookup"
-                    />
-                  </template>
-                </CrmCompanyTaxFields>
-                <InputText v-model="form.legal_name" :label="t('crm.companies.detail.legalName')" name="legal_name" />
-                <InputText v-model="form.business_category" :label="t('crm.companies.detail.businessCategory')" name="business_category" rules="max:255" data-cy="company-business-category" />
-                <InputSelect v-model="form.size" :options="companySizeOptions" :label="t('crm.companies.detail.companySize')" name="size" />
-                <InputSelect v-model="form.revenue_size" :options="revenueSizeOptions" :label="t('crm.companies.detail.revenueSize')" name="revenue_size" />
-                <InputText v-model="form.website" :label="t('crm.companies.detail.website')" name="website" />
-                <InputText v-model="form.tags" :label="t('crm.companies.detail.tags')" :placeholder="t('crm.companies.detail.tagsPlaceholder')" name="tags" />
-                <InputSelect
-                  v-model="form.status"
-                  :options="statusOptions"
-                  :label="t('crm.companies.detail.status')"
-                  name="status"
-                  rules="required"
-                />
-                <InputCombobox
-                  v-model="form.province"
-                  :options="[...THAI_PROVINCES]"
-                  :label="t('crm.companies.detail.province')"
-                  :placeholder="t('crm.companies.create.provincePlaceholder')"
-                  name="province"
-                  rules="max:64"
-                  data-cy="company-province"
-                />
-                <div class="md:col-span-2">
-                  <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" />
-                </div>
-                <div class="md:col-span-2">
-                  <InputTextarea v-model="form.notes" :label="t('crm.companies.detail.notes')" name="notes" />
-                </div>
-                <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" :stored="company.custom_fields" />
-              </div>
-              <!-- Bottom-of-form submit, same as every other detail page
-                   (contacts/leads/prospects/tags/users/deals); it used to sit
-                   in the page header outside this <Form>, which also let it
-                   fire the PUT past every field's vee-validate rules. -->
-              <FormSaveBar
-                :dirty="dirty"
-                :loading="loading"
-                :save-label="t('crm.companies.detail.saveChanges')"
-                save-data-cy="company-save"
-                @discard="discardChanges"
+    <CrmRecordDetailLayout v-if="company">
+      <template #header>
+        <PageHeader :title="companyName(company.name)" @back="navigateTo('/crm/companies')">
+          <UBadge :color="activeStatusColor(company.status === 'active')" variant="subtle">
+            {{ company.status === 'active' ? t('crm.companies.detail.statusActive') : t('crm.companies.detail.statusArchived') }}
+          </UBadge>
+          <UBadge v-for="tag in company.tags" :key="tag" color="neutral" variant="outline">{{ tag }}</UBadge>
+          <template #actions>
+            <div class="flex flex-wrap gap-2">
+              <ButtonPrimary
+                v-if="canMerge"
+                :label="t('crm.components.mergeDuplicates.open')"
+                outline
+                icon="material-symbols:merge"
+                data-cy="company-merge-open"
+                @click="openMerge"
               />
-            </Form>
-          </ContainerTemplate>
-        </div>
-
-        <div class="lg:col-span-2">
-          <UCard>
-            <template #header>
-              <CardTitle>{{ t('crm.companies.detail.summary') }}</CardTitle>
-            </template>
-            <div class="flex flex-col gap-3 text-sm">
-              <div class="flex justify-between"><span class="text-(--color-gray)">{{ t('crm.companies.detail.contactsLabel') }}</span><span>{{ companyContacts.length }}</span></div>
-              <div class="flex justify-between"><span class="text-(--color-gray)">{{ t('crm.companies.detail.openDeals') }}</span><span>{{ openDeals.length }}</span></div>
-              <div class="flex justify-between"><span class="text-(--color-gray)">{{ t('crm.companies.detail.pipelineValue') }}</span><span>{{ currencyCompact(openDealsValue) }}</span></div>
-              <div class="flex justify-between gap-2">
-                <span class="text-(--color-gray)">{{ t('crm.companies.detail.lastContact') }}</span>
-                <UBadge :color="lastContact.color" variant="subtle" class="shrink-0 whitespace-nowrap">{{ lastContact.label }}</UBadge>
-              </div>
+              <ButtonPrimary :label="t('crm.components.campaignBulkActionBar.addToCampaign')" outline icon="material-symbols:campaign-outline" @click="openCampaignModal" />
             </div>
-          </UCard>
-          <CrmCompanyRegistryCard :company="company" class="mt-4" />
-        </div>
-      </div>
+          </template>
+        </PageHeader>
+      </template>
 
-      <div v-else-if="activeTab === 'contacts'">
+      <!-- Replaces the old Overview "Summary" card (contacts, open deals,
+           pipeline value, last contact): each figure once, on every tab. -->
+      <template #summary>
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.openDeals')"
+          icon="material-symbols:work-outline"
+          :value="t('crm.components.recordDetail.openDealsValue', { count: openDeals.length, value: currencyCompact(openDealsValue) })"
+          data-cy="summary-open-deals"
+        />
+        <CrmSummaryItem
+          v-if="outstanding !== null"
+          :label="t('crm.components.recordDetail.outstanding')"
+          icon="material-symbols:request-quote-outline"
+          :tone="outstanding > 0 ? 'warning' : 'muted'"
+          :value="outstanding > 0 ? currency(outstanding) : t('crm.components.recordDetail.nothingOutstanding')"
+          data-cy="summary-outstanding"
+        />
+        <CrmSummaryItem :label="t('crm.companies.detail.contactsLabel')" icon="material-symbols:person-outline" :value="String(companyContacts.length)" data-cy="summary-contacts" />
+        <CrmSummaryItem :label="t('crm.components.recordDetail.lastContact')" icon="material-symbols:history" data-cy="summary-last-contact">
+          <UBadge :color="lastContact.color" variant="subtle" size="sm" class="whitespace-nowrap">{{ lastContact.label }}</UBadge>
+        </CrmSummaryItem>
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.nextTask')"
+          icon="material-symbols:task-alt"
+          :tone="nextTask ? (nextTaskOverdue ? 'error' : 'default') : 'muted'"
+          data-cy="summary-next-task"
+        >
+          <template v-if="nextTask">
+            <span class="max-w-56 truncate" :title="nextTask.title">{{ nextTask.title }}</span>
+            <span class="text-xs" :class="nextTaskOverdue ? '' : 'text-(--color-gray)'">· {{ dueInWords(nextTask.due_date) }}</span>
+          </template>
+          <template v-else>{{ t('crm.components.recordDetail.noNextTask') }}</template>
+        </CrmSummaryItem>
+      </template>
+
+      <template #tabs>
+        <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" />
+      </template>
+
+      <ContainerTemplate v-if="activeTab === 'overview'">
+        <Form @submit="onSave">
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <InputText v-model="form.name" :label="t('crm.companies.detail.companyName')" name="name" rules="required" />
+            <InputCombobox v-model="form.industry" :options="industryOptions" :label="t('crm.companies.detail.industry')" :placeholder="t('crm.companies.detail.industryPlaceholder')" name="industry" />
+            <InputText v-model="form.website" :label="t('crm.companies.detail.website')" name="website" />
+            <InputText v-model="form.tags" :label="t('crm.companies.detail.tags')" :placeholder="t('crm.companies.detail.tagsPlaceholder')" name="tags" />
+            <InputSelect
+              v-model="form.status"
+              :options="statusOptions"
+              :label="t('crm.companies.detail.status')"
+              name="status"
+              rules="required"
+            />
+            <InputCombobox
+              v-model="form.province"
+              :options="[...THAI_PROVINCES]"
+              :label="t('crm.companies.detail.province')"
+              :placeholder="t('crm.companies.create.provincePlaceholder')"
+              name="province"
+              rules="max:64"
+              data-cy="company-province"
+            />
+            <div class="md:col-span-2">
+              <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" rows="3" autoresize maxrows="6" />
+            </div>
+            <div class="md:col-span-2">
+              <InputTextarea v-model="form.notes" :label="t('crm.companies.detail.notes')" name="notes" rows="4" autoresize />
+            </div>
+            <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" :stored="company.custom_fields" />
+            <!-- The tax/registry/legal/size block, folded while empty. -->
+            <CrmMoreDetails :filled="moreDetailsFilled" :fields="MORE_DETAILS_FIELDS" :hint="t('crm.components.recordDetail.moreDetails.companyHint')">
+              <CrmCompanyTaxFields
+                v-model:tax-id="form.tax_id"
+                v-model:branch-code="form.branch_code"
+                v-model:postal-code="form.postal_code"
+                :exclude-id="companyId"
+              >
+                <template #tax-id-action>
+                  <CrmCompanyRegistryLookup
+                    :tax-id="form.tax_id"
+                    :form="{ name: form.name, legal_name: form.legal_name, business_category: form.business_category, province: form.province, address: form.address }"
+                    @apply="changes => Object.assign(form, changes)"
+                    @found="rememberLookup"
+                  />
+                </template>
+              </CrmCompanyTaxFields>
+              <InputText v-model="form.legal_name" :label="t('crm.companies.detail.legalName')" name="legal_name" />
+              <InputText v-model="form.business_category" :label="t('crm.companies.detail.businessCategory')" name="business_category" rules="max:255" data-cy="company-business-category" />
+              <InputSelect v-model="form.size" :options="companySizeOptions" :label="t('crm.companies.detail.companySize')" name="size" />
+              <InputSelect v-model="form.revenue_size" :options="revenueSizeOptions" :label="t('crm.companies.detail.revenueSize')" name="revenue_size" />
+            </CrmMoreDetails>
+          </div>
+          <!-- Bottom-of-form submit, same as every other detail page
+               (contacts/leads/prospects/tags/users/deals); it used to sit
+               in the page header outside this <Form>, which also let it
+               fire the PUT past every field's vee-validate rules. -->
+          <FormSaveBar
+            :dirty="dirty"
+            :loading="loading"
+            :save-label="t('crm.companies.detail.saveChanges')"
+            save-data-cy="company-save"
+            @discard="discardChanges"
+          />
+        </Form>
+      </ContainerTemplate>
+
+      <template v-if="activeTab === 'overview'" #rail>
+        <CrmNextStepCard
+          related-type="company"
+          :related-id="companyId"
+          :open-tasks="openTasks"
+          :can-add="canAddTask"
+          view-all
+          @view-all="activeTab = 'tasks'"
+        />
+        <CrmRecentActivityCard :items="companyActivity" @view-all="activeTab = 'activity'" />
+        <CrmCompanyRegistryCard :company="company" />
+      </template>
+
+      <div v-if="activeTab === 'contacts'">
         <CrmRelatedList
           :title="t('crm.companies.detail.contactsHeading')"
           :items="companyContacts"
@@ -341,7 +374,7 @@
         :initial-source-ids="mergeInitialIds"
         @merged="reloadAfterMerge"
       />
-    </div>
+    </CrmRecordDetailLayout>
 
     <DetailSkeleton v-else-if="recordPending" />
     <NotFoundState v-else :message="t('crm.companies.detail.companyNotFound')" back-to="/crm/companies" />
@@ -352,7 +385,7 @@
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
 import { THAI_PROVINCES } from '~/constants/thaiProvinces'
-import { SALES_PIPELINE_ROLES } from '~/constants/roles'
+import { MANAGER_ROLES, SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 import type { CustomerProductRenewalFields } from '~/stores/customerProducts'
 
 const { t } = useI18n()
@@ -425,6 +458,7 @@ onMounted(() => {
   customerProductsStore.fetchForCompany(companyId).catch(notifyApiError)
   projectsStore.fetchForCompany(companyId).catch(notifyApiError)
   attachmentsStore.fetchForRelated('company', companyId).catch(notifyApiError)
+  fetchOutstanding()
 })
 
 // Industry is a free-typed combobox (InputCombobox), same as Project's own
@@ -478,6 +512,7 @@ const tabItems = computed(() => [
 const { canMerge, mergeOpen, mergeInitialIds, openMerge } = useDetailMerge()
 const tasksStore = useTasksStore()
 const reloadAfterMerge = () => {
+  fetchOutstanding()
   fetchCompanyContacts()
   fetchCompanyDeals()
   activitiesStore.fetchForRelated('company', companyId).catch(notifyApiError)
@@ -522,12 +557,34 @@ const companyContracts = computed(() => contractsStore.items.filter(c => company
 // companyDeals (this Company's own deals, fetched above) already covers it.
 const dealTitleById = (dealId: number) => companyDeals.value.find(d => d.id === dealId)?.title ?? `#${dealId}`
 const { openDeals, openValue: openDealsValue } = useDealMetrics(() => companyDeals.value)
-const companyActivity = computed(() => activitiesStore.forRelated('company', companyId))
-const lastContact = computed(() => {
-  const dates = companyActivity.value.map(a => a.created_at)
-  const latest = dates.length ? new Date(Math.max(...dates.map(d => d.getTime()))) : null
-  return lastContactInfo(latest)
+// The summary strip / right rail: next open task, latest activity (newest
+// first), last contact.
+const { openTasks, nextTask, activities: companyActivity, lastActivity } = useRecordFollowUp('company', companyId)
+const lastContact = computed(() => lastContactInfo(lastActivity.value))
+const dueInWords = useTaskDueInWords()
+const nextTaskOverdue = computed(() => Boolean(nextTask.value) && daysFromToday(nextTask.value!.due_date) < 0)
+const canAddTask = computed(() => hasRole(...TASK_ROLES))
+
+// What this Company still owes on its Won Deals: the Outstanding Balance
+// report's rows (Admin/Sales Manager only, like the report) for its Deals.
+// null (not shown) for anyone else or when the report can't be read.
+const outstandingRows = ref<OutstandingBalanceRow[] | null>(null)
+const outstanding = computed(() => {
+  if (!outstandingRows.value) return null
+  return roundSatang(outstandingRows.value
+    .filter(row => companyDealIds.value.has(row.deal_id))
+    .reduce((sum, row) => sum + Number(row.outstanding_amount || 0), 0))
 })
+const fetchOutstanding = async () => {
+  if (!hasRole(...MANAGER_ROLES)) return
+  try {
+    const { $api } = useNuxtApp()
+    const response = await $api.get<ApiResponse<OutstandingBalanceRow[]>>('/reports/outstanding-balance', { skipErrorRedirect: true })
+    outstandingRows.value = response.data.data
+  } catch {
+    outstandingRows.value = null
+  }
+}
 
 const { tasks: companyTasks, overdueCount: companyOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('company', companyId, 'crm.companies.detail.addTaskSuccess', 'crm.companies.detail.editTaskSuccess')
 
@@ -622,6 +679,12 @@ const form = reactive({
 const { definitions: customFieldDefs } = useCustomFields('company')
 
 const { markClean, dirty } = useUnsavedChangesGuard(() => form)
+
+// Tax ID / branch / postcode, legal name, business category and size:
+// folded behind "More details" while all empty.
+const MORE_DETAILS_FIELDS = ['tax_id', 'branch_code', 'postal_code', 'legal_name', 'business_category', 'size', 'revenue_size']
+const moreDetailsFilled = computed(() => [form.tax_id, form.branch_code, form.postal_code, form.legal_name, form.business_category, form.size, form.revenue_size]
+  .some(value => Boolean(value?.trim())))
 
 // Company loads asynchronously now (fetched on mount), so the form is (re)populated
 // once the record arrives instead of only at setup time.

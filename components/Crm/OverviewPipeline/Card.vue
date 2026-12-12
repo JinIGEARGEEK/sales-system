@@ -14,7 +14,7 @@
     @click="emit('select')"
   >
     <div class="w-full">
-      <p class="line-clamp-2 text-sm font-medium">{{ card.name || '-' }}</p>
+      <p class="line-clamp-2 text-sm font-medium">{{ recordName(card.name) }}</p>
       <p v-if="card.company_name" class="mt-1 truncate text-xs text-(--color-gray)" :title="card.company_name">{{ card.company_name }}</p>
     </div>
 
@@ -45,15 +45,7 @@
           icon="material-symbols:help-outline"
           :label="t('crm.overviewPipeline.card.actualStage', { stage: stageName })"
         />
-        <UTooltip :text="stageTooltip" :ui="MULTILINE_TOOLTIP_UI">
-          <UBadge
-            size="xs"
-            variant="subtle"
-            :color="stale ? 'warning' : 'neutral'"
-            :icon="stale ? 'material-symbols:schedule-outline' : undefined"
-            :label="stale ? `${t('crm.overviewPipeline.highlight.stale')} · ${t('crm.overviewPipeline.card.daysInStage', { days })}` : t('crm.overviewPipeline.card.daysInStage', { days })"
-          />
-        </UTooltip>
+        <CrmStageAgeChip :stage="stageName" :entered-at="card.stage_entered_at" :created-at="card.created_at" :stale-days="lane.stale_days" />
         <UTooltip v-if="moved" :text="movedTooltip" :ui="MULTILINE_TOOLTIP_UI">
           <UBadge
             size="xs"
@@ -80,7 +72,7 @@
 import { useI18n } from 'vue-i18n'
 import { MULTILINE_TOOLTIP_UI } from '~/constants/ui'
 import { lostReasonLabel as labelForLostReason } from '~/constants/mockData'
-import { OVERVIEW_STALE_DAYS, daysInStage, isOtherLane, isStaleCard, movedInPeriod, overviewCardStage, type OverviewDateRange } from '~/composables/utils/usePipelineOverview'
+import { daysInStage, isOtherLane, movedInPeriod, overviewCardStage, type OverviewDateRange } from '~/composables/utils/usePipelineOverview'
 
 const props = defineProps<{
   card: PipelineOverviewCard
@@ -95,20 +87,16 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [] }>()
 
 const { t } = useI18n()
+const { recordName } = useRecordName()
 const { dateFormat, currencyCompact } = useFormatter()
 const teamMembersStore = useTeamMembersStore()
 
 const days = computed(() => daysInStage(props.card))
-const stale = computed(() => !props.lane.terminal && isStaleCard(props.card, props.lane.stale_days))
 const moved = computed(() => !props.lane.terminal && movedInPeriod(props.card, props.period))
 // The date this record entered its current lane (falls back to created_at
 // for rows that predate stage_entered_at, same as daysInStage).
 const enteredOn = computed(() => dateFormat(props.card.stage_entered_at ?? props.card.created_at))
 const stageName = computed(() => overviewCardStage(props.card, props.lane, t))
-const stageTooltip = computed(() => t(
-  stale.value ? 'crm.overviewPipeline.card.staleSince' : 'crm.overviewPipeline.card.stageSince',
-  { stage: stageName.value, date: enteredOn.value, days: days.value, limit: props.lane.stale_days || OVERVIEW_STALE_DAYS },
-))
 // Forward moves point up, slips point down; a move whose direction can't be
 // told (out of Lost, or from a retired stage) gets a neutral icon.
 const MOVE_ICONS: Record<PipelineOverviewCard['direction'], string> = {
@@ -124,5 +112,5 @@ const movedTooltip = computed(() => {
 })
 const lostReasonLabel = computed(() => (props.card.lost_reason ? labelForLostReason(props.card.lost_reason) : ''))
 const ownerName = computed(() => props.card.assigned_to ? teamMembersStore.nameById(props.card.assigned_to) : t('crm.overviewPipeline.card.unassigned'))
-const ariaLabel = computed(() => [props.card.name, props.card.company_name, stageName.value, ownerName.value].filter(Boolean).join(', '))
+const ariaLabel = computed(() => [recordName(props.card.name), props.card.company_name, stageName.value, ownerName.value].filter(Boolean).join(', '))
 </script>

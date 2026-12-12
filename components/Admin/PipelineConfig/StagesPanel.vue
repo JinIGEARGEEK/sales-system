@@ -13,22 +13,27 @@
       </div>
     </template>
 
-    <TableData
-      :columns="stageColumns"
-      :rows="stageRows"
-      :total="stageRows.length"
-      :total-page="1"
-      :per-page="stageRows.length || 1"
-      :page="1"
+    <AdminPipelineConfigStageOrderList
+      :rows="orderedStages"
       :loading="loading"
+      :saving="reordering"
+      data-cy="pipeline-stages-order"
+      @move="moveStage"
       @edit="onEditStage"
-      @delete="requestDeactivateStage"
-    />
+      @deactivate="requestDeactivateStage"
+    >
+      <template #meta="{ row: stage }">
+        <UBadge v-if="flagLabel(stage)" size="sm" color="neutral" variant="subtle">{{ flagLabel(stage) }}</UBadge>
+        <span>{{ staleLabel(stage) }}</span>
+        <UBadge v-if="!stage.is_active" size="sm" color="neutral" variant="outline">{{ t('admin.pipelineConfig.statusInactive') }}</UBadge>
+      </template>
+    </AdminPipelineConfigStageOrderList>
   </UCard>
 
   <CrmPipelineStageModal
     v-model:open="stageModalOpen"
     :stage="editingStage"
+    :next-sort-order="nextSortOrder"
     @submit="onSubmitStage"
   />
   <CrmConfirmDeleteModal
@@ -43,7 +48,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { GLASS_PANEL_UI } from '~/constants/ui'
 import { OVERVIEW_STALE_DAYS as DEFAULT_STALE_DAYS } from '~/composables/utils/usePipelineOverview'
 
@@ -53,7 +57,6 @@ defineProps<{
 
 const { t } = useI18n()
 const { success, error } = useNotify()
-const { activeBadge } = useActiveStatusBadge()
 const pipelineStagesStore = usePipelineStagesStore()
 
 // ── Pipeline stages ──────────────────────────────────────────────
@@ -97,37 +100,20 @@ const confirmDeactivateStage = async () => {
   closeDeactivateStage()
 }
 
-const stageRows = computed(() => [...pipelineStagesStore.items]
-  .sort((a, b) => a.sort_order - b.sort_order)
-  .map(stage => ({
-    ...stage,
-    flagsBadge: [
-      stage.is_won_stage ? t('admin.pipelineConfig.stages.wonBadge') : '',
-      stage.is_lost_stage ? t('admin.pipelineConfig.stages.lostBadge') : '',
-    ].filter(Boolean).join(' / ') || '-',
-    // Won/Lost stages are closed, so never stale; no threshold to show.
-    staleDaysLabel: stage.is_won_stage || stage.is_lost_stage
-      ? '-'
-      : t('admin.pipelineConfig.staleDaysValue', { days: stage.stale_days ?? DEFAULT_STALE_DAYS })
-        + (stage.stale_days ? '' : ` ${t('admin.pipelineConfig.staleDaysDefaultTag')}`),
-    statusBadge: activeBadge(stage.is_active, t('admin.pipelineConfig.statusActive'), t('admin.pipelineConfig.statusInactive')),
-  })))
+// Ordered by dragging the rows (or Move up/down, Alt+arrows): one full-record
+// PATCH per row whose sort_order changes, shown at once, put back on a
+// failure (useStageReorder). The API sets no ordering rule of its own.
+const { rows: orderedStages, move: moveStage, saving: reordering, nextSortOrder } = useStageReorder<PipelineStage>({
+  items: () => pipelineStagesStore.items,
+  save: (row, sortOrder) => pipelineStagesStore.update(row.id, { name: row.name, sort_order: sortOrder, is_won_stage: row.is_won_stage, is_lost_stage: row.is_lost_stage, is_active: row.is_active } satisfies PipelineStageUpdatePayload),
+  refresh: () => pipelineStagesStore.fetchAll(),
+  successMessage: () => t('admin.pipelineConfig.order.saved'),
+})
 
-const stageColumns = computed<TableDataColumn[]>(() => [
-  { label: t('admin.pipelineConfig.stages.columns.name'), align: 'left', field: 'name' },
-  { label: t('admin.pipelineConfig.stages.columns.sortOrder'), align: 'left', field: 'sort_order' },
-  { label: t('admin.pipelineConfig.stages.columns.flags'), align: 'left', field: 'flagsBadge' },
-  { label: t('admin.pipelineConfig.staleDaysColumn'), align: 'left', field: 'staleDaysLabel' },
-  { label: t('admin.pipelineConfig.stages.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },
-  {
-    label: t('admin.pipelineConfig.stages.columns.action'),
-    align: 'left',
-    field: 'action',
-    type: TABLE_CARD_TYPE.ACTION,
-    actions: [
-      { label: t('admin.pipelineConfig.edit'), emitName: 'edit', isBorderBottom: true },
-      { label: t('admin.pipelineConfig.deactivate'), emitName: 'delete', isBorderBottom: false },
-    ],
-  },
-])
+const flagLabel = (stage: PipelineStage) => [stage.is_won_stage ? t('admin.pipelineConfig.stages.wonBadge') : '', stage.is_lost_stage ? t('admin.pipelineConfig.stages.lostBadge') : ''].filter(Boolean).join(' / ')
+// A closed stage is never stale; no threshold to show.
+const staleLabel = (stage: PipelineStage) => (stage.is_won_stage || stage.is_lost_stage)
+  ? ''
+  : t('admin.pipelineConfig.staleAfter', { days: stage.stale_days ?? DEFAULT_STALE_DAYS })
+    + (stage.stale_days ? '' : ` ${t('admin.pipelineConfig.staleDaysDefaultTag')}`)
 </script>

@@ -16,7 +16,7 @@
           type="number"
           :label="t('admin.pipelineConfig.campaignLimit.label')"
           name="campaign_max_targets"
-          rules="required|integer|min_value:1|max_value:5000"
+          :rules="limitRules"
           data-cy="campaign-limit-input"
         />
       </div>
@@ -43,7 +43,8 @@ const { success, error } = useNotify()
 const appSettingsStore = useAppSettingsStore()
 const { settings: appSettings } = storeToRefs(appSettingsStore)
 
-const limit = ref<number>(appSettings.value?.campaign_max_targets ?? 200)
+const limit = ref<number>(appSettings.value?.campaign_max_targets ?? CAMPAIGN_MAX_TARGETS)
+const limitRules = `required|integer|min_value:${CAMPAIGN_MAX_TARGETS_RANGE.min}|max_value:${CAMPAIGN_MAX_TARGETS_RANGE.max}`
 watch(() => appSettings.value?.campaign_max_targets, (value) => { if (value) limit.value = value })
 
 const saving = ref(false)

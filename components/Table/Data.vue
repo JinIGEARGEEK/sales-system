@@ -17,43 +17,89 @@
           </div>
           <USeparator class="mb-2" />
         </div>
-        <!-- Compact card per row: a two-column grid of small-label-over-value
-        pairs (the first column, usually the record's name/link, spans the
-        full width), with the row's checkbox/action menu alongside instead of
-        taking a line of their own. Used to be one full-width label/value
-        table row per column, which made each card very tall. -->
+        <!-- Compact row per record (mobileRowLayout, from each column's
+        `mobile` or its type/order): the title with the row's ⋮ menu, a
+        "·"-joined subtitle line, a line of chips (status, score, inline
+        selects) and a small muted "Label value" line. A title with a link
+        (LINK type or the column's `to`) stretches over the row, so tapping
+        anywhere opens the record; the checkbox, chips and menu sit above it. -->
         <div
           v-for="(row, rowIndex) in paginatedRows"
           :key="`row-${rowIndex}`"
-          class="flex items-start gap-2 border-b last:border-none border-(--color-light-gray-2) first:pt-0 py-2.5 last:pb-0"
+          class="relative flex items-start gap-2 border-b last:border-none border-(--color-light-gray-2) first:pt-0 py-2.5 last:pb-0"
+          data-cy="table-mobile-row"
         >
           <UCheckbox
             v-if="hasSelectColumn"
             :model-value="selected.includes(row)"
             :aria-label="t('global.table.selectRow', { n: rowIndex + 1 })"
-            class="pt-0.5"
+            class="relative z-[1] pt-0.5"
             @update:model-value="toggleRowSelection(row)"
           />
-          <dl class="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5">
-            <div
-              v-for="(column, columnIndex) in mobileDataColumns"
-              :key="`column-${columnIndex}`"
-              :class="['min-w-0', { 'col-span-2': columnIndex === 0 || column.type === TABLE_CARD_TYPE.MULTI_LINE }]"
-            >
-              <dt class="truncate text-xs text-(--color-gray)">{{ column.label }}</dt>
-              <dd class="min-w-0 break-words text-sm text-(--color-black)">
-                <!-- `#cell-<field>` replaces a column's default renderer
-                (e.g. an inline status select); see the desktop cell below. -->
-                <slot :name="`cell-${column.field}`" :row="row" :is-mobile="true">
-                  <TableCardType
-                    is-mobile
-                    :type="column.type"
-                    :item="row[column.field]"
-                  />
-                </slot>
-              </dd>
+          <div class="min-w-0 flex-1">
+            <div v-if="mobileLayout.title" class="min-w-0 break-words text-sm font-medium text-(--color-black)" data-cy="table-mobile-title">
+              <slot :name="`cell-${mobileLayout.title.field}`" :row="row" :is-mobile="true">
+                <NuxtLink
+                  v-if="mobileLayout.title.type === TABLE_CARD_TYPE.LINK && hasMobileCellValue(row[mobileLayout.title.field])"
+                  :to="(row[mobileLayout.title.field] as TableTypeLink).path"
+                  class="text-primary"
+                  :class="{ 'row-stretched-link': !hasSelectColumn }"
+                >
+                  {{ (row[mobileLayout.title.field] as TableTypeLink).label }}
+                </NuxtLink>
+                <NuxtLink
+                  v-else-if="mobileLayout.title.to && !mobileLayout.title.type && mobileLayout.title.to(row)"
+                  :to="mobileLayout.title.to(row)"
+                  class="focus-visible:outline-2 focus-visible:outline-(--color-focus)"
+                  :class="{ 'row-stretched-link': !hasSelectColumn }"
+                >
+                  {{ row[mobileLayout.title.field] }}
+                </NuxtLink>
+                <TableCardType v-else is-mobile :type="mobileLayout.title.type" :item="row[mobileLayout.title.field]" />
+              </slot>
             </div>
-          </dl>
+            <p
+              v-if="mobileSubtitleColumns(row).length > 0"
+              class="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-(--color-dark-gray)"
+              data-cy="table-mobile-subtitle"
+            >
+              <template v-for="(column, i) in mobileSubtitleColumns(row)" :key="column.field">
+                <span v-if="i > 0" aria-hidden="true">·</span>
+                <span class="min-w-0 break-words">
+                  <slot :name="`cell-${column.field}`" :row="row" :is-mobile="true">
+                    <template v-if="!column.type">{{ row[column.field] }}</template>
+                    <TableCardType v-else class="inline-block" is-mobile :type="column.type" :item="row[column.field]" />
+                  </slot>
+                </span>
+              </template>
+            </p>
+            <div
+              v-if="mobileChipColumns(row).length > 0"
+              class="relative z-[1] mt-1.5 flex w-fit max-w-full flex-wrap items-center gap-1.5"
+              data-cy="table-mobile-chips"
+            >
+              <div v-for="column in mobileChipColumns(row)" :key="column.field" class="min-w-0">
+                <slot :name="`cell-${column.field}`" :row="row" :is-mobile="true">
+                  <TableCardType is-mobile :type="column.type" :item="row[column.field]" />
+                </slot>
+              </div>
+            </div>
+            <dl
+              v-if="mobileMetaColumns(row).length > 0"
+              class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-(--color-gray)"
+              data-cy="table-mobile-meta"
+            >
+              <div v-for="column in mobileMetaColumns(row)" :key="column.field" class="flex min-w-0 items-baseline gap-1">
+                <dt>{{ column.label }}</dt>
+                <dd class="min-w-0 break-words text-(--color-dark-gray)">
+                  <slot :name="`cell-${column.field}`" :row="row" :is-mobile="true">
+                    <template v-if="!column.type">{{ row[column.field] }}</template>
+                    <TableCardType v-else is-mobile :type="column.type" :item="row[column.field]" />
+                  </slot>
+                </dd>
+              </div>
+            </dl>
+          </div>
           <UDropdownMenu
             v-if="actionColumn"
             :items="getActionMenuItems(actionColumn, row, rowIndex)"
@@ -64,6 +110,7 @@
               variant="ghost"
               color="neutral"
               size="xs"
+              class="relative z-[1] -mt-0.5"
               :aria-label="t('global.table.actions')"
             />
           </UDropdownMenu>
@@ -187,7 +234,21 @@
                   </div>
                   <div v-else>
                     <slot :name="`cell-${col.field}`" :row="row" :is-mobile="false">
-                      <TableCardType :type="col.type" :item="row[col.field]" />
+                      <!-- A column with `to` (the record's name): a real link,
+                      so it can be focused, middle/cmd-clicked into a new tab
+                      and reads as clickable (primary + underline on hover). -->
+                      <NuxtLink
+                        v-if="col.to && !col.type && col.to(row)"
+                        :to="col.to(row)"
+                        class="rounded-sm underline-offset-2 hover:text-(--color-primary) hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus)"
+                        data-cy="table-cell-link"
+                      >
+                        {{ row[col.field] }}
+                      </NuxtLink>
+                      <!-- `emptyText` (e.g. "Unassigned"): shown, muted, for an
+                      empty plain cell on desktop; the phone row just drops it. -->
+                      <span v-else-if="col.emptyText && !col.type && !hasMobileCellValue(row[col.field])" class="text-(--color-gray)">{{ col.emptyText }}</span>
+                      <TableCardType v-else :type="col.type" :item="row[col.field]" />
                     </slot>
                   </div>
                 </td>
@@ -229,6 +290,7 @@
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
+import { hasMobileCellValue, mobileRowLayout } from '~/composables/utils/useTableMobileLayout'
 
 const prop = defineProps({
   columns: {
@@ -419,11 +481,20 @@ const toggleRowSelection = (row: TableRowData) => {
   }
 }
 
-// Mobile cards render the selection checkbox and action menu beside the
-// field grid rather than as grid entries of their own.
+// Mobile rows render the selection checkbox and action menu beside the
+// row's text rather than as entries of their own.
 const actionColumn = computed(() => prop.columns.find(e => e.type === TABLE_CARD_TYPE.ACTION))
 const hasSelectColumn = computed(() => prop.columns.some(e => e.type === TABLE_CARD_TYPE.SELECTED))
-const mobileDataColumns = computed(() => prop.columns.filter(e => e.type !== TABLE_CARD_TYPE.ACTION && e.type !== TABLE_CARD_TYPE.SELECTED))
+// The phone's compact row: which column is the title/subtitle/chips/meta
+// (useTableMobileLayout). Empty cells drop out instead of showing "-",
+// unless the page renders the cell itself (a `#cell-<field>` slot).
+const slots = useSlots()
+const mobileLayout = computed(() => mobileRowLayout(prop.columns))
+const showsOnMobile = (column: TableDataColumn, row: TableRowData) =>
+  !!slots[`cell-${column.field}`] || hasMobileCellValue(row[column.field])
+const mobileSubtitleColumns = (row: TableRowData) => mobileLayout.value.subtitle.filter(column => showsOnMobile(column, row))
+const mobileChipColumns = (row: TableRowData) => mobileLayout.value.chips.filter(column => showsOnMobile(column, row))
+const mobileMetaColumns = (row: TableRowData) => mobileLayout.value.meta.filter(column => showsOnMobile(column, row))
 
 // The Action column doesn't carry an explicit `width` on most pages: default
 // it to one fixed value so the meatball-menu column looks identical (not
@@ -508,3 +579,14 @@ const onTableKeydown = (event: KeyboardEvent) => {
   }
 }
 </script>
+
+<style scoped>
+/* The phone row's title link covers the whole row (see the mobile template),
+ * so a tap anywhere opens the record; the checkbox, chips and ⋮ menu sit
+ * above it (relative z-[1]). */
+.row-stretched-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+</style>

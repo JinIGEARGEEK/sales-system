@@ -1,63 +1,92 @@
 <template>
   <div class="p-5">
-    <div v-if="deal">
-      <PageHeader :title="deal.title" @back="goBack()">
-        <UBadge :color="stageBadgeColor" variant="subtle">{{ deal.stage }}</UBadge>
-        <CrmAdCampaignBadge :campaign-id="deal.ad_campaign_id" />
-        <template #actions>
-          <div class="flex flex-wrap gap-2">
-            <!-- Quick Add's modals, prefilled with this Deal (useQuickAdd). -->
-            <ButtonPrimary
-              v-if="canLogActivity"
-              :label="t('crm.deals.detail.logActivity')"
-              icon="material-symbols:edit-note-outline"
-              outline
-              data-cy="deal-log-activity"
-              @click="openActivity({ type: 'deal', id: deal.id })"
-            />
-            <ButtonPrimary
-              v-if="canAddTask"
-              :label="t('crm.deals.detail.addTask')"
-              icon="material-symbols:task-alt"
-              outline
-              data-cy="deal-add-task"
-              @click="openTask({ type: 'deal', id: deal.id })"
-            />
-            <template v-if="deal.status === 'open'">
+    <CrmRecordDetailLayout v-if="deal">
+      <template #header>
+        <PageHeader :title="deal.title" @back="goBack()">
+          <CrmAdCampaignBadge :campaign-id="deal.ad_campaign_id" />
+          <template #actions>
+            <div class="flex flex-wrap gap-2">
+              <!-- Quick Add's modals, prefilled with this Deal (useQuickAdd).
+                   Won/Lost live on the stage stepper below (one place). -->
               <ButtonPrimary
-                :label="t('crm.deals.detail.markLost')"
-                icon="material-symbols:cancel-outline"
-                color="error"
+                v-if="canLogActivity"
+                :label="t('crm.deals.detail.logActivity')"
+                icon="material-symbols:edit-note-outline"
                 outline
-                data-cy="deal-mark-lost"
-                @click="requestLost(pipelineStagesStore.lostStageName)"
+                data-cy="deal-log-activity"
+                @click="openActivity({ type: 'deal', id: deal.id })"
               />
               <ButtonPrimary
-                :label="t('crm.deals.detail.markWon')"
-                icon="material-symbols:check-circle-outline"
-                data-cy="deal-mark-won"
-                @click="markWonConfirmOpen = true"
+                v-if="canAddTask"
+                :label="t('crm.deals.detail.addTask')"
+                icon="material-symbols:task-alt"
+                outline
+                data-cy="deal-add-task"
+                @click="openTask({ type: 'deal', id: deal.id })"
               />
-            </template>
-          </div>
-        </template>
-      </PageHeader>
+            </div>
+          </template>
+        </PageHeader>
 
-      <!-- Click a stage to move the Deal there (PATCH /deals/:id/stage), with
-           the same Lost-reason prompt / Won hand-off as the board. -->
-      <CrmDealStageStepper
-        v-if="stepperStages.length > 0"
-        class="mb-4"
-        :stages="stepperStages"
-        :current="deal.stage"
-        :disabled="stageMoving"
-        @select="onStepperSelect"
-      />
+        <!-- Click a stage to move the Deal there (PATCH /deals/:id/stage), with
+             the same Lost-reason prompt / Won hand-off as the board. -->
+        <CrmDealStageStepper
+          v-if="stepperStages.length > 0"
+          class="mb-4"
+          :stages="stepperStages"
+          :current="deal.stage"
+          :disabled="stageMoving"
+          @select="onStepperSelect"
+        />
+      </template>
 
-      <TabStrip class="mb-4" :model-value="activeTab" :items="tabItems" data-cy="deal-tab-strip" @update:model-value="onTabChange" />
+      <template #summary>
+        <CrmSummaryItem :label="t('crm.components.recordDetail.value')" icon="material-symbols:payments-outline" :value="currency(deal.value)" data-cy="summary-value" />
+        <CrmSummaryItem :label="t('crm.components.recordDetail.stage')" icon="material-symbols:flag-outline" data-cy="summary-stage">
+          <UBadge :color="stageBadgeColor" variant="subtle" size="sm">{{ deal.stage }}</UBadge>
+          <span v-if="deal.status === 'open'" class="text-xs" :class="stageStale ? 'text-amber-700' : 'text-(--color-gray)'" data-cy="summary-days-in-stage">
+            {{ t('crm.components.recordDetail.daysInStage', { count: dealDaysInStage }, dealDaysInStage) }}
+          </span>
+        </CrmSummaryItem>
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.expectedClose')"
+          icon="material-symbols:event-outline"
+          :tone="deal.expected_close_date ? 'default' : (deal.status === 'open' ? 'warning' : 'muted')"
+          :value="deal.expected_close_date ? dateFormat(deal.expected_close_date) : (deal.status === 'open' ? t('crm.components.recordDetail.noCloseDate') : '-')"
+          data-cy="summary-close-date"
+        />
+        <CrmSummaryItem
+          :label="t('crm.components.recordDetail.owner')"
+          icon="material-symbols:person-outline"
+          :tone="deal.assigned_to ? 'default' : 'muted'"
+          :value="deal.assigned_to ? teamMembersStore.nameById(deal.assigned_to) : t('crm.components.recordDetail.unassigned')"
+          data-cy="summary-owner"
+        />
+        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+      </template>
+
+      <template #tabs>
+        <TabStrip class="mb-4" :model-value="activeTab" :items="tabItems" data-cy="deal-tab-strip" @update:model-value="onTabChange" />
+      </template>
 
       <NuxtPage />
-    </div>
+
+      <!-- The rail sits beside the Overview form only: the other tabs'
+           tables need the full width. -->
+      <template v-if="activeTab === 'overview'" #rail>
+        <CrmNextStepCard
+          related-type="deal"
+          :related-id="deal.id"
+          :open-tasks="openTasks"
+          :can-add="canAddTask"
+          view-all
+          @view-all="onTabChange('tasks')"
+        />
+        <CrmRecentActivityCard :items="activities" @view-all="onTabChange('activity')" />
+        <CrmDealLinkedRecordsCard :deal="deal" />
+        <CrmOwnerHistoryCard v-if="canViewOwnerHistory" :deal-id="deal.id" />
+      </template>
+    </CrmRecordDetailLayout>
 
     <DetailSkeleton v-else-if="dealPending" />
     <NotFoundState v-else :message="t('crm.deals.detail.dealNotFound')" back-to="/crm/deals" />
@@ -118,6 +147,7 @@ const goBack = () => navigateTo('/crm/deals')
 onMounted(() => {
   if (dealsStore.items.length === 0) dealsStore.fetchAll().catch(notifyApiError)
   if (pipelineStagesStore.items.length === 0) pipelineStagesStore.fetchAll().catch(notifyApiError)
+  if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
 })
 
 // Tab navigation is route-driven: "overview" lives at the base `/crm/deals/:id`
@@ -131,7 +161,7 @@ const activeTab = computed(() => {
 })
 
 
-const onTabChange = (value: string | number) => {
+function onTabChange (value: string | number) {
   navigateTo(value === 'overview' ? `/crm/deals/${dealId}` : `/crm/deals/${dealId}/${value}`)
 }
 
@@ -147,6 +177,21 @@ const tabItems = computed(() => [
   { label: t('crm.deals.detail.tabs.attachments'), value: 'attachments' },
   { label: t('crm.deals.detail.tabs.activity'), value: 'activity' },
 ])
+
+// The summary strip and right rail: next task, latest activity (fetched
+// here: the Activity tab isn't open yet), owner, days in stage.
+const { openTasks, nextTask, activities, lastActivity } = useRecordFollowUp('deal', dealId, { loadActivities: true })
+const teamMembersStore = useTeamMembersStore()
+const { currency, dateFormat } = useFormatter()
+// Whole days since it entered this stage (the board's daysInStage rule).
+const dealDaysInStage = computed(() => deal.value
+  ? Math.max(0, -daysFromToday(new Date(deal.value.stage_entered_at ?? deal.value.created_at)) || 0)
+  : 0)
+// Past the stage's "stale after" days (Pipeline Config), like the board's card.
+const stageStale = computed(() => {
+  const staleDays = deal.value ? pipelineStagesStore.byName(deal.value.stage)?.stale_days : null
+  return Boolean(staleDays) && dealDaysInStage.value > staleDays!
+})
 
 const { stageBadgeColor: stageColorFor } = useDealStageColor()
 const stageBadgeColor = computed(() => deal.value ? stageColorFor(deal.value.stage) : 'neutral')
@@ -218,10 +263,15 @@ const onMarkLost = async (reason: LostReason) => {
 const { hasRole } = useRole()
 const canLogActivity = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const canAddTask = computed(() => hasRole(...TASK_ROLES))
+// Owner History: Admin/Sales Manager only (FR-CRM-025/M-8): GET /audit-log
+// returns only stage_changed entries to everyone else.
+const canViewOwnerHistory = computed(() => hasRole('Admin', 'Sales Manager'))
 const { openActivity, openTask } = useQuickAdd()
 
-// Stage stepper: every active stage in configured order. Won goes through
-// the header's Mark Won confirm (follow-up task + Create Project, contract
+// Stage stepper: every active stage in configured order, Won and Lost
+// included; the one place to close a Deal from this page (the header's
+// Mark Won / Mark Lost buttons duplicated those two steps and were dropped
+// 2026-12-12). Won goes through the Mark Won confirm (follow-up task + Create Project, contract
 // gate via notifyStageChangeError), Lost through the lost-reason prompt, and
 // any other stage moves straight away. The store's updated Deal flows into
 // the Overview form, which keeps any unsaved edits to other fields.

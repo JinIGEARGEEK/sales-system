@@ -1,38 +1,12 @@
 <template>
-  <div class="p-5">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-medium">{{ t('crm.companies.index.heading') }}</h2>
-      <div class="flex flex-wrap gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="companies-filter-bar" @toggle="toggleFilters" />
-        <ButtonPrimary
-          outline
-          :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-          :disabled="!isSelectMode && displayCompanies.length === 0"
-          data-cy="companies-select-mode-toggle"
-          @click="toggleSelectMode"
-        />
-        <ButtonPrimary
-          v-if="canExport"
-          :label="t('crm.companies.index.exportCsv')"
-          icon="material-symbols:download"
-          outline
-          @click="onExport"
-        />
-        <CrmImportMenu
-          :label="t('crm.companies.index.import')"
-          @imported="onImported"
-          @mapped-imported="fetch()"
-        />
-        <ButtonPrimary
-          :label="t('crm.companies.index.addCompany')"
-          icon="material-symbols:add"
-          @click="navigateTo('/crm/companies/create')"
-        />
-      </div>
-    </div>
-
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="companies-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="companies"
+    :title="t('crm.companies.index.heading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
       <div class="flex flex-wrap items-center gap-2">
         <CrmStatusPill v-model="statusFilter" :options="statusOptions" />
         <div class="flex min-w-0 grow flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -80,7 +54,7 @@
           </CrmMoreFilters>
         </div>
       </div>
-    </CrmFilterBar>
+    </template>
 
     <TableData
       v-model:page="page"
@@ -112,6 +86,7 @@
       @delete="requestDelete"
     />
 
+    <template #bulk-bar>
     <CrmCampaignBulkActionBar
       v-if="selectedIds.length > 0"
       :selected-ids="selectedIds"
@@ -131,7 +106,16 @@
         @click="openBulkMerge"
       />
     </CrmCampaignBulkActionBar>
+    </template>
 
+    <template #modals>
+    <!-- Hosts the import dialogs; its button is the header's Import action. -->
+    <CrmImportMenu
+      ref="importMenu"
+      hide-trigger
+      @imported="onImported"
+      @mapped-imported="fetch()"
+    />
     <CrmMergeDuplicatesModal
       v-if="canMerge"
       v-model:open="mergeOpen"
@@ -153,10 +137,12 @@
       :default-type="CAMPAIGN_DEFAULT_TYPE.company"
       @submit="onSubmitCampaign"
     />
-  </div>
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
+import type { DropdownMenuItem } from '@nuxt/ui'
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
@@ -217,10 +203,28 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activ
     { ref: hasWonDealFilter, secondary: true },
   ],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('companies')
 
 const onExport = () => downloadCsvBlob('/companies/export', 'companies.csv')
+
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+// Import's choices come from the (trigger-less) CrmImportMenu, which owns
+// the import dialogs.
+const importMenu = useTemplateRef<{ items: DropdownMenuItem[] }>('importMenu')
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  {
+    key: 'select',
+    label: isSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+    menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+    disabled: !isSelectMode.value && displayCompanies.value.length === 0,
+    dataCy: 'companies-select-mode-toggle',
+    onSelect: toggleSelectMode,
+  },
+  ...(canExport.value
+    ? [{ key: 'export', label: t('crm.companies.index.exportCsv'), icon: 'material-symbols:download', onSelect: onExport }]
+    : []),
+  { key: 'import', label: t('crm.companies.index.import'), icon: 'material-symbols:upload-file-outline', children: importMenu.value?.items ?? [], dataCy: 'import-menu' },
+  { key: 'add', label: t('crm.companies.index.addCompany'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/companies/create') },
+])
 
 onMounted(() => {
   fetch()
@@ -304,13 +308,13 @@ const onMerged = () => {
 
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left' as const, field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.companies.index.columns.name'), align: 'left', field: 'name', isSort: true },
-  { label: t('crm.companies.index.columns.industry'), align: 'left', field: 'industry', isSort: true, width: 160 },
-  { label: t('crm.companies.index.columns.size'), align: 'left', field: 'size', width: 140 },
-  { label: t('crm.companies.index.columns.tags'), align: 'left', field: 'tagsDisplay', width: 160 },
-  { label: t('crm.companies.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
-  { label: t('crm.companies.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130 },
-  { label: t('crm.companies.index.columns.lastContact'), align: 'left', field: 'lastContactBadge', type: TABLE_CARD_TYPE.STATUS, width: 160 },
+  { label: t('crm.companies.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/companies/${row.id}` },
+  { label: t('crm.companies.index.columns.industry'), align: 'left', field: 'industry', isSort: true, width: 160, mobile: 'subtitle' },
+  { label: t('crm.companies.index.columns.size'), align: 'left', field: 'size', width: 140, mobile: 'subtitle' },
+  { label: t('crm.companies.index.columns.tags'), align: 'left', field: 'tagsDisplay', width: 160, mobile: 'meta' },
+  { label: t('crm.companies.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140, mobile: 'chip' },
+  { label: t('crm.companies.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
+  { label: t('crm.companies.index.columns.lastContact'), align: 'left', field: 'lastContactBadge', type: TABLE_CARD_TYPE.STATUS, width: 160, mobile: 'chip' },
   {
     label: t('crm.companies.index.columns.action'),
     align: 'left',

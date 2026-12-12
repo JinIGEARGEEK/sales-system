@@ -17,7 +17,8 @@
             />
             <p class="text-xs text-(--color-gray)">{{ t('admin.pipelineConfig.descriptionHint') }}</p>
           </div>
-          <InputText v-model.number="form.sort_order" type="number" :label="t('admin.pipelineConfig.stages.sortOrder')" name="sort_order" rules="required" />
+          <!-- No order input: stages are ordered by dragging them in the list
+               (CRM Settings). A new one goes last (nextSortOrder). -->
           <!-- Optional per-stage stale threshold for the Overview Pipeline
           (FR-CRM-123); empty means the 14-day default. -->
           <!-- Hidden on a closed (terminal) stage, which is never stale. -->
@@ -59,6 +60,8 @@ const props = defineProps<{
   open: boolean
   // Passing an existing PipelineStage switches this into edit mode.
   stage?: PipelineStage | null
+  // A new stage's sort_order: after the last one (the panel works it out).
+  nextSortOrder?: number
 }>()
 
 const emit = defineEmits<{
@@ -68,7 +71,7 @@ const emit = defineEmits<{
 
 const emptyForm = () => ({
   name: props.stage?.name ?? '',
-  sort_order: props.stage?.sort_order ?? 0,
+  sort_order: props.stage?.sort_order ?? props.nextSortOrder ?? 0,
   is_active: props.stage?.is_active ?? true,
   // Kept as text in the form so an empty field means "use the default".
   stale_days: props.stage?.stale_days ? String(props.stage.stale_days) : '',

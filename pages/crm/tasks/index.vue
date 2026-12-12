@@ -1,30 +1,14 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h2 class="text-xl font-medium">{{ t('crm.tasks.index.heading') }}</h2>
-        <p class="text-sm text-(--color-gray)">{{ t('crm.tasks.index.subheading') }}</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="tasks-filter-bar" @toggle="toggleFilters" />
-        <ButtonPrimary
-          outline
-          :label="isSelectMode ? t('crm.tasks.index.cancelSelectMode') : t('crm.tasks.index.enterSelectMode')"
-          :disabled="!isSelectMode && totalCount === 0"
-          @click="toggleSelectMode"
-        />
-        <ButtonPrimary
-          :label="t('crm.tasks.index.addTask')"
-          icon="material-symbols:add"
-          data-cy="tasks-add"
-          @click="openAddTask"
-        />
-      </div>
-    </div>
-
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="tasks-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="tasks"
+    :title="t('crm.tasks.index.heading')"
+    :description="t('crm.tasks.index.subheading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-56">
           <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.tasks.index.searchPlaceholder')" name="search" />
@@ -65,7 +49,7 @@
           @click="clearFilters"
         />
       </div>
-    </CrmFilterBar>
+    </template>
 
     <ContainerTemplate>
       <div v-if="initialLoading" class="flex flex-col gap-2">
@@ -147,8 +131,7 @@
       @submit="onSubmitTask"
       @update="onUpdateTask"
     />
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -193,8 +176,6 @@ const secondaryFilterCount = computed(() => [assigneeFilter, businessUnitFilter,
 const hasActiveFilters = computed(() => Boolean(search.value) || statusFilter.value !== 'pending' || secondaryFilterCount.value > 0)
 // Search, a status other than the default Pending, and the secondary selects.
 const activeFilterCount = computed(() => (search.value ? 1 : 0) + (statusFilter.value !== 'pending' ? 1 : 0) + secondaryFilterCount.value)
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('tasks')
 const clearFilters = () => {
   search.value = ''
   statusFilter.value = 'pending'
@@ -256,7 +237,7 @@ const enrich = (tasks: Task[]) => tasks.map(task => ({
   campaignLabel: task.campaign_id ? campaignsStore.nameById(task.campaign_id) : undefined,
 }))
 
-// CrmTaskList saves a done toggle / its Undo / a snooze itself; each can move
+// CrmTaskList saves a done toggle / its Undo / a reschedule itself; each can move
 // the task to another group (pending <-> done, overdue -> upcoming), so re-read.
 const onTaskChanged = () => refresh()
 
@@ -269,6 +250,18 @@ const openAddTask = () => {
   editingTask.value = null
   addTaskOpen.value = true
 }
+
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  {
+    key: 'select',
+    label: isSelectMode.value ? t('crm.tasks.index.cancelSelectMode') : t('crm.tasks.index.enterSelectMode'),
+    menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+    disabled: !isSelectMode.value && totalCount.value === 0,
+    onSelect: toggleSelectMode,
+  },
+  { key: 'add', label: t('crm.tasks.index.addTask'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, dataCy: 'tasks-add', onSelect: openAddTask },
+])
 
 const openEditTask = (task: Task) => {
   editingTask.value = task

@@ -1,46 +1,22 @@
 <template>
-  <div class="p-5">
-    <div class="mb-1 flex items-center justify-between">
-      <h2 class="text-xl font-medium">{{ t('crm.leads.index.heading') }}</h2>
-      <div class="flex items-center gap-2">
-        <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="leads-filter-bar" @toggle="toggleFilters" />
-        <UButton
-          to="/crm/lead-scoring"
-          icon="material-symbols:menu-book-outline"
-          variant="ghost"
-          color="neutral"
-          :label="t('crm.leads.index.scoringGuide')"
-          class="hidden sm:inline-flex"
-          data-cy="leads-scoring-guide-link"
-        />
-        <ButtonPrimary
-          v-if="canBulkManage || canCreateCampaign"
-          outline
-          :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-          :disabled="!isSelectMode && displayRows.length === 0"
-          @click="toggleSelectMode"
-        />
-        <ButtonPrimary
-          :label="t('crm.leads.index.addLead')"
-          icon="material-symbols:add"
-          @click="navigateTo('/crm/leads/create')"
-        />
-      </div>
-    </div>
-    <!-- What this stage of the funnel is, like the Potential Customers page. -->
-    <p class="mb-4 max-w-4xl text-sm text-(--color-gray)" data-cy="leads-description">{{ t('crm.leads.index.description') }}</p>
-
+  <CrmListPage
+    page-key="leads"
+    :title="t('crm.leads.index.heading')"
+    :description="t('crm.leads.index.description')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearFilters"
+  >
     <!-- Active/Converted is a view switch (which set of records you're
     looking at), not another same-weight filter dimension alongside status:
     given its own UTabs row, same convention as the Projects/Products
     switcher (pages/crm/projects/index.vue), so it reads as visually
     distinct from the status pill filter inside the card below. -->
-    <UTabs v-model="scopeFilter" :items="LEAD_SCOPE_TABS" class="mb-4" />
+    <template #tabs>
+      <UTabs v-model="scopeFilter" :items="LEAD_SCOPE_TABS" class="mb-4" />
+    </template>
 
-    <!-- Hidden behind the header's Filters toggle when the viewer wants the
-    room for the table; while hidden, a line says filters still apply. -->
-    <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-    <CrmFilterBar v-show="filtersOpen" id="leads-filter-bar" class="mb-4">
+    <template #filters>
       <div class="flex flex-wrap items-center gap-2">
         <!-- Lead status (Admin-configurable, useLeadStagesStore) only filters
         the Active scope: a converted Lead's status is frozen at conversion
@@ -90,7 +66,7 @@
           </CrmMoreFilters>
         </div>
       </div>
-    </CrmFilterBar>
+    </template>
 
     <TableData
       v-model:page="page"
@@ -125,6 +101,9 @@
     >
       <!-- Status changes inline instead of opening each Lead. A converted
       Lead's status is frozen at conversion, so it keeps the plain badge. -->
+      <template #cell-companyName="{ row }">
+        <CrmCompanyLabel :company-id="Number(row.company_id) || null" />
+      </template>
       <template #cell-statusBadge="{ row, isMobile }">
         <CrmLeadStatusSelect
           v-if="canManageLead && !row.converted_deal_id"
@@ -135,7 +114,8 @@
       </template>
     </TableData>
 
-    <CrmBulkActionBar
+    <template #bulk-bar>
+      <CrmBulkActionBar
       v-if="canBulkManage && selectedIds.length > 0"
       :selected-ids="selectedIds"
       :entity-label="t('crm.leads.index.entityLabel')"
@@ -154,7 +134,9 @@
       @create-campaign="openCampaignModal(selected)"
       @cancel="selected = []"
     />
+    </template>
 
+    <template #modals>
     <CrmConfirmDeleteModal
       v-model:open="open"
       :name="target?.name || ''"
@@ -168,7 +150,8 @@
       :default-type="CAMPAIGN_DEFAULT_TYPE.lead"
       @submit="onSubmitCampaign"
     />
-  </div>
+    </template>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -249,8 +232,6 @@ const { secondaryCount: secondaryFilterCount, hasActive: hasActiveFilters, activ
     { ref: adCampaignFilter, secondary: true },
   ],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('leads')
 
 // Maps a TableData column field to the `sort` query param the backend
 // understands (see GET /leads: created_at/name/score plain columns, company_name
@@ -387,7 +368,7 @@ const displayRows = computed(() => {
     statusBadge: dealOutcomeBadge(lead, dealsById),
     classificationBadge: classificationBadge(lead),
     createdDate: dateFormat(lead.created_at.toISOString()),
-    assignedToName: teamMembersStore.nameById(lead.assigned_to),
+    assignedToName: teamMembersStore.nameOrBlank(lead.assigned_to),
     companyName: companyLabelById(lead.company_id),
   }))
 })
@@ -434,12 +415,27 @@ const dealOutcomeBadge = (lead: Lead, dealsById: Map<number, Deal>) => {
 
 const { isSelectMode, selected, selectedIds, toggleSelectMode } = useBulkSelection<Lead>()
 
+// Header buttons (CrmHeaderActions: inline from md, Add + a ⋮ menu on phones).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  { key: 'scoring-guide', label: t('crm.leads.index.scoringGuide'), icon: 'material-symbols:menu-book-outline', to: '/crm/lead-scoring', variant: 'ghost', dataCy: 'leads-scoring-guide-link' },
+  ...(canBulkManage.value || canCreateCampaign.value
+    ? [{
+        key: 'select',
+        label: isSelectMode.value ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows'),
+        menuIcon: isSelectMode.value ? 'material-symbols:close' : 'material-symbols:checklist',
+        disabled: !isSelectMode.value && displayRows.value.length === 0,
+        onSelect: toggleSelectMode,
+      }]
+    : []),
+  { key: 'add', label: t('crm.leads.index.addLead'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => navigateTo('/crm/leads/create') },
+])
+
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.leads.index.columns.name'), align: 'left', field: 'name', isSort: true },
-  { label: t('crm.leads.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180 },
-  { label: t('crm.leads.index.columns.source'), align: 'left', field: 'source', width: 140 },
-  { label: t('crm.leads.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, isSort: true, width: 140 },
+  { label: t('crm.leads.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/leads/${row.id}` },
+  { label: t('crm.leads.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
+  { label: t('crm.leads.index.columns.source'), align: 'left', field: 'source', width: 140, mobile: 'subtitle' },
+  { label: t('crm.leads.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, isSort: true, width: 140, mobile: 'chip' },
   ...(showScoreColumn.value
     ? [{
         label: t('crm.leads.index.columns.classification'),
@@ -449,10 +445,11 @@ const columns = computed<TableDataColumn[]>(() => [
         isSort: true,
         tooltip: t('crm.leads.index.columns.classificationTooltip'),
         width: 160,
+        mobile: 'chip' as const,
       }]
     : []),
-  { label: t('crm.leads.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160 },
-  { label: t('crm.leads.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130 },
+  { label: t('crm.leads.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
+  { label: t('crm.leads.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
   {
     label: t('crm.leads.index.columns.action'),
     align: 'left',

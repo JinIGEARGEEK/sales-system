@@ -31,6 +31,14 @@ export default {
   },
   navigationMenu: 'Navigation menu',
   openMenu: 'Open menu',
+  bottomNav: {
+    label: 'Main screens',
+    menu: 'Menu',
+  },
+  headerActions: {
+    more: 'More actions',
+    add: 'Add',
+  },
   logout: 'Logout',
   changePassword: 'Change Password',
   user: {

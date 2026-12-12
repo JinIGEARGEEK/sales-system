@@ -17,7 +17,8 @@
             />
             <p class="text-xs text-(--color-gray)">{{ t('admin.pipelineConfig.descriptionHint') }}</p>
           </div>
-          <InputText v-model.number="form.sort_order" type="number" :label="t('admin.pipelineConfig.leadStages.sortOrder')" name="sort_order" rules="required" />
+          <!-- No order input: stages are ordered by dragging them in the list
+               (CRM Settings). A new one goes last (nextSortOrder). -->
           <!-- What the status means to the rest of the app: where a Lead goes
                on conversion, what counts as closed or parked. One meaning per
                status; Qualified and Disqualified belong to one status each. -->
@@ -63,6 +64,8 @@ const props = defineProps<{
   open: boolean
   // Passing an existing LeadStage switches this into edit mode.
   stage?: LeadStage | null
+  // A new stage's sort_order: after the last one (the panel works it out).
+  nextSortOrder?: number
 }>()
 
 const emit = defineEmits<{
@@ -79,7 +82,7 @@ const meaningOptions = computed(() => MEANINGS.map(value => ({
 
 const emptyForm = () => ({
   name: props.stage?.name ?? '',
-  sort_order: props.stage?.sort_order ?? 0,
+  sort_order: props.stage?.sort_order ?? props.nextSortOrder ?? 0,
   is_active: props.stage?.is_active ?? true,
   // Kept as text in the form so an empty field means "use the default".
   stale_days: props.stage?.stale_days ? String(props.stage.stale_days) : '',

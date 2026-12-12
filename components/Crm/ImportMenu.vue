@@ -2,7 +2,9 @@
   <!-- The Companies/Contacts "Import" button: any CSV/Excel file through the
   column-mapping import, or a FlowAccount address book through its own
   importer (FR-CRM-014). -->
-  <UDropdownMenu :items="items" :content="{ align: 'end' }">
+  <!-- `hide-trigger`: the page draws the button itself (CrmHeaderActions,
+  from the exposed `items`) and this only hosts the two import dialogs. -->
+  <UDropdownMenu v-if="!hideTrigger" :items="items" :content="{ align: 'end' }">
     <ButtonPrimary
       :label="label"
       icon="material-symbols:upload-file-outline"
@@ -26,9 +28,10 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useI18n } from 'vue-i18n'
 
-defineProps<{
-  label: string
-}>()
+withDefaults(defineProps<{
+  label?: string
+  hideTrigger?: boolean
+}>(), { label: '', hideTrigger: false })
 
 const emit = defineEmits<{
   // The FlowAccount import finished (it closes itself).
@@ -53,4 +56,6 @@ const items = computed<DropdownMenuItem[]>(() => [
     onSelect: () => { flowAccountOpen.value = true },
   },
 ])
+
+defineExpose({ items })
 </script>

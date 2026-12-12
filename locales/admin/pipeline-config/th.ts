@@ -28,6 +28,26 @@ export default {
   staleDaysColumn: 'ค้างเมื่อเกิน',
   staleDaysValue: '{days} วัน',
   staleDaysDefaultTag: '(ค่าเริ่มต้น)',
+  staleAfter: 'ค้างเมื่อเกิน {days} วัน',
+  order: {
+    empty: 'ยังไม่มีรายการ',
+    hint: 'ลากแถว หรือกดลูกศร เพื่อเปลี่ยนลำดับ ที่ปุ่มจับลาก กด Alt + ขึ้น/ลง ก็เลื่อนได้',
+    handle: 'จัดลำดับ {name} (ลำดับที่ {position} จาก {total}) กด Alt + ขึ้น หรือ ลง เพื่อเลื่อน',
+    moveUp: 'เลื่อน {name} ขึ้น',
+    moveDown: 'เลื่อน {name} ลง',
+    actions: 'การทำงานเพิ่มเติมของ {name}',
+    saved: 'บันทึกลำดับสำเร็จ',
+  },
+  nav: {
+    label: 'หมวดการตั้งค่า CRM',
+    groups: {
+      salesPipeline: 'ไปป์ไลน์การขาย',
+      leads: 'Leads',
+      data: 'ข้อมูล',
+      automation: 'ระบบอัตโนมัติ',
+      documents: 'เอกสาร',
+    },
+  },
   stages: {
     heading: 'ขั้นตอนของไปป์ไลน์',
     addStage: 'เพิ่มขั้นตอน',

@@ -1,7 +1,6 @@
 import { configure, defineRule, Form, Field, ErrorMessage } from 'vee-validate'
 // 4.15 dropped the default export; `all` is the same name → rule map.
 import { all as AllRules } from '@vee-validate/rules'
-import { parsePhoneNumber } from 'awesome-phonenumber'
 import { localize, setLocale } from '@vee-validate/i18n'
 import en from '@vee-validate/i18n/dist/locale/en.json'
 import th from '@vee-validate/i18n/dist/locale/th.json'
@@ -17,9 +16,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     defineRule(rule, validator)
   })
 
-  defineRule('phone', (value: string) => {
+  // awesome-phonenumber carries every country's metadata (~340 KB raw, the
+  // biggest library in the app), so it loads the first time a phone field
+  // validates rather than with every page; vee-validate awaits async rules.
+  defineRule('phone', async (value: string) => {
     const regex = /\D/g
     const phoneNumber = value.replace(regex, '') || ''
+    const { parsePhoneNumber } = await import('awesome-phonenumber')
     const pn = parsePhoneNumber(phoneNumber, { regionCode: 'TH' })
     return pn.valid
   })
@@ -31,6 +34,14 @@ export default defineNuxtPlugin((nuxtApp) => {
   // formatted text ("250,000"), which min_value reads as NaN: strip the
   // separators first.
   defineRule('positive_amount', (value: unknown) => Number(String(value ?? '').replace(/,/g, '')) > 0)
+
+  // A Deal's Expected Close Date once it's past the early stages
+  // (useDealCloseDateRules decides when the rule applies).
+  defineRule('close_date_required', (value: unknown) => Boolean(String(value ?? '').trim()))
+
+  // A name with at least 2 letters/digits once trimmed ("-" or "." isn't a
+  // name); pair with `required` (useRecordName.ts).
+  defineRule('record_name', (value: unknown) => isMeaningfulName(value))
 })
 
 configure({
@@ -42,14 +53,18 @@ configure({
         phone: 'รูปแบบเบอร์โทรไม่ถูกต้อง',
         tax_id: 'เลขประจำตัวผู้เสียภาษีต้องเป็นตัวเลข 13 หลักที่ถูกต้อง',
         positive_amount: '{field} ต้องมากกว่า 0',
+        close_date_required: 'กรุณาระบุวันที่คาดว่าจะปิดดีล เมื่อดีลผ่านช่วงคัดกรองแล้ว',
+        record_name: '{field} ต้องมีตัวอักษรหรือตัวเลขอย่างน้อย 2 ตัว',
       },
     },
     en: {
       messages: {
         ...en.messages,
-        phone: 'รูปแบบเบอร์โทรไม่ถูกต้อง',
+        phone: 'Enter a valid phone number',
         tax_id: 'Tax ID must be a valid 13-digit number',
         positive_amount: '{field} must be more than 0',
+        close_date_required: 'Set an expected close date: this deal is past the qualifying stages',
+        record_name: '{field} needs at least 2 letters or digits',
       },
     },
   }),

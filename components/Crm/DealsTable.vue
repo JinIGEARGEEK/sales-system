@@ -1,15 +1,5 @@
 <template>
   <div>
-    <div v-if="canBulkManage" class="mb-3 flex justify-end">
-      <ButtonPrimary
-        outline
-        small
-        fit-content
-        :label="isSelectMode ? t('crm.components.tableSelect.cancelSelect') : t('crm.components.tableSelect.selectRows')"
-        @click="toggleSelectMode"
-      />
-    </div>
-
     <TableData
       v-model:page="page"
       v-model:select-value="selected"
@@ -38,7 +28,12 @@
       @add-task="onAddTask"
       @create-quote="onCreateQuote"
       @delete="requestDelete"
-    />
+    >
+      <!-- Muted "Unnamed company" for a blank name (useCompanyName). -->
+      <template #cell-companyName="{ row }">
+        <CrmCompanyLabel :company-id="Number(row.company_id)" />
+      </template>
+    </TableData>
 
     <CrmBulkActionBar
       v-if="selectedIds.length > 0"
@@ -61,7 +56,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { MANAGER_ROLES } from '~/constants/roles'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 
 // Filters are owned by the parent (pages/crm/deals/index.vue) so the same
@@ -86,6 +80,11 @@ const props = defineProps<{
   filtered?: boolean
 }>()
 
+// Select mode is the page header's "Select" action (Admin/Sales Manager,
+// like the bulk endpoints), so the parent owns the flag; toggling it either
+// way clears the selection, as useBulkSelection's toggle did.
+const isSelectMode = defineModel<boolean>('selectMode', { default: false })
+
 const emit = defineEmits<{
   clearFilters: []
 }>()
@@ -96,7 +95,6 @@ const { success, error } = useNotify()
 const { notifyDeletedWithUndo } = useUndoDelete()
 const { companyLabelById } = useCompanyName()
 const { notifyApiError } = useApiErrorNotifier()
-const { hasRole } = useRole()
 const dealsStore = useDealsStore()
 const companiesStore = useCompaniesStore()
 const teamMembersStore = useTeamMembersStore()
@@ -107,10 +105,8 @@ onMounted(() => {
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
 })
 
-// Bulk reassign/tag/archive endpoints are Admin/Sales Manager only on the backend.
-const canBulkManage = computed(() => hasRole(...MANAGER_ROLES))
-
-const { isSelectMode, selected, selectedIds, toggleSelectMode } = useBulkSelection<Deal>()
+const { selected, selectedIds } = useBulkSelection<Deal>()
+watch(isSelectMode, () => { selected.value = [] })
 
 const { stageBadgeColor } = useDealStageColor()
 
@@ -169,18 +165,18 @@ const displayRows = computed(() => rows.value.map(deal => ({
   companyName: companyLabelById(deal.company_id),
   valueDisplay: currencyCompact(deal.value),
   stageBadge: toBadge(deal.stage, stageBadgeColor(deal.stage)),
-  assignedToName: teamMembersStore.nameById(deal.assigned_to),
+  assignedToName: teamMembersStore.nameOrBlank(deal.assigned_to),
   createdDate: dateFormat(deal.created_at.toISOString()),
 })))
 
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
-  { label: t('crm.deals.table.columns.title'), align: 'left', field: 'title', isSort: true },
-  { label: t('crm.deals.table.columns.company'), align: 'left', field: 'companyName', isSort: true },
-  { label: t('crm.deals.table.columns.value'), align: 'left', field: 'valueDisplay' },
-  { label: t('crm.deals.table.columns.stage'), align: 'left', field: 'stageBadge', type: TABLE_CARD_TYPE.STATUS },
-  { label: t('crm.deals.table.columns.assignedTo'), align: 'left', field: 'assignedToName' },
-  { label: t('crm.deals.table.columns.created'), align: 'left', field: 'createdDate', isSort: true },
+  { label: t('crm.deals.table.columns.title'), align: 'left', field: 'title', isSort: true, mobile: 'title', to: row => `/crm/deals/${row.id}` },
+  { label: t('crm.deals.table.columns.company'), align: 'left', field: 'companyName', isSort: true, mobile: 'subtitle' },
+  { label: t('crm.deals.table.columns.value'), align: 'left', field: 'valueDisplay', mobile: 'subtitle' },
+  { label: t('crm.deals.table.columns.stage'), align: 'left', field: 'stageBadge', type: TABLE_CARD_TYPE.STATUS, mobile: 'chip' },
+  { label: t('crm.deals.table.columns.assignedTo'), align: 'left', field: 'assignedToName', mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
+  { label: t('crm.deals.table.columns.created'), align: 'left', field: 'createdDate', isSort: true, mobile: 'meta' },
   {
     label: t('crm.deals.table.columns.action'),
     align: 'left',

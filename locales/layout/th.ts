@@ -31,6 +31,14 @@ export default {
   },
   navigationMenu: 'เมนูนำทาง',
   openMenu: 'เปิดเมนู',
+  bottomNav: {
+    label: 'หน้าหลัก',
+    menu: 'เมนู',
+  },
+  headerActions: {
+    more: 'คำสั่งเพิ่มเติม',
+    add: 'เพิ่ม',
+  },
   logout: 'ออกจากระบบ',
   changePassword: 'เปลี่ยนรหัสผ่าน',
   user: {

@@ -25,9 +25,12 @@
         class="flex items-start justify-between gap-2 border-b border-white/40 px-3 py-2 backdrop-blur-2xl"
         :style="{ backgroundColor: getColumnHeaderTint(String(column.value), entity) }"
       >
-        <div class="flex flex-col">
+        <div class="flex min-w-0 flex-col">
           <span class="text-sm font-medium text-white">{{ column.label }}</span>
           <span class="text-[11px] text-white/70">{{ getStageDescription(String(column.value), entity) }}</span>
+          <!-- Optional per-lane figure under the title (the Deals board's
+               lane value + weighted value): white text on the header tint. -->
+          <slot name="column-summary" :column="column" />
         </div>
         <span class="shrink-0 rounded-full bg-white/25 px-2 py-0.5 text-xs font-medium text-white">
           {{ columnCounts?.[column.value] ?? (grouped[column.value]?.length || 0) }}
@@ -161,9 +164,10 @@
         :style="{ backgroundColor: getColumnHeaderTint(String(column.value), entity) }"
         @click="toggleExpanded(String(column.value))"
       >
-        <div class="flex flex-col items-start">
+        <div class="flex min-w-0 flex-col items-start text-left">
           <span class="text-sm font-medium text-white">{{ column.label }}</span>
           <span class="text-[11px] text-white/70">{{ getStageDescription(String(column.value), entity) }}</span>
+          <slot name="column-summary" :column="column" />
         </div>
         <div class="flex shrink-0 items-center gap-2">
           <span class="rounded-full bg-white/25 px-2 py-0.5 text-xs font-medium text-white">

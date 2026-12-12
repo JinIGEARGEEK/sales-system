@@ -44,36 +44,71 @@
           <DashboardDelta :delta="wonDelta" kind="percent" />
         </template>
       </CrmStatCard>
+      <!-- Annual goal: progress with a pace marker (where a straight line
+      to the goal would be by today), coloured ahead / on pace / behind;
+      "No target set" when there's no goal to pace against. -->
       <CrmStatCard
         reserve-hint-space
         :label="t('crm.dashboard.annualRevenueGoal')"
-        :tooltip="t('crm.dashboard.annualRevenueGoalTooltip')"
-        :icon="isAnnualGoalOnTrack ? 'material-symbols:check-circle-outline' : 'material-symbols:warning-outline'"
-        :icon-class="isAnnualGoalOnTrack ? 'text-(--color-success-toast)' : 'text-(--color-danger-toast)'"
-        :icon-bg-class="isAnnualGoalOnTrack ? 'bg-(--color-success-toast)/20' : 'bg-(--color-danger-toast)/20'"
-        :value-class="isAnnualGoalOnTrack ? 'text-(--color-black)' : 'text-(--color-danger-text)'"
+        :tooltip="annualGoalTooltip"
+        :icon="paceStyle.icon"
+        :icon-class="paceStyle.iconClass"
+        :icon-bg-class="paceStyle.iconBgClass"
+        data-cy="dashboard-kpi-annual-goal"
       >
-        {{ annualGoalProgressPercent }}%
+        <template v-if="goalPace">
+          {{ goalPace.progressPercent }}%
+          <span class="text-xs font-normal text-(--color-gray)">{{ t('crm.dashboard.ofGoal') }}</span>
+        </template>
+        <DashboardKpiMissing v-else reason="noTarget" />
         <template #hint>
-          <span :class="isAnnualGoalOnTrack ? 'text-(--color-success-text)' : 'text-(--color-danger-text)'">{{ t(isAnnualGoalOnTrack ? 'crm.dashboard.onTrack' : 'crm.dashboard.belowTarget') }}</span>
-          · {{ t('crm.dashboard.annualGoalHintShort', { actual: currencyCompact(annualRevenueActual), goal: currencyCompact(annualRevenueGoal) }) }}
+          <template v-if="goalPace">
+            <span
+              class="relative mt-1 mb-1.5 block h-1.5 w-full min-w-28 rounded-full bg-(--color-light-gray-2)"
+              role="img"
+              :aria-label="t('crm.dashboard.goalPaceBar', { progress: goalPace.progressPercent, expected: goalPace.expectedPercent })"
+              data-cy="dashboard-goal-pace-bar"
+            >
+              <span class="block h-full rounded-full" :class="paceStyle.barClass" :style="{ width: `${Math.min(goalPace.progressPercent, 100)}%` }" />
+              <span
+                class="absolute -top-1 h-3.5 w-0.5 -translate-x-1/2 rounded-full bg-(--color-dark-gray)"
+                :style="{ left: `${goalPace.expectedPercent}%` }"
+                aria-hidden="true"
+              />
+            </span>
+            <span :class="paceStyle.textClass" data-cy="dashboard-goal-pace-status">{{ t(`crm.dashboard.goalPace.${goalPace.status}`) }}</span>
+            · {{ t('crm.dashboard.goalExpectedByToday', { expected: goalPace.expectedPercent }) }}
+          </template>
+          <DashboardSetTargetLink v-else />
         </template>
       </CrmStatCard>
     </div>
 
     <UCard class="mt-2" :ui="{ body: 'p-0 sm:p-0' }" data-cy="dashboard-kpis-secondary">
       <div class="grid grid-cols-2 divide-(--color-light-gray-2) sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
-        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.winRate')" :tooltip="t('crm.dashboard.winRateTooltip')">
-          {{ winRate }}%
+        <!-- A ratio or average with no deals behind it says so (neutral)
+        instead of showing 0% / ฿0 / 0 days. -->
+        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.winRate')" :tooltip="t('crm.dashboard.winRateTooltip')" data-cy="dashboard-kpi-win-rate">
+          <template v-if="availability.winRate === 'ok'">{{ winRate }}%</template>
+          <DashboardKpiMissing v-else reason="noData" />
           <template #hint>
-            <DashboardDelta :delta="winRateDelta" kind="points" />
+            <DashboardDelta v-if="availability.winRate === 'ok'" :delta="winRateDelta" kind="points" />
+            <span v-else class="text-(--color-gray)">{{ t('crm.dashboard.noClosedDealsInPeriod') }}</span>
           </template>
         </DashboardKpiChip>
-        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.avgDealSize')" :tooltip="t('crm.dashboard.avgDealSizeTooltip')">
-          {{ currencyCompact(avgDealSize) }}
+        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.avgDealSize')" :tooltip="t('crm.dashboard.avgDealSizeTooltip')" data-cy="dashboard-kpi-avg-deal-size">
+          <template v-if="availability.avgDealSize === 'ok'">{{ currencyCompact(avgDealSize) }}</template>
+          <DashboardKpiMissing v-else reason="noData" />
+          <template v-if="availability.avgDealSize !== 'ok'" #hint>
+            <span class="text-(--color-gray)">{{ t('crm.dashboard.noWonDeals') }}</span>
+          </template>
         </DashboardKpiChip>
-        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.avgSalesCycle')" :tooltip="t('crm.dashboard.avgSalesCycleTooltip')">
-          {{ t('crm.dashboard.avgSalesCycleDays', { days: avgSalesCycleDays }) }}
+        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.avgSalesCycle')" :tooltip="t('crm.dashboard.avgSalesCycleTooltip')" data-cy="dashboard-kpi-sales-cycle">
+          <template v-if="availability.avgSalesCycle === 'ok'">{{ t('crm.dashboard.avgSalesCycleDays', { days: avgSalesCycleDays }) }}</template>
+          <DashboardKpiMissing v-else reason="noData" />
+          <template v-if="availability.avgSalesCycle !== 'ok'" #hint>
+            <span class="text-(--color-gray)">{{ t('crm.dashboard.noClosedDealsInPeriod') }}</span>
+          </template>
         </DashboardKpiChip>
         <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.openDeals')" :tooltip="t('crm.dashboard.openDealsTooltip')">
           {{ openDealsCount }} <span class="text-xs font-normal text-(--color-gray)">{{ t('crm.dashboard.dealsUnit') }}</span>
@@ -82,12 +117,14 @@
           :loading="loading"
           :label="t('crm.dashboard.pipelineCoverage')"
           :tooltip="coverageTooltip"
-          :value-class="isPipelineHealthy ? 'text-(--color-black)' : 'text-(--color-danger-text)'"
+          :value-class="availability.coverage !== 'ok' || isPipelineHealthy ? 'text-(--color-black)' : 'text-(--color-danger-text)'"
           data-cy="dashboard-kpi-coverage"
         >
-          {{ pipelineCoverageRatio.toFixed(1) }}x
+          <template v-if="availability.coverage === 'ok'">{{ pipelineCoverageRatio.toFixed(1) }}x</template>
+          <DashboardKpiMissing v-else reason="noTarget" />
           <template #hint>
-            <span :class="isPipelineHealthy ? 'text-(--color-success-text)' : 'text-(--color-danger-text)'">{{ t(isPipelineHealthy ? 'crm.dashboard.onTrack' : 'crm.dashboard.belowTarget') }}</span>
+            <span v-if="availability.coverage === 'ok'" :class="isPipelineHealthy ? 'text-(--color-success-text)' : 'text-(--color-danger-text)'">{{ t(isPipelineHealthy ? 'crm.dashboard.onTrack' : 'crm.dashboard.belowTarget') }}</span>
+            <DashboardSetTargetLink v-else />
             <span v-if="overduePipelineCount > 0" class="block text-(--color-danger-text)">
               {{ t('crm.dashboard.overduePipeline', { value: currencyCompact(overduePipelineValue), count: overduePipelineCount }) }}
             </span>
@@ -101,6 +138,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { PeriodDelta } from '~/composables/utils/useDashboardDelta'
+import type { DashboardKpiAvailability, GoalPace, GoalPaceStatus } from '~/composables/utils/useDashboardKpis'
 
 const { t } = useI18n()
 const { currencyCompact } = useFormatter()
@@ -125,8 +163,10 @@ const props = defineProps<{
   undatedPipelineCount: number
   isPipelineHealthy: boolean
   quarterlySalesTarget: number
-  annualGoalProgressPercent: number
-  isAnnualGoalOnTrack: boolean
+  // null when no annual goal is set (useDashboardKpis.annualGoalPace).
+  goalPace: GoalPace | null
+  // Which figures have nothing to measure yet (useDashboardKpis).
+  availability: DashboardKpiAvailability
   annualRevenueActual: number
   annualRevenueGoal: number
   // vs the same-length period just before the date range; null without a
@@ -143,11 +183,28 @@ const forecastSplitValues = computed(() => ({
   pipeline: currencyCompact(props.forecastByCategory.pipeline),
 }))
 
+// Ahead: green; on pace: the primary accent; behind: amber, not red (red is
+// for something overdue or broken, design-system §5.7); no goal: neutral.
+const PACE_STYLES: Record<GoalPaceStatus | 'none', { icon: string, iconClass: string, iconBgClass: string, barClass: string, textClass: string }> = {
+  ahead: { icon: 'material-symbols:trending-up', iconClass: 'text-(--color-success-toast)', iconBgClass: 'bg-(--color-success-toast)/20', barClass: 'bg-(--color-success-toast)', textClass: 'text-(--color-success-text)' },
+  onPace: { icon: 'material-symbols:check-circle-outline', iconClass: 'text-(--color-primary)', iconBgClass: 'bg-(--color-primary)/15', barClass: 'bg-(--color-primary)', textClass: 'text-(--color-primary)' },
+  behind: { icon: 'material-symbols:trending-down', iconClass: 'text-(--color-warning-hover)', iconBgClass: 'bg-(--color-warning-hover)/15', barClass: 'bg-(--color-warning-hover)', textClass: 'text-amber-700' },
+  none: { icon: 'material-symbols:flag-outline', iconClass: 'text-(--color-gray)', iconBgClass: 'bg-(--color-light-gray-1)', barClass: '', textClass: '' },
+}
+const paceStyle = computed(() => PACE_STYLES[props.goalPace?.status ?? 'none'])
+
+// The amounts behind the percentage live in the tooltip (the figure itself
+// appears once, as the percentage).
+const annualGoalTooltip = computed(() => [
+  t('crm.dashboard.annualRevenueGoalTooltip'),
+  props.goalPace ? t('crm.dashboard.annualGoalHintShort', { actual: currencyCompact(props.annualRevenueActual), goal: currencyCompact(props.annualRevenueGoal) }) : '',
+].filter(Boolean).join(' · '))
+
 // The quarter detail and the undated deals moved here from three colored
 // lines under the old Coverage card.
 const coverageTooltip = computed(() => [
   t('crm.dashboard.pipelineCoverageTooltip'),
-  t('crm.dashboard.coverageQuarterDetail', { value: currencyCompact(props.quarterPipelineValue), target: currencyCompact(props.quarterlySalesTarget) }),
+  props.availability.coverage === 'ok' ? t('crm.dashboard.coverageQuarterDetail', { value: currencyCompact(props.quarterPipelineValue), target: currencyCompact(props.quarterlySalesTarget) }) : '',
   props.undatedPipelineCount > 0 ? t('crm.dashboard.undatedPipeline', { value: currencyCompact(props.undatedPipelineValue), count: props.undatedPipelineCount }) : '',
 ].filter(Boolean).join(' · '))
 </script>

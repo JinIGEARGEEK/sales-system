@@ -1,14 +1,25 @@
 <template>
   <div class="p-5">
-    <div class="mb-6">
-      <h2 class="text-xl font-medium">{{ t('crm.dashboard.heading') }}</h2>
-      <p class="text-sm text-(--color-gray)">{{ t('crm.dashboard.subheading') }}</p>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div class="min-w-0">
+        <h2 class="text-xl font-medium">{{ t('crm.dashboard.heading') }}</h2>
+        <p class="text-sm text-(--color-gray)">{{ t('crm.dashboard.subheading') }}</p>
+      </div>
+      <!-- Only rendered for a role that can see both tabs (every role in both
+      SALES_PIPELINE_ROLES and PROSPECT_ROLES: Admin/Sales Manager/Sales Rep/
+      Marketing since Marketing's 2026-09-23 pipeline access). A compact
+      switch sized to its labels, on the title row (below it on a phone),
+      not a full-width bar. -->
+      <UTabs
+        v-if="showDashboardTabs"
+        v-model="activeDashboardTab"
+        :items="dashboardTabItems"
+        :content="false"
+        size="sm"
+        :ui="{ root: 'w-auto', list: 'w-auto', trigger: 'px-4' }"
+        data-cy="dashboard-tabs"
+      />
     </div>
-
-    <!-- Only rendered for a role that can see both tabs (every role in both
-    SALES_PIPELINE_ROLES and PROSPECT_ROLES: Admin/Sales Manager/Sales Rep/
-    Marketing since Marketing's 2026-09-23 pipeline access). -->
-    <UTabs v-if="showDashboardTabs" v-model="activeDashboardTab" :items="dashboardTabItems" class="mb-4" />
 
     <template v-if="activeDashboardTab === 'sales'">
       <DashboardFilterBar
@@ -62,8 +73,8 @@
           :undated-pipeline-count="summary?.undated_pipeline_count ?? 0"
           :is-pipeline-healthy="isPipelineHealthy"
           :quarterly-sales-target="quarterlySalesTarget"
-          :annual-goal-progress-percent="annualGoalProgressPercent"
-          :is-annual-goal-on-track="isAnnualGoalOnTrack"
+          :goal-pace="goalPace"
+          :availability="kpiAvailability"
           :annual-revenue-actual="annualRevenueActual"
           :annual-revenue-goal="annualRevenueGoal"
           :won-delta="wonDelta"
@@ -147,7 +158,8 @@
 import { useI18n } from 'vue-i18n'
 import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR } from '~/constants/ui'
 import { SALES_PIPELINE_ROLES, PROSPECT_ROLES, MANAGER_ROLES, PROJECT_FIELD_LIMITED_ROLES, TASK_ASSIGNEE_ROLES } from '~/constants/roles'
-import { taskDueBucket, taskGroupQuery } from '~/composables/utils/useTaskGroups'
+import { taskGroupQuery } from '~/composables/utils/useTaskGroups'
+import { annualGoalPace, closedDealCounts, dashboardKpiAvailability } from '~/composables/utils/useDashboardKpis'
 import { OVERVIEW_STALE_DAYS, daysInStage, isStaleCard } from '~/composables/utils/usePipelineOverview'
 
 const { t } = useI18n()
@@ -424,21 +436,26 @@ const quarterlySalesTarget = computed(() => summary.value?.quarterly_sales_targe
 const isPipelineHealthy = computed(() => pipelineCoverageRatio.value >= 1)
 const annualRevenueGoal = computed(() => summary.value?.annual_revenue_goal ?? 0)
 const annualRevenueActual = computed(() => summary.value?.annual_revenue_actual ?? 0)
-const annualRevenueProgressRatio = computed(() => summary.value?.annual_revenue_progress_ratio ?? 0)
-const annualGoalProgressPercent = computed(() => Math.round(annualRevenueProgressRatio.value * 100))
+// Annual goal pace (2026-12-12): Won so far vs where a straight line to the
+// goal would be by today (the elapsed share of the calendar year, the goal's
+// period), coloured ahead / on pace / behind. Day-precise, so in mid-December
+// it expects ~95%, where the Annual Goal Pace chart's month-end points
+// expect the whole goal by the end of the month.
+const goalPace = computed(() => annualGoalPace(annualRevenueActual.value, annualRevenueGoal.value))
 const annualRevenueTrend = computed(() => summary.value?.annual_revenue_trend ?? [])
-// On track = this year's cumulative actual has kept pace with a straight-line
-// goal_pace for the months elapsed so far (dashboard.go's annualRevenueTrend(),
-// annualGoal × monthsElapsed/12); not a flat >= 100% bar like isPipelineHealthy,
-// since the annual goal isn't expected to be fully met until December. Reads
-// the trend's own last point rather than re-deriving a pro-rated expectation
-// client-side (e.g. from today's day-of-year), so this indicator can never
-// disagree with the "Annual Goal Pace" chart below, which colors its bars
-// against that exact same actual-vs-goal_pace comparison.
-const isAnnualGoalOnTrack = computed(() => {
-  const latest = annualRevenueTrend.value[annualRevenueTrend.value.length - 1]
-  return latest ? latest.actual >= latest.goal_pace : false
-})
+// "Not enough data yet" / "No target set" instead of a misleading zero
+// (useDashboardKpis.ts; design-system §7).
+const kpiAvailability = computed(() => dashboardKpiAvailability(
+  {
+    win_rate: summary.value?.win_rate ?? 0,
+    won_value: wonValue.value,
+    avg_deal_size: avgDealSize.value,
+    avg_sales_cycle_days: avgSalesCycleDays.value,
+    quarterly_sales_target: quarterlySalesTarget.value,
+    annual_revenue_goal: annualRevenueGoal.value,
+  },
+  closedDealCounts(summary.value?.stage_breakdown ?? [], pipelineStagesStore.isWonStage, pipelineStagesStore.isLostStage),
+))
 
 const { resolveRelated } = useRelatedRecord()
 
@@ -516,7 +533,6 @@ const myDayTasks = computed(() => [...myOverdue.value, ...myToday.value]
   .map(task => ({
     ...task,
     ...resolveRelated(task.related_type, task.related_id),
-    isOverdue: taskDueBucket(task) === 'overdue',
   })))
 
 const myUpNextTasks = computed(() => myUpNext.value.map(task => ({

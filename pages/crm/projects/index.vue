@@ -1,40 +1,37 @@
 <template>
-  <div class="p-5">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-xl font-medium">{{ t('crm.projects.index.heading') }}</h2>
-      <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="projects-filter-bar" @toggle="toggleFilters" />
-    </div>
+  <CrmListPage
+    page-key="projects"
+    :title="t('crm.projects.index.heading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    @clear-filters="clearActiveTabFilters"
+  >
+    <template #tabs>
+      <UTabs v-model="activeTab" :items="tabItems" class="mb-4" />
+    </template>
 
-    <UTabs v-model="activeTab" :items="tabItems" class="mb-4" />
-
-    <div v-if="activeTab === 'projects'">
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearProjectFilters" />
-      <CrmFilterBar v-show="filtersOpen" id="projects-filter-bar" class="mb-4">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <!-- One filter bar (and one remembered Show/Hide) for both tabs; it
+    holds the shown tab's search and status. -->
+    <template #filters>
+      <div v-if="activeTab === 'projects'" class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
             <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.projects.index.searchPlaceholder')" name="search" />
           </div>
           <div class="w-full sm:w-48">
             <InputSelect v-model="statusFilter" :options="statusFilterOptions" :placeholder="t('crm.projects.index.statusPlaceholder')" name="statusFilter" />
           </div>
-          <ButtonPrimary
-            v-if="canExport"
-            outline
-            size="sm"
-            :label="t('crm.projects.index.exportCsv')"
-            icon="material-symbols:download"
-            @click="onExportProjects"
-          />
-          <ButtonPrimary
-            v-if="canManageProjects"
-            :label="t('crm.projects.index.addProject')"
-            icon="material-symbols:add"
-            size="sm"
-            @click="openAddProject"
-          />
-        </div>
-      </CrmFilterBar>
+      </div>
+      <div v-else class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div class="flex-1">
+            <InputText v-model="productSearch" icon="material-symbols:search" :placeholder="t('admin.products.searchPlaceholder')" name="productSearch" />
+          </div>
+          <div class="w-full sm:w-48">
+            <InputSelect v-model="productStatusFilter" :options="productStatusFilterOptions" :placeholder="t('admin.products.statusPlaceholder')" name="productStatusFilter" />
+          </div>
+      </div>
+    </template>
 
+    <div v-if="activeTab === 'projects'">
       <TableData
         v-model:page="projectPage"
         :columns="projectColumns"
@@ -76,33 +73,6 @@
     </div>
 
     <div v-else-if="activeTab === 'products'">
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearProductFilters" />
-      <CrmFilterBar v-show="filtersOpen" id="projects-filter-bar" class="mb-4">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div class="flex-1">
-            <InputText v-model="productSearch" icon="material-symbols:search" :placeholder="t('admin.products.searchPlaceholder')" name="productSearch" />
-          </div>
-          <div class="w-full sm:w-48">
-            <InputSelect v-model="productStatusFilter" :options="productStatusFilterOptions" :placeholder="t('admin.products.statusPlaceholder')" name="productStatusFilter" />
-          </div>
-          <ButtonPrimary
-            v-if="canExport"
-            outline
-            size="sm"
-            :label="t('admin.products.exportCsv')"
-            icon="material-symbols:download"
-            @click="onExportProducts"
-          />
-          <ButtonPrimary
-            v-if="canManageProducts"
-            :label="t('admin.products.addProduct')"
-            icon="material-symbols:add"
-            size="sm"
-            @click="openAddProduct"
-          />
-        </div>
-      </CrmFilterBar>
-
       <TableData
         v-model:page="productPage"
         :columns="productColumns"
@@ -139,7 +109,7 @@
         @confirm="confirmDeactivate"
       />
     </div>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -302,7 +272,9 @@ const projectRows = computed(() => {
 })
 
 const projectColumns = computed<TableDataColumn[]>(() => [
-  { label: t('crm.projects.index.columns.name'), align: 'left', field: 'name', isSort: true },
+  // The name opens the Project where it lives: its company's Projects tab
+  // (Operation can't open companies, so plain text for them).
+  { label: t('crm.projects.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => (canViewCompany.value && row.company_id ? `/crm/companies/${row.company_id}?tab=projects` : undefined) },
   { label: t('crm.projects.index.columns.company'), align: 'left', field: 'company_name', isSort: true },
   { label: t('crm.projects.index.columns.deal'), align: 'left', field: 'dealName' },
   { label: t('crm.projects.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },
@@ -367,8 +339,33 @@ const { hasActive: hasActiveProductFilters, activeCount: activeProductFilterCoun
 
 // One Filters toggle for both tabs; its badge counts the shown tab's filters.
 const activeFilterCount = computed(() => (activeTab.value === 'products' ? activeProductFilterCount.value : activeProjectFilterCount.value))
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('projects')
+const clearActiveTabFilters = () => (activeTab.value === 'products' ? clearProductFilters() : clearProjectFilters())
+
+// Header buttons (CrmHeaderActions: inline from md, Add + ⋮ on a phone):
+// the shown tab's Export CSV and Add.
+const headerActions = computed<CrmHeaderAction[]>(() => {
+  const onProducts = activeTab.value === 'products'
+  const actions: CrmHeaderAction[] = []
+  if (canExport.value) {
+    actions.push({
+      key: 'export',
+      label: onProducts ? t('admin.products.exportCsv') : t('crm.projects.index.exportCsv'),
+      icon: 'material-symbols:download',
+      onSelect: onProducts ? onExportProducts : onExportProjects,
+    })
+  }
+  if (onProducts ? canManageProducts.value : canManageProjects.value) {
+    actions.push({
+      key: 'add',
+      label: onProducts ? t('admin.products.addProduct') : t('crm.projects.index.addProject'),
+      mobileLabel: t('layout.headerActions.add'),
+      icon: 'material-symbols:add',
+      primary: true,
+      onSelect: onProducts ? openAddProduct : openAddProject,
+    })
+  }
+  return actions
+})
 
 const productStatusFilterOptions = computed(() => [
   { label: t('admin.products.allStatuses'), value: 'all' },

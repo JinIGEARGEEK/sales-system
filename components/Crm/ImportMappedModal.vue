@@ -227,7 +227,6 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import * as XLSX from 'xlsx'
 
 const { t, te } = useI18n()
 const { notifyApiError } = useApiErrorNotifier()
@@ -333,6 +332,8 @@ const onFileChange = async (event: Event) => {
   fileError.value = ''
   fileName.value = file.name
   try {
+    // SheetJS (~150 KB gzip) loads only when a file is picked, not with the page.
+    const XLSX = await import('xlsx')
     const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' })
     const firstSheetName = workbook.SheetNames[0]
     const sheet = firstSheetName ? workbook.Sheets[firstSheetName] : undefined
@@ -411,10 +412,16 @@ const resultTiles = computed(() => {
   ]
 })
 
-const downloadProblems = (errors: ImportRowError[]) => {
-  const sheet = errorRowsSheet(headers.value, sheetRows.value, errors, t('crm.components.importMappedModal.problemColumn'))
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheet), 'Problems')
-  XLSX.writeFile(workbook, t('crm.components.importMappedModal.problemsFileName'))
+const downloadProblems = async (errors: ImportRowError[]) => {
+  try {
+    // SheetJS loads on demand (see onFileChange).
+    const XLSX = await import('xlsx')
+    const sheet = errorRowsSheet(headers.value, sheetRows.value, errors, t('crm.components.importMappedModal.problemColumn'))
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheet), 'Problems')
+    XLSX.writeFile(workbook, t('crm.components.importMappedModal.problemsFileName'))
+  } catch (err) {
+    notifyApiError(err)
+  }
 }
 </script>

@@ -1,38 +1,14 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-xl font-medium">{{ t('crm.adCampaigns.index.heading') }}</h2>
-          <p class="max-w-3xl text-sm text-(--color-gray)">{{ t('crm.adCampaigns.index.subheading') }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <CrmFilterToggle :open="filtersOpen" :count="activeFilterCount" controls="ad-campaigns-filter-bar" @toggle="toggleFilters" />
-          <ButtonPrimary
-            :label="t('crm.adCampaigns.index.performanceReport')"
-            icon="material-symbols:query-stats"
-            outline
-            data-cy="ad-campaigns-report"
-            @click="navigateTo('/crm/reports/ad-performance')"
-          />
-          <ButtonPrimary
-            :label="t('crm.adCampaigns.index.importSpend')"
-            icon="material-symbols:upload-file-outline"
-            outline
-            data-cy="ad-campaigns-import"
-            @click="importOpen = true"
-          />
-          <ButtonPrimary
-            :label="t('crm.adCampaigns.index.addCampaign')"
-            icon="material-symbols:add"
-            data-cy="ad-campaigns-add"
-            @click="openAdd"
-          />
-        </div>
-      </div>
-
-      <CrmFiltersHiddenHint :open="filtersOpen" :count="activeFilterCount" @show="toggleFilters" @clear="clearFilters" />
-      <CrmFilterBar v-show="filtersOpen" id="ad-campaigns-filter-bar" class="mb-4">
+  <CrmListPage
+    page-key="ad-campaigns"
+    :title="t('crm.adCampaigns.index.heading')"
+    :description="t('crm.adCampaigns.index.subheading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
             <InputText
@@ -50,7 +26,7 @@
             <InputSelect v-model="statusFilter" :options="statusFilterOptions" :aria-label="t('crm.adCampaigns.index.columns.status')" name="statusFilter" />
           </div>
         </div>
-      </CrmFilterBar>
+      </template>
 
       <TableData
         v-model:page="page"
@@ -84,8 +60,7 @@
         :body="deleteTarget ? t('crm.adCampaigns.index.deleteBody', { name: deleteTarget.name }) : undefined"
         @confirm="confirmDelete"
       />
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -118,8 +93,6 @@ const { hasActive: hasActiveFilters, activeCount: activeFilterCount, clear: clea
   search,
   filters: [{ ref: platformFilter }, { ref: statusFilter }],
 })
-// The filter bar can be hidden for more table room (remembered per viewer).
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility('ad-campaigns')
 
 const platformFilterOptions = computed<Select[]>(() => [
   { label: t('crm.adCampaigns.index.allPlatforms'), value: 'all' },
@@ -234,6 +207,13 @@ const onSave = async (payload: AdCampaignPayload) => {
 
 // Import
 const importOpen = ref(false)
+
+// Header buttons (CrmHeaderActions: inline from md, Add + ⋮ on a phone).
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  { key: 'report', label: t('crm.adCampaigns.index.performanceReport'), icon: 'material-symbols:query-stats', to: '/crm/reports/ad-performance', dataCy: 'ad-campaigns-report' },
+  { key: 'import', label: t('crm.adCampaigns.index.importSpend'), icon: 'material-symbols:upload-file-outline', dataCy: 'ad-campaigns-import', onSelect: () => { importOpen.value = true } },
+  { key: 'add', label: t('crm.adCampaigns.index.addCampaign'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, dataCy: 'ad-campaigns-add', onSelect: openAdd },
+])
 
 // Spend
 const spendOpen = ref(false)

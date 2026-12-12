@@ -56,6 +56,11 @@ test.describe('Company registry lookup', () => {
   test('detail: fill from DBD, save, and the snapshot card shows the registry entry', async ({ page }) => {
     await page.goto('/crm/companies/1')
     await expect(page.getByTestId('company-registry-empty')).toContainText('Save a valid Tax ID')
+    // No tax/registry details yet: they're folded under More details.
+    const toggle = page.getByTestId('more-details-toggle')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByLabel('Tax ID')).toBeHidden()
+    await toggle.click()
     const lookup = page.getByTestId('company-registry-lookup')
     await expect(lookup).toBeDisabled()
 

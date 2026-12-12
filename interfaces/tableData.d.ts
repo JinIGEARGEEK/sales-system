@@ -15,7 +15,25 @@ interface TableDataColumn {
   // (e.g. abbreviations like MQL/SQL): rendered as an info icon + UTooltip
   // next to the label. Omit for self-explanatory columns.
   tooltip?: string
+  // Where this column goes in a phone's compact row (TableData below md):
+  // 'title' (the bold first line, one per table), 'subtitle' (the line under
+  // it, values joined by "·"), 'chip' (badges/inline selects), 'meta' (a
+  // small muted "Label value" line) or 'hide'. Omitted: worked out by
+  // `mobileRowLayout` (useTableMobileLayout.ts) from the column's type and
+  // order, so a table without it still reads well.
+  mobile?: TableMobileSlot
+  // The record this cell opens (the name column of a list): a real link on
+  // desktop (primary + underline on hover, cmd/middle-click opens a new tab)
+  // and, as the phone title, a link that makes the whole row tappable. For a
+  // plain-text column (no `type`); an empty result renders plain text.
+  to?: (row: TableRowData) => string | undefined
+  // Desktop text for an empty plain cell (e.g. "Unassigned" for a record
+  // with no owner). The phone row leaves an empty cell out instead, so the
+  // row mapping passes '' rather than the placeholder.
+  emptyText?: string
 }
+
+type TableMobileSlot = 'title' | 'subtitle' | 'chip' | 'meta' | 'hide'
 
 interface TableDataColumnActions {
   label: string
