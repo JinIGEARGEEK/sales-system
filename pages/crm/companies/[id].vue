@@ -86,10 +86,10 @@
               data-cy="company-province"
             />
             <div class="md:col-span-2">
-              <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" />
+              <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" rows="3" autoresize maxrows="6" />
             </div>
             <div class="md:col-span-2">
-              <InputTextarea v-model="form.notes" :label="t('crm.companies.detail.notes')" name="notes" />
+              <InputTextarea v-model="form.notes" :label="t('crm.companies.detail.notes')" name="notes" rows="4" autoresize />
             </div>
             <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" :stored="company.custom_fields" />
             <!-- The tax/registry/legal/size block, folded while empty. -->

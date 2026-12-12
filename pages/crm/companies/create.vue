@@ -103,6 +103,9 @@
               :label="t('crm.companies.create.address')"
               :placeholder="t('crm.companies.create.addressPlaceholder')"
               name="address"
+              rows="3"
+              autoresize
+              maxrows="6"
             />
           </div>
           <div class="md:col-span-2">
