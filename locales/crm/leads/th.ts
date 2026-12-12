@@ -116,6 +116,9 @@ export default {
     deleteEventSuccess: 'ลบสัญญาณสำเร็จ',
     convertToDeal: 'แปลงเป็น Deal',
     markSql: 'ทำเครื่องหมายว่าพร้อมขาย',
+    markSqlShort: 'พร้อมขาย?',
+    contact: 'ผู้ติดต่อ',
+    contactFallback: 'ผู้ติดต่อ #{id}',
     markSqlSuccess: 'ทำเครื่องหมาย Lead ว่าพร้อมขาย (SQL) สำเร็จ',
     fullName: 'ชื่อ-นามสกุล',
     companyName: 'ชื่อบริษัท',
@@ -152,7 +155,7 @@ export default {
     background: 'ข้อมูลพื้นหลัง',
     backgroundHint: 'ข้อมูลที่ควรเห็นเสมอเกี่ยวกับ Lead นี้ ส่วนการโทร อีเมล และการประชุม ให้บันทึกเป็นกิจกรรม',
     fitNudge: 'เพิ่มข้อมูลความเหมาะสมที่ยังขาด {count} รายการเพื่อให้คะแนนแม่นขึ้น | เพิ่มข้อมูลความเหมาะสมที่ยังขาด {count} รายการเพื่อให้คะแนนแม่นขึ้น',
-    fitNudgeShort: '+{count} ข้อมูล | +{count} ข้อมูล',
+    fitNudgeShort: 'ขาด {count} | ขาด {count}',
     tabs: {
       overview: 'ภาพรวม',
       activity: 'กิจกรรม',
@@ -186,15 +189,6 @@ export default {
       description: 'เมื่อ {date} งานต่อจากนี้ทำต่อที่ Deal',
       descriptionNoDeal: 'Deal ที่แปลงไปไม่มีอยู่แล้ว',
       open: 'เปิด Deal',
-    },
-    duplicates: {
-      title: 'อาจซ้ำ: มี {count} รายการที่อีเมลหรือเบอร์โทรเหมือนกัน | อาจซ้ำ: มี {count} รายการที่อีเมลหรือเบอร์โทรเหมือนกัน',
-      on: {
-        email: 'อีเมล',
-        phone: 'เบอร์โทร',
-      },
-      leadDetail: 'Lead · {status} · {on}ตรงกัน',
-      contactDetail: 'ผู้ติดต่อ · {on}ตรงกัน',
     },
     convertCheck: {
       title: 'แปลงเป็น Deal',

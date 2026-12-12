@@ -62,7 +62,14 @@
           :value="deal.assigned_to ? teamMembersStore.nameById(deal.assigned_to) : t('crm.components.recordDetail.unassigned')"
           data-cy="summary-owner"
         />
-        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+        <CrmSummaryFollowUp
+          :next-task="nextTask"
+          :last-activity="lastActivity"
+          :can-add-task="canAddTask"
+          :can-log="canLogActivity"
+          @add-task="openTask({ type: 'deal', id: deal.id })"
+          @log-activity="openActivity({ type: 'deal', id: deal.id })"
+        />
       </template>
 
       <template #tabs>

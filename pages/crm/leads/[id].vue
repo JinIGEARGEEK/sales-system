@@ -70,21 +70,33 @@
             </UTooltip>
           </template>
           <span v-if="showScore" class="flex items-center gap-1" data-cy="lead-score-header">
-            <CrmLeadScoreChip :lead="lead" data-cy="lead-score-badge" />
-            <CrmLeadScorePopover :lead="lead" />
+            <!-- The chip itself opens "How is this calculated?" (no separate
+                 ⓘ button, so Sales Ready fits on the same line). -->
+            <CrmLeadScorePopover :lead="lead">
+              <button
+                type="button"
+                class="cursor-pointer rounded-full hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--color-primary)"
+                :title="t('crm.leads.detail.scoreBreakdownTitle')"
+                data-cy="lead-score-breakdown-toggle"
+              >
+                <CrmLeadScoreChip :lead="lead" data-cy="lead-score-badge" />
+                <span class="sr-only">{{ t('crm.leads.detail.scoreBreakdownTitle') }}</span>
+              </button>
+            </CrmLeadScorePopover>
           </span>
-          <!-- One line: unmarked is a star button (its name in the
-               tooltip), marked reads "Sales Ready" so the state is plain. -->
+          <!-- One line: unmarked reads "Sales Ready?" (a quiet question to
+               click), marked reads "Sales Ready" so the state is plain. -->
           <UTooltip v-if="canToggleSalesReady" :text="lead.sales_ready ? t('crm.leads.detail.unmarkSql') : t('crm.leads.detail.markSql')">
             <UButton
               size="xs"
               :color="lead.sales_ready ? 'success' : 'neutral'"
               :variant="lead.sales_ready ? 'soft' : 'ghost'"
               :icon="lead.sales_ready ? 'material-symbols:star' : 'material-symbols:star-outline'"
-              :label="lead.sales_ready ? t('crm.leads.detail.salesReadyBadge') : undefined"
+              :label="lead.sales_ready ? t('crm.leads.detail.salesReadyBadge') : t('crm.leads.detail.markSqlShort')"
               :aria-label="lead.sales_ready ? t('crm.leads.detail.unmarkSql') : t('crm.leads.detail.markSql')"
               :aria-pressed="Boolean(lead.sales_ready)"
               :loading="salesReadySaving"
+              class="px-1 text-xs"
               :data-cy="lead.sales_ready ? 'lead-unmark-sales-ready' : 'lead-mark-sales-ready'"
               @click="onSetSalesReady(!lead.sales_ready)"
             />
@@ -101,17 +113,31 @@
           :value="lead.assigned_to ? teamMembersStore.nameById(lead.assigned_to) : t('crm.components.recordDetail.unassigned')"
           data-cy="summary-owner"
         />
-        <CrmSummaryItem :label="t('crm.components.recordDetail.source')" icon="material-symbols:call-received" :value="lead.source || '-'" data-cy="summary-source" />
+        <!-- This person's Contact record (set when a Potential Customer
+             converted into this Lead; Convert to Deal reuses it). -->
+        <CrmSummaryItem
+          v-if="lead.contact_id"
+          :label="t('crm.leads.detail.contact')"
+          icon="material-symbols:contact-page-outline"
+          phone-secondary
+          data-cy="summary-contact"
+        >
+          <NuxtLink :to="`/crm/contacts/${lead.contact_id}`" class="min-w-0 truncate text-(--color-primary) hover:underline" data-cy="summary-contact-link">
+            {{ linkedContactName }}
+          </NuxtLink>
+        </CrmSummaryItem>
+        <CrmSummaryItem :label="t('crm.components.recordDetail.source')" icon="material-symbols:call-received" :value="lead.source || '-'" phone-secondary data-cy="summary-source" />
         <CrmSummaryItem
           :label="t('crm.leads.detail.age.label')"
           icon="material-symbols:hourglass-top"
-          :tone="ageInfo.tone"
+          phone-secondary
           :title="t('crm.leads.detail.age.createdOn', { date: dateTimeFormat(lead.created_at) })"
           :value="durationInWords(ageInfo.ageHours)"
           data-cy="summary-age"
         >
           <!-- Speed to lead beside the label: "Not contacted" (coloured by
-               how late it is) or how soon the first contact came. -->
+               how late it is) or how soon the first contact came. Only the
+               pill carries the colour; the age itself stays plain. -->
           <template #label-suffix>
             <UBadge
               size="sm"
@@ -124,7 +150,14 @@
             </UBadge>
           </template>
         </CrmSummaryItem>
-        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+        <CrmSummaryFollowUp
+          :next-task="nextTask"
+          :last-activity="lastActivity"
+          :can-add-task="canManageLead"
+          :can-log="canManageLead"
+          @add-task="openAddTask"
+          @log-activity="startLogging('call')"
+        />
       </template>
 
       <template #tabs>
@@ -143,7 +176,17 @@
           :title="t('crm.leads.detail.readOnly')"
           data-cy="lead-read-only"
         />
-        <CrmLeadDuplicatesNote :lead-id="leadId" :email="lead.email" :phone="lead.phone" :company-id="lead.company_id" />
+        <CrmDuplicatesNote
+          entity="lead"
+          :record-id="leadId"
+          :email="lead.email"
+          :phone="lead.phone"
+          :company-id="lead.company_id"
+          :linked-contact-id="lead.contact_id"
+          :target="{ id: lead.id, name: recordName(lead.name) }"
+          :can-edit="canManageLead"
+          @merged="refreshLead"
+        />
 
         <ContainerTemplate v-if="canManageLead" class="mb-4">
           <CardTitle class="mb-3">{{ t('crm.leads.detail.logHeading') }}</CardTitle>
@@ -397,6 +440,19 @@ const canManageLead = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 
 const leadId = Number(route.params.id)
 const lead = computed(() => leadsStore.items.find(l => l.id === leadId))
+
+// The linked Contact's name for its summary tile: from the cache, else
+// fetched once (a missing or deleted Contact just reads "Contact #id").
+const contactsStore = useContactsStore()
+const linkedContactName = computed(() => {
+  const id = lead.value?.contact_id
+  if (!id) return ''
+  const contact = contactsStore.items.find(item => item.id === id)
+  return contact ? recordName(contact.name) : t('crm.leads.detail.contactFallback', { id })
+})
+watch(() => lead.value?.contact_id, (id) => {
+  if (id && !contactsStore.items.some(item => item.id === id)) contactsStore.fetchOne(id).catch(() => {})
+}, { immediate: true })
 // Same rule as the Leads list's Classification column: no "0" badge while
 // Lead Scoring is unused.
 const { showScore } = useLeadScoreVisibility(() => (lead.value ? [lead.value] : []))

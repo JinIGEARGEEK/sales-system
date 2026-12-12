@@ -5,7 +5,12 @@
        `accent`), so the strip reads at a glance; `tone` overrides it where it
        matters: amber for a warning (e.g. "No close date"), red for overdue or
        stale, gray for an empty value. -->
-  <div class="flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5" :class="palette.tile" :data-cy="dataCy">
+  <div
+    class="flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5"
+    :class="[palette.tile, folded ? 'max-md:hidden' : '']"
+    :data-cy="dataCy"
+    :data-phone-secondary="phoneSecondary || undefined"
+  >
     <!-- From sm up: on a phone's two narrow columns the value needs the room. -->
     <span v-if="icon" class="hidden size-7 shrink-0 items-center justify-center rounded-md sm:flex" :class="palette.badge" aria-hidden="true">
       <UIcon :name="icon" class="size-4" />
@@ -39,13 +44,19 @@ const props = withDefaults(defineProps<{
   // The tile's colour; by default the one its icon's kind of fact uses.
   accent?: SummaryAccent
   dataCy?: string
+  // On a phone, folded behind the strip's "More" until opened (a less
+  // urgent fact; useSummaryCollapse).
+  phoneSecondary?: boolean
 }>(), {
   value: '',
   icon: undefined,
   tone: 'default',
   accent: undefined,
   dataCy: undefined,
+  phoneSecondary: false,
 })
+
+const folded = useSummaryTileCollapse(() => props.phoneSecondary)
 
 const TONE_CLASS = {
   default: 'font-medium text-(--color-dark-gray)',
@@ -60,6 +71,7 @@ const ACCENT_BY_ICON: Record<string, SummaryAccent> = {
   'material-symbols:speed-outline': 'amber', // lead score
   'material-symbols:star-outline': 'amber', // Sales Ready
   'material-symbols:person-outline': 'sky', // owner, contacts
+  'material-symbols:contact-page-outline': 'sky', // a Lead's Contact
   'material-symbols:call-received': 'teal', // source
   'material-symbols:hourglass-top': 'indigo', // lead age
   'material-symbols:schedule-outline': 'indigo', // days in stage

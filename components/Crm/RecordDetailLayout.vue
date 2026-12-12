@@ -14,6 +14,18 @@
       data-cy="record-summary"
     >
       <slot name="summary" />
+      <!-- Phones: the less urgent tiles (phone-secondary) fold behind this. -->
+      <button
+        v-if="collapse.secondaryCount.value > 0"
+        type="button"
+        class="col-span-2 flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1 text-xs text-(--color-primary) hover:bg-(--color-primary-bg) focus-visible:outline-2 focus-visible:outline-(--color-primary) sm:col-span-3 md:hidden"
+        :aria-expanded="collapse.expanded.value"
+        data-cy="record-summary-more"
+        @click="collapse.expanded.value = !collapse.expanded.value"
+      >
+        {{ collapse.expanded.value ? t('crm.components.recordDetail.summaryLess') : t('crm.components.recordDetail.summaryMore', { count: collapse.secondaryCount.value }, collapse.secondaryCount.value) }}
+        <UIcon :name="collapse.expanded.value ? 'material-symbols:expand-less' : 'material-symbols:expand-more'" class="size-4" />
+      </button>
     </section>
     <slot name="tabs" />
     <div v-if="$slots.rail" class="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -36,4 +48,5 @@
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const collapse = provideSummaryCollapse()
 </script>

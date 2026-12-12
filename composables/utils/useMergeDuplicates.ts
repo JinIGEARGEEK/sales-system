@@ -1,7 +1,9 @@
 import { useI18n } from 'vue-i18n'
 import { MANAGER_ROLES } from '~/constants/roles'
 
-export type MergeEntity = 'company' | 'contact'
+export type MergeEntity = 'company' | 'contact' | 'lead'
+
+export type MergeTarget = Company | Contact | Lead
 
 // One record in the merge dialog: what the picker and the preview show.
 export interface MergeRecord {
@@ -25,13 +27,19 @@ export const contactMergeRecord = (contact: Pick<Contact, 'id' | 'name' | 'email
   detail: [contact.email, contact.phone].filter(Boolean).join(' · ') || undefined,
 })
 
+export const leadMergeRecord = (lead: Pick<Lead, 'id' | 'name' | 'email' | 'phone' | 'status'>): MergeRecord => ({
+  id: lead.id,
+  name: lead.name,
+  detail: [lead.status, lead.email, lead.phone].filter(Boolean).join(' · ') || undefined,
+})
+
 // The store calls behind CrmMergeDuplicatesModal, per entity: one record by
 // id (the duplicate-conflict alert's pre-picked matches), a server-side
 // search (the stores' `items` caches are capped at 200 rows), and the merge.
 interface MergeSource {
   fetchRecord: (id: number) => Promise<MergeRecord>
   searchRecords: (search: string, limit: number) => Promise<MergeRecord[]>
-  merge: (targetId: number, sourceIds: number[]) => Promise<MergeResult<Company | Contact>>
+  merge: (targetId: number, sourceIds: number[]) => Promise<MergeResult<MergeTarget>>
 }
 
 // The dialog's data and the merge's result/error reporting, shared by its
@@ -51,18 +59,28 @@ export const useMergeDuplicates = (entity: MergeEntity) => {
   const contactsStore = useContactsStore()
   const prefix = 'crm.components.mergeDuplicates'
 
-  const source: MergeSource = entity === 'company'
-    ? {
+  const leadsStore = useLeadsStore()
+  const sources: Record<MergeEntity, () => MergeSource> = {
+    company: () => ({
         fetchRecord: async id => companyMergeRecord(await companiesStore.fetchOne(id), t('global.unnamedCompany')),
         searchRecords: async (search, limit) => (await companiesStore.fetchList({ search, per_page: limit })).items
           .map(company => companyMergeRecord(company, t('global.unnamedCompany'))),
         merge: (targetId, sourceIds) => companiesStore.merge(targetId, sourceIds),
-      }
-    : {
-        fetchRecord: async id => contactMergeRecord(await contactsStore.fetchOne(id)),
-        searchRecords: async (search, limit) => (await contactsStore.fetchList({ search, per_page: limit })).items.map(contactMergeRecord),
-        merge: (targetId, sourceIds) => contactsStore.merge(targetId, sourceIds),
-      }
+      }),
+    contact: () => ({
+      fetchRecord: async id => contactMergeRecord(await contactsStore.fetchOne(id)),
+      searchRecords: async (search, limit) => (await contactsStore.fetchList({ search, per_page: limit })).items.map(contactMergeRecord),
+      merge: (targetId, sourceIds) => contactsStore.merge(targetId, sourceIds),
+    }),
+    // A converted Lead (it became a Deal) can't be merged away: the API's
+    // 422 source_ids "converted", shown in words.
+    lead: () => ({
+      fetchRecord: async id => leadMergeRecord(await leadsStore.fetchOne(id)),
+      searchRecords: async (search, limit) => (await leadsStore.fetchList({ search, per_page: limit })).items.map(leadMergeRecord),
+      merge: (targetId, sourceIds) => leadsStore.merge(targetId, sourceIds),
+    }),
+  }
+  const source = sources[entity]()
 
   const fieldLabel = (field: string) => (te(`${prefix}.fields.${field}`) ? t(`${prefix}.fields.${field}`) : field.replace(/_/g, ' '))
 

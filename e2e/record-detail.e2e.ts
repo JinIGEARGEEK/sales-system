@@ -136,7 +136,8 @@ test('a deal with its details set opens More details', async ({ page }) => {
   await page.goto('/crm/deals/31')
   await expect(page.getByTestId('more-details-toggle')).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByTestId('summary-close-date')).not.toContainText('No close date')
-  await expect(page.getByTestId('summary-next-task')).toContainText('None planned')
+  // Nothing planned: the empty value is the way to add one.
+  await expect(page.getByTestId('summary-add-task')).toHaveText('Add a task')
   await expect(page.getByTestId('next-step-empty')).toBeVisible()
 })
 

@@ -104,6 +104,7 @@ export const useContactsStore = defineStore('contacts', {
     ...createFetchOneAction<Contact>('/contacts', parseDates),
     ...createConsentAction<Contact>('/contacts'),
     ...createMergeAction<Contact>('/contacts', parseDates),
+    ...createDuplicatesActions('/contacts'),
     ...createTrashActions<Contact>('/contacts', parseDates),
   },
 })

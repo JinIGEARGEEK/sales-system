@@ -461,6 +461,10 @@ interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
   tags?: string[] | null
   // Set once this Lead has been converted into a Deal (see Deal.lead_id); null until then.
   converted_deal_id: number | null
+  // The Contact record of this person (server-written: set when a Potential
+  // Customer converts into this Lead; Convert to Deal reuses it). Optional:
+  // older API builds don't send it.
+  contact_id?: number | null
   // Server-computed Lead Scoring (FR-CRM-006/007): score (0–100) = the four
   // 0–100 part scores weighted; score_band is its band (cold…hot or a–d);
   // marketing_score/sales_score split engagement by track; last_engaged_at
@@ -522,16 +526,19 @@ type LeadDisqualifyReason = 'no_budget' | 'no_need' | 'no_authority' | 'bad_timi
 
 // GET /leads/:id/duplicates (2026-12-12): other Leads and Contacts with the
 // same email or phone. `matched` says which.
-interface LeadDuplicateMatch {
+// GET /leads|contacts|prospects/:id/duplicates rows (createDuplicatesActions).
+type DuplicateKind = 'lead' | 'contact' | 'prospect'
+interface DuplicateMatch {
   id: number
   name: string
   email: string
   phone: string
   matched: Array<'email' | 'phone'>
 }
-interface LeadDuplicates {
-  leads: Array<LeadDuplicateMatch & { status: string, converted_deal_id: number | null }>
-  contacts: Array<LeadDuplicateMatch & { company_id: number }>
+interface RecordDuplicates {
+  leads: Array<DuplicateMatch & { status: string, converted_deal_id: number | null }>
+  contacts: Array<DuplicateMatch & { company_id: number }>
+  prospects: Array<DuplicateMatch & { status: string, converted_lead_id: number | null }>
 }
 
 // stores/leads.ts's update() parameter type. PUT /leads/:id overwrites every

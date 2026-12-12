@@ -632,6 +632,22 @@ export default {
     invalidFilters: 'These export filters are not valid.',
   },
   // "Merge duplicates"; POST /companies/:id/merge, POST /contacts/:id/merge.
+  duplicates: {
+    title: 'Possible duplicate: 1 record has the same email or phone | Possible duplicate: {count} records have the same email or phone',
+    on: {
+      email: 'email',
+      phone: 'phone',
+    },
+    leadDetail: 'Lead · {status} · same {on}',
+    contactDetail: 'Contact · same {on}',
+    prospectDetail: 'Potential Customer · {status} · same {on}',
+    notDuplicate: 'Not a duplicate',
+    notDuplicateLabel: '{name} is not a duplicate',
+    dismissed: 'Marked as not a duplicate',
+    merge: 'Merge',
+    mergeLabel: 'Merge {name} into this record',
+    convertedHint: 'Already a deal, so it can\'t be merged',
+  },
   mergeDuplicates: {
     open: 'Merge duplicates…',
     bulkMerge: 'Merge',
@@ -654,6 +670,7 @@ export default {
       move: {
         company: 'Their contacts, deals, leads, potential customers, projects, products, activities, tasks and attachments move to {name}.',
         contact: 'Their deals, activities, tasks and referrals move to {name}.',
+        lead: 'Their activities, tasks, attachments and score signals move to {name}.',
       },
       fill: 'Fields that are empty on {name} are filled from them.',
       keep: 'Where both have a value, {name} keeps its own.',
@@ -666,6 +683,7 @@ export default {
     entities: {
       company: { one: 'company', other: 'companies' },
       contact: { one: 'contact', other: 'contacts' },
+      lead: { one: 'lead', other: 'leads' },
     },
     fields: {
       name: 'Name',
@@ -684,6 +702,19 @@ export default {
       phone: 'Phone',
       role_title: 'Job title',
       is_primary: 'Primary contact',
+      source: 'Source',
+      job_title: 'Job title',
+      location: 'Location',
+      line_id: 'LINE ID',
+      assigned_to: 'Owner',
+      company_id: 'Company',
+      contact_id: 'Contact',
+      prospect_id: 'Potential Customer',
+      is_decision_maker: 'Decision maker',
+      budget_identified: 'Budget identified',
+      business_unit: 'Business unit',
+      business_unit_item: 'Business unit item',
+      referred_by: 'Referred by',
     },
     moved: {
       contacts: 'Contacts: {count}',
@@ -697,6 +728,9 @@ export default {
       tasks: 'Tasks: {count}',
       lead_referrals: 'Referrals: {count}',
       notification_logs: 'Alerts: {count}',
+      lead_events: 'Score signals: {count}',
+      campaign_targets: 'Campaigns: {count}',
+      leads_linked: 'Linked leads: {count}',
     },
     result: {
       merged: 'Duplicates merged ({count}), linked records moved: {total}',
@@ -711,6 +745,7 @@ export default {
       notFound: 'Some picked records no longer exist. Close this and try again.',
       notFoundNames: 'These records no longer exist: {names}',
       invalidSelection: 'These records can\'t be merged. Check the selection and try again.',
+      converted: 'A lead that already became a deal can\'t be merged into another lead.',
     },
   },
   customFields: {
@@ -724,6 +759,8 @@ export default {
   // section (CrmRecordDetailLayout, Deal/Lead/Company).
   recordDetail: {
     summaryLabel: 'At a glance',
+    summaryMore: '1 more | {count} more',
+    summaryLess: 'Show less',
     railLabel: 'Next steps and recent activity',
     value: 'Value',
     stage: 'Stage',
@@ -734,6 +771,8 @@ export default {
     unassigned: 'Unassigned',
     nextTask: 'Next task',
     noNextTask: 'None planned',
+    addNextTask: 'Add a task',
+    logFirstActivity: 'Log activity',
     lastActivity: 'Last activity',
     noActivity: 'Nothing logged',
     activityToday: 'Today',

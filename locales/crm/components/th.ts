@@ -624,6 +624,22 @@ export default {
     invalidFilters: 'ตัวกรองการส่งออกไม่ถูกต้อง',
   },
   // "Merge duplicates"; POST /companies/:id/merge, POST /contacts/:id/merge.
+  duplicates: {
+    title: 'อาจซ้ำ: มี {count} รายการที่อีเมลหรือเบอร์โทรเหมือนกัน | อาจซ้ำ: มี {count} รายการที่อีเมลหรือเบอร์โทรเหมือนกัน',
+    on: {
+      email: 'อีเมล',
+      phone: 'เบอร์โทร',
+    },
+    leadDetail: 'Lead · {status} · {on}ตรงกัน',
+    contactDetail: 'ผู้ติดต่อ · {on}ตรงกัน',
+    prospectDetail: 'Potential Customer · {status} · {on}ตรงกัน',
+    notDuplicate: 'ไม่ซ้ำ',
+    notDuplicateLabel: '{name} ไม่ใช่รายการซ้ำ',
+    dismissed: 'ทำเครื่องหมายว่าไม่ซ้ำสำเร็จ',
+    merge: 'รวม',
+    mergeLabel: 'รวม {name} เข้ากับรายการนี้',
+    convertedHint: 'แปลงเป็นดีลแล้ว จึงรวมไม่ได้',
+  },
   mergeDuplicates: {
     open: 'รวมข้อมูลซ้ำ…',
     bulkMerge: 'รวมข้อมูล',
@@ -646,6 +662,7 @@ export default {
       move: {
         company: 'ผู้ติดต่อ Deal Lead Potential Customer โปรเจกต์ สินค้า กิจกรรม งาน และไฟล์แนบของรายการเหล่านี้จะย้ายมาที่ {name}',
         contact: 'Deal กิจกรรม งาน และการแนะนำของรายการเหล่านี้จะย้ายมาที่ {name}',
+        lead: 'กิจกรรม งาน ไฟล์แนบ และสัญญาณคะแนนของรายการเหล่านั้นจะย้ายไปที่ {name}',
       },
       fill: 'ช่องที่ว่างอยู่ของ {name} จะถูกเติมจากรายการเหล่านี้',
       keep: 'ช่องที่มีค่าทั้งสองฝั่ง {name} จะใช้ค่าเดิมของตัวเอง',
@@ -658,6 +675,7 @@ export default {
     entities: {
       company: { one: 'บริษัท', other: 'บริษัท' },
       contact: { one: 'ผู้ติดต่อ', other: 'ผู้ติดต่อ' },
+      lead: { one: 'ลีด', other: 'ลีด' },
     },
     fields: {
       name: 'ชื่อ',
@@ -676,6 +694,19 @@ export default {
       phone: 'เบอร์โทร',
       role_title: 'ตำแหน่ง',
       is_primary: 'ผู้ติดต่อหลัก',
+      source: 'แหล่งที่มา',
+      job_title: 'ตำแหน่งงาน',
+      location: 'สถานที่',
+      line_id: 'LINE ID',
+      assigned_to: 'ผู้รับผิดชอบ',
+      company_id: 'บริษัท',
+      contact_id: 'ผู้ติดต่อ',
+      prospect_id: 'Potential Customer',
+      is_decision_maker: 'ผู้มีอำนาจตัดสินใจ',
+      budget_identified: 'ระบุงบประมาณแล้ว',
+      business_unit: 'หน่วยธุรกิจ',
+      business_unit_item: 'รายการหน่วยธุรกิจ',
+      referred_by: 'ผู้แนะนำ',
     },
     moved: {
       contacts: 'ผู้ติดต่อ: {count}',
@@ -689,6 +720,9 @@ export default {
       tasks: 'งาน: {count}',
       lead_referrals: 'การแนะนำ: {count}',
       notification_logs: 'การแจ้งเตือน: {count}',
+      lead_events: 'สัญญาณคะแนน: {count}',
+      campaign_targets: 'แคมเปญ: {count}',
+      leads_linked: 'ลีดที่เชื่อมโยง: {count}',
     },
     result: {
       merged: 'รวมข้อมูลซ้ำ {count} รายการ ย้ายข้อมูลที่เกี่ยวข้อง {total} รายการสำเร็จ',
@@ -703,6 +737,7 @@ export default {
       notFound: 'บางรายการที่เลือกไม่มีอยู่แล้ว ปิดหน้าต่างนี้แล้วลองอีกครั้ง',
       notFoundNames: 'รายการเหล่านี้ไม่มีอยู่แล้ว: {names}',
       invalidSelection: 'ไม่สามารถรวมรายการเหล่านี้ได้ ตรวจสอบรายการที่เลือกแล้วลองอีกครั้ง',
+      converted: 'ลีดที่แปลงเป็นดีลแล้วไม่สามารถรวมเข้ากับลีดอื่นได้',
     },
   },
   customFields: {
@@ -716,6 +751,8 @@ export default {
   // section (CrmRecordDetailLayout, Deal/Lead/Company).
   recordDetail: {
     summaryLabel: 'ภาพรวม',
+    summaryMore: 'อีก {count} รายการ | อีก {count} รายการ',
+    summaryLess: 'แสดงน้อยลง',
     railLabel: 'ขั้นตอนถัดไปและกิจกรรมล่าสุด',
     value: 'มูลค่า',
     stage: 'สถานะดีล',
@@ -726,6 +763,8 @@ export default {
     unassigned: 'ยังไม่มอบหมาย',
     nextTask: 'งานถัดไป',
     noNextTask: 'ยังไม่มีงาน',
+    addNextTask: 'เพิ่มงาน',
+    logFirstActivity: 'บันทึกกิจกรรม',
     lastActivity: 'กิจกรรมล่าสุด',
     noActivity: 'ยังไม่มีการบันทึก',
     activityToday: 'วันนี้',
