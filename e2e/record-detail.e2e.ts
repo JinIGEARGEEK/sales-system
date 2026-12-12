@@ -163,6 +163,7 @@ test('Lead: summary strip, rail, and scoring facts under More details', async ({
   await expect(summary.getByTestId('summary-source')).toContainText('Website')
   await expect(summary.getByTestId('summary-next-task')).toContainText('1 day overdue')
   await expect(summary.getByTestId('summary-last-activity')).toContainText('Today')
+  await expect(summary.getByTestId('summary-age')).toContainText('10 days')
   await expect(page.getByTestId('record-rail').getByTestId('next-step-task')).toContainText('Call back')
 
   // Empty Business Unit, scoring facts and ad attribution: folded.

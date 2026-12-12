@@ -186,9 +186,9 @@
           :open-tasks="openTasks"
           can-add
           view-all
-          @view-all="scrollToSection('prospect-tasks')"
+          @view-all="focusSection('prospect-tasks')"
         />
-        <CrmRecentActivityCard :items="prospectActivity" @view-all="scrollToSection('prospect-activity')" />
+        <CrmRecentActivityCard :items="prospectActivity" @view-all="focusSection('prospect-activity')" />
         <!-- Files sit in the rail: the form column is the long one. -->
         <UCard data-cy="prospect-attachments">
           <template #header>
@@ -296,7 +296,6 @@ guardMounted(() => {
 // The summary strip / right rail: next open task, latest activity (newest
 // first; the timeline below shows them all).
 const { openTasks, nextTask, activities: prospectActivity, lastActivity } = useRecordFollowUp('prospect', prospectId)
-const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 // "-" or a blank name reads "Unnamed" (useRecordName).
 const { recordName } = useRecordName()
 // Days in its status, for a working stage only: Converted and the

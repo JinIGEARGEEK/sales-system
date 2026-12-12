@@ -1,6 +1,7 @@
 <template>
-  <!-- A list page's header actions (right of its <h2>). From md up every
-  action is a button in a row, as before; on a phone only the primary action
+  <!-- A list or record page's header actions (right of its <h2>). From md up
+  every action is a button in a row (except `overflow` ones, which sit in a
+  ⋮ menu at every size); on a phone only the primary action
   (icon + a short label) stays visible and the rest move into a "more" (⋮)
   menu, so the row never runs off the screen. `#leading` (e.g. the
   Kanban/List switch) shows at every size, before the actions. -->
@@ -19,7 +20,7 @@
         :controls="filters.controls"
         @toggle="emit('toggleFilters')"
       />
-      <template v-for="action in actions" :key="action.key">
+      <template v-for="action in inlineActions" :key="action.key">
         <UDropdownMenu v-if="action.children" :items="action.children" :content="{ align: 'end' }">
           <ButtonPrimary
             v-bind="action.attrs"
@@ -55,6 +56,17 @@
           @click="action.onSelect?.()"
         />
       </template>
+      <!-- `overflow` actions stay in ⋮ on desktop too. -->
+      <UDropdownMenu v-if="desktopOverflowItems.length > 0" :items="desktopOverflowItems" :content="{ align: 'end' }" :ui="{ content: 'min-w-52' }">
+        <UButton
+          icon="material-symbols:more-vert"
+          variant="ghost"
+          color="neutral"
+          size="lg"
+          :aria-label="t('layout.headerActions.more')"
+          data-cy="header-actions-more-desktop"
+        />
+      </UDropdownMenu>
     </div>
 
     <!-- Phones: the primary action, then everything else in ⋮. -->
@@ -105,6 +117,19 @@ const emit = defineEmits<{ toggleFilters: [] }>()
 const { t } = useI18n()
 
 const primaryAction = computed(() => props.actions.find(action => action.primary))
+const inlineActions = computed(() => props.actions.filter(action => !action.overflow))
+
+const menuItem = (action: CrmHeaderAction): DropdownMenuItem => ({
+  label: action.label,
+  icon: action.icon ?? action.menuIcon,
+  disabled: action.disabled,
+  to: action.to,
+  children: action.children,
+  color: action.color,
+  onSelect: action.onSelect ? () => { action.onSelect?.() } : undefined,
+  ...(action.dataCy ? { 'data-cy': action.dataCy } : {}),
+})
+const desktopOverflowItems = computed<DropdownMenuItem[]>(() => props.actions.filter(action => action.overflow).map(menuItem))
 
 const overflowItems = computed<DropdownMenuItem[]>(() => {
   const items: DropdownMenuItem[] = []
@@ -119,14 +144,7 @@ const overflowItems = computed<DropdownMenuItem[]>(() => {
   }
   for (const action of props.actions) {
     if (action.primary) continue
-    items.push({
-      label: action.label,
-      icon: action.icon ?? action.menuIcon,
-      disabled: action.disabled,
-      to: action.to,
-      children: action.children,
-      onSelect: action.onSelect ? () => { action.onSelect?.() } : undefined,
-    })
+    items.push(menuItem(action))
   }
   return items
 })

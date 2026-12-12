@@ -5,6 +5,9 @@ import thCampaigns from '~/locales/crm/campaigns/th'
 import { CAMPAIGN_MAX_TARGETS, CAMPAIGN_MAX_TARGETS_RANGE, CAMPAIGN_TYPES } from '~/composables/utils/useCampaignTargeting'
 import { VAT_PERCENT } from '~/composables/utils/useMoney'
 import { MAX_ATTACHMENT_SIZE, MAX_FILES_PER_UPLOAD } from '~/constants/ui'
+import enLeads from '~/locales/crm/leads/en'
+import thLeads from '~/locales/crm/leads/th'
+import { LEAD_DISQUALIFY_REASONS } from '~/composables/utils/useLeadDisqualifyReasons'
 import { QUOTE_STATUS_TRANSITIONS, allowedQuoteStatuses, isQuoteLocked } from '~/composables/utils/useQuoteLifecycle'
 import {
   AD_CAMPAIGN_ROLES,
@@ -176,6 +179,19 @@ describe('API rules contract', () => {
       // against the values the mirrors actually use.
       const used = new Set<string>(['', ...Object.values(LEAD_EVENT_TYPES).map(e => e.track), ...Object.values(LEAD_SCORING_FIELDS).map(f => f.defaultTrack ?? '')])
       expect(sorted([...used])).toEqual(sorted(scoring.tracks))
+    })
+  })
+
+  describe('lead disqualify reasons', () => {
+    it('offers the API\'s reasons, in its order', () => {
+      expect([...LEAD_DISQUALIFY_REASONS]).toEqual(rules.lead_disqualify_reasons)
+    })
+
+    it('labels every reason in both languages', () => {
+      for (const reason of rules.lead_disqualify_reasons) {
+        expect(enLeads.disqualify.reasons[reason as LeadDisqualifyReason], reason).toBeTruthy()
+        expect(thLeads.disqualify.reasons[reason as LeadDisqualifyReason], reason).toBeTruthy()
+      }
     })
   })
 })

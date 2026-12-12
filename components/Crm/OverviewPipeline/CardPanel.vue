@@ -146,6 +146,7 @@ import { useI18n } from 'vue-i18n'
 import { lostReasonLabel as labelForLostReason } from '~/constants/mockData'
 import { MULTILINE_TOOLTIP_UI, OVERVIEW_ZONES } from '~/constants/ui'
 import { OVERVIEW_STALE_DAYS, daysInStage, isOtherLane, isStaleCard, overviewCardStage } from '~/composables/utils/usePipelineOverview'
+import type { LeadStatusMoveAnswer } from '~/composables/utils/useLeadStatusMove'
 
 const props = defineProps<{
   open: boolean
@@ -237,12 +238,12 @@ const moving = ref(false)
 // return null. `false`: a protected Won Deal didn't move (useWonDealGuard
 // explained why, or the manager dismissed the reason prompt).
 const wonDealGuard = useWonDealGuard()
-const moveTo = async (zone: PipelineOverviewZoneKey, id: number, stage: string, lostReason?: LostReason): Promise<Deal | null | false> => {
+const moveTo = async (zone: PipelineOverviewZoneKey, id: number, stage: string, lostReason?: LostReason, disqualifiedReason?: LeadDisqualifyReason): Promise<Deal | null | false> => {
   if (zone === 'deal') {
     const moved = await wonDealGuard.updateStage(id, stage as DealStage, { lostReason })
     return moved ?? false
   }
-  if (zone === 'lead') await leadsStore.updateStatus(id, stage)
+  if (zone === 'lead') await leadsStore.updateStatus(id, stage, undefined, disqualifiedReason)
   else await prospectsStore.updateStatus(id, stage)
   return null
 }
@@ -257,12 +258,19 @@ const { onDealWon } = wonHandoff
 // record one.
 const lostReasonOpen = ref(false)
 const pendingLostStage = ref<string | null>(null)
-const onChangeStage = (stage: string) => {
+const onChangeStage = async (stage: string) => {
   const current = props.selection
   if (!current || !stage || stage === currentStage.value || moving.value) return
   if (current.zone === 'deal' && props.zoneLanes.find(l => l.name === stage)?.kind === 'lost') {
     pendingLostStage.value = stage
     lostReasonOpen.value = true
+    return
+  }
+  // A Lead into Disqualified asks why, into a parked status offers a
+  // revisit task (useLeadStatusMove); cancelling moves nothing.
+  if (current.zone === 'lead') {
+    const answer = await leadStatusMove.ask(current.card, stage)
+    if (answer) await performMove(stage, undefined, answer)
     return
   }
   performMove(stage)
@@ -274,7 +282,8 @@ const onConfirmLost = async (reason: LostReason) => {
   await performMove(stage, reason)
 }
 
-const performMove = async (stage: string, reason?: LostReason) => {
+const leadStatusMove = useLeadStatusMove()
+const performMove = async (stage: string, reason?: LostReason, leadAnswer?: LeadStatusMoveAnswer) => {
   const current = props.selection
   if (!current) return
   const { zone, card } = current
@@ -283,8 +292,9 @@ const performMove = async (stage: string, reason?: LostReason) => {
   const from = isOtherLane(current.lane) ? null : current.lane.name
   moving.value = true
   try {
-    const moved = await moveTo(zone, card.id, stage, reason)
+    const moved = await moveTo(zone, card.id, stage, reason, leadAnswer?.disqualifiedReason)
     if (moved === false) return
+    if (leadAnswer?.revisit) await leadStatusMove.addRevisitTask(card, leadAnswer.revisit)
     emit('changed')
     const wonHandoff = moved?.status === 'won' && current.lane.kind !== 'won'
     if (wonHandoff) onDealWon(moved)

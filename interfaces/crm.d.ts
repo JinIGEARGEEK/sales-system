@@ -507,9 +507,31 @@ interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
   // create and on every real status change; drives the Overview Pipeline's
   // days-in-stage figures (FR-CRM-123).
   stage_entered_at?: string | null
+  // Why the Lead was disqualified (2026-12-12). Set only while its status is
+  // the Disqualified-flagged stage; the API clears it on any move out.
+  disqualified_reason?: LeadDisqualifyReason | null
   // Present only on trash-listing responses (GET /leads/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
+}
+
+// Lead.disqualified_reason's codes: mirrors the API's
+// models.ValidLeadDisqualifyReasons (LEAD_DISQUALIFY_REASONS in
+// useLeadDisqualifyReasons.ts, checked against the rules contract).
+type LeadDisqualifyReason = 'no_budget' | 'no_need' | 'no_authority' | 'bad_timing' | 'competitor' | 'unreachable' | 'not_a_fit' | 'duplicate' | 'other'
+
+// GET /leads/:id/duplicates (2026-12-12): other Leads and Contacts with the
+// same email or phone. `matched` says which.
+interface LeadDuplicateMatch {
+  id: number
+  name: string
+  email: string
+  phone: string
+  matched: Array<'email' | 'phone'>
+}
+interface LeadDuplicates {
+  leads: Array<LeadDuplicateMatch & { status: string, converted_deal_id: number | null }>
+  contacts: Array<LeadDuplicateMatch & { company_id: number }>
 }
 
 // stores/leads.ts's update() parameter type. PUT /leads/:id overwrites every
@@ -522,10 +544,12 @@ interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
 // `classification` is the one deliberate exception: the backend explicitly
 // treats an omitted classification as "leave the current value alone", so
 // it's optional here to match.
-// The scoring fields and sales_ready are optional: the API keeps their stored
-// values when omitted (sales_ready: false clears a Sales Ready mark).
+// The scoring fields, sales_ready and disqualified_reason are optional: the
+// API keeps their stored values when omitted (sales_ready: false clears a
+// Sales Ready mark; disqualified_reason is cleared whenever the status isn't
+// the Disqualified one).
 type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'notes' | 'referred_by_type' | 'referred_by_id'>>
-  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id'>>
+  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id' | 'disqualified_reason'>>
   & { classification?: LeadClassification }
   & Partial<AdAttributionFields>
 // stores/leads.ts's patch() parameter type: PATCH /leads/:id (API

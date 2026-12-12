@@ -131,9 +131,9 @@
           :open-tasks="openTasks"
           can-add
           view-all
-          @view-all="scrollToSection('contact-tasks')"
+          @view-all="focusSection('contact-tasks')"
         />
-        <CrmRecentActivityCard :items="contactActivity" @view-all="scrollToSection('contact-activity')" />
+        <CrmRecentActivityCard :items="contactActivity" @view-all="focusSection('contact-activity')" />
         <UCard data-cy="contact-linked-deals">
           <template #header>
             <div class="flex items-center justify-between">
@@ -347,7 +347,6 @@ const dealTitleById = (dealId: number) => companyDeals.value.find(d => d.id === 
 // first; the timeline below shows them all), this Contact's open deals.
 const { openTasks, nextTask, activities: contactActivity, lastActivity } = useRecordFollowUp('contact', contactId)
 const { openDeals, openValue: openDealsValue } = useDealMetrics(() => linkedDeals.value)
-const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 // Matches the backend's Project Create RBAC (Admin/Sales Rep/Sales Manager, not
 // Operation); same role set as SALES_PIPELINE_ROLES, so reuse it. Deal
