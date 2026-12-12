@@ -152,6 +152,7 @@ export default {
     background: 'Background',
     backgroundHint: 'Context that stays at the top of this lead. Log calls, emails and meetings as activities instead.',
     fitNudge: 'Add the missing fit fact to improve the score | Add {count} missing fit facts to improve the score',
+    fitNudgeShort: '+ 1 missing fit fact | + {count} missing fit facts',
     tabs: {
       overview: 'Overview',
       activity: 'Activity',

@@ -81,10 +81,12 @@
             v-if="showFitNudge"
             type="button"
             class="basis-full cursor-pointer text-left text-xs font-normal text-(--color-primary) underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+            :title="t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length)"
+            :aria-label="t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length)"
             data-cy="lead-fit-nudge"
             @click="goToFitFacts"
           >
-            {{ t('crm.leads.detail.fitNudge', { count: fitGaps.length }, fitGaps.length) }}
+            {{ t('crm.leads.detail.fitNudgeShort', { count: fitGaps.length }, fitGaps.length) }}
           </button>
         </CrmSummaryItem>
         <CrmSummaryItem

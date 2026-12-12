@@ -1,8 +1,9 @@
 <template>
-  <!-- One fact in a record's summary strip (CrmRecordDetailLayout): a small
-       gray label over its value. `tone` colours the value for a warning
+  <!-- One fact in a record's summary strip (CrmRecordDetailLayout): its own
+       light tile, a small gray label over its value, so each fact reads as
+       one unit on the strip's grid. `tone` colours the value for a warning
        (e.g. "No close date") or an overdue/stale figure. -->
-  <div class="flex min-w-0 flex-col justify-center gap-0.5" :data-cy="dataCy">
+  <div class="flex min-w-0 flex-col gap-1 rounded-lg bg-(--color-light-gray-1) px-3 py-2" :data-cy="dataCy">
     <span class="flex items-center gap-1 text-xs text-(--color-gray)">
       <UIcon v-if="icon" :name="icon" class="size-3.5 shrink-0" aria-hidden="true" />
       {{ label }}
