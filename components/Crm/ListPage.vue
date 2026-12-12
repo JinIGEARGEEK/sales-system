@@ -7,11 +7,15 @@
   filters and handlers. -->
   <div class="p-5">
     <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2" data-cy="list-page-header">
-        <div class="min-w-0">
-          <h2 class="text-xl font-medium">{{ title }}</h2>
-          <p v-if="description" class="mt-1 max-w-4xl text-sm text-(--color-gray)" :data-cy="`${pageKey}-description`">{{ description }}</p>
-        </div>
+      <!-- Title and actions share a row (actions wrap under it on narrow
+      screens); the description runs full width below, so a long one never
+      pushes the actions off the title's line. -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-2"
+        :class="description ? 'mb-1' : 'mb-4'"
+        data-cy="list-page-header"
+      >
+        <h2 class="text-xl font-medium">{{ title }}</h2>
         <CrmHeaderActions
           :actions="actions"
           :filters="hasFilters ? { open: filtersOpen, count: filterCount, controls: filterBarId } : null"
@@ -22,6 +26,7 @@
           </template>
         </CrmHeaderActions>
       </div>
+      <p v-if="description" class="mb-4 max-w-4xl text-sm text-(--color-gray)" :data-cy="`${pageKey}-description`">{{ description }}</p>
 
       <slot name="tabs" />
 
