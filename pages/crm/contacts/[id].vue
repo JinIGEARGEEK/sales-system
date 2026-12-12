@@ -49,8 +49,25 @@
           :value="t('crm.components.recordDetail.openDealsValue', { count: openDeals.length, value: currencyCompact(openDealsValue) })"
           data-cy="summary-open-deals"
         />
-        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" last-contact />
+        <CrmSummaryFollowUp
+          :next-task="nextTask"
+          :last-activity="lastActivity"
+          last-contact
+          can-add-task
+          @add-task="openAddTask"
+        />
       </template>
+
+      <CrmDuplicatesNote
+        entity="contact"
+        :record-id="contactId"
+        :email="contact.email"
+        :phone="contact.phone"
+        :company-id="contact.company_id"
+        :target="{ id: contact.id, name: contact.name }"
+        can-edit
+        @merged="contactsStore.fetchOne(contactId).catch(() => {})"
+      />
 
       <ContainerTemplate>
         <Form @submit="onSave">

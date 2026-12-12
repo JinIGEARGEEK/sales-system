@@ -58,8 +58,24 @@
           data-cy="summary-owner"
         />
         <CrmSummaryItem :label="t('crm.components.recordDetail.source')" icon="material-symbols:call-received" :tone="prospect.source ? 'default' : 'muted'" :value="prospect.source || '-'" data-cy="summary-source" />
-        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+        <CrmSummaryFollowUp
+          :next-task="nextTask"
+          :last-activity="lastActivity"
+          can-add-task
+          can-log
+          @add-task="openAddTask"
+          @log-activity="focusSection('prospect-activity')"
+        />
       </template>
+
+      <CrmDuplicatesNote
+        entity="prospect"
+        :record-id="prospectId"
+        :email="prospect.email"
+        :phone="prospect.phone"
+        :company-id="prospect.company_id"
+        can-edit
+      />
 
       <ContainerTemplate>
         <Form @submit="onSave">

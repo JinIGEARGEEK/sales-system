@@ -115,6 +115,8 @@ export const useLeadsStore = defineStore('leads', {
     ...createFetchOneAction<Lead>('/leads', parseDates),
     ...createConsentAction<Lead>('/leads'),
     ...createBulkResourceActions<Lead>('/leads', parseDates),
+    ...createDuplicatesActions('/leads'),
+    ...createMergeAction<Lead>('/leads', parseDates),
     async convert (id: number, payload: { company_id?: number, contact_id?: number, deal: Partial<Deal> & { title: string, value: number, stage: DealStage } }): Promise<{ deal: Deal, company: Company, contact: Contact }> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<{ deal: Deal, company: Company, contact: Contact }>>(`/leads/${id}/convert`, payload)
@@ -126,14 +128,6 @@ export const useLeadsStore = defineStore('leads', {
     async fetchScoreBreakdown (id: number): Promise<LeadScoreBreakdown> {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<LeadScoreBreakdown>>(`/leads/${id}/score-breakdown`)
-      return response.data.data
-    },
-    // GET /leads/:id/duplicates (API 2026-12-12): other Leads and Contacts
-    // sharing this Lead's email or phone. Not cached; the detail page's
-    // "Possible duplicate" note reads it on load and after a save.
-    async fetchDuplicates (id: number): Promise<LeadDuplicates> {
-      const { $api } = useNuxtApp()
-      const response = await $api.get<ApiResponse<LeadDuplicates>>(`/leads/${id}/duplicates`, { skipErrorRedirect: true })
       return response.data.data
     },
     // Folds in a Lead returned by POST /prospects/:id/convert (raw, unparsed

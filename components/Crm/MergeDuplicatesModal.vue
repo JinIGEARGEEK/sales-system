@@ -130,7 +130,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { MergeEntity, MergeRecord } from '~/composables/utils/useMergeDuplicates'
+import type { MergeEntity, MergeRecord, MergeTarget } from '~/composables/utils/useMergeDuplicates'
 
 // "Merge duplicates" for Companies/Contacts (POST /<entity>/:id/merge,
 // Admin/Sales Manager). Step 1 picks the records: from a detail page the
@@ -149,7 +149,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  'merged': [result: MergeResult<Company | Contact>, survivorId: number]
+  'merged': [result: MergeResult<MergeTarget>, survivorId: number]
 }>()
 
 const prefix = 'crm.components.mergeDuplicates'

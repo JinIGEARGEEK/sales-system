@@ -159,18 +159,58 @@ test('tabs: the rail\'s View all goes to Activity, with the signals beside it', 
 })
 
 test('other records with the same email show as a possible duplicate', async ({ page }) => {
-  // Contact 30 is at the Lead's own company (made with it when a Potential
-  // Customer was converted): this person, not a duplicate.
-  await mock(page, { ...LEAD, company_id: 4 }, {
+  // Contact 30 is this Lead's own Contact (made with it when a Potential
+  // Customer was converted) and contact 31 sits at its company: this person,
+  // not duplicates. Lead 12 can be marked "Not a duplicate" or merged here.
+  const dismissals: Array<Record<string, unknown>> = []
+  const merges: Array<Record<string, unknown>> = []
+  await mock(page, { ...LEAD, company_id: 4, contact_id: 30 }, {
     'GET /leads/7/duplicates': route => json(route, {
-      leads: [{ id: 12, name: 'Pim K.', email: 'pim@example.com', phone: '', status: 'New', converted_deal_id: null, matched: ['email'] }],
-      contacts: [{ id: 30, name: 'Pim', company_id: 4, email: 'pim@example.com', phone: '', matched: ['email'] }],
+      leads: [
+        { id: 12, name: 'Pim K.', email: 'pim@example.com', phone: '', status: 'New', converted_deal_id: null, matched: ['email'] },
+        { id: 13, name: 'Pim (old)', email: 'pim@example.com', phone: '', status: 'Qualified', converted_deal_id: 40, matched: ['email'] },
+      ],
+      contacts: [
+        { id: 30, name: 'Pim', company_id: 9, email: 'pim@example.com', phone: '', matched: ['email'] },
+        { id: 31, name: 'Pim at work', company_id: 4, email: 'pim@example.com', phone: '', matched: ['email'] },
+      ],
+      prospects: [{ id: 5, name: 'Pim P.', email: 'pim@example.com', phone: '', status: 'New', converted_lead_id: null, matched: ['email'] }],
     }),
+    'GET /contacts/30': route => json(route, { id: 30, name: 'Pim Contact', company_id: 4, email: 'pim@example.com', phone: '', tags: [], created_at: daysAgo(5) }),
+    'POST /leads/7/duplicates/dismiss': async (route) => {
+      dismissals.push(route.request().postDataJSON())
+      await json(route, { dismissed: true })
+    },
+    'GET /leads/12': route => json(route, { ...LEAD, id: 12, name: 'Pim K.' }),
+    'POST /leads/7/merge': async (route) => {
+      merges.push(route.request().postDataJSON())
+      await json(route, { target: { ...LEAD, contact_id: 30 }, moved: { activities: 2, total: 2 }, filled: [], conflicts: [] })
+    },
   })
   await page.goto('/crm/leads/7')
-  const note = page.getByTestId('lead-duplicates')
-  await expect(note).toContainText('Possible duplicate: 1 record has the same email or phone')
-  await expect(note.getByTestId('lead-duplicate-lead-12')).toHaveAttribute('href', '/crm/leads/12')
+  // The linked Contact is a summary tile, not a duplicate.
+  await expect(page.getByTestId('summary-contact-link')).toHaveText('Pim Contact')
+  await expect(page.getByTestId('summary-contact-link')).toHaveAttribute('href', '/crm/contacts/30')
+
+  const note = page.getByTestId('record-duplicates')
+  await expect(note).toContainText('Possible duplicate: 3 records have the same email or phone')
+  await expect(note.getByTestId('duplicate-lead-12')).toHaveAttribute('href', '/crm/leads/12')
   await expect(note).toContainText('Lead · New · same email')
-  await expect(note.getByTestId('lead-duplicate-contact-30')).toHaveCount(0)
+  await expect(note).toContainText('Potential Customer · New · same email')
+  await expect(note.getByTestId('duplicate-contact-30')).toHaveCount(0)
+  await expect(note.getByTestId('duplicate-contact-31')).toHaveCount(0)
+  // A Lead that became a Deal can't be merged away.
+  await expect(note.getByTestId('duplicate-merge-lead-13')).toBeDisabled()
+  await expect(note.getByTestId('duplicate-merge-prospect-5')).toHaveCount(0)
+
+  await note.getByTestId('duplicate-dismiss-prospect-5').click()
+  await expect.poll(() => dismissals).toEqual([{ kind: 'prospect', id: 5 }])
+  await expect(note.getByTestId('duplicate-prospect-5')).toHaveCount(0)
+  await expect(note).toContainText('Possible duplicate: 2 records')
+
+  await note.getByTestId('duplicate-merge-lead-12').click()
+  await expect(page.getByTestId('merge-source-12')).toBeVisible()
+  await page.getByTestId('merge-next').click()
+  await page.getByTestId('merge-confirm').click()
+  await expect.poll(() => merges).toEqual([{ source_ids: [12] }])
 })

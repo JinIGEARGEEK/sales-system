@@ -116,6 +116,9 @@ export default {
     deleteEventSuccess: 'Signal deleted',
     convertToDeal: 'Convert to Deal',
     markSql: 'Mark Sales Ready',
+    markSqlShort: 'Sales Ready?',
+    contact: 'Contact',
+    contactFallback: 'Contact #{id}',
     markSqlSuccess: 'Lead marked sales-ready (SQL)',
     fullName: 'Full Name',
     companyName: 'Company Name',
@@ -152,7 +155,7 @@ export default {
     background: 'Background',
     backgroundHint: 'Context that stays at the top of this lead. Log calls, emails and meetings as activities instead.',
     fitNudge: 'Add the missing fit fact to improve the score | Add {count} missing fit facts to improve the score',
-    fitNudgeShort: '+1 fit fact | +{count} fit facts',
+    fitNudgeShort: '{count} missing | {count} missing',
     tabs: {
       overview: 'Overview',
       activity: 'Activity',
@@ -186,15 +189,6 @@ export default {
       description: 'On {date}. Work on this opportunity continues on the deal.',
       descriptionNoDeal: 'The deal it became is no longer available.',
       open: 'Open deal',
-    },
-    duplicates: {
-      title: 'Possible duplicate: 1 record has the same email or phone | Possible duplicate: {count} records have the same email or phone',
-      on: {
-        email: 'email',
-        phone: 'phone',
-      },
-      leadDetail: 'Lead · {status} · same {on}',
-      contactDetail: 'Contact · same {on}',
     },
     convertCheck: {
       title: 'Convert to Deal',

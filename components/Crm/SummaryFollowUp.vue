@@ -12,11 +12,16 @@
       <span class="max-w-56 truncate" :title="nextTask.title">{{ nextTask.title }}</span>
       <span class="text-xs" :class="overdue ? '' : 'text-(--color-gray)'">· {{ dueText }}</span>
     </template>
+    <!-- Nothing planned: when the page can add one, the empty value is the
+         way to do it rather than a dead end. -->
+    <button v-else-if="canAddTask" type="button" :class="ACTION_CLASS" data-cy="summary-add-task" @click="emit('addTask')">
+      <UIcon name="material-symbols:add" class="size-4 shrink-0" />{{ t('crm.components.recordDetail.addNextTask') }}
+    </button>
     <template v-else>{{ t('crm.components.recordDetail.noNextTask') }}</template>
   </CrmSummaryItem>
   <!-- `last-contact` (Contact, like Company): the latest Activity as the
        "Last contact" badge (useLastContact's tiers) instead of "N days ago". -->
-  <CrmSummaryItem v-if="lastContact" :label="t('crm.components.recordDetail.lastContact')" icon="material-symbols:history" data-cy="summary-last-contact">
+  <CrmSummaryItem v-if="lastContact" phone-secondary :label="t('crm.components.recordDetail.lastContact')" icon="material-symbols:history" data-cy="summary-last-contact">
     <UBadge :color="lastContactBadge.color" variant="subtle" size="sm" class="whitespace-nowrap">{{ lastContactBadge.label }}</UBadge>
   </CrmSummaryItem>
   <CrmSummaryItem
@@ -24,9 +29,14 @@
     :label="t('crm.components.recordDetail.lastActivity')"
     icon="material-symbols:history"
     :tone="lastActivity ? lastActivityTone : 'muted'"
-    :value="lastActivityText"
+    phone-secondary
     data-cy="summary-last-activity"
-  />
+  >
+    <button v-if="!lastActivity && canLog" type="button" :class="ACTION_CLASS" data-cy="summary-log-activity" @click="emit('logActivity')">
+      <UIcon name="material-symbols:add" class="size-4 shrink-0" />{{ t('crm.components.recordDetail.logFirstActivity') }}
+    </button>
+    <span v-else class="min-w-0 truncate" :title="lastActivityText">{{ lastActivityText }}</span>
+  </CrmSummaryItem>
 </template>
 
 <script setup lang="ts">
@@ -36,7 +46,15 @@ const props = defineProps<{
   nextTask?: Task
   lastActivity: Date | null
   lastContact?: boolean
+  // The page can add a task / log an Activity here: the empty values
+  // ("None planned", "Nothing logged") become buttons emitting these.
+  canAddTask?: boolean
+  canLog?: boolean
 }>()
+
+const emit = defineEmits<{ addTask: [], logActivity: [] }>()
+
+const ACTION_CLASS = 'inline-flex min-w-0 cursor-pointer items-center gap-0.5 truncate rounded text-(--color-primary) hover:underline focus-visible:outline-2 focus-visible:outline-(--color-primary)'
 
 const { t } = useI18n()
 const { lastContactInfo } = useLastContact()
