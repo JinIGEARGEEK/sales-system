@@ -37,7 +37,7 @@
     config: sits just above the lanes it configures rather than in the
     header action row, so it reads as "settings for what's below" instead
     of competing with the primary Export/Add actions up top. -->
-    <div v-if="viewMode === 'kanban' && hasRole('Admin')" class="mb-2">
+    <div v-if="viewMode === 'kanban' && hasRole('Admin')" class="mb-1">
       <AdminPipelineConfigShortcut tab="stages" :tooltip="t('crm.deals.index.manageStages')" />
     </div>
 
