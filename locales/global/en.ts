@@ -30,7 +30,7 @@ const lang = {
   scrollTabsRight: 'Show more tabs',
   scrollLeftLanes: 'Scroll left to see more lanes',
   scrollRightLanes: 'Scroll right to see more lanes',
-  goToStageSetting: 'Go to stage setting',
+  goToStageSetting: 'Edit stages',
   // Shared default for <AccessGate>; pages/crm/reports/*.vue pass their own
   // more specific accessDeniedTitle/Message instead of these; admin-only
   // pages (Trash, Activity Log, Pipeline Config, Users) use these defaults.
