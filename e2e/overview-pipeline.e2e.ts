@@ -73,7 +73,7 @@ test.describe('Overview Pipeline', () => {
   // Compact view: all three zones stacked, counts + one company line per
   // record; a line opens the same side panel; the choice is remembered.
   test('the compact view shows every zone with counts and company lines', async ({ page }) => {
-    await page.getByTestId('overview-view-toggle').click()
+    await page.getByTestId('overview-view-list').click()
     const compactView = page.getByTestId('overview-compact')
     await expect(compactView).toBeVisible()
     await expect(page.getByTestId('overview-zone-deal')).toHaveCount(0)
@@ -90,7 +90,7 @@ test.describe('Overview Pipeline', () => {
 
     await page.reload()
     await expect(page.getByTestId('overview-compact')).toBeVisible()
-    await page.getByTestId('overview-view-toggle').click()
+    await page.getByTestId('overview-view-kanban').click()
     await expect(page.getByTestId('overview-zone-deal')).toBeVisible()
   })
 

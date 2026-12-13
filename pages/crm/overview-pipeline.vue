@@ -17,6 +17,18 @@
               :aria-label="t('crm.overviewPipeline.subheading')"
             />
           </UTooltip>
+          <!-- Board ↔ compact (all three zones on one screen, counts + one
+          line per record), right of the title like Deals' Kanban/List
+          switch; remembered per browser like collapsed zones. -->
+          <CrmViewModeToggle
+            :model-value="compact ? 'list' : 'kanban'"
+            :kanban-label="t('crm.overviewPipeline.boardView')"
+            :list-label="t('crm.overviewPipeline.compactView')"
+            list-icon="material-symbols:view-agenda-outline"
+            data-cy="overview-view"
+            class="mr-1"
+            @update:model-value="setCompact($event === 'list')"
+          />
 
           <CrmStatusPill v-model="period" :options="periodOptions" class="flex-wrap [&>button]:whitespace-nowrap" data-cy="overview-period" />
           <UTooltip :text="t('crm.overviewPipeline.periodContext', { range: periodRangeLabel, days: periodDays })">
@@ -60,20 +72,6 @@
               </div>
             </template>
           </UPopover>
-
-          <!-- Board ↔ compact (all three zones on one screen, counts + one
-          line per record); remembered per browser like collapsed zones. -->
-          <UButton
-            color="neutral"
-            :variant="compact ? 'soft' : 'outline'"
-            :icon="compact ? 'material-symbols:view-kanban-outline' : 'material-symbols:view-agenda-outline'"
-            :label="compact ? t('crm.overviewPipeline.boardView') : t('crm.overviewPipeline.compactView')"
-            :aria-pressed="compact"
-            class="nav-glow"
-            :class="{ 'is-active': compact }"
-            data-cy="overview-view-toggle"
-            @click="toggleCompact"
-          />
 
           <span class="flex-1" />
           <span v-if="fetchedAtLabel" class="text-xs text-(--color-gray)">{{ fetchedAtLabel }}</span>
@@ -296,8 +294,8 @@ onMounted(() => {
     compact.value = false
   }
 })
-const toggleCompact = () => {
-  compact.value = !compact.value
+const setCompact = (value: boolean) => {
+  compact.value = value
   try {
     localStorage.setItem(COMPACT_KEY, compact.value ? '1' : '0')
   } catch {
