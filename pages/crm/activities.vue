@@ -210,7 +210,7 @@ const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.activities.index.columns.subject'), align: 'left', field: 'subject' },
   { label: t('crm.activities.index.columns.related'), align: 'left', field: 'relatedLink', type: TABLE_CARD_TYPE.LINK },
   { label: t('crm.activities.index.columns.createdBy'), align: 'left', field: 'created_by' },
-  { label: t('crm.activities.index.columns.createdAt'), align: 'left', field: 'createdAtDisplay' },
+  { label: t('crm.activities.index.columns.createdAt'), align: 'left', field: 'createdAtDisplay', fit: true },
 ])
 
 // AddActivityModal's showRelatedPicker mode supplies related_type/related_id

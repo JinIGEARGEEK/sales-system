@@ -153,6 +153,6 @@ const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.reports.customerProductStatus.columns.companyName'), align: 'left', field: 'company_name', width: 200 },
   { label: t('crm.reports.customerProductStatus.columns.product'), align: 'left', field: 'productName', width: 200 },
   { label: t('crm.reports.customerProductStatus.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
-  { label: t('crm.reports.customerProductStatus.columns.startDate'), align: 'left', field: 'startDateDisplay', width: 150 },
+  { label: t('crm.reports.customerProductStatus.columns.startDate'), align: 'left', field: 'startDateDisplay', fit: true, width: 150 },
 ])
 </script>

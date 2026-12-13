@@ -6,7 +6,7 @@
       variant="ghost"
       color="neutral"
       size="xs"
-      class="px-1.5 py-0.5 text-xs text-(--color-gray) hover:text-(--color-dark-gray) focus-visible:text-(--color-black)"
+      class="px-1.5 py-0.5 text-xs text-(--color-gray)"
       :aria-label="tooltip"
       :data-cy="`manage-${tab}-shortcut`"
       @click="() => { navigateTo(`/admin/pipeline-config?tab=${tab}`) }"

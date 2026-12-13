@@ -162,9 +162,9 @@ const byRepRows = computed(() => (report.value?.by_rep ?? []).map(row => ({
 })))
 
 const bucketColumns = computed<TableDataColumn[]>(() => [
-  { label: t('crm.reports.salesCycle.columns.key'), align: 'left', field: 'key' },
-  { label: t('crm.reports.salesCycle.columns.avgDays'), align: 'left', field: 'avg_days' },
-  { label: t('crm.reports.salesCycle.columns.count'), align: 'left', field: 'count' },
+  { label: t('crm.reports.salesCycle.columns.key'), align: 'left', field: 'key', fit: true },
+  { label: t('crm.reports.salesCycle.columns.avgDays'), align: 'left', field: 'avg_days', fit: true },
+  { label: t('crm.reports.salesCycle.columns.count'), align: 'left', field: 'count', fit: true },
 ])
 
 const reportParams = () => ({

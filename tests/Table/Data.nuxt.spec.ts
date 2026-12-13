@@ -286,3 +286,34 @@ describe('TableData linked name column (`to`)', () => {
     expect(phoneRows[1]!.text()).not.toContain('Unassigned')
   })
 })
+
+describe('TableData column widths', () => {
+  const widthColumns = [
+    { label: 'Name', field: 'name' },
+    { label: 'Email', field: 'email', width: 200 },
+    { label: 'Phone', field: 'phone', fit: true, width: 140 },
+    { label: 'Status', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
+    { label: 'Action', field: 'action', type: TABLE_CARD_TYPE.ACTION, actions: [] },
+  ]
+  const widthRows = [{ id: 1, name: 'Alpha', email: 'a@example.com', phone: '081-234-5678', statusBadge: { label: 'Active', color: 'success' } }]
+
+  const desktopCells = async () => {
+    const component = await mountSuspended(TableData, { props: { columns: widthColumns, rows: widthRows } })
+    return component.find('table tbody tr').findAll('td')
+  }
+
+  it('shrinks short columns to their content and never wraps them', async () => {
+    const [, , phone, status, action] = await desktopCells()
+    for (const cell of [phone!, status!, action!]) {
+      expect(cell.attributes('style')).toContain('width: 1%')
+      expect(cell.classes()).toContain('whitespace-nowrap')
+    }
+  })
+
+  it('treats a text column\'s width as a minimum, and gives the name column one', async () => {
+    const [name, email] = await desktopCells()
+    expect(email!.attributes('style')).toContain('min-width: 200px')
+    expect(name!.attributes('style')).toContain('min-width: 180px')
+    expect(name!.classes()).not.toContain('whitespace-nowrap')
+  })
+})

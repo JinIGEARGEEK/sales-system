@@ -122,7 +122,7 @@ const ruleRows = computed(() => notificationRulesStore.items.map(rule => ({
 const ruleColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.pipelineConfig.notificationRules.columns.name'), align: 'left', field: 'name' },
   { label: t('admin.pipelineConfig.notificationRules.columns.entityType'), align: 'left', field: 'entityTypeLabel' },
-  { label: t('admin.pipelineConfig.notificationRules.columns.thresholdDays'), align: 'left', field: 'threshold_days' },
+  { label: t('admin.pipelineConfig.notificationRules.columns.thresholdDays'), align: 'left', field: 'threshold_days', fit: true },
   { label: t('admin.pipelineConfig.notificationRules.columns.recipientRole'), align: 'left', field: 'recipientRoleLabel' },
   { label: t('admin.pipelineConfig.notificationRules.columns.createTask'), align: 'left', field: 'createTaskBadge', type: TABLE_CARD_TYPE.STATUS },
   { label: t('admin.pipelineConfig.notificationRules.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },

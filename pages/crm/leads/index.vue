@@ -449,7 +449,7 @@ const columns = computed<TableDataColumn[]>(() => [
       }]
     : []),
   { label: t('crm.leads.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
-  { label: t('crm.leads.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
+  { label: t('crm.leads.index.columns.created'), align: 'left', field: 'createdDate', fit: true, isSort: true, width: 130, mobile: 'meta' },
   {
     label: t('crm.leads.index.columns.action'),
     align: 'left',
