@@ -204,7 +204,7 @@ List-page search/filter bars are `<CrmFilterBar>` (`components/Crm/FilterBar.vue
 
 ```
 <CrmListPage page-key="leads" :title :description :actions="headerActions" :filter-count="activeFilterCount" :can-access @clear-filters="clearFilters">
-  <template #header-leading><CrmViewModeToggle v-model="viewMode" /></template>   <!-- optional: before the actions -->
+  <template #header-leading><CrmViewModeToggle v-model="viewMode" /></template>   <!-- optional: right of the title -->
   <template #tabs><UTabs v-model="scope" :items class="mb-4" /></template>        <!-- optional segment tabs -->
   <template #filters><!-- CrmStatusPill, InputText search, InputSelect, CrmMoreFilters --></template>
   <TableData :columns :rows ... />                                                <!-- default: the content (table, board, groups) -->
