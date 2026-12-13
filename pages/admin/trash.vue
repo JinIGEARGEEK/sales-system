@@ -223,8 +223,8 @@ const dealsRows = computed(() => dealsStore.trashItems.map(deal => ({
 const dealsColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.trash.columns.deals.title'), align: 'left', field: 'title' },
   { label: t('admin.trash.columns.deals.company'), align: 'left', field: 'companyName' },
-  { label: t('admin.trash.columns.deals.value'), align: 'left', field: 'valueDisplay' },
-  { label: t('admin.trash.columns.deals.deletedAt'), align: 'left', field: 'deletedAtDisplay' },
+  { label: t('admin.trash.columns.deals.value'), align: 'left', field: 'valueDisplay', fit: true },
+  { label: t('admin.trash.columns.deals.deletedAt'), align: 'left', field: 'deletedAtDisplay', fit: true },
   {
     label: t('admin.trash.columns.deals.action'),
     align: 'left',
@@ -282,7 +282,7 @@ const prospectsColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.trash.columns.prospects.name'), align: 'left', field: 'name' },
   { label: t('admin.trash.columns.prospects.company'), align: 'left', field: 'companyName' },
   { label: t('admin.trash.columns.prospects.source'), align: 'left', field: 'source' },
-  { label: t('admin.trash.columns.prospects.deletedAt'), align: 'left', field: 'deletedAtDisplay' },
+  { label: t('admin.trash.columns.prospects.deletedAt'), align: 'left', field: 'deletedAtDisplay', fit: true },
   {
     label: t('admin.trash.columns.prospects.action'),
     align: 'left',
@@ -328,7 +328,7 @@ const leadsColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.trash.columns.leads.name'), align: 'left', field: 'name' },
   { label: t('admin.trash.columns.leads.company'), align: 'left', field: 'companyName' },
   { label: t('admin.trash.columns.leads.source'), align: 'left', field: 'source' },
-  { label: t('admin.trash.columns.leads.deletedAt'), align: 'left', field: 'deletedAtDisplay' },
+  { label: t('admin.trash.columns.leads.deletedAt'), align: 'left', field: 'deletedAtDisplay', fit: true },
   {
     label: t('admin.trash.columns.leads.action'),
     align: 'left',
@@ -361,7 +361,7 @@ const companiesRows = computed(() => companiesStore.trashItems.map(company => ({
 const companiesColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.trash.columns.companies.name'), align: 'left', field: 'name' },
   { label: t('admin.trash.columns.companies.industry'), align: 'left', field: 'industry' },
-  { label: t('admin.trash.columns.companies.deletedAt'), align: 'left', field: 'deletedAtDisplay' },
+  { label: t('admin.trash.columns.companies.deletedAt'), align: 'left', field: 'deletedAtDisplay', fit: true },
   {
     label: t('admin.trash.columns.companies.action'),
     align: 'left',
@@ -396,7 +396,7 @@ const contactsColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.trash.columns.contacts.name'), align: 'left', field: 'name' },
   { label: t('admin.trash.columns.contacts.company'), align: 'left', field: 'companyName' },
   { label: t('admin.trash.columns.contacts.email'), align: 'left', field: 'email' },
-  { label: t('admin.trash.columns.contacts.deletedAt'), align: 'left', field: 'deletedAtDisplay' },
+  { label: t('admin.trash.columns.contacts.deletedAt'), align: 'left', field: 'deletedAtDisplay', fit: true },
   {
     label: t('admin.trash.columns.contacts.action'),
     align: 'left',

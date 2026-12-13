@@ -118,11 +118,11 @@ const displayKeys = computed(() => rows.value.map(key => ({
 
 const columns = computed<TableDataColumn[]>(() => [
   { label: t('admin.apiKeys.index.columns.name'), align: 'left', field: 'name' },
-  { label: t('admin.apiKeys.index.columns.keyPrefix'), align: 'left', field: 'keyPrefixDisplay' },
+  { label: t('admin.apiKeys.index.columns.keyPrefix'), align: 'left', field: 'keyPrefixDisplay', fit: true },
   { label: t('admin.apiKeys.index.columns.owner'), align: 'left', field: 'ownerName' },
   { label: t('admin.apiKeys.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },
-  { label: t('admin.apiKeys.index.columns.lastUsed'), align: 'left', field: 'lastUsedDisplay' },
-  { label: t('admin.apiKeys.index.columns.created'), align: 'left', field: 'createdDate' },
+  { label: t('admin.apiKeys.index.columns.lastUsed'), align: 'left', field: 'lastUsedDisplay', fit: true },
+  { label: t('admin.apiKeys.index.columns.created'), align: 'left', field: 'createdDate', fit: true },
   {
     label: t('admin.apiKeys.index.columns.action'),
     align: 'left',

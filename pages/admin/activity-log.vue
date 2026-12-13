@@ -185,7 +185,7 @@ const columns = computed<TableDataColumn[]>(() => [
   { label: t('admin.activityLog.columns.entity'), align: 'left', field: 'entityCell', type: TABLE_CARD_TYPE.MULTI_LINE },
   { label: t('admin.activityLog.columns.action'), align: 'left', field: 'actionBadge', type: TABLE_CARD_TYPE.STATUS },
   { label: t('admin.activityLog.columns.actor'), align: 'left', field: 'actorDisplay' },
-  { label: t('admin.activityLog.columns.datetime'), align: 'left', field: 'datetimeDisplay' },
+  { label: t('admin.activityLog.columns.datetime'), align: 'left', field: 'datetimeDisplay', fit: true },
   {
     label: t('admin.activityLog.columns.action2'),
     align: 'left',

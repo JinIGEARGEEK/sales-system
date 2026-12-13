@@ -158,9 +158,9 @@ const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.adCampaigns.index.columns.name'), align: 'left', field: 'name' },
   { label: t('crm.adCampaigns.index.columns.platform'), align: 'left', field: 'platformBadge', type: TABLE_CARD_TYPE.STATUS, width: 120 },
   { label: t('crm.adCampaigns.index.columns.utmCampaign'), align: 'left', field: 'utmDisplay', width: 160 },
-  { label: t('crm.adCampaigns.index.columns.dates'), align: 'left', field: 'datesDisplay', width: 210 },
-  { label: t('crm.adCampaigns.index.columns.budget'), align: 'left', field: 'budgetDisplay', width: 130 },
-  { label: t('crm.adCampaigns.index.columns.totalSpend'), align: 'left', field: 'spendDisplay', width: 130 },
+  { label: t('crm.adCampaigns.index.columns.dates'), align: 'left', field: 'datesDisplay', fit: true, width: 210 },
+  { label: t('crm.adCampaigns.index.columns.budget'), align: 'left', field: 'budgetDisplay', fit: true, width: 130 },
+  { label: t('crm.adCampaigns.index.columns.totalSpend'), align: 'left', field: 'spendDisplay', fit: true, width: 130 },
   { label: t('crm.adCampaigns.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 110 },
   {
     label: t('crm.adCampaigns.index.columns.action'),

@@ -184,7 +184,7 @@ const columns = computed<TableDataColumn[]>(() => [
   { label: t('admin.users.index.columns.email'), align: 'left', field: 'email' },
   { label: t('admin.users.index.columns.role'), align: 'left', field: 'roleBadge', type: TABLE_CARD_TYPE.STATUS },
   { label: t('admin.users.index.columns.status'), align: 'left', field: 'status', type: TABLE_CARD_TYPE.STATUS },
-  { label: t('admin.users.index.columns.created'), align: 'left', field: 'createdDate' },
+  { label: t('admin.users.index.columns.created'), align: 'left', field: 'createdDate', fit: true },
   { label: t('admin.users.index.columns.updated'), align: 'left', field: 'updatedAtCell', type: TABLE_CARD_TYPE.UPDATED_AT },
   {
     label: t('admin.users.index.columns.action'),

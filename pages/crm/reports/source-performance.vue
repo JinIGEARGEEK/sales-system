@@ -177,12 +177,12 @@ const { page, perPage, totalPage, onChangePage, onChangePerPage } = useTablePagi
 
 const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.reports.sourcePerformance.columns.source'), align: 'left', field: 'sourceDisplay' },
-  { label: t('crm.reports.sourcePerformance.columns.leads'), align: 'left', field: 'leads', width: 90 },
-  { label: t('crm.reports.sourcePerformance.columns.qualified'), align: 'left', field: 'qualified', width: 100 },
-  { label: t('crm.reports.sourcePerformance.columns.dealsWon'), align: 'left', field: 'deals_won', width: 110 },
-  { label: t('crm.reports.sourcePerformance.columns.wonValue'), align: 'left', field: 'wonValueDisplay', width: 130 },
-  { label: t('crm.reports.sourcePerformance.columns.winRate'), align: 'left', field: 'winRateDisplay', width: 100 },
-  { label: t('crm.reports.sourcePerformance.columns.directDealsWon'), align: 'left', field: 'direct_deals_won', width: 140 },
-  { label: t('crm.reports.sourcePerformance.columns.directWonValue'), align: 'left', field: 'directWonValueDisplay', width: 150 },
+  { label: t('crm.reports.sourcePerformance.columns.leads'), align: 'left', field: 'leads', fit: true, width: 90 },
+  { label: t('crm.reports.sourcePerformance.columns.qualified'), align: 'left', field: 'qualified', fit: true, width: 100 },
+  { label: t('crm.reports.sourcePerformance.columns.dealsWon'), align: 'left', field: 'deals_won', fit: true, width: 110 },
+  { label: t('crm.reports.sourcePerformance.columns.wonValue'), align: 'left', field: 'wonValueDisplay', fit: true, width: 130 },
+  { label: t('crm.reports.sourcePerformance.columns.winRate'), align: 'left', field: 'winRateDisplay', fit: true, width: 100 },
+  { label: t('crm.reports.sourcePerformance.columns.directDealsWon'), align: 'left', field: 'direct_deals_won', fit: true, width: 140 },
+  { label: t('crm.reports.sourcePerformance.columns.directWonValue'), align: 'left', field: 'directWonValueDisplay', fit: true, width: 150 },
 ])
 </script>
