@@ -6,14 +6,8 @@
 // Explicit: the close-date rule lives in useDealCloseDate (one rule for the
 // Deal forms and this prompt).
 import { closeDateRequiredAt } from './useDealCloseDate'
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
-
-// Whole calendar days from today (local) to `date`: 0 = today, negative = past.
-export const daysFromToday = (date: Date | string, now = new Date()) =>
-  Math.round((startOfDay(new Date(date)).getTime() - startOfDay(now).getTime()) / DAY_MS)
+// The one daysFromToday (both files used to export it; unimport kept one).
+import { daysFromToday } from './useRecordFollowUp'
 
 export interface LaneValueSummary {
   // Deals counted (the loaded cards in the lane).
