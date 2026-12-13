@@ -146,6 +146,7 @@
                 :class="[
                   'text-(--color-black) px-2 text-sm font-medium first:rounded-l-lg last:rounded-r-lg',
                   col.type === TABLE_CARD_TYPE.ACTION ? 'text-center' : 'text-left',
+                  fitClass(col),
                 ]"
                 :style="columnStyle(col)"
                 :aria-sort="col.isSort ? ariaSort(col.field) : undefined"
@@ -524,8 +525,9 @@ const columnStyle = (col: TableDataColumn): string => {
   const min = col.width ?? (col.field === nameColumnField.value ? NAME_COLUMN_MIN_WIDTH : undefined)
   return min ? `min-width: ${min}px` : ''
 }
-// No wrapping anywhere inside a fit cell (plain text renders pre-wrap). The
-// header may still wrap ("Oldest / Overdue"), so it never sets the width.
+// No wrapping anywhere inside a fit cell (plain text renders pre-wrap), its
+// header included: a Thai header has no spaces, so a 1% column would break
+// it mid-word over three lines ("ผู้ / ติดต่อ / หลัก").
 const FIT_CELL_CLASS = 'whitespace-nowrap **:whitespace-nowrap'
 const fitClass = (col: TableDataColumn) => (fitsContent(col) ? FIT_CELL_CLASS : '')
 

@@ -205,10 +205,10 @@ const { page, perPage, totalPage, onChangePage, onChangePerPage } = useTablePagi
 const onViewDeal = (row: OutstandingBalanceRow) => navigateTo(`/crm/deals/${row.deal_id}`)
 
 const columns = computed<TableDataColumn[]>(() => [
-  { label: t('crm.reports.outstandingBalance.columns.dealTitle'), align: 'left', field: 'deal_title' },
-  { label: t('crm.reports.outstandingBalance.columns.companyName'), align: 'left', field: 'company_name', width: 140 },
+  { label: t('crm.reports.outstandingBalance.columns.dealTitle'), align: 'left', field: 'deal_title', width: 160 },
+  { label: t('crm.reports.outstandingBalance.columns.companyName'), align: 'left', field: 'company_name', width: 120 },
   { label: t('crm.reports.outstandingBalance.columns.dealValue'), align: 'left', field: 'dealValueDisplay', fit: true, width: 120 },
-  { label: t('crm.reports.outstandingBalance.columns.receivable'), align: 'left', field: 'receivableCell', type: TABLE_CARD_TYPE.MULTI_LINE, width: 130 },
+  { label: t('crm.reports.outstandingBalance.columns.receivable'), align: 'left', field: 'receivableCell', type: TABLE_CARD_TYPE.MULTI_LINE, width: 110 },
   { label: t('crm.reports.outstandingBalance.columns.paidAmount'), align: 'left', field: 'paidAmountDisplay', fit: true, width: 110 },
   { label: t('crm.reports.outstandingBalance.columns.whtAmount'), align: 'left', field: 'whtAmountDisplay', fit: true, width: 100 },
   { label: t('crm.reports.outstandingBalance.columns.outstandingAmount'), align: 'left', field: 'outstandingAmountDisplay', fit: true, width: 130 },
