@@ -24,7 +24,7 @@
           :aria-describedby="errors.length ? errorId : undefined"
           :aria-label="inputAriaLabel(props)"
           class="w-full"
-          :ui="{ base: 'text-base' }"
+          :ui="{ base: 'text-base placeholder:text-sm' }"
         >
           <slot />
         </UTextarea>

@@ -50,7 +50,7 @@ exports[`QuoteItemsEditor Component Test > renders an item row with its Field-wr
             <div>
               <!--v-if-->
               <!--v-if-->
-              <div class="relative inline-flex items-center w-full"><textarea id="input-item-description-1" name="item-description-1" rows="2" placeholder="crm.quotes.editor.itemDescriptionPlaceholder" class="w-full rounded-md border-0 appearance-none placeholder:text-dimmed focus:outline-none disabled:cursor-not-allowed disabled:opacity-75 transition-colors px-2.5 py-1.5 gap-1.5 text-highlighted bg-default ring ring-inset ring-accented focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary text-base" data-cy="" maxlength="" aria-invalid="false" aria-label="crm.quotes.editor.itemDescriptionPlaceholder" value=""></textarea>
+              <div class="relative inline-flex items-center w-full"><textarea id="input-item-description-1" name="item-description-1" rows="2" placeholder="crm.quotes.editor.itemDescriptionPlaceholder" class="w-full rounded-md border-0 appearance-none placeholder:text-dimmed focus:outline-none disabled:cursor-not-allowed disabled:opacity-75 transition-colors px-2.5 py-1.5 gap-1.5 text-highlighted bg-default ring ring-inset ring-accented focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary text-base placeholder:text-sm" data-cy="" maxlength="" aria-invalid="false" aria-label="crm.quotes.editor.itemDescriptionPlaceholder" value=""></textarea>
                 <!--v-if-->
                 <!--v-if-->
               </div>
