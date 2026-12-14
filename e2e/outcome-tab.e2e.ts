@@ -70,17 +70,31 @@ test.describe('Outcome tab', () => {
     await expect(page.getByTestId('deal-tab-strip')).toContainText('Outcome (!)')
   })
 
-  test('adds a post-closure note', async ({ page }) => {
+  test('adds a post-closure note with tags', async ({ page }) => {
     await mock(page, [REVIEW])
     await page.goto('/crm/deals/31/outcome')
     await expect(page.getByTestId('outcome-notes-empty')).toBeVisible()
     await page.getByTestId('outcome-note-add').click()
-    await page.locator('[role="combobox"][data-cy="outcome-note-type"]').click()
-    await page.getByRole('option', { name: 'Upsell opportunity' }).click()
+    await page.getByTestId('outcome-note-type-upsell').click()
+    await page.getByTestId('outcome-note-type-follow_up').click()
+    await page.getByTestId('outcome-note-type-follow_up').click() // tap again: untagged
+    await page.getByTestId('outcome-note-type-customer_feedback').click()
     await page.locator('textarea[data-cy="outcome-note-content"]').fill('They want a second site next year')
     await page.getByTestId('outcome-note-save').click()
     await expect.poll(() => notes.length).toBe(1)
-    expect(notes[0]).toEqual({ note_date: todayDateOnly(), note_type: 'upsell', content: 'They want a second site next year' })
-    await expect(page.getByTestId('outcome-note')).toContainText('Upsell opportunity')
+    expect(notes[0]).toEqual({ note_date: todayDateOnly(), note_types: ['upsell', 'customer_feedback'], content: 'They want a second site next year' })
+    await expect(page.getByTestId('outcome-note-tag')).toHaveText(['Upsell opportunity', 'Customer feedback'])
+  })
+
+  test('saves a note with no tags yet', async ({ page }) => {
+    await mock(page, [REVIEW])
+    await page.goto('/crm/deals/31/outcome')
+    await page.getByTestId('outcome-note-add').click()
+    await page.locator('textarea[data-cy="outcome-note-content"]').fill('Heard they may expand')
+    await page.getByTestId('outcome-note-save').click()
+    await expect.poll(() => notes.length).toBe(1)
+    expect(notes[0]).toEqual({ note_date: todayDateOnly(), note_types: [], content: 'Heard they may expand' })
+    await expect(page.getByTestId('outcome-note')).toContainText('Heard they may expand')
+    await expect(page.getByTestId('outcome-note-tag')).toHaveCount(0)
   })
 })

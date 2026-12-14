@@ -27,15 +27,29 @@
           rules="required|not_future_date"
           data-cy="outcome-note-date"
         />
-        <InputSelect
-          v-model="draft.note_type"
-          :options="noteTypeOptions"
-          :label="t('crm.outcome.notes.noteType')"
-          name="note_type"
-          rules="required"
-          data-cy="outcome-note-type"
-        />
       </div>
+      <!-- Tags are optional and several may apply: tag what you know now,
+      fix it later through Edit. -->
+      <fieldset class="flex flex-col gap-1.5">
+        <legend class="mb-1.5 text-sm">
+          {{ t('crm.outcome.notes.tags') }}
+          <span class="text-xs text-(--color-gray)">({{ t('crm.outcome.notes.tagsHint') }})</span>
+        </legend>
+        <div class="flex flex-wrap gap-1.5" role="group" :aria-label="t('crm.outcome.notes.tags')" data-cy="outcome-note-types">
+          <UButton
+            v-for="code in OUTCOME_NOTE_TYPES"
+            :key="code"
+            size="xs"
+            color="neutral"
+            :variant="draft.note_types.includes(code) ? 'solid' : 'outline'"
+            :aria-pressed="draft.note_types.includes(code)"
+            class="rounded-full"
+            :label="noteTypeLabel(code)"
+            :data-cy="`outcome-note-type-${code}`"
+            @click="toggleTag(code)"
+          />
+        </div>
+      </fieldset>
       <InputTextarea
         v-model="draft.content"
         :label="t('crm.outcome.notes.content')"
@@ -70,7 +84,16 @@
       <li v-for="note in notes" :key="note.id" class="flex gap-3 py-3 first:pt-0" data-cy="outcome-note">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
-            <UBadge color="neutral" variant="subtle" size="sm">{{ noteTypeLabel(note.note_type) }}</UBadge>
+            <UBadge
+              v-for="tag in note.note_types"
+              :key="tag"
+              color="neutral"
+              variant="subtle"
+              size="sm"
+              data-cy="outcome-note-tag"
+            >
+              {{ noteTypeLabel(tag) }}
+            </UBadge>
             <span class="text-xs text-(--color-gray)">
               {{ t('crm.outcome.notes.by', { name: memberName(note.created_by), date: dateFormat(note.note_date) }) }}
             </span>
@@ -114,7 +137,7 @@ const { t } = useI18n()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const { dateFormat, toDateInputValue } = useFormatter()
-const { noteTypeLabel, noteTypeOptions } = useOutcomeLabels()
+const { noteTypeLabel } = useOutcomeLabels()
 const { hasRole } = useRole()
 const userStore = useUserStore()
 const teamMembersStore = useTeamMembersStore()
@@ -138,13 +161,17 @@ onMounted(async () => {
 
 const composerOpen = ref(false)
 const editing = ref<OutcomeNote | null>(null)
-const draft = ref<OutcomeNoteInput>({ note_date: '', note_type: '', content: '' })
+const draft = ref<OutcomeNoteInput>({ note_date: '', note_types: [], content: '' })
 const openComposer = (note?: OutcomeNote) => {
   editing.value = note ?? null
   draft.value = note
-    ? { note_date: toDateOnly(note.note_date) ?? '', note_type: note.note_type, content: note.content }
-    : { note_date: toDateInputValue(new Date()), note_type: '', content: '' }
+    ? { note_date: toDateOnly(note.note_date) ?? '', note_types: [...note.note_types], content: note.content }
+    : { note_date: toDateInputValue(new Date()), note_types: [], content: '' }
   composerOpen.value = true
+}
+const toggleTag = (code: string) => {
+  const tags = draft.value.note_types
+  draft.value.note_types = tags.includes(code) ? tags.filter(tag => tag !== code) : [...tags, code]
 }
 const closeComposer = () => {
   composerOpen.value = false

@@ -1591,7 +1591,9 @@ interface OutcomeReview extends OutcomeReviewInput {
 // Post-closure notes: insights logged after the record closed.
 interface OutcomeNoteInput {
   note_date: string
-  note_type: string
+  // Optional tags from OUTCOME_NOTE_TYPES ([] when none yet): a note can be
+  // saved untagged and tagged later.
+  note_types: string[]
   content: string
 }
 
