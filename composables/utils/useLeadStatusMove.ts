@@ -1,5 +1,4 @@
 import { useI18n } from 'vue-i18n'
-import LeadDisqualifyModal from '~/components/Crm/LeadDisqualifyModal.vue'
 import LeadNurtureModal from '~/components/Crm/LeadNurtureModal.vue'
 
 // A reminder task for a parked (Nurturing) Lead.
@@ -11,6 +10,8 @@ export interface LeadRevisit {
 // What a status move needs besides the status itself.
 export interface LeadStatusMoveAnswer {
   disqualifiedReason?: LeadDisqualifyReason
+  // Deal Outcome Factors review, sent with the move (Qualified/Disqualified).
+  outcomeReview?: OutcomeReviewInput
   revisit?: LeadRevisit | null
 }
 
@@ -19,10 +20,11 @@ type LeadTarget = Pick<Lead, 'id' | 'name'> & { assigned_to?: number | null }
 // Every path that changes a Lead's status one click at a time (the detail
 // page's status stepper, the Leads list's inline status select, the Deals
 // board's Lead lanes, the Overview Pipeline panel) asks the same questions
-// first: a move into the Disqualified-flagged status asks why
-// (CrmLeadDisqualifyModal, saved as disqualified_reason), a move into a
-// parked status offers a "revisit later" task (CrmLeadNurtureModal). Both
-// open through useOverlay, so callers don't place them.
+// first: a move into the Qualified- or Disqualified-flagged status asks the
+// Deal Outcome Factors review (useOutcomePrompt; a disqualify's main reason
+// is also saved as disqualified_reason), a move into a parked status offers
+// a "revisit later" task (CrmLeadNurtureModal). Both open through
+// useOverlay, so callers don't place them.
 export const useLeadStatusMove = () => {
   const { t } = useI18n()
   const overlay = useOverlay()
@@ -30,13 +32,21 @@ export const useLeadStatusMove = () => {
   const leadsStore = useLeadsStore()
   const leadStagesStore = useLeadStagesStore()
   const tasksStore = useTasksStore()
+  const outcomePrompt = useOutcomePrompt()
 
   // null: the user cancelled, so nothing should move.
   const ask = async (lead: LeadTarget, status: string): Promise<LeadStatusMoveAnswer | null> => {
     if (leadStagesStore.isDisqualifiedStage(status)) {
-      const modal = overlay.create(LeadDisqualifyModal, { destroyOnClose: true, props: { name: lead.name, status } })
-      const reason = await (modal.open().result as Promise<LeadDisqualifyReason | undefined>)
-      return reason ? { disqualifiedReason: reason } : null
+      const review = await outcomePrompt.ask('disqualified', { name: lead.name, stage: status })
+      if (!review) return null
+      return {
+        outcomeReview: review,
+        disqualifiedReason: isLeadDisqualifyReason(review.primary_reason) ? review.primary_reason : undefined,
+      }
+    }
+    if (leadStagesStore.isQualifiedStage(status)) {
+      const review = await outcomePrompt.ask('qualified', { name: lead.name, stage: status })
+      return review ? { outcomeReview: review } : null
     }
     if (leadStagesStore.isParkedStage(status)) {
       const modal = overlay.create(LeadNurtureModal, { destroyOnClose: true, props: { name: lead.name, status } })
@@ -75,7 +85,7 @@ export const useLeadStatusMove = () => {
     if (!answer) return null
     let updated: Lead
     try {
-      updated = await leadsStore.updateStatus(lead.id, status, position, answer.disqualifiedReason)
+      updated = await leadsStore.updateStatus(lead.id, status, position, answer.disqualifiedReason, answer.outcomeReview)
     } catch (err) {
       error(getApiErrorMessage(err, t('global.genericError')))
       return null

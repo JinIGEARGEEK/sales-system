@@ -42,7 +42,18 @@ export default defineNuxtPlugin((nuxtApp) => {
   // A name with at least 2 letters/digits once trimmed ("-" or "." isn't a
   // name); pair with `required` (useRecordName.ts).
   defineRule('record_name', (value: unknown) => isMeaningfulName(value))
+
+  // A date-only 'YYYY-MM-DD' that isn't after today (local day): when
+  // something already happened, e.g. an outcome review's decision date.
+  defineRule('not_future_date', (value: unknown) => {
+    const day = String(value ?? '')
+    return !day || day <= toDateOnlyLocal(new Date())
+  })
 })
+
+// Today's local 'YYYY-MM-DD' (never toISOString's UTC day).
+const toDateOnlyLocal = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
 configure({
   generateMessage: localize({
@@ -55,6 +66,7 @@ configure({
         positive_amount: '{field} ต้องมากกว่า 0',
         close_date_required: 'กรุณาระบุวันที่คาดว่าจะปิดดีล เมื่อดีลผ่านช่วงคัดกรองแล้ว',
         record_name: '{field} ต้องมีตัวอักษรหรือตัวเลขอย่างน้อย 2 ตัว',
+        not_future_date: '{field} ต้องไม่เกินวันนี้',
       },
     },
     en: {
@@ -65,6 +77,7 @@ configure({
         positive_amount: '{field} must be more than 0',
         close_date_required: 'Set an expected close date: this deal is past the qualifying stages',
         record_name: '{field} needs at least 2 letters or digits',
+        not_future_date: '{field} can\'t be in the future',
       },
     },
   }),

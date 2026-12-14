@@ -137,11 +137,18 @@ export const useDealsStore = defineStore('deals', {
     // destination stage lane (PipelineBoard.vue): omitted for the mobile
     // dropdown-move, which has no drag geometry to compute one from; the
     // backend then auto-appends to the end of the destination lane instead.
-    // lostReason is optional (the Kanban drag doesn't collect one); when sent
-    // with a move into a Lost stage the backend validates and saves it.
-    async updateStage (id: number, stage: DealStage, position?: number, lostReason?: LostReason, reason?: string): Promise<Deal> {
+    // lostReason is optional; when sent with a move into a Lost stage the
+    // backend validates and saves it. outcomeReview (Deal Outcome Factors,
+    // useOutcomePrompt) is saved in the same transaction on a move into Won
+    // or Lost; with it the API derives lost_reason from its main reason.
+    async updateStage (id: number, stage: DealStage, position?: number, lostReason?: LostReason, reason?: string, outcomeReview?: OutcomeReviewInput): Promise<Deal> {
       const { $api } = useNuxtApp()
-      const response = await $api.patch<ApiResponse<Deal>>(`/deals/${id}/stage`, { stage, position, lost_reason: lostReason }, ...reasonParams(reason))
+      const response = await $api.patch<ApiResponse<Deal>>(`/deals/${id}/stage`, {
+        stage,
+        position,
+        lost_reason: lostReason,
+        ...(outcomeReview ? { outcome_review: outcomeReview } : {}),
+      }, ...reasonParams(reason))
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(d => d.id === id)
       if (index !== -1) this.items[index] = updated

@@ -294,14 +294,22 @@ const promptProjectIfSigned = (contract: { status: ContractStatus }) => {
   if (deal.value.status === 'open') markWonPromptOpen.value = true
   else promptCreateProject(deal.value)
 }
+// Yes asks the Deal Outcome Factors review (as every move into Won does);
+// cancelling it counts as No, so Create Project is still offered.
+const outcomePrompt = useOutcomePrompt()
+const pipelineStagesStore = usePipelineStagesStore()
 const onConfirmMarkWon = async () => {
   if (!deal.value) return
+  markWonPromptOpen.value = false
+  const review = await outcomePrompt.ask('won', { name: deal.value.title, stage: pipelineStagesStore.wonStageName })
+  if (!review) {
+    onDeclineMarkWon()
+    return
+  }
   try {
-    await markWon(deal.value)
+    await markWon(deal.value, review)
   } catch (err) {
     notifyStageChangeError(err)
-  } finally {
-    markWonPromptOpen.value = false
   }
 }
 const onDeclineMarkWon = () => {

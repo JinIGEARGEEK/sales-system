@@ -346,6 +346,17 @@
         <CrmAttachmentList :attachments="leadAttachments" @remove="onRemoveAttachment" />
       </ContainerTemplate>
 
+      <!-- Deal Outcome Factors: why it was Qualified/Disqualified, plus
+           post-closure notes. -->
+      <CrmOutcomeTab
+        v-else-if="activeTab === 'outcome' && lead"
+        id="lead-tab-outcome"
+        entity="lead"
+        :record-id="leadId"
+        :result="leadOutcome"
+        :assigned-to="lead.assigned_to"
+      />
+
       <template v-if="activeTab === 'overview'" #rail>
         <CrmNextStepCard
           related-type="lead"
@@ -488,14 +499,34 @@ const addAttachmentOpen = ref(false)
 
 // Tabs (?tab=, so a refresh or a shared link keeps it), like Company detail.
 // The rail sits beside the Overview only (design-system §5.6.1).
-const LEAD_TABS = ['overview', 'activity', 'tasks', 'files']
+const LEAD_TABS = ['overview', 'activity', 'tasks', 'files', 'outcome']
 const activeTab = useQuerySyncedRef('tab', 'overview', 0, LEAD_TABS)
 const tabItems = computed(() => [
   { label: t('crm.leads.detail.tabs.overview'), value: 'overview' },
   { label: t('crm.leads.detail.tabs.activity'), value: 'activity' },
   { label: leadOverdueTaskCount.value > 0 ? `${t('crm.leads.detail.tabs.tasks')} (${leadOverdueTaskCount.value})` : t('crm.leads.detail.tabs.tasks'), value: 'tasks' },
   { label: leadAttachments.value.length > 0 ? `${t('crm.leads.detail.tabs.files')} (${leadAttachments.value.length})` : t('crm.leads.detail.tabs.files'), value: 'files' },
+  { label: leadOutcomeNeedsReview.value ? `${t('crm.outcome.tab')} (!)` : t('crm.outcome.tab'), value: 'outcome' },
 ])
+
+// Deal Outcome Factors: the Lead's outcome is its status's meaning
+// (Qualified-/Disqualified-flagged), null otherwise. The tab says "(!)"
+// while that outcome has no review yet.
+const outcomeReviewsStore = useOutcomeReviewsStore()
+const leadOutcome = computed<OutcomeResult | null>(() => {
+  if (!lead.value) return null
+  if (leadStagesStore.isQualifiedStage(lead.value.status)) return 'qualified'
+  if (leadStagesStore.isDisqualifiedStage(lead.value.status)) return 'disqualified'
+  return null
+})
+const leadOutcomeNeedsReview = computed(() => {
+  const result = leadOutcome.value
+  if (!result || !outcomeReviewsStore.reviewsLoaded('lead', leadId)) return false
+  return !outcomeReviewsStore.reviewsFor('lead', leadId).some(r => r.result === result)
+})
+watch(leadOutcome, (result) => {
+  if (result) outcomeReviewsStore.fetchReviews('lead', leadId).catch(() => {})
+}, { immediate: true })
 // The rail's "All tasks" / "View all activity": switch tab, then move focus
 // to it (focusSection) so a keyboard user lands where the page went.
 const openTab = async (tab: string) => {

@@ -1542,3 +1542,64 @@ interface BulkArchiveResult {
   archived: number[]
   skipped: BulkArchiveSkip[]
 }
+
+// Deal Outcome Factors (win/loss + lead qualification review). Codes are
+// the API's fixed lists (useOutcomeFactors.ts, checked against the rules
+// contract's `outcomes`). A deal review has result won/lost, a lead review
+// qualified/disqualified; several may exist per record (closed, reopened,
+// closed again), the newest is the current one.
+type OutcomeEntity = 'deal' | 'lead'
+type OutcomeResult = 'won' | 'lost' | 'qualified' | 'disqualified'
+type OutcomeRating = 'excellent' | 'good' | 'neutral' | 'poor' | 'not_applicable'
+
+// The editable fields: the body of POST/PUT and of a quick-move's
+// `outcome_review`. Deal-only fields (factors, competitor_*) are stored
+// empty on a lead review.
+interface OutcomeReviewInput {
+  primary_reason: string
+  other_reasons: string[]
+  // Date-only 'YYYY-MM-DD' (useDateOnly), the decision / meeting date.
+  decision_date: string
+  summary: string
+  factors: Record<string, OutcomeRating>
+  competitor_name: string
+  competitor_selected: boolean | null
+  competitor_advantage: string
+  competitor_price_feedback: string
+  decision_maker: string
+  decision_criteria: string[]
+  customer_feedback: string
+  customer_concerns: string
+  went_well: string
+  improvements: string
+  recommendation: string
+}
+
+interface OutcomeReview extends OutcomeReviewInput {
+  id: number
+  entity_type: OutcomeEntity
+  entity_id: number
+  result: OutcomeResult
+  // Deals: the value when the review was created (server-set); leads: null.
+  deal_value: number | null
+  reviewed_by: number | null
+  updated_by: number | null
+  created_at: string
+  updated_at: string
+}
+
+// Post-closure notes: insights logged after the record closed.
+interface OutcomeNoteInput {
+  note_date: string
+  note_type: string
+  content: string
+}
+
+interface OutcomeNote extends OutcomeNoteInput {
+  id: number
+  entity_type: OutcomeEntity
+  entity_id: number
+  created_by: number | null
+  created_at: string
+  updated_at: string
+}

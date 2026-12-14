@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import type { Locator, Page, Route } from '@playwright/test'
 
 // Answers every /api/v1/* request from fixtures, whatever API_URL the build
 // was made with (the path is matched, not the host). Unlisted GETs get an
@@ -33,4 +33,21 @@ export async function signIn (page: Page) {
     window.localStorage.setItem('access_token', 'e2e-token')
     window.localStorage.setItem('lang', 'en')
   })
+}
+
+// Fills the Deal Outcome Factors pop-up's required fields (CrmOutcomeReviewModal)
+// and confirms: the main reason by its English label, a summary, and the
+// competitor when the reason asks for one. The decision date defaults to today.
+export async function fillOutcomeReview (page: Page, dialog: Locator, answer: { reason: string, summary?: string, competitor?: string }) {
+  await dialog.locator('[role="combobox"][data-cy="outcome-primary-reason"]').click()
+  await page.getByRole('option', { name: answer.reason, exact: true }).click()
+  if (answer.competitor) await dialog.locator('input[data-cy="outcome-competitor-name"]').fill(answer.competitor)
+  await dialog.locator('textarea[data-cy="outcome-summary"]').fill(answer.summary ?? 'Decided after the second meeting')
+  await dialog.getByTestId('outcome-modal-confirm').click()
+}
+
+// Today's local 'YYYY-MM-DD', as the pop-up's decision date defaults to.
+export const todayDateOnly = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

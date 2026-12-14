@@ -95,12 +95,16 @@ export const useLeadsStore = defineStore('leads', {
     // which the backend then auto-appends to the end of the destination lane.
     // `disqualifiedReason` goes with a move into the Disqualified stage
     // (useLeadStatusMove asks for it); the API clears it on any other move.
-    async updateStatus (id: number, status: LeadStatus, position?: number, disqualifiedReason?: LeadDisqualifyReason): Promise<Lead> {
+    // outcomeReview (Deal Outcome Factors, useLeadStatusMove) is saved in
+    // the same transaction on a move into the Qualified- or
+    // Disqualified-flagged status.
+    async updateStatus (id: number, status: LeadStatus, position?: number, disqualifiedReason?: LeadDisqualifyReason, outcomeReview?: OutcomeReviewInput): Promise<Lead> {
       const { $api } = useNuxtApp()
       const response = await $api.patch<ApiResponse<Lead>>(`/leads/${id}/status`, {
         status,
         position,
         ...(disqualifiedReason ? { disqualified_reason: disqualifiedReason } : {}),
+        ...(outcomeReview ? { outcome_review: outcomeReview } : {}),
       })
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(l => l.id === id)

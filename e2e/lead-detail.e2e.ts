@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ADMIN, json, mockApi, signIn } from './support'
+import { ADMIN, fillOutcomeReview, json, mockApi, signIn, todayDateOnly } from './support'
 
 // The Lead detail page (2026-12-12 rework): the status stepper (Disqualified
-// asks why), the Sales Ready toggle (one key, unsaved edits untouched), the
+// asks the outcome review), the Sales Ready toggle (one key, unsaved edits untouched), the
 // converted and read-only states, Convert's pre-check, the tabs, and the
 // possible-duplicate note. Lead statuses come from the seeded defaults
 // (GET /admin/lead-stages answers an empty list here).
@@ -44,7 +44,7 @@ const mock = async (page: Page, lead: Record<string, unknown>, extra: Parameters
   return calls
 }
 
-test('the status stepper asks why before Disqualified and shows the reason', async ({ page }) => {
+test('the status stepper asks the outcome review before Disqualified and shows the reason', async ({ page }) => {
   const calls = await mock(page, LEAD)
   await page.goto('/crm/leads/7')
   const stepper = page.getByTestId('lead-status-stepper')
@@ -53,17 +53,23 @@ test('the status stepper asks why before Disqualified and shows the reason', asy
   // Cancel moves nothing.
   await stepper.getByTestId('lead-status-step-Disqualified').click()
   const dialog = page.getByRole('dialog', { name: 'Why is this lead disqualified?' })
-  await dialog.getByTestId('lead-disqualify-cancel').click()
+  await dialog.getByTestId('outcome-modal-cancel').click()
   await expect(dialog).toBeHidden()
   expect(calls.statusPatches).toHaveLength(0)
 
+  // Confirm without the required fields moves nothing either.
   await stepper.getByTestId('lead-status-step-Disqualified').click()
-  await expect(dialog.getByTestId('lead-disqualify-confirm')).toBeDisabled()
-  await dialog.getByTestId('lead-disqualify-reason').click()
-  await page.getByRole('option', { name: 'No budget' }).click()
-  await dialog.getByTestId('lead-disqualify-confirm').click()
+  await dialog.getByTestId('outcome-modal-confirm').click()
+  await expect(dialog).toBeVisible()
+  expect(calls.statusPatches).toHaveLength(0)
 
-  await expect.poll(() => calls.statusPatches).toEqual([{ status: 'Disqualified', disqualified_reason: 'no_budget' }])
+  await fillOutcomeReview(page, dialog, { reason: 'No budget', summary: 'Budget frozen until next year' })
+
+  await expect.poll(() => calls.statusPatches).toEqual([{
+    status: 'Disqualified',
+    disqualified_reason: 'no_budget',
+    outcome_review: expect.objectContaining({ primary_reason: 'no_budget', summary: 'Budget frozen until next year', decision_date: todayDateOnly(), factors: {}, competitor_name: '' }),
+  }])
   await expect(page.getByTestId('summary-disqualified-reason')).toHaveText('· No budget')
   // A Disqualified Lead can't be converted.
   await expect(page.getByTestId('lead-convert')).toHaveCount(0)

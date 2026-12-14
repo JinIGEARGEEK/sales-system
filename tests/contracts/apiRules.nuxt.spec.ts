@@ -8,6 +8,21 @@ import { MAX_ATTACHMENT_SIZE, MAX_FILES_PER_UPLOAD } from '~/constants/ui'
 import enLeads from '~/locales/crm/leads/en'
 import thLeads from '~/locales/crm/leads/th'
 import { LEAD_DISQUALIFY_REASONS } from '~/composables/utils/useLeadDisqualifyReasons'
+import {
+  OUTCOME_COMPETITOR_REASONS,
+  OUTCOME_DECISION_CRITERIA,
+  OUTCOME_FACTORS,
+  OUTCOME_LOST_REASON_MAP,
+  OUTCOME_MAX_NAME,
+  OUTCOME_MAX_OTHER_REASONS,
+  OUTCOME_MAX_TEXT,
+  OUTCOME_NOTE_TYPES,
+  OUTCOME_PRICING_REASONS,
+  OUTCOME_RATINGS,
+  OUTCOME_REASONS,
+} from '~/composables/utils/useOutcomeFactors'
+import enOutcome from '~/locales/crm/outcome/en'
+import thOutcome from '~/locales/crm/outcome/th'
 import { QUOTE_STATUS_TRANSITIONS, allowedQuoteStatuses, isQuoteLocked } from '~/composables/utils/useQuoteLifecycle'
 import {
   AD_CAMPAIGN_ROLES,
@@ -191,6 +206,42 @@ describe('API rules contract', () => {
       for (const reason of rules.lead_disqualify_reasons) {
         expect(enLeads.disqualify.reasons[reason as LeadDisqualifyReason], reason).toBeTruthy()
         expect(thLeads.disqualify.reasons[reason as LeadDisqualifyReason], reason).toBeTruthy()
+      }
+    })
+  })
+
+  describe('deal outcome factors', () => {
+    const outcomes = rules.outcomes
+
+    it('offers the API\'s reasons per result, in its order', () => {
+      expect(OUTCOME_REASONS).toEqual(outcomes.reasons)
+    })
+
+    it('maps lost reasons onto lost_reason like the API, and asks the same competitor/pricing questions', () => {
+      expect(OUTCOME_LOST_REASON_MAP).toEqual(outcomes.lost_reason_map)
+      expect([...OUTCOME_COMPETITOR_REASONS]).toEqual(outcomes.competitor_reasons)
+      expect(OUTCOME_PRICING_REASONS).toEqual(outcomes.pricing_reasons)
+    })
+
+    it('has the API\'s factors, ratings, criteria, note types and limits', () => {
+      expect([...OUTCOME_FACTORS]).toEqual(outcomes.factors)
+      expect([...OUTCOME_RATINGS]).toEqual(outcomes.ratings)
+      expect([...OUTCOME_DECISION_CRITERIA]).toEqual(outcomes.decision_criteria)
+      expect([...OUTCOME_NOTE_TYPES]).toEqual(outcomes.note_types)
+      expect(OUTCOME_MAX_OTHER_REASONS).toBe(outcomes.max_other_reasons)
+      expect(OUTCOME_MAX_TEXT).toBe(outcomes.max_text)
+      expect(OUTCOME_MAX_NAME).toBe(outcomes.max_name)
+    })
+
+    it('labels every code in both languages', () => {
+      for (const locale of [enOutcome, thOutcome]) {
+        for (const result of ['won', 'lost', 'qualified'] as const) {
+          for (const reason of outcomes.reasons[result]) expect((locale.reasons[result] as Record<string, string>)[reason], `${result}.${reason}`).toBeTruthy()
+        }
+        for (const factor of outcomes.factors) expect((locale.factors as Record<string, string>)[factor], factor).toBeTruthy()
+        for (const rating of outcomes.ratings) expect((locale.ratings as Record<string, string>)[rating], rating).toBeTruthy()
+        for (const criterion of outcomes.decision_criteria) expect((locale.criteria as Record<string, string>)[criterion], criterion).toBeTruthy()
+        for (const type of outcomes.note_types) expect((locale.noteTypes as Record<string, string>)[type], type).toBeTruthy()
       }
     })
   })

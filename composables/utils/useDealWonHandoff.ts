@@ -57,9 +57,11 @@ export const useDealWonHandoff = () => {
   // Moves the Deal into the configured Won stage through the narrow
   // PATCH /deals/:id/stage, then runs the hand-off. Throws on failure: the
   // caller reports it (notifyStageChangeError covers the contract gate).
-  const markWon = async (deal: Deal) => {
+  // `outcomeReview`: the Deal Outcome Factors review the caller asked
+  // (useOutcomePrompt), saved with the move.
+  const markWon = async (deal: Deal, outcomeReview?: OutcomeReviewInput) => {
     const wasWon = deal.status === 'won'
-    const updated = await dealsStore.updateStage(deal.id, pipelineStagesStore.wonStageName as DealStage)
+    const updated = await dealsStore.updateStage(deal.id, pipelineStagesStore.wonStageName as DealStage, undefined, undefined, undefined, outcomeReview)
     success(t('crm.deals.detail.markWonSuccess'))
     await onDealWon(updated, { wasWon })
     return updated
