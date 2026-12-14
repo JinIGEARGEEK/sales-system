@@ -67,6 +67,43 @@ export const OUTCOME_NOTE_TYPES: readonly string[] = [
   'customer_feedback', 'competitor_insight', 'follow_up', 'upsell', 'cross_sell',
   'market_intelligence', 'pricing_insight', 'service_feedback', 'reopen_opportunity', 'other',
 ]
+// Rating → badge/button colour: green for strengths, red for weaknesses.
+export const OUTCOME_RATING_COLORS: Readonly<Record<OutcomeRating, 'success' | 'info' | 'neutral' | 'error'>> = {
+  excellent: 'success',
+  good: 'info',
+  neutral: 'neutral',
+  poor: 'error',
+  not_applicable: 'neutral',
+}
+
+// The optional sections of a review, most useful first for each result:
+// a loss is mostly about the competitor and where we fell short, a win
+// about what to repeat. A Lead's review has no factors or competitor.
+export type OutcomeDetailSection = 'competitor' | 'factors' | 'decision' | 'lessons'
+export const OUTCOME_DETAIL_SECTIONS: Readonly<Record<OutcomeResult, readonly OutcomeDetailSection[]>> = {
+  lost: ['competitor', 'factors', 'lessons', 'decision'],
+  won: ['lessons', 'factors', 'decision', 'competitor'],
+  qualified: ['decision', 'lessons'],
+  disqualified: ['decision', 'lessons'],
+}
+
+export const OUTCOME_SECTION_ICONS: Readonly<Record<OutcomeDetailSection, string>> = {
+  competitor: 'material-symbols:swords-outline',
+  factors: 'material-symbols:tune',
+  decision: 'material-symbols:how-to-vote-outline',
+  lessons: 'material-symbols:lightbulb-outline',
+}
+
+// Whether a review (or its form) says anything in one optional section.
+export const outcomeSectionFilled = (review: OutcomeReviewInput, section: OutcomeDetailSection): boolean => {
+  switch (section) {
+    case 'competitor': return !!(review.competitor_name || review.competitor_advantage || review.competitor_price_feedback)
+    case 'factors': return Object.keys(review.factors ?? {}).length > 0
+    case 'decision': return !!(review.decision_maker || review.decision_criteria?.length || review.customer_feedback || review.customer_concerns)
+    case 'lessons': return !!(review.went_well || review.improvements || review.recommendation)
+  }
+}
+
 export const OUTCOME_MAX_OTHER_REASONS = 5
 export const OUTCOME_MAX_TEXT = 2000
 export const OUTCOME_MAX_NAME = 200
@@ -124,6 +161,15 @@ export const outcomeReviewInputOf = (review: OutcomeReview): OutcomeReviewInput 
   recommendation: review.recommendation ?? '',
 })
 
+// Whether the customer picked the competitor, as far as the form can tell:
+// lost to a competitor says yes, a win says no (whoever was named lost),
+// otherwise what the rep ticked. null when no competitor is involved.
+const competitorSelectedFor = (form: OutcomeReviewInput, result: OutcomeResult): boolean | null => {
+  if (isCompetitorReason(result, form.primary_reason)) return true
+  if (result === 'won') return form.competitor_name.trim() ? false : null
+  return form.competitor_selected
+}
+
 // What goes over the wire: trimmed text, other reasons without the main
 // one (and only codes valid for the result), factor keys without a rating
 // dropped, and the deal-only sections emptied on a lead review.
@@ -146,7 +192,7 @@ export const outcomeReviewPayload = (form: OutcomeReviewInput, result: OutcomeRe
     summary: form.summary.trim(),
     factors,
     competitor_name: isDeal ? form.competitor_name.trim() : '',
-    competitor_selected: isDeal ? form.competitor_selected : null,
+    competitor_selected: isDeal ? competitorSelectedFor(form, result) : null,
     competitor_advantage: isDeal ? form.competitor_advantage.trim() : '',
     competitor_price_feedback: isDeal ? form.competitor_price_feedback.trim() : '',
     decision_maker: form.decision_maker.trim(),

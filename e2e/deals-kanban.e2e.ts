@@ -133,7 +133,7 @@ test.describe('Deals Kanban', () => {
   test('cancelling the review leaves the Deal where it was', async ({ page }) => {
     await page.getByTestId('pipeline-card-deal-31').dragTo(page.getByTestId('pipeline-column-Lost'))
     const dialog = page.getByRole('dialog', { name: /Why did we lose this deal/ })
-    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await dialog.getByTestId('outcome-modal-cancel').click()
     await expect(dialog).toBeHidden()
     expect(moves).toHaveLength(0)
     await expect(page.getByTestId('pipeline-column-Negotiation').getByTestId('pipeline-card-deal-31')).toBeVisible()

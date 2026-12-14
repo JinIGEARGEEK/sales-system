@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { ADMIN, json, mockApi, signIn, todayDateOnly } from './support'
 
 // Deal Outcome Factors on a Deal's Outcome tab: a Lost deal's review is
-// shown and editable (PUT), earlier reviews are history, a closed deal
+// shown as a summary and editable through Edit (PUT), earlier reviews are history, a closed deal
 // with no review offers Add review, and post-closure notes can be added.
 const STAGES = ['Discovery', 'Won', 'Lost'].map((name, i) => ({
   id: i + 1, name, sort_order: i, is_active: true, is_won_stage: name === 'Won', is_lost_stage: name === 'Lost', stale_days: null, created_at: null,
@@ -53,14 +53,26 @@ test.describe('Outcome tab', () => {
     await page.goto('/crm/deals/31/outcome')
     await expect(page.getByTestId('outcome-result-badge')).toHaveText('Lost')
     await expect(page.getByTestId('outcome-history')).toContainText('Won it first time round')
+    // Opens on the summary, with what's still empty pointed out.
+    await expect(page.getByTestId('outcome-summary-reason')).toHaveText('Price too high')
+    await expect(page.getByTestId('outcome-summary-text')).toHaveText('Over budget')
+    await expect(page.getByTestId('outcome-summary-nudge')).toContainText('Competitor')
+
+    await page.getByTestId('outcome-edit').click()
     const save = page.getByTestId('outcome-save')
     await expect(save).toBeDisabled()
-
     await page.locator('textarea[data-cy="outcome-summary"]').fill('Over budget by 20%')
     await page.locator('textarea[data-cy="outcome-went-well"]').fill('Fast demo')
+    await page.getByTestId('outcome-factor-pricing-poor').click()
     await save.click()
     await expect.poll(() => puts.length).toBe(1)
-    expect(puts[0]).toMatchObject({ primary_reason: 'price_too_high', summary: 'Over budget by 20%', went_well: 'Fast demo', decision_date: '2026-12-01' })
+    expect(puts[0]).toMatchObject({
+      primary_reason: 'price_too_high', summary: 'Over budget by 20%', went_well: 'Fast demo', decision_date: '2026-12-01', factors: { pricing: 'poor' },
+    })
+    // Back on the summary, showing what was just added.
+    await expect(page.getByTestId('outcome-summary-text')).toHaveText('Over budget by 20%')
+    await expect(page.getByTestId('outcome-summary-lessons')).toContainText('Fast demo')
+    await expect(page.getByTestId('outcome-summary-factor-pricing')).toHaveText('Pricing competitiveness · Poor')
   })
 
   test('a closed deal without a review offers Add review; the tab says so', async ({ page }) => {

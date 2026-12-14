@@ -76,6 +76,24 @@ describe('useOutcomeFactors', () => {
     expect(payload.competitor_advantage).toBe('')
   })
 
+  it('works out whether the customer chose the competitor', () => {
+    const lostToThem = outcomeReviewPayload(filled({ primary_reason: 'competitor_relationship', competitor_name: 'X Co', competitor_selected: null }), 'lost')
+    expect(lostToThem.competitor_selected).toBe(true)
+    const won = outcomeReviewPayload(filled({ primary_reason: 'strong_proposal', competitor_name: 'X Co', competitor_selected: true }), 'won')
+    expect(won.competitor_selected).toBe(false)
+    const wonAlone = outcomeReviewPayload(filled({ primary_reason: 'strong_proposal', competitor_name: '', competitor_selected: null }), 'won')
+    expect(wonAlone.competitor_selected).toBeNull()
+    const lostOnPrice = outcomeReviewPayload(filled({ primary_reason: 'price_too_high', competitor_name: 'X Co', competitor_selected: false }), 'lost')
+    expect(lostOnPrice.competitor_selected).toBe(false)
+  })
+
+  it('orders the optional sections by what matters for the result', () => {
+    expect(OUTCOME_DETAIL_SECTIONS.lost[0]).toBe('competitor')
+    expect(OUTCOME_DETAIL_SECTIONS.won[0]).toBe('lessons')
+    expect(OUTCOME_DETAIL_SECTIONS.qualified).not.toContain('factors')
+    expect(OUTCOME_DETAIL_SECTIONS.disqualified).not.toContain('competitor')
+  })
+
   it('round-trips a saved review into its edit form', () => {
     const review: OutcomeReview = {
       ...filled({ other_reasons: ['slow_response'], factors: { pricing: 'poor' } }),
