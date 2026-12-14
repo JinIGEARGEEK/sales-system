@@ -39,8 +39,7 @@ export async function signIn (page: Page) {
 // and confirms: the main reason by its English label, a summary, and the
 // competitor when the reason asks for one. The decision date defaults to today.
 export async function fillOutcomeReview (page: Page, dialog: Locator, answer: { reason: string, summary?: string, competitor?: string }) {
-  await dialog.locator('[role="combobox"][data-cy="outcome-primary-reason"]').click()
-  await page.getByRole('option', { name: answer.reason, exact: true }).click()
+  await dialog.getByTestId('outcome-primary-reason').getByRole('button', { name: answer.reason, exact: true }).click()
   if (answer.competitor) await dialog.locator('input[data-cy="outcome-competitor-name"]').fill(answer.competitor)
   await dialog.locator('textarea[data-cy="outcome-summary"]').fill(answer.summary ?? 'Decided after the second meeting')
   await dialog.getByTestId('outcome-modal-confirm').click()
