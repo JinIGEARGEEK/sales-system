@@ -205,15 +205,15 @@ const { page, perPage, totalPage, onChangePage, onChangePerPage } = useTablePagi
 const onViewDeal = (row: OutstandingBalanceRow) => navigateTo(`/crm/deals/${row.deal_id}`)
 
 const columns = computed<TableDataColumn[]>(() => [
-  { label: t('crm.reports.outstandingBalance.columns.dealTitle'), align: 'left', field: 'deal_title' },
-  { label: t('crm.reports.outstandingBalance.columns.companyName'), align: 'left', field: 'company_name', width: 180 },
-  { label: t('crm.reports.outstandingBalance.columns.dealValue'), align: 'left', field: 'dealValueDisplay', width: 120 },
-  { label: t('crm.reports.outstandingBalance.columns.receivable'), align: 'left', field: 'receivableCell', type: TABLE_CARD_TYPE.MULTI_LINE, width: 150 },
-  { label: t('crm.reports.outstandingBalance.columns.paidAmount'), align: 'left', field: 'paidAmountDisplay', width: 110 },
-  { label: t('crm.reports.outstandingBalance.columns.whtAmount'), align: 'left', field: 'whtAmountDisplay', width: 100 },
-  { label: t('crm.reports.outstandingBalance.columns.outstandingAmount'), align: 'left', field: 'outstandingAmountDisplay', width: 130 },
-  { label: t('crm.reports.outstandingBalance.columns.oldestOverdue'), align: 'left', field: 'oldestOverdueDisplay', width: 130 },
-  { label: t('crm.reports.outstandingBalance.columns.daysOverdue'), align: 'left', field: 'daysOverdueDisplay', width: 110 },
+  { label: t('crm.reports.outstandingBalance.columns.dealTitle'), align: 'left', field: 'deal_title', width: 160 },
+  { label: t('crm.reports.outstandingBalance.columns.companyName'), align: 'left', field: 'company_name', width: 120 },
+  { label: t('crm.reports.outstandingBalance.columns.dealValue'), align: 'left', field: 'dealValueDisplay', fit: true, width: 120 },
+  { label: t('crm.reports.outstandingBalance.columns.receivable'), align: 'left', field: 'receivableCell', type: TABLE_CARD_TYPE.MULTI_LINE, width: 110 },
+  { label: t('crm.reports.outstandingBalance.columns.paidAmount'), align: 'left', field: 'paidAmountDisplay', fit: true, width: 110 },
+  { label: t('crm.reports.outstandingBalance.columns.whtAmount'), align: 'left', field: 'whtAmountDisplay', fit: true, width: 100 },
+  { label: t('crm.reports.outstandingBalance.columns.outstandingAmount'), align: 'left', field: 'outstandingAmountDisplay', fit: true, width: 130 },
+  { label: t('crm.reports.outstandingBalance.columns.oldestOverdue'), align: 'left', field: 'oldestOverdueDisplay', fit: true, width: 130 },
+  { label: t('crm.reports.outstandingBalance.columns.daysOverdue'), align: 'left', field: 'daysOverdueDisplay', fit: true, width: 110 },
   { label: t('crm.reports.outstandingBalance.columns.agingBucket'), align: 'left', field: 'agingBucketBadge', type: TABLE_CARD_TYPE.STATUS, width: 120 },
   { label: t('crm.reports.outstandingBalance.columns.aging'), align: 'left', field: 'agingBadge', type: TABLE_CARD_TYPE.STATUS, width: 130 },
   {

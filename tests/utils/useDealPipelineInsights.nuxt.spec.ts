@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
   closeDateCue,
-  daysFromToday,
   dealFollowUpNeeds,
   laneValueSummary,
   nextTaskByDeal,
 } from '~/composables/utils/useDealPipelineInsights'
 import { openStageOrder } from '~/composables/utils/useDealCloseDate'
+import { daysFromToday } from '~/composables/utils/useRecordFollowUp'
 
 const NOW = new Date(2026, 11, 12, 9, 0)
 

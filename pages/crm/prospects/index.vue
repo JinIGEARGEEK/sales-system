@@ -469,10 +469,10 @@ const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
   { label: t('crm.prospects.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/prospects/${row.id}` },
   { label: t('crm.prospects.index.columns.company'), align: 'left', field: 'companyName', isSort: true, width: 180, mobile: 'subtitle' },
-  { label: t('crm.prospects.index.columns.source'), align: 'left', field: 'source', width: 140, mobile: 'subtitle' },
+  { label: t('crm.prospects.index.columns.source'), align: 'left', field: 'source', mobile: 'subtitle' },
   { label: t('crm.prospects.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140, mobile: 'chip' },
-  { label: t('crm.prospects.index.columns.assignedTo'), align: 'left', field: 'assignedToName', width: 160, mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
-  { label: t('crm.prospects.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
+  { label: t('crm.prospects.index.columns.assignedTo'), align: 'left', field: 'assignedToName', mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
+  { label: t('crm.prospects.index.columns.created'), align: 'left', field: 'createdDate', fit: true, isSort: true, width: 130, mobile: 'meta' },
   {
     label: t('crm.prospects.index.columns.action'),
     align: 'left',

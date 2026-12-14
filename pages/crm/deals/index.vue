@@ -37,7 +37,7 @@
     config: sits just above the lanes it configures rather than in the
     header action row, so it reads as "settings for what's below" instead
     of competing with the primary Export/Add actions up top. -->
-    <div v-if="viewMode === 'kanban' && hasRole('Admin')" class="mb-2">
+    <div v-if="viewMode === 'kanban' && hasRole('Admin')" class="mb-1">
       <AdminPipelineConfigShortcut tab="stages" :tooltip="t('crm.deals.index.manageStages')" />
     </div>
 
@@ -177,7 +177,6 @@
       @clear-filters="clearFilters"
     />
     <template #modals>
-    <CrmLostReasonModal v-model:open="lostReasonOpen" @confirm="onConfirmLostReason" />
     <CrmDealReopenConfirmModal
       :deal="pendingReopen?.item"
       :stage="pendingReopen?.newStage"
@@ -602,18 +601,21 @@ const closeDateBadge = (deal: Deal) => {
   }
 }
 
-// Dragging (or, on phones, picking) a Deal into the Lost stage asks why
-// first, same as the Overview Pipeline's side panel; the move only happens
-// once a reason is chosen, and cancelling leaves the card where it was.
-const lostReasonOpen = ref(false)
+// Dragging (or, on phones, picking) a Deal into Won or Lost asks the Deal
+// Outcome Factors review first (useOutcomePrompt), same as the Overview
+// Pipeline's side panel and the detail page's stepper; the move only
+// happens once it's filled in, and cancelling leaves the card where it was.
+const outcomePrompt = useOutcomePrompt()
 const wonHandoff = useDealWonHandoff()
 const { onDealWon } = wonHandoff
 const notifyStageChangeError = useStageChangeErrorNotifier()
-const pendingLostMove = ref<{ item: Deal & { _type: 'deal' }, newStage: string, position?: number } | null>(null)
-const onConfirmLostReason = (reason: LostReason) => {
-  const pending = pendingLostMove.value
-  pendingLostMove.value = null
-  if (pending) moveDeal(pending.item, pending.newStage, pending.position, reason)
+const askOutcomeAndMove = async (item: Deal & { _type: 'deal' }, newStage: string, result: 'won' | 'lost', position?: number) => {
+  const review = await outcomePrompt.ask(result, { name: item.title, stage: newStage })
+  if (!review) return
+  await moveDeal(item, newStage, position, {
+    outcomeReview: review,
+    lostReason: result === 'lost' ? lostReasonForOutcome(review.primary_reason) : undefined,
+  })
 }
 
 // Dropping a Won/Lost deal on an open stage reopens it (the API sets status
@@ -630,9 +632,12 @@ const onMove = async (item: (Deal & { _type: 'deal' }) | (Lead & { _type: 'lead'
   if (item._type === 'deal') {
     const stageChanged = item.stage !== newStage
     // Stages resolve by their row's Won/Lost flags (an Admin can rename them).
-    if (stageChanged && pipelineStagesStore.isLostStage(newStage)) {
-      pendingLostMove.value = { item, newStage, position }
-      lostReasonOpen.value = true
+    if (stageChanged && pipelineStagesStore.isLostStage(newStage) && item.status !== 'lost') {
+      await askOutcomeAndMove(item, newStage, 'lost', position)
+      return
+    }
+    if (stageChanged && pipelineStagesStore.isWonStage(newStage) && item.status !== 'won') {
+      await askOutcomeAndMove(item, newStage, 'won', position)
       return
     }
     if (stageChanged && item.status !== 'open' && pipelineStagesStore.statusForStage(newStage) === 'open') {
@@ -681,7 +686,7 @@ const onConfirmFollowUp = async (payload: DealFollowUpSubmit) => {
   const pending = pendingFollowUp.value
   if (!pending) return false
   let savedExtra = false
-  const moved = await moveDeal(pending.item, pending.newStage, pending.position, undefined, async (updated) => {
+  const moved = await moveDeal(pending.item, pending.newStage, pending.position, {}, async (updated) => {
     if (payload.expected_close_date) {
       try {
         await dealsStore.patch(updated.id, { expected_close_date: dateOnlyToLocalNoon(payload.expected_close_date) })
@@ -721,12 +726,12 @@ const wonDealGuard = useWonDealGuard()
 // Resolves the moved Deal, or null when nothing moved. `afterMove` runs
 // once the move has landed, before the lanes refetch (the follow-up's close
 // date and task, so the refetched card already shows them).
-const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, position?: number, lostReason?: LostReason, afterMove?: (updated: Deal) => Promise<void>): Promise<Deal | null> => {
+const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, position?: number, close: { lostReason?: LostReason, outcomeReview?: OutcomeReviewInput } = {}, afterMove?: (updated: Deal) => Promise<void>): Promise<Deal | null> => {
   const originStage = item.stage
   const stageChanged = originStage !== newStage
   if (!stageChanged && position === undefined) return null
   try {
-    const updated = await wonDealGuard.updateStage(item.id, newStage as DealStage, { position, lostReason })
+    const updated = await wonDealGuard.updateStage(item.id, newStage as DealStage, { position, ...close })
     // Explained or dismissed: nothing moved, the card stays where it was.
     if (!updated) return null
     // A same-stage drop is just a within-lane reorder; no stage actually
@@ -760,6 +765,7 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
   }
 }
 
+const leadStatusMove = useLeadStatusMove()
 const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, position?: number) => {
   const lead = leadsStore.items.find(l => l.id === item.id)
   if (!lead) return
@@ -770,12 +776,19 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
   if (newStatus) {
     const statusChanged = lead.status !== newStatus
     if (!statusChanged && position === undefined) return
+    // Disqualified asks why, a parked status offers a revisit task
+    // (useLeadStatusMove); cancelling leaves the card in its lane.
+    const answer = statusChanged ? await leadStatusMove.ask(lead, newStatus) : {}
+    if (!answer) return
     try {
       // PATCH /leads/:id/status only ever touches status/position, unlike
       // the full-record PUT /leads/:id; no risk of blanking the rest of the
       // record on a drag-move (see leadsStore.updateStatus's own doc).
-      await leadsStore.updateStatus(lead.id, newStatus, position)
-      if (statusChanged) success(t('crm.deals.index.leadStatusUpdated', { status: newStatus }))
+      await leadsStore.updateStatus(lead.id, newStatus, position, answer.disqualifiedReason, answer.outcomeReview)
+      if (statusChanged) {
+        const taskAdded = await leadStatusMove.addRevisitTask(lead, answer.revisit)
+        success(t('crm.deals.index.leadStatusUpdated', { status: newStatus }), undefined, taskAdded ? { description: t('crm.leads.nurture.taskAdded') } : {})
+      }
     } catch (err) {
       error(getApiErrorMessage(err, t('global.genericError')))
     }

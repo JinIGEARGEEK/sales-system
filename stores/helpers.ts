@@ -32,7 +32,27 @@ export const createFetchOneAction = <T extends { id: number }>(resourcePath: str
   },
 })
 
-// POST <resourcePath>/:id/merge (Companies, Contacts): folds the sources into
+// GET <resourcePath>/:id/duplicates (Leads, Contacts, Prospects): other
+// Leads, Contacts and Potential Customers sharing this record's email or
+// phone, minus the person's own linked records and pairs marked "Not a
+// duplicate". Not cached; CrmDuplicatesNote reads it on load and after a save.
+// POST .../duplicates/dismiss marks one pair "Not a duplicate" (both ways).
+export const createDuplicatesActions = (resourcePath: string) => ({
+  async fetchDuplicates (id: number): Promise<RecordDuplicates> {
+    const { $api } = useNuxtApp()
+    const response = await $api.get<ApiResponse<Partial<RecordDuplicates>>>(`${resourcePath}/${id}/duplicates`, { skipErrorRedirect: true })
+    const data = response.data.data
+    // `prospects` (and the Contact/Prospect endpoints) came later; an older
+    // API answers without it.
+    return { leads: data.leads ?? [], contacts: data.contacts ?? [], prospects: data.prospects ?? [] }
+  },
+  async dismissDuplicate (id: number, other: { kind: DuplicateKind, id: number }): Promise<void> {
+    const { $api } = useNuxtApp()
+    await $api.post(`${resourcePath}/${id}/duplicates/dismiss`, other)
+  },
+})
+
+// POST <resourcePath>/:id/merge (Companies, Contacts, Leads): folds the sources into
 // this record. The target comes back updated (filled fields) and the sources
 // (now in Trash) leave `items`. Linked lists elsewhere are stale; callers
 // refetch them.

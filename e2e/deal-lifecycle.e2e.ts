@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, json, mockApi, signIn } from './support'
+import { ADMIN, fillOutcomeReview, json, mockApi, signIn } from './support'
 
 // Deal lifecycle hand-offs: Lost on the detail page's stage stepper sends the
 // loss reason (the stepper's Won/Lost are the page's only close buttons), Add Deal from a Contact pre-fills the create form, and a milestone
@@ -43,27 +43,25 @@ test.describe('Deal lifecycle', () => {
     })
   })
 
-  test('Lost on the stage stepper asks for a reason and sends it', async ({ page }) => {
+  test('Lost on the stage stepper asks the outcome review and sends it', async ({ page }) => {
     await page.goto('/crm/deals/31')
     // One place to close a Deal: no header Mark Won / Mark Lost duplicates.
     await expect(page.getByTestId('deal-stage-stepper')).toBeVisible()
     await expect(page.getByTestId('deal-mark-lost')).toHaveCount(0)
     await expect(page.getByTestId('deal-mark-won')).toHaveCount(0)
     await page.getByTestId('deal-stage-step-Lost').click()
-    const dialog = page.getByRole('dialog', { name: /Why was this deal lost/ })
+    const dialog = page.getByRole('dialog', { name: /Why did we lose this deal/ })
     await expect(dialog).toBeVisible()
 
-    await dialog.locator('[role="combobox"][data-cy="lost-reason-select"]').click()
-    await page.getByRole('option', { name: 'Price' }).click()
-    await dialog.getByRole('button', { name: 'Mark as Lost' }).click()
+    await fillOutcomeReview(page, dialog, { reason: 'Price too high', summary: 'Over their budget by 20%' })
     await expect.poll(() => stageMoves.length).toBe(1)
-    expect(stageMoves[0]).toMatchObject({ stage: 'Lost', lost_reason: 'price' })
+    expect(stageMoves[0]).toMatchObject({ stage: 'Lost', lost_reason: 'price', outcome_review: { primary_reason: 'price_too_high', summary: 'Over their budget by 20%' } })
   })
 
-  test('Won on the stage stepper asks for confirmation first', async ({ page }) => {
+  test('Won on the stage stepper asks the outcome review first; cancelling moves nothing', async ({ page }) => {
     await page.goto('/crm/deals/31')
     await page.getByTestId('deal-stage-step-Won').click()
-    const dialog = page.getByRole('dialog', { name: 'Mark this deal as Won?' })
+    const dialog = page.getByRole('dialog', { name: /Why did we win this deal/ })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     await expect(dialog).toBeHidden()

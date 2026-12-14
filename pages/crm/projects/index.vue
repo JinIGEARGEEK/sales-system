@@ -278,9 +278,9 @@ const projectColumns = computed<TableDataColumn[]>(() => [
   { label: t('crm.projects.index.columns.company'), align: 'left', field: 'company_name', isSort: true },
   { label: t('crm.projects.index.columns.deal'), align: 'left', field: 'dealName' },
   { label: t('crm.projects.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },
-  { label: t('crm.projects.index.columns.expectedProposalDate'), align: 'left', field: 'expectedProposalDateDisplay' },
-  { label: t('crm.projects.index.columns.expectedStartDate'), align: 'left', field: 'expectedStartDateDisplay' },
-  { label: t('crm.projects.index.columns.targetEndDate'), align: 'left', field: 'targetEndDateDisplay', isSort: true },
+  { label: t('crm.projects.index.columns.expectedProposalDate'), align: 'left', field: 'expectedProposalDateDisplay', fit: true },
+  { label: t('crm.projects.index.columns.expectedStartDate'), align: 'left', field: 'expectedStartDateDisplay', fit: true },
+  { label: t('crm.projects.index.columns.targetEndDate'), align: 'left', field: 'targetEndDateDisplay', fit: true, isSort: true },
   {
     label: t('crm.projects.index.columns.action'),
     align: 'left',
@@ -392,7 +392,7 @@ const productRows = computed(() => filteredProducts.value.map(product => ({
 
 const productColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.products.columns.name'), align: 'left', field: 'name' },
-  { label: t('admin.products.columns.category'), align: 'left', field: 'category', width: 160 },
+  { label: t('admin.products.columns.category'), align: 'left', field: 'category' },
   { label: t('admin.products.columns.description'), align: 'left', field: 'description' },
   { label: t('admin.products.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140 },
   ...(canManageProducts.value

@@ -95,8 +95,8 @@ const displayQuarters = computed(() => [...quarters.value].reverse().map(q => ({
 
 const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.reports.forecastAccuracy.columns.period'), align: 'left', field: 'periodLabel' },
-  { label: t('crm.reports.forecastAccuracy.columns.forecast'), align: 'left', field: 'weightedForecastLabel' },
-  { label: t('crm.reports.forecastAccuracy.columns.actual'), align: 'left', field: 'actualLabel' },
+  { label: t('crm.reports.forecastAccuracy.columns.forecast'), align: 'left', field: 'weightedForecastLabel', fit: true },
+  { label: t('crm.reports.forecastAccuracy.columns.actual'), align: 'left', field: 'actualLabel', fit: true },
   { label: t('crm.reports.forecastAccuracy.columns.accuracy'), align: 'left', field: 'accuracyBadge', type: TABLE_CARD_TYPE.STATUS },
 ])
 

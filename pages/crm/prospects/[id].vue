@@ -58,8 +58,24 @@
           data-cy="summary-owner"
         />
         <CrmSummaryItem :label="t('crm.components.recordDetail.source')" icon="material-symbols:call-received" :tone="prospect.source ? 'default' : 'muted'" :value="prospect.source || '-'" data-cy="summary-source" />
-        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+        <CrmSummaryFollowUp
+          :next-task="nextTask"
+          :last-activity="lastActivity"
+          can-add-task
+          can-log
+          @add-task="openAddTask"
+          @log-activity="focusSection('prospect-activity')"
+        />
       </template>
+
+      <CrmDuplicatesNote
+        entity="prospect"
+        :record-id="prospectId"
+        :email="prospect.email"
+        :phone="prospect.phone"
+        :company-id="prospect.company_id"
+        can-edit
+      />
 
       <ContainerTemplate>
         <Form @submit="onSave">
@@ -186,9 +202,9 @@
           :open-tasks="openTasks"
           can-add
           view-all
-          @view-all="scrollToSection('prospect-tasks')"
+          @view-all="focusSection('prospect-tasks')"
         />
-        <CrmRecentActivityCard :items="prospectActivity" @view-all="scrollToSection('prospect-activity')" />
+        <CrmRecentActivityCard :items="prospectActivity" @view-all="focusSection('prospect-activity')" />
         <!-- Files sit in the rail: the form column is the long one. -->
         <UCard data-cy="prospect-attachments">
           <template #header>
@@ -296,7 +312,6 @@ guardMounted(() => {
 // The summary strip / right rail: next open task, latest activity (newest
 // first; the timeline below shows them all).
 const { openTasks, nextTask, activities: prospectActivity, lastActivity } = useRecordFollowUp('prospect', prospectId)
-const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 // "-" or a blank name reads "Unnamed" (useRecordName).
 const { recordName } = useRecordName()
 // Days in its status, for a working stage only: Converted and the

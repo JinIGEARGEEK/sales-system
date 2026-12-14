@@ -155,6 +155,7 @@ const analyticsCards = computed(() => [
   { path: '/crm/reports/prospect-source', icon: 'material-symbols:campaign-outline', title: t('crm.reports.prospectSource.cardTitle'), description: t('crm.reports.prospectSource.cardDescription') },
   { path: '/crm/reports/customer-product-status', icon: 'material-symbols:inventory-2-outline', title: t('crm.reports.customerProductStatus.cardTitle'), description: t('crm.reports.customerProductStatus.cardDescription') },
   { path: '/crm/reports/win-loss', icon: 'material-symbols:balance-outline', title: t('crm.reports.winLoss.cardTitle'), description: t('crm.reports.winLoss.cardDescription') },
+  { path: '/crm/reports/competitors', icon: 'material-symbols:swords-outline', title: t('crm.reports.competitors.cardTitle'), description: t('crm.reports.competitors.cardDescription') },
   { path: '/crm/reports/sales-cycle', icon: 'material-symbols:schedule-outline', title: t('crm.reports.salesCycle.cardTitle'), description: t('crm.reports.salesCycle.cardDescription') },
   { path: '/crm/reports/forecast-accuracy', icon: 'material-symbols:target', title: t('crm.reports.forecastAccuracy.cardTitle'), description: t('crm.reports.forecastAccuracy.cardDescription') },
 ])

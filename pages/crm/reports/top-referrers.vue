@@ -130,10 +130,10 @@ const { page, perPage, totalPage, onChangePage, onChangePerPage } = useTablePagi
 
 const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.reports.topReferrers.columns.referrer'), align: 'left', field: 'referrer_name' },
-  { label: t('crm.reports.topReferrers.columns.type'), align: 'left', field: 'referrerTypeLabel', width: 120 },
-  { label: t('crm.reports.topReferrers.columns.leadsReferred'), align: 'left', field: 'leads_referred', width: 140 },
-  { label: t('crm.reports.topReferrers.columns.dealsCreated'), align: 'left', field: 'deals_created', width: 140 },
-  { label: t('crm.reports.topReferrers.columns.dealsWon'), align: 'left', field: 'deals_won', width: 120 },
-  { label: t('crm.reports.topReferrers.columns.wonRevenue'), align: 'left', field: 'wonRevenueDisplay', width: 150 },
+  { label: t('crm.reports.topReferrers.columns.type'), align: 'left', field: 'referrerTypeLabel' },
+  { label: t('crm.reports.topReferrers.columns.leadsReferred'), align: 'left', field: 'leads_referred', fit: true, width: 140 },
+  { label: t('crm.reports.topReferrers.columns.dealsCreated'), align: 'left', field: 'deals_created', fit: true, width: 140 },
+  { label: t('crm.reports.topReferrers.columns.dealsWon'), align: 'left', field: 'deals_won', fit: true, width: 120 },
+  { label: t('crm.reports.topReferrers.columns.wonRevenue'), align: 'left', field: 'wonRevenueDisplay', fit: true, width: 150 },
 ])
 </script>

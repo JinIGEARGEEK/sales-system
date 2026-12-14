@@ -15,16 +15,17 @@
         :class="description ? 'mb-1' : 'mb-4'"
         data-cy="list-page-header"
       >
-        <h2 class="text-xl font-medium">{{ title }}</h2>
+        <!-- `#header-leading` (the Kanban/List switch) sits right of the
+        title, apart from the actions. -->
+        <div class="flex min-w-0 items-center gap-3">
+          <h2 class="text-xl font-medium">{{ title }}</h2>
+          <slot name="header-leading" />
+        </div>
         <CrmHeaderActions
           :actions="actions"
           :filters="hasFilters ? { open: filtersOpen, count: filterCount, controls: filterBarId } : null"
           @toggle-filters="toggleFilters"
-        >
-          <template v-if="$slots['header-leading']" #leading>
-            <slot name="header-leading" />
-          </template>
-        </CrmHeaderActions>
+        />
       </div>
       <p v-if="description" class="mb-4 max-w-4xl text-sm text-(--color-gray)" :data-cy="`${pageKey}-description`">{{ description }}</p>
 

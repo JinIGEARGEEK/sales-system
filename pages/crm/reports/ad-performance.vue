@@ -197,14 +197,14 @@ const rows = computed(() => {
 
 const columns = computed<TableDataColumn[]>(() => [
   { label: t('crm.reports.adPerformance.columns.campaign'), align: 'left', field: 'name' },
-  { label: t('crm.reports.adPerformance.columns.spend'), align: 'left', field: 'spendDisplay', width: 120 },
-  { label: t('crm.reports.adPerformance.columns.leads'), align: 'left', field: 'leads', width: 80 },
-  { label: t('crm.reports.adPerformance.columns.qualified'), align: 'left', field: 'qualified_leads', width: 100 },
-  { label: t('crm.reports.adPerformance.columns.deals'), align: 'left', field: 'deals', width: 80 },
-  { label: t('crm.reports.adPerformance.columns.won'), align: 'left', field: 'won_deals', width: 80 },
-  { label: t('crm.reports.adPerformance.columns.wonValue'), align: 'left', field: 'wonValueDisplay', width: 130 },
-  { label: t('crm.reports.adPerformance.columns.costPerLead'), align: 'left', field: 'costPerLeadDisplay', width: 120 },
-  { label: t('crm.reports.adPerformance.columns.costPerWonDeal'), align: 'left', field: 'costPerWonDealDisplay', width: 140 },
-  { label: t('crm.reports.adPerformance.columns.roas'), align: 'left', field: 'roasDisplay', width: 80 },
+  { label: t('crm.reports.adPerformance.columns.spend'), align: 'left', field: 'spendDisplay', fit: true, width: 120 },
+  { label: t('crm.reports.adPerformance.columns.leads'), align: 'left', field: 'leads', fit: true, width: 80 },
+  { label: t('crm.reports.adPerformance.columns.qualified'), align: 'left', field: 'qualified_leads', fit: true, width: 100 },
+  { label: t('crm.reports.adPerformance.columns.deals'), align: 'left', field: 'deals', fit: true, width: 80 },
+  { label: t('crm.reports.adPerformance.columns.won'), align: 'left', field: 'won_deals', fit: true, width: 80 },
+  { label: t('crm.reports.adPerformance.columns.wonValue'), align: 'left', field: 'wonValueDisplay', fit: true, width: 130 },
+  { label: t('crm.reports.adPerformance.columns.costPerLead'), align: 'left', field: 'costPerLeadDisplay', fit: true, width: 120 },
+  { label: t('crm.reports.adPerformance.columns.costPerWonDeal'), align: 'left', field: 'costPerWonDealDisplay', fit: true, width: 140 },
+  { label: t('crm.reports.adPerformance.columns.roas'), align: 'left', field: 'roasDisplay', fit: true, width: 80 },
 ])
 </script>

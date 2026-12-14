@@ -136,7 +136,8 @@ test('a deal with its details set opens More details', async ({ page }) => {
   await page.goto('/crm/deals/31')
   await expect(page.getByTestId('more-details-toggle')).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByTestId('summary-close-date')).not.toContainText('No close date')
-  await expect(page.getByTestId('summary-next-task')).toContainText('None planned')
+  // Nothing planned: the empty value is the way to add one.
+  await expect(page.getByTestId('summary-add-task')).toHaveText('Add a task')
   await expect(page.getByTestId('next-step-empty')).toBeVisible()
 })
 
@@ -163,6 +164,7 @@ test('Lead: summary strip, rail, and scoring facts under More details', async ({
   await expect(summary.getByTestId('summary-source')).toContainText('Website')
   await expect(summary.getByTestId('summary-next-task')).toContainText('1 day overdue')
   await expect(summary.getByTestId('summary-last-activity')).toContainText('Today')
+  await expect(summary.getByTestId('summary-age')).toContainText('10 days')
   await expect(page.getByTestId('record-rail').getByTestId('next-step-task')).toContainText('Call back')
 
   // Empty Business Unit, scoring facts and ad attribution: folded.

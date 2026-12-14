@@ -309,11 +309,11 @@ const onMerged = () => {
 const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left' as const, field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
   { label: t('crm.companies.index.columns.name'), align: 'left', field: 'name', isSort: true, mobile: 'title', to: row => `/crm/companies/${row.id}` },
-  { label: t('crm.companies.index.columns.industry'), align: 'left', field: 'industry', isSort: true, width: 160, mobile: 'subtitle' },
-  { label: t('crm.companies.index.columns.size'), align: 'left', field: 'size', width: 140, mobile: 'subtitle' },
-  { label: t('crm.companies.index.columns.tags'), align: 'left', field: 'tagsDisplay', width: 160, mobile: 'meta' },
+  { label: t('crm.companies.index.columns.industry'), align: 'left', field: 'industry', isSort: true, mobile: 'subtitle' },
+  { label: t('crm.companies.index.columns.size'), align: 'left', field: 'size', fit: true, width: 140, mobile: 'subtitle' },
+  { label: t('crm.companies.index.columns.tags'), align: 'left', field: 'tagsDisplay', mobile: 'meta' },
   { label: t('crm.companies.index.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS, width: 140, mobile: 'chip' },
-  { label: t('crm.companies.index.columns.created'), align: 'left', field: 'createdDate', isSort: true, width: 130, mobile: 'meta' },
+  { label: t('crm.companies.index.columns.created'), align: 'left', field: 'createdDate', fit: true, isSort: true, width: 130, mobile: 'meta' },
   { label: t('crm.companies.index.columns.lastContact'), align: 'left', field: 'lastContactBadge', type: TABLE_CARD_TYPE.STATUS, width: 160, mobile: 'chip' },
   {
     label: t('crm.companies.index.columns.action'),

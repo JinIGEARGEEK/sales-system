@@ -118,10 +118,10 @@ const rowsFor = (entity: CustomFieldEntity) => store.forEntity(entity).map(def =
 
 const columns = computed<TableDataColumn[]>(() => [
   { label: t('admin.pipelineConfig.customFields.columns.label'), align: 'left', field: 'label' },
-  { label: t('admin.pipelineConfig.customFields.columns.key'), align: 'left', field: 'key' },
+  { label: t('admin.pipelineConfig.customFields.columns.key'), align: 'left', field: 'key', fit: true },
   { label: t('admin.pipelineConfig.customFields.columns.type'), align: 'left', field: 'typeLabel' },
-  { label: t('admin.pipelineConfig.customFields.columns.required'), align: 'left', field: 'requiredLabel' },
-  { label: t('admin.pipelineConfig.customFields.columns.sortOrder'), align: 'left', field: 'sort_order' },
+  { label: t('admin.pipelineConfig.customFields.columns.required'), align: 'left', field: 'requiredLabel', fit: true },
+  { label: t('admin.pipelineConfig.customFields.columns.sortOrder'), align: 'left', field: 'sort_order', fit: true },
   { label: t('admin.pipelineConfig.customFields.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },
   {
     label: t('admin.pipelineConfig.customFields.columns.action'),

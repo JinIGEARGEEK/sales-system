@@ -62,7 +62,14 @@
           :value="deal.assigned_to ? teamMembersStore.nameById(deal.assigned_to) : t('crm.components.recordDetail.unassigned')"
           data-cy="summary-owner"
         />
-        <CrmSummaryFollowUp :next-task="nextTask" :last-activity="lastActivity" />
+        <CrmSummaryFollowUp
+          :next-task="nextTask"
+          :last-activity="lastActivity"
+          :can-add-task="canAddTask"
+          :can-log="canLogActivity"
+          @add-task="openTask({ type: 'deal', id: deal.id })"
+          @log-activity="openActivity({ type: 'deal', id: deal.id })"
+        />
       </template>
 
       <template #tabs>
@@ -90,19 +97,6 @@
 
     <DetailSkeleton v-else-if="dealPending" />
     <NotFoundState v-else :message="t('crm.deals.detail.dealNotFound')" back-to="/crm/deals" />
-
-    <!-- Winning triggers the follow-up task and the Create Project prompt and
-         isn't a one-click undo: ask first (§5.7). -->
-    <CrmConfirmDeleteModal
-      v-model:open="markWonConfirmOpen"
-      :title="t('crm.deals.detail.markWonConfirmTitle')"
-      :body="t('crm.deals.detail.markWonConfirmBody', { title: deal?.title || '' })"
-      :confirm-label="t('crm.deals.detail.markWon')"
-      confirm-color="success"
-      @confirm="onMarkWon"
-    />
-
-    <CrmLostReasonModal v-model:open="markLostOpen" @confirm="onMarkLost" />
 
     <!-- The stepper moving a Won/Lost deal to an open stage: same confirm
          as the board. -->
@@ -176,7 +170,21 @@ const tabItems = computed(() => [
   { label: dealOverdueTaskCount.value > 0 ? `${t('crm.deals.detail.tabs.tasks')} (${dealOverdueTaskCount.value})` : t('crm.deals.detail.tabs.tasks'), value: 'tasks' },
   { label: t('crm.deals.detail.tabs.attachments'), value: 'attachments' },
   { label: t('crm.deals.detail.tabs.activity'), value: 'activity' },
+  // Deal Outcome Factors; flagged while a closed Deal has no review yet.
+  { label: outcomeNeedsReview.value ? `${t('crm.outcome.tab')} (!)` : t('crm.outcome.tab'), value: 'outcome' },
 ])
+
+// A closed Deal whose current outcome has no review (closed before reviews
+// were asked, or through a path that doesn't ask): the tab says so.
+const outcomeReviewsStore = useOutcomeReviewsStore()
+const outcomeNeedsReview = computed(() => {
+  const result = dealOutcomeResult(deal.value?.status)
+  if (!result || !outcomeReviewsStore.reviewsLoaded('deal', dealId)) return false
+  return !outcomeReviewsStore.reviewsFor('deal', dealId).some(r => r.result === result)
+})
+watch(() => deal.value?.status, (status) => {
+  if (dealOutcomeResult(status)) outcomeReviewsStore.fetchReviews('deal', dealId).catch(() => {})
+}, { immediate: true })
 
 // The summary strip and right rail: next task, latest activity (fetched
 // here: the Activity tab isn't open yet), owner, days in stage.
@@ -228,35 +236,32 @@ const notifyStageChangeError = useStageChangeErrorNotifier()
 // explained, or a manager gives a reason and it's retried.
 const wonDealGuard = useWonDealGuard()
 
-const markWonConfirmOpen = ref(false)
-const onMarkWon = async () => {
+// Won and Lost on the stepper ask the Deal Outcome Factors review first
+// (useOutcomePrompt, the same pop-up as the board and the Overview panel);
+// it doubles as the confirmation, so Cancel moves nothing. Won then runs the
+// hand-off (follow-up task + Create Project, contract gate via
+// notifyStageChangeError); a loss's lost_reason follows the review's main
+// reason, so it reads the same in reports.
+const outcomePrompt = useOutcomePrompt()
+const closeDeal = async (stage: string, result: 'won' | 'lost') => {
   if (!deal.value) return
+  const review = await outcomePrompt.ask(result, { name: deal.value.title, stage })
+  if (!review || !deal.value) return
+  stageMoving.value = true
   try {
-    await markWon(deal.value)
-  } catch (err) {
-    notifyStageChangeError(err)
-  } finally {
-    markWonConfirmOpen.value = false
-  }
-}
-
-// Same PATCH /deals/:id/stage + lost_reason the Kanban board's drop into
-// Lost sends, so a loss recorded here reads the same in reports.
-const markLostOpen = ref(false)
-const lostTargetStage = ref('')
-const requestLost = (stage: string) => {
-  lostTargetStage.value = stage
-  markLostOpen.value = true
-}
-const onMarkLost = async (reason: LostReason) => {
-  if (!deal.value) return
-  try {
-    const id = deal.value.id
-    const stage = (lostTargetStage.value || pipelineStagesStore.lostStageName) as DealStage
-    const updated = await wonDealGuard.updateStage(id, stage, { lostReason: reason })
+    if (result === 'won') {
+      await markWon(deal.value, review)
+      return
+    }
+    const updated = await wonDealGuard.updateStage(deal.value.id, stage as DealStage, {
+      lostReason: lostReasonForOutcome(review.primary_reason),
+      outcomeReview: review,
+    })
     if (updated) success(t('crm.deals.detail.markLostSuccess'))
   } catch (err) {
     notifyStageChangeError(err)
+  } finally {
+    stageMoving.value = false
   }
 }
 
@@ -271,8 +276,7 @@ const { openActivity, openTask } = useQuickAdd()
 // Stage stepper: every active stage in configured order, Won and Lost
 // included; the one place to close a Deal from this page (the header's
 // Mark Won / Mark Lost buttons duplicated those two steps and were dropped
-// 2026-12-12). Won goes through the Mark Won confirm (follow-up task + Create Project, contract
-// gate via notifyStageChangeError), Lost through the lost-reason prompt, and
+// 2026-12-12). Won and Lost go through closeDeal (the outcome review), and
 // any other stage moves straight away. The store's updated Deal flows into
 // the Overview form, which keeps any unsaved edits to other fields.
 const stepperStages = computed(() => pipelineStagesStore.items
@@ -283,11 +287,11 @@ const onStepperSelect = async (stage: string) => {
   if (!deal.value || stage === deal.value.stage || stageMoving.value) return
   const row = pipelineStagesStore.byName(stage)
   if (row?.is_won_stage) {
-    markWonConfirmOpen.value = true
+    await closeDeal(stage, 'won')
     return
   }
   if (row?.is_lost_stage) {
-    requestLost(stage)
+    await closeDeal(stage, 'lost')
     return
   }
   if (deal.value.status !== 'open') {

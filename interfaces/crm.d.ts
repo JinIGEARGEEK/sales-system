@@ -461,6 +461,10 @@ interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
   tags?: string[] | null
   // Set once this Lead has been converted into a Deal (see Deal.lead_id); null until then.
   converted_deal_id: number | null
+  // The Contact record of this person (server-written: set when a Potential
+  // Customer converts into this Lead; Convert to Deal reuses it). Optional:
+  // older API builds don't send it.
+  contact_id?: number | null
   // Server-computed Lead Scoring (FR-CRM-006/007): score (0–100) = the four
   // 0–100 part scores weighted; score_band is its band (cold…hot or a–d);
   // marketing_score/sales_score split engagement by track; last_engaged_at
@@ -507,9 +511,34 @@ interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
   // create and on every real status change; drives the Overview Pipeline's
   // days-in-stage figures (FR-CRM-123).
   stage_entered_at?: string | null
+  // Why the Lead was disqualified (2026-12-12). Set only while its status is
+  // the Disqualified-flagged stage; the API clears it on any move out.
+  disqualified_reason?: LeadDisqualifyReason | null
   // Present only on trash-listing responses (GET /leads/trash); absent (undefined) elsewhere.
   deleted_at?: Date | null
   created_at: Date
+}
+
+// Lead.disqualified_reason's codes: mirrors the API's
+// models.ValidLeadDisqualifyReasons (LEAD_DISQUALIFY_REASONS in
+// useLeadDisqualifyReasons.ts, checked against the rules contract).
+type LeadDisqualifyReason = 'no_budget' | 'no_need' | 'no_authority' | 'bad_timing' | 'competitor' | 'unreachable' | 'not_a_fit' | 'duplicate' | 'other'
+
+// GET /leads/:id/duplicates (2026-12-12): other Leads and Contacts with the
+// same email or phone. `matched` says which.
+// GET /leads|contacts|prospects/:id/duplicates rows (createDuplicatesActions).
+type DuplicateKind = 'lead' | 'contact' | 'prospect'
+interface DuplicateMatch {
+  id: number
+  name: string
+  email: string
+  phone: string
+  matched: Array<'email' | 'phone'>
+}
+interface RecordDuplicates {
+  leads: Array<DuplicateMatch & { status: string, converted_deal_id: number | null }>
+  contacts: Array<DuplicateMatch & { company_id: number }>
+  prospects: Array<DuplicateMatch & { status: string, converted_lead_id: number | null }>
 }
 
 // stores/leads.ts's update() parameter type. PUT /leads/:id overwrites every
@@ -522,10 +551,12 @@ interface Lead extends MarketingConsentFields, Partial<AdAttributionFields> {
 // `classification` is the one deliberate exception: the backend explicitly
 // treats an omitted classification as "leave the current value alone", so
 // it's optional here to match.
-// The scoring fields and sales_ready are optional: the API keeps their stored
-// values when omitted (sales_ready: false clears a Sales Ready mark).
+// The scoring fields, sales_ready and disqualified_reason are optional: the
+// API keeps their stored values when omitted (sales_ready: false clears a
+// Sales Ready mark; disqualified_reason is cleared whenever the status isn't
+// the Disqualified one).
 type LeadUpdatePayload = Required<Pick<Lead, 'name' | 'company_id' | 'email' | 'phone' | 'source' | 'status' | 'assigned_to' | 'business_unit' | 'business_unit_item' | 'notes' | 'referred_by_type' | 'referred_by_id'>>
-  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id'>>
+  & Partial<Pick<Lead, 'job_title' | 'is_decision_maker' | 'location' | 'budget_identified' | 'sales_ready' | 'line_id' | 'disqualified_reason'>>
   & { classification?: LeadClassification }
   & Partial<AdAttributionFields>
 // stores/leads.ts's patch() parameter type: PATCH /leads/:id (API
@@ -1510,4 +1541,65 @@ interface BulkArchiveSkip {
 interface BulkArchiveResult {
   archived: number[]
   skipped: BulkArchiveSkip[]
+}
+
+// Deal Outcome Factors (win/loss + lead qualification review). Codes are
+// the API's fixed lists (useOutcomeFactors.ts, checked against the rules
+// contract's `outcomes`). A deal review has result won/lost, a lead review
+// qualified/disqualified; several may exist per record (closed, reopened,
+// closed again), the newest is the current one.
+type OutcomeEntity = 'deal' | 'lead'
+type OutcomeResult = 'won' | 'lost' | 'qualified' | 'disqualified'
+type OutcomeRating = 'excellent' | 'good' | 'neutral' | 'poor' | 'not_applicable'
+
+// The editable fields: the body of POST/PUT and of a quick-move's
+// `outcome_review`. Deal-only fields (factors, competitor_*) are stored
+// empty on a lead review.
+interface OutcomeReviewInput {
+  primary_reason: string
+  other_reasons: string[]
+  // Date-only 'YYYY-MM-DD' (useDateOnly), the decision / meeting date.
+  decision_date: string
+  summary: string
+  factors: Record<string, OutcomeRating>
+  competitor_name: string
+  competitor_selected: boolean | null
+  competitor_advantage: string
+  competitor_price_feedback: string
+  decision_maker: string
+  decision_criteria: string[]
+  customer_feedback: string
+  customer_concerns: string
+  went_well: string
+  improvements: string
+  recommendation: string
+}
+
+interface OutcomeReview extends OutcomeReviewInput {
+  id: number
+  entity_type: OutcomeEntity
+  entity_id: number
+  result: OutcomeResult
+  // Deals: the value when the review was created (server-set); leads: null.
+  deal_value: number | null
+  reviewed_by: number | null
+  updated_by: number | null
+  created_at: string
+  updated_at: string
+}
+
+// Post-closure notes: insights logged after the record closed.
+interface OutcomeNoteInput {
+  note_date: string
+  note_type: string
+  content: string
+}
+
+interface OutcomeNote extends OutcomeNoteInput {
+  id: number
+  entity_type: OutcomeEntity
+  entity_id: number
+  created_by: number | null
+  created_at: string
+  updated_at: string
 }

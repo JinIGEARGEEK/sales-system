@@ -93,9 +93,19 @@ export const useLeadsStore = defineStore('leads', {
     // position is the board's own computed drop-index within the destination
     // status lane (PipelineBoard.vue): omitted for the mobile dropdown-move,
     // which the backend then auto-appends to the end of the destination lane.
-    async updateStatus (id: number, status: LeadStatus, position?: number): Promise<Lead> {
+    // `disqualifiedReason` goes with a move into the Disqualified stage
+    // (useLeadStatusMove asks for it); the API clears it on any other move.
+    // outcomeReview (Deal Outcome Factors, useLeadStatusMove) is saved in
+    // the same transaction on a move into the Qualified- or
+    // Disqualified-flagged status.
+    async updateStatus (id: number, status: LeadStatus, position?: number, disqualifiedReason?: LeadDisqualifyReason, outcomeReview?: OutcomeReviewInput): Promise<Lead> {
       const { $api } = useNuxtApp()
-      const response = await $api.patch<ApiResponse<Lead>>(`/leads/${id}/status`, { status, position })
+      const response = await $api.patch<ApiResponse<Lead>>(`/leads/${id}/status`, {
+        status,
+        position,
+        ...(disqualifiedReason ? { disqualified_reason: disqualifiedReason } : {}),
+        ...(outcomeReview ? { outcome_review: outcomeReview } : {}),
+      })
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(l => l.id === id)
       if (index !== -1) this.items[index] = updated
@@ -109,6 +119,8 @@ export const useLeadsStore = defineStore('leads', {
     ...createFetchOneAction<Lead>('/leads', parseDates),
     ...createConsentAction<Lead>('/leads'),
     ...createBulkResourceActions<Lead>('/leads', parseDates),
+    ...createDuplicatesActions('/leads'),
+    ...createMergeAction<Lead>('/leads', parseDates),
     async convert (id: number, payload: { company_id?: number, contact_id?: number, deal: Partial<Deal> & { title: string, value: number, stage: DealStage } }): Promise<{ deal: Deal, company: Company, contact: Contact }> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<{ deal: Deal, company: Company, contact: Contact }>>(`/leads/${id}/convert`, payload)

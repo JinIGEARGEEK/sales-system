@@ -5,7 +5,8 @@
       :label="$t('global.goToStageSetting')"
       variant="ghost"
       color="neutral"
-      size="sm"
+      size="xs"
+      class="px-1.5 py-0.5 text-xs text-(--color-gray)"
       :aria-label="tooltip"
       :data-cy="`manage-${tab}-shortcut`"
       @click="() => { navigateTo(`/admin/pipeline-config?tab=${tab}`) }"
@@ -19,6 +20,8 @@
 // 'stages', Prospects → 'prospects'). Single source for what was previously
 // a verbatim-duplicated UTooltip+UButton block across those pages, so a
 // future tweak (icon, data-cy shape, sizing) only needs to change here.
+// Compact (xs, short gray label) so it takes as little room as it can above
+// the board it configures; the full wording is in the tooltip.
 // Gated the same way as the destination page itself: pipeline-config.vue's
 // own usePageAccess('Admin') reads the same effectiveRole getter this
 // hasRole('Admin') call does, so the two can't drift out of sync.

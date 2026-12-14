@@ -29,4 +29,9 @@ interface CrmHeaderAction {
   children?: import('@nuxt/ui').DropdownMenuItem[]
   // Extra props for the desktop button only (e.g. a size tweak).
   attrs?: Record<string, unknown>
+  // Kept in the ⋮ menu at every screen size, not only on a phone: a record
+  // page's secondary actions (Add to campaign, Delete).
+  overflow?: boolean
+  // A destructive entry (Delete): red in the ⋮ menu.
+  color?: 'error'
 }

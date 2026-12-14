@@ -52,8 +52,8 @@ export const useWonDealGuard = (options: { askReason?: AskOverrideReason } = {})
     return fn(reason)
   }
 
-  const updateStage = (id: number, stage: DealStage, options: { position?: number, lostReason?: LostReason } = {}) =>
-    run('unwin', reason => dealsStore.updateStage(id, stage, options.position, options.lostReason, reason))
+  const updateStage = (id: number, stage: DealStage, options: { position?: number, lostReason?: LostReason, outcomeReview?: OutcomeReviewInput } = {}) =>
+    run('unwin', reason => dealsStore.updateStage(id, stage, options.position, options.lostReason, reason, options.outcomeReview))
 
   const patch = (id: number, changes: DealPatchPayload) =>
     run('unwin', reason => dealsStore.patch(id, changes, reason))

@@ -333,6 +333,7 @@ const valueRules = computed(() => pipelineStagesStore.isWonStage(form.stage) ? '
 // Saving into Won runs the same hand-off as every other path into Won: the
 // follow-up task here, then Create Project on the new Deal's page.
 const { onDealWon } = useDealWonHandoff()
+const outcomePrompt = useOutcomePrompt()
 
 const { loading, guard } = useSubmitGuard()
 
@@ -406,6 +407,10 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
     success(t('crm.deals.create.createSuccess'))
     markClean()
     discardDraft()
+    // Created straight into Won/Lost (e.g. a Lead dropped on the Won lane):
+    // the Deal Outcome Factors review, once it exists.
+    const closedAs = dealOutcomeResult(created.status)
+    if (closedAs) await outcomePrompt.askAndRecord('deal', created.id, closedAs, { name: created.title, stage: created.stage })
     // Keyed off the status the API resolved, so a renamed Won stage counts.
     if (created.status === 'won') {
       await onDealWon(created, { promptProject: false })

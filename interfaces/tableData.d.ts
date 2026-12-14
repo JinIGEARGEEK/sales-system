@@ -8,7 +8,15 @@ interface TableDataColumn {
   align?: string
   field: string
   actions?: TableDataColumnActions[]
+  // A minimum width in px; the column can grow into spare room (TableData).
+  // Only for columns with long values: a short or often-empty column left
+  // without one sizes to its content.
   width?: number
+  // Shrink to the widest value/header and don't wrap: for short values
+  // (dates, money, counts, phone numbers). On by default for ACTION,
+  // SELECTED, STATUS, TOGGLE_ACTION, CHECKBOX_ACTION and UPDATED_AT columns;
+  // `fit: false` turns it off.
+  fit?: boolean
   isSort?: boolean
   type?: string
   // Explanatory text for column headers whose values aren't self-evident

@@ -5,8 +5,9 @@ const DAY_MS = 86400000
 const startOfLocalDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
 // Whole local days from today to `date` (0 = today, 1 = tomorrow, -1 = yesterday).
-export const daysFromToday = (date: Date, now = new Date()) =>
-  Math.round((startOfLocalDay(date).getTime() - startOfLocalDay(now).getTime()) / DAY_MS)
+// Takes an ISO string too (the Deals board passes stage/close dates as-is).
+export const daysFromToday = (date: Date | string, now = new Date()) =>
+  Math.round((startOfLocalDay(new Date(date)).getTime() - startOfLocalDay(now).getTime()) / DAY_MS)
 
 // A task's due date in words: "Due today", "Due in 3 days", "2 days overdue".
 export const useTaskDueInWords = () => {

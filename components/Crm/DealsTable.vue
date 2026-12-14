@@ -173,10 +173,10 @@ const columns = computed<TableDataColumn[]>(() => [
   ...(isSelectMode.value ? [{ label: '', align: 'left', field: 'select', type: TABLE_CARD_TYPE.SELECTED }] : []),
   { label: t('crm.deals.table.columns.title'), align: 'left', field: 'title', isSort: true, mobile: 'title', to: row => `/crm/deals/${row.id}` },
   { label: t('crm.deals.table.columns.company'), align: 'left', field: 'companyName', isSort: true, mobile: 'subtitle' },
-  { label: t('crm.deals.table.columns.value'), align: 'left', field: 'valueDisplay', mobile: 'subtitle' },
+  { label: t('crm.deals.table.columns.value'), align: 'left', field: 'valueDisplay', fit: true, mobile: 'subtitle' },
   { label: t('crm.deals.table.columns.stage'), align: 'left', field: 'stageBadge', type: TABLE_CARD_TYPE.STATUS, mobile: 'chip' },
   { label: t('crm.deals.table.columns.assignedTo'), align: 'left', field: 'assignedToName', mobile: 'meta', emptyText: t('crm.components.recordDetail.unassigned') },
-  { label: t('crm.deals.table.columns.created'), align: 'left', field: 'createdDate', isSort: true, mobile: 'meta' },
+  { label: t('crm.deals.table.columns.created'), align: 'left', field: 'createdDate', fit: true, isSort: true, mobile: 'meta' },
   {
     label: t('crm.deals.table.columns.action'),
     align: 'left',

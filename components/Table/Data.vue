@@ -146,6 +146,7 @@
                 :class="[
                   'text-(--color-black) px-2 text-sm font-medium first:rounded-l-lg last:rounded-r-lg',
                   col.type === TABLE_CARD_TYPE.ACTION ? 'text-center' : 'text-left',
+                  fitClass(col),
                 ]"
                 :style="columnStyle(col)"
                 :aria-sort="col.isSort ? ariaSort(col.field) : undefined"
@@ -208,6 +209,7 @@
                   :class="[
                     'px-2 py-2 text-sm text-(--color-black) align-top',
                     { 'text-center': col.type === TABLE_CARD_TYPE.ACTION },
+                    fitClass(col),
                   ]"
                   :style="columnStyle(col)"
                 >
@@ -496,16 +498,38 @@ const mobileSubtitleColumns = (row: TableRowData) => mobileLayout.value.subtitle
 const mobileChipColumns = (row: TableRowData) => mobileLayout.value.chips.filter(column => showsOnMobile(column, row))
 const mobileMetaColumns = (row: TableRowData) => mobileLayout.value.meta.filter(column => showsOnMobile(column, row))
 
-// The Action column doesn't carry an explicit `width` on most pages: default
-// it to one fixed value so the meatball-menu column looks identical (not
-// 100px on one list page and 120px on another) everywhere it's used. Columns
-// with no width at all (the common case for every non-Action column) get no
-// inline style, same as before this default existed.
-const ACTION_COLUMN_WIDTH = 110
+// Column widths: compact columns shrink to their content and long-text
+// columns share the rest, so a table never shows a wide empty gap beside a
+// small badge (e.g. Contacts' status column) while names and emails wrap.
+//   - `fit` columns (and every ACTION/SELECTED/STATUS/toggle/checkbox/
+//     updated-at column) take `width: 1%` + no wrap: exactly as wide as their
+//     widest value or header. Use it for dates, money, counts, phone numbers.
+//   - any other column's `width` is a minimum (`min-width`), not a fixed
+//     width, so it can grow into the space the fit columns leave.
+const FIT_TYPES: string[] = [
+  TABLE_CARD_TYPE.ACTION,
+  TABLE_CARD_TYPE.SELECTED,
+  TABLE_CARD_TYPE.STATUS,
+  TABLE_CARD_TYPE.TOGGLE_ACTION,
+  TABLE_CARD_TYPE.CHECKBOX_ACTION,
+  TABLE_CARD_TYPE.UPDATED_AT,
+]
+const fitsContent = (col: TableDataColumn) => col.fit ?? FIT_TYPES.includes(col.type ?? '')
+// The record-name column (the one with `to`, else the first text column)
+// keeps at least this much, so a report with many short columns can't
+// squeeze names into a word per line.
+const NAME_COLUMN_MIN_WIDTH = 180
+const nameColumnField = computed(() => (prop.columns.find(col => col.to) ?? prop.columns.find(col => !fitsContent(col)))?.field)
 const columnStyle = (col: TableDataColumn): string => {
-  const width = col.width || (col.type === TABLE_CARD_TYPE.ACTION ? ACTION_COLUMN_WIDTH : undefined)
-  return width ? `width: ${width}px` : ''
+  if (fitsContent(col)) return 'width: 1%'
+  const min = col.width ?? (col.field === nameColumnField.value ? NAME_COLUMN_MIN_WIDTH : undefined)
+  return min ? `min-width: ${min}px` : ''
 }
+// No wrapping anywhere inside a fit cell (plain text renders pre-wrap), its
+// header included: a Thai header has no spaces, so a 1% column would break
+// it mid-word over three lines ("ผู้ / ติดต่อ / หลัก").
+const FIT_CELL_CLASS = 'whitespace-nowrap **:whitespace-nowrap'
+const fitClass = (col: TableDataColumn) => (fitsContent(col) ? FIT_CELL_CLASS : '')
 
 // `isBorderBottom: true` on an action marks it as the last item in its group;
 // a divider renders after it (e.g. between "View Detail"/"Edit" and a

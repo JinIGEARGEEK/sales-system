@@ -19,6 +19,7 @@
           :autoresize="props.autoresize"
           :maxrows="props.autoresize ? Number(props.maxrows) : undefined"
           :maxlength="props.maxlength"
+          :disabled="props.disable"
           :aria-invalid="errors.length > 0"
           :aria-describedby="errors.length ? errorId : undefined"
           :aria-label="inputAriaLabel(props)"
@@ -76,6 +77,10 @@ const props = defineProps({
   maxlength: {
     type: String,
     default: '',
+  },
+  disable: {
+    type: Boolean,
+    default: false,
   },
 })
 

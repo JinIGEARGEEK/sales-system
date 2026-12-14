@@ -4,15 +4,19 @@
   engagement, the band and who owns it, and the Marketing/Sales split.
   Fetched lazily on first open, and again after the Lead's score changes. -->
   <UPopover v-model:open="open" @update:open="onToggle">
-    <UButton
-      icon="material-symbols:info-outline"
-      variant="soft"
-      color="neutral"
-      size="xs"
-      class="cursor-pointer rounded-full"
-      :aria-label="t('crm.leads.detail.scoreBreakdownTitle')"
-      data-cy="lead-score-breakdown-toggle"
-    />
+    <!-- The trigger: an ⓘ button, or the page's own (the default slot, e.g.
+         the score chip itself, so it needs no separate button beside it). -->
+    <slot>
+      <UButton
+        icon="material-symbols:info-outline"
+        variant="soft"
+        color="neutral"
+        size="xs"
+        class="cursor-pointer rounded-full"
+        :aria-label="t('crm.leads.detail.scoreBreakdownTitle')"
+        data-cy="lead-score-breakdown-toggle"
+      />
+    </slot>
     <template #content>
       <div class="max-h-[80vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto p-3" data-cy="lead-score-breakdown">
         <p class="mb-2 text-sm font-medium">{{ t('crm.leads.detail.scoreBreakdownTitle') }}</p>

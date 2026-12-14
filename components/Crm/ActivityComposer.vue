@@ -3,6 +3,7 @@
        comment box): type and save, no dialog. The type, date and follow-up
        task appear once the box is focused; the type is optional ('note'). -->
   <Form
+    :id="composerId"
     ref="formRef"
     class="mb-4 rounded-lg ring-1 transition-shadow"
     :class="expanded ? 'p-3 ring-(--color-primary) shadow-sm' : 'ring-(--color-card-border)'"
@@ -112,6 +113,21 @@ const reset = () => {
   expanded.value = false
   ;(document.activeElement as HTMLElement | null)?.blur()
 }
+
+// Opens the box with a type picked (the Lead page's "Log this call?" after a
+// call/email/LINE button) and puts the cursor in the note. A draft already
+// typed is kept; only the type changes.
+const composerId = useId()
+const start = (type: ActivityType) => {
+  form.type = type
+  expanded.value = true
+  nextTick(() => {
+    const box = composerId ? document.getElementById(composerId) : null
+    box?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    box?.querySelector('textarea')?.focus({ preventScroll: true })
+  })
+}
+defineExpose({ start })
 
 // Esc folds an empty box; a draft stays (Cancel clears it).
 const onEscape = () => {

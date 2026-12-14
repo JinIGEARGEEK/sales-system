@@ -1,7 +1,8 @@
 <template>
   <!-- A status badge that is also a select: colour-coded like the plain
   badge (leadStatusColor), saved on pick through PATCH /leads/:id/status,
-  which touches only status, never the rest of the record. -->
+  which touches only status, never the rest of the record. Disqualified asks
+  why and a parked status offers a revisit task first (useLeadStatusMove). -->
   <USelect
     :model-value="lead.status"
     :items="items"
@@ -30,9 +31,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { success, error } = useNotify()
 const { leadStatusColor } = useLeadStatusColor()
-const leadsStore = useLeadsStore()
 const leadStagesStore = useLeadStagesStore()
 
 // The active statuses, plus the Lead's own if an Admin has since deactivated it.
@@ -51,19 +50,18 @@ const STATUS_TINT: Record<BadgeColor, string> = {
 }
 
 const saving = ref(false)
+// useLeadStatusMove asks for a disqualify reason or offers a revisit task
+// first, then saves and toasts; a cancel or failure leaves the select on the
+// stored status (its model is the Lead's own).
+const { move } = useLeadStatusMove()
 
 const onChange = async (value: string | number) => {
   const status = String(value)
   if (status === props.lead.status || saving.value) return
   saving.value = true
   try {
-    const updated = await leadsStore.updateStatus(props.lead.id, status)
-    success(t('crm.leads.index.statusUpdated', { name: props.lead.name, status }))
-    emit('updated', updated)
-  } catch (err) {
-    // The API's own reason (e.g. the 403 for a Sales Rep changing another
-    // rep's Lead) rather than a generic failure.
-    error(getApiErrorMessage(err, t('global.genericError')))
+    const updated = await move(props.lead, status)
+    if (updated) emit('updated', updated)
   } finally {
     saving.value = false
   }

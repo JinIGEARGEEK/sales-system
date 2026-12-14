@@ -111,6 +111,8 @@ test('logging a signal on a lead rescores it', async ({ page }) => {
   await page.goto('/crm/leads/7')
   await expect(page.getByTestId('lead-score-badge')).toHaveText(/^\s*Cold\s*18\s*$/)
 
+  // Signals sit beside the activity timeline, on the Activity tab.
+  await page.getByRole('tab', { name: 'Activity' }).click()
   await page.getByTestId('lead-log-event').click()
   const dialog = page.getByRole('dialog', { name: 'Log a signal' })
   await dialog.getByTestId('lead-event-type').click()

@@ -410,7 +410,7 @@ const criterionColumns = computed<TableDataColumn[]>(() => [
   { label: t('admin.pipelineConfig.leadScoring.columns.name'), align: 'left', field: 'name' },
   { label: t('admin.pipelineConfig.leadScoring.columns.category'), align: 'left', field: 'categoryLabel' },
   { label: t('admin.pipelineConfig.leadScoring.columns.rule'), align: 'left', field: 'ruleLabel' },
-  { label: t('admin.pipelineConfig.leadScoring.columns.weight'), align: 'left', field: 'pointsLabel' },
+  { label: t('admin.pipelineConfig.leadScoring.columns.weight'), align: 'left', field: 'pointsLabel', fit: true },
   { label: t('admin.pipelineConfig.leadScoring.columns.track'), align: 'left', field: 'trackLabel' },
   { label: t('admin.pipelineConfig.leadScoring.columns.status'), align: 'left', field: 'statusBadge', type: TABLE_CARD_TYPE.STATUS },
   {
