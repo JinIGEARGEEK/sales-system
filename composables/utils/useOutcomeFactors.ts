@@ -201,6 +201,5 @@ export const useOutcomeLabels = () => {
     criterionLabel: (code: string) => keyed(`crm.outcome.criteria.${code}`, code),
     noteTypeLabel: (code: string) => keyed(`crm.outcome.noteTypes.${code}`, code),
     ratingOptions: computed<Select[]>(() => OUTCOME_RATINGS.map(value => ({ value, label: t(`crm.outcome.ratings.${value}`) }))),
-    noteTypeOptions: computed<Select[]>(() => OUTCOME_NOTE_TYPES.map(value => ({ value, label: t(`crm.outcome.noteTypes.${value}`) }))),
   }
 }

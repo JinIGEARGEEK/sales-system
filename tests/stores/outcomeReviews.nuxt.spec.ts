@@ -10,7 +10,7 @@ const review = (id: number, created_at: string, over: Partial<OutcomeReview> = {
   ...over,
 })
 const note = (id: number, note_date: string): OutcomeNote => ({
-  id, entity_type: 'lead', entity_id: 5, note_date, note_type: 'upsell', content: 'More seats',
+  id, entity_type: 'lead', entity_id: 5, note_date, note_types: ['upsell'], content: 'More seats',
   created_by: 7, created_at: note_date, updated_at: note_date,
 })
 
@@ -47,8 +47,8 @@ describe('useOutcomeReviewsStore', () => {
     vi.spyOn(useNuxtApp().$api, 'get').mockResolvedValue({ data: { data: [note(1, '2026-12-01')] } })
     await store.fetchNotes('lead', 5)
     const post = vi.spyOn(useNuxtApp().$api, 'post').mockResolvedValue({ data: { data: note(2, '2026-12-10') } })
-    await store.addNote('lead', 5, { note_date: '2026-12-10', note_type: 'upsell', content: 'More seats' })
-    expect(post).toHaveBeenCalledWith('/leads/5/outcome-notes', { note_date: '2026-12-10', note_type: 'upsell', content: 'More seats' })
+    await store.addNote('lead', 5, { note_date: '2026-12-10', note_types: ['upsell', 'follow_up'], content: 'More seats' })
+    expect(post).toHaveBeenCalledWith('/leads/5/outcome-notes', { note_date: '2026-12-10', note_types: ['upsell', 'follow_up'], content: 'More seats' })
     expect(store.notesFor('lead', 5).map(n => n.id)).toEqual([2, 1])
 
     const del = vi.spyOn(useNuxtApp().$api, 'delete').mockResolvedValue({ data: {} })
