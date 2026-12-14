@@ -24,6 +24,7 @@ import crmReports from './crm/reports/en'
 import crmContracts from './crm/contracts/en'
 import crmQuotes from './crm/quotes/en'
 import crmActivities from './crm/activities/en'
+import crmOutcome from './crm/outcome/en'
 import leadScoring from './leadScoring/en'
 
 const components = {
@@ -46,6 +47,7 @@ export default {
   crm: {
     dashboard: crmDashboard,
     leads: crmLeads,
+    outcome: crmOutcome,
     prospects: crmProspects,
     deals: crmDeals,
     overviewPipeline: crmOverviewPipeline,

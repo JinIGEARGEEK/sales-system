@@ -211,12 +211,6 @@ export default {
     },
   },
   disqualify: {
-    title: 'Why is this lead disqualified?',
-    description: '"{name}" moves to {status}. The reason shows on the lead.',
-    label: 'Reason',
-    placeholder: 'Pick a reason',
-    cancel: 'Cancel',
-    confirm: 'Disqualify',
     reasons: {
       no_budget: 'No budget',
       no_need: 'No need',

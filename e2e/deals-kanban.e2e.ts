@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, json, mockApi, signIn } from './support'
+import { ADMIN, fillOutcomeReview, json, mockApi, signIn } from './support'
 
 // Deals Kanban: dragging a Deal into Lost asks for the loss reason first
 // (shared CrmLostReasonModal), sends it with the stage move, and cancelling
@@ -29,6 +29,7 @@ test.describe('Deals Kanban', () => {
   let moves: Array<Record<string, unknown>>
   let tasks: Array<Record<string, unknown>>
   let converts: Array<Record<string, unknown>>
+  let reviews: Array<Record<string, unknown>>
   let wonMoves: Array<{ body: Record<string, unknown>, reason: string | null }>
   // Deal 31's stage as the mock API has it, so a refetch after a move
   // returns it in its new lane.
@@ -40,6 +41,7 @@ test.describe('Deals Kanban', () => {
     moves = []
     tasks = []
     converts = []
+    reviews = []
     await signIn(page)
     await mockApi(page, {
       'GET /auth/me': route => json(route, ADMIN),
@@ -73,6 +75,11 @@ test.describe('Deals Kanban', () => {
         await json(route, { deal: WON_FROM_LEAD, company: { id: 1, name: 'Walk-in Co' }, contact: null })
       },
       'GET /deals/52': route => json(route, WON_FROM_LEAD),
+      'POST /deals/52/outcome-reviews': async (route) => {
+        const body = route.request().postDataJSON()
+        reviews.push(body)
+        await json(route, { id: 90, entity_type: 'deal', entity_id: 52, deal_value: 250000, reviewed_by: 1, updated_by: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...body }, 201)
+      },
       'GET /companies/1': route => json(route, { id: 1, name: 'Walk-in Co', tags: [], status: 'active', created_at: new Date().toISOString() }),
       'POST /tasks': async (route) => {
         const body = route.request().postDataJSON()
@@ -107,32 +114,36 @@ test.describe('Deals Kanban', () => {
     await expect(moved).toBeFocused()
   })
 
-  test('dragging into Lost asks for a reason and sends it', async ({ page }) => {
+  test('dragging into Lost asks the outcome review and sends it with the move', async ({ page }) => {
     await page.getByTestId('pipeline-card-deal-31').dragTo(page.getByTestId('pipeline-column-Lost'))
-    const dialog = page.getByRole('dialog', { name: /Why was this deal lost/ })
+    const dialog = page.getByRole('dialog', { name: /Why did we lose this deal/ })
     await expect(dialog).toBeVisible()
     expect(moves).toHaveLength(0)
 
-    await dialog.locator('[role="combobox"][data-cy="lost-reason-select"]').click()
-    await page.getByRole('option', { name: 'Price' }).click()
-    await dialog.getByRole('button', { name: 'Mark as Lost' }).click()
+    // Lost to a competitor: its name is then required.
+    await fillOutcomeReview(page, dialog, { reason: 'Competitor pricing', competitor: 'Rival Co', summary: 'Rival quoted 15% less' })
     await expect.poll(() => moves.length).toBe(1)
-    expect(moves[0]).toMatchObject({ stage: 'Lost', lost_reason: 'price' })
+    expect(moves[0]).toMatchObject({
+      stage: 'Lost',
+      lost_reason: 'competitor',
+      outcome_review: { primary_reason: 'competitor_pricing', competitor_name: 'Rival Co', summary: 'Rival quoted 15% less' },
+    })
   })
 
-  test('cancelling the reason leaves the Deal where it was', async ({ page }) => {
+  test('cancelling the review leaves the Deal where it was', async ({ page }) => {
     await page.getByTestId('pipeline-card-deal-31').dragTo(page.getByTestId('pipeline-column-Lost'))
-    const dialog = page.getByRole('dialog', { name: /Why was this deal lost/ })
+    const dialog = page.getByRole('dialog', { name: /Why did we lose this deal/ })
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     await expect(dialog).toBeHidden()
     expect(moves).toHaveLength(0)
     await expect(page.getByTestId('pipeline-column-Negotiation').getByTestId('pipeline-card-deal-31')).toBeVisible()
   })
 
-  test('dropping into Won creates the follow-up task and offers Create Project', async ({ page }) => {
+  test('dropping into Won asks the outcome review, then creates the follow-up task and offers Create Project', async ({ page }) => {
     await page.getByTestId('pipeline-card-deal-31').dragTo(page.getByTestId('pipeline-column-Won'))
+    await fillOutcomeReview(page, page.getByRole('dialog', { name: /Why did we win this deal/ }), { reason: 'Strong proposal' })
     await expect.poll(() => moves.length).toBe(1)
-    expect(moves[0]).toMatchObject({ stage: 'Won' })
+    expect(moves[0]).toMatchObject({ stage: 'Won', outcome_review: { primary_reason: 'strong_proposal' } })
     await expect.poll(() => tasks.length).toBe(1)
     expect(tasks[0]).toMatchObject({ related_type: 'deal', related_id: 31, title: 'Schedule kickoff call' })
     await expect(page.getByRole('dialog', { name: 'Create Project from this Deal?' })).toBeVisible()
@@ -176,6 +187,10 @@ test.describe('Deals Kanban', () => {
     await page.getByTestId('deal-create-submit').click()
     await expect.poll(() => converts.length).toBe(1)
     expect(converts[0]).toMatchObject({ company_id: 1, deal: { stage: 'Won', value: 250000 } })
+    // Created straight into Won: the outcome review, posted on its own.
+    await fillOutcomeReview(page, page.getByRole('dialog', { name: /Why did we win this deal/ }), { reason: 'Existing customer relationship' })
+    await expect.poll(() => reviews.length).toBe(1)
+    expect(reviews[0]).toMatchObject({ result: 'won', primary_reason: 'existing_customer' })
     await expect.poll(() => tasks.length).toBe(1)
     expect(tasks[0]).toMatchObject({ related_type: 'deal', related_id: 52, title: 'Schedule kickoff call' })
     await expect(page).toHaveURL(/\/crm\/deals\/52$/)

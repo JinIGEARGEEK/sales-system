@@ -211,12 +211,6 @@ export default {
     },
   },
   disqualify: {
-    title: 'ทำไม Lead นี้ไม่ผ่านคุณสมบัติ?',
-    description: '"{name}" จะย้ายไปยัง {status} เหตุผลจะแสดงบน Lead นี้',
-    label: 'เหตุผล',
-    placeholder: 'เลือกเหตุผล',
-    cancel: 'ยกเลิก',
-    confirm: 'ไม่ผ่านคุณสมบัติ',
     reasons: {
       no_budget: 'ไม่มีงบประมาณ',
       no_need: 'ไม่มีความต้องการ',

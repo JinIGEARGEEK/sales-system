@@ -356,3 +356,41 @@ interface AdPerformanceReport {
   rows: AdPerformanceRow[]
   totals: AdPerformanceTotals
 }
+
+// GET /reports/outcomes (Deal Outcome Factors, Win/Loss Analysis).
+interface OutcomeReasonRow {
+  // A reason code, "unreviewed", or "legacy_<lost_reason>" for a Lost deal
+  // closed before reviews existed.
+  reason: string
+  count: number
+  value: number
+}
+interface OutcomeFactorRow {
+  factor: string
+  won: Partial<Record<OutcomeRating, number>>
+  lost: Partial<Record<OutcomeRating, number>>
+}
+interface OutcomeReport {
+  won: number
+  lost: number
+  win_rate: number
+  lost_rate: number
+  reviewed_won: number
+  reviewed_lost: number
+  won_value: number
+  lost_value: number
+  avg_value_won: number
+  avg_value_lost: number
+  won_reasons: OutcomeReasonRow[]
+  lost_reasons: OutcomeReasonRow[]
+  pricing: { won_due_to_pricing: number, lost_due_to_pricing: number }
+  factors: OutcomeFactorRow[]
+}
+// GET /reports/outcome-competitors
+interface OutcomeCompetitorRow {
+  competitor: string
+  wins: number
+  losses: number
+  lost_value: number
+  top_loss_reasons: { reason: string, count: number }[]
+}

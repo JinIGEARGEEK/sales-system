@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ADMIN, json, mockApi, signIn } from './support'
+import { ADMIN, fillOutcomeReview, json, mockApi, signIn } from './support'
 import { overviewFixture } from './fixtures/overview'
 
 // The toast's Undo action. Not getByRole: while the panel (a modal
@@ -94,21 +94,18 @@ test.describe('Overview Pipeline', () => {
     await expect(page.getByTestId('overview-zone-deal')).toBeVisible()
   })
 
-  test('moving a Deal to Lost asks for the reason and sends it', async ({ page }) => {
+  test('moving a Deal to Lost asks the outcome review and sends it', async ({ page }) => {
     await page.locator('[data-cy="overview-card-deal-21"]').click()
     // InputSelect puts data-cy on both its field wrapper and the combobox itself.
     await page.locator('[role="combobox"][data-cy="overview-panel-stage"]').click()
     await page.getByRole('option', { name: 'Lost', exact: true }).click()
 
-    const dialog = page.getByRole('dialog', { name: /Why was this deal lost/ })
+    const dialog = page.getByRole('dialog', { name: /Why did we lose this deal/ })
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('button', { name: 'Mark as Lost' })).toBeDisabled()
-    await dialog.locator('[role="combobox"][data-cy="lost-reason-select"]').click()
-    await page.getByRole('option', { name: 'Competitor' }).click()
-    await dialog.getByRole('button', { name: 'Mark as Lost' }).click()
+    await fillOutcomeReview(page, dialog, { reason: 'Competitor relationship', competitor: 'Rival Co' })
 
     await expect.poll(() => stageMoves.length).toBe(1)
-    expect(stageMoves[0]!.body).toMatchObject({ stage: 'Lost', lost_reason: 'competitor' })
+    expect(stageMoves[0]!.body).toMatchObject({ stage: 'Lost', lost_reason: 'competitor', outcome_review: { primary_reason: 'competitor_relationship', competitor_name: 'Rival Co' } })
     // An ordinary move can be undone (unlike a move into Won, below).
     await expect(undoButton(page)).toBeVisible()
   })
@@ -119,9 +116,10 @@ test.describe('Overview Pipeline', () => {
     await page.locator('[data-cy="overview-card-deal-21"]').click()
     await page.locator('[role="combobox"][data-cy="overview-panel-stage"]').click()
     await page.getByRole('option', { name: 'Won', exact: true }).click()
+    await fillOutcomeReview(page, page.getByRole('dialog', { name: /Why did we win this deal/ }), { reason: 'Fast response' })
 
     await expect.poll(() => stageMoves.length).toBe(1)
-    expect(stageMoves[0]!.body).toMatchObject({ stage: 'Won' })
+    expect(stageMoves[0]!.body).toMatchObject({ stage: 'Won', outcome_review: { primary_reason: 'fast_response' } })
     await expect.poll(() => tasks.length).toBe(1)
     expect(tasks[0]).toMatchObject({ related_type: 'deal', related_id: 21, title: 'Schedule kickoff call' })
     await expect(page.getByRole('dialog', { name: 'Create Project from this Deal?' })).toBeVisible()

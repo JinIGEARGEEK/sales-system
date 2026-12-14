@@ -273,9 +273,13 @@ const DEAL_FORM_FIELDS = ['title', 'value', 'stage', 'probability', 'forecast_ca
 // manager gives a reason and the save is retried (useWonDealGuard).
 const wonDealGuard = useWonDealGuard()
 
+// Closing the Deal from this form (Stage set to Won/Lost) asks the Deal
+// Outcome Factors review once the save lands (useOutcomePrompt).
+const outcomePrompt = useOutcomePrompt()
 const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
   if (!deal.value) return
   const wasWon = deal.value.status === 'won'
+  const previousStatus = deal.value.status
   try {
     // PATCH with the fields this form renders: Company/Contact/Channel
     // aren't editable here, so they're left out and kept server-side (a full
@@ -303,6 +307,10 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
     if (!updated) return
     markClean()
     success(t('crm.deals.detail.updateSuccess'))
+    const closedAs = dealOutcomeResult(updated.status)
+    if (closedAs && closedAs !== previousStatus) {
+      await outcomePrompt.askAndRecord('deal', updated.id, closedAs, { name: updated.title, stage: updated.stage })
+    }
     if (!wasWon && updated.status === 'won') await onDealWon(updated)
   } catch (err) {
     // A 422's fields (assigned_to no longer an active sales user, a missing

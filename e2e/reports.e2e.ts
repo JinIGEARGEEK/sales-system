@@ -7,6 +7,19 @@ const TAGS = [
   { id: 1, name: 'Tier 1', category: 'Tier', description: '', status: 'active', created_at: null },
   { id: 2, name: 'Retired', category: 'Tier', description: '', status: 'inactive', created_at: null },
 ]
+const EMPTY_OUTCOMES = {
+  won: 0, lost: 0, win_rate: 0, lost_rate: 0, reviewed_won: 0, reviewed_lost: 0, won_value: 0, lost_value: 0,
+  avg_value_won: 0, avg_value_lost: 0, won_reasons: [], lost_reasons: [], pricing: { won_due_to_pricing: 0, lost_due_to_pricing: 0 }, factors: [],
+}
+const OUTCOMES = {
+  ...EMPTY_OUTCOMES,
+  won: 3, lost: 1, win_rate: 75, lost_rate: 25, reviewed_won: 2, reviewed_lost: 1, won_value: 900000, lost_value: 200000,
+  avg_value_won: 300000, avg_value_lost: 200000,
+  won_reasons: [{ reason: 'strong_proposal', count: 2, value: 600000 }, { reason: 'unreviewed', count: 1, value: 300000 }],
+  lost_reasons: [{ reason: 'competitor_pricing', count: 1, value: 200000 }],
+  pricing: { won_due_to_pricing: 0, lost_due_to_pricing: 1 },
+  factors: [{ factor: 'pricing', won: { good: 2 }, lost: { poor: 1 } }],
+}
 const STALLED = [
   { deal_id: 1, deal_title: 'ERP Rollout', company_name: 'Acme Co', stage: 'Proposal', value: 1200000, assigned_to: null, assigned_to_name: '', last_activity_at: null, days_stalled: 30 },
   { deal_id: 2, deal_title: 'Website', company_name: 'Beta Ltd', stage: 'Discovery', value: 200000, assigned_to: null, assigned_to_name: '', last_activity_at: null, days_stalled: 20 },
@@ -14,9 +27,11 @@ const STALLED = [
 
 test.describe('Reports', () => {
   let stalledParams: URLSearchParams[]
+  let outcomes: typeof OUTCOMES
 
   test.beforeEach(async ({ page }) => {
     stalledParams = []
+    outcomes = EMPTY_OUTCOMES
     await signIn(page)
     await mockApi(page, {
       'GET /auth/me': route => json(route, ADMIN),
@@ -26,7 +41,32 @@ test.describe('Reports', () => {
         return json(route, STALLED)
       },
       'GET /reports/outstanding-balance': route => json(route, [{ deal_id: 1, outstanding_amount: 1400000 }]),
+      'GET /reports/outcomes': route => json(route, outcomes),
+      'GET /reports/outcome-competitors': route => json(route, [
+        { competitor: 'Rival Co', wins: 1, losses: 3, lost_value: 500000, top_loss_reasons: [{ reason: 'competitor_pricing', count: 2 }, { reason: 'slow_response', count: 1 }] },
+      ]),
     })
+  })
+
+  test('win/loss analysis shows totals, win rate and the recorded reasons', async ({ page }) => {
+    outcomes = OUTCOMES
+    await page.goto('/crm/reports/win-loss')
+    const summary = page.getByTestId('win-loss-summary')
+    await expect(summary).toContainText('75%')
+    await expect(summary).toContainText('Lost rate 25%')
+    await expect(page.getByTestId('win-loss-won-reasons')).toContainText('Strong proposal')
+    await expect(page.getByTestId('win-loss-won-reasons')).toContainText('Not reviewed')
+    await expect(page.getByTestId('win-loss-lost-reasons')).toContainText('Competitor pricing')
+    await expect(page.getByTestId('win-loss-pricing')).toContainText('Lost due to pricing')
+    await expect(page.getByTestId('win-loss-factors')).toContainText('Pricing competitiveness')
+  })
+
+  test('competitor analysis lists wins, losses and why we lose', async ({ page }) => {
+    await page.goto('/crm/reports/competitors')
+    const table = page.getByTestId('competitors-table')
+    await expect(table).toContainText('Rival Co')
+    await expect(table).toContainText('25%')
+    await expect(table).toContainText('Competitor pricing (2), Slow response (1)')
   })
 
   test('the hub shows a solid count with the money at stake, and a quiet zero', async ({ page }) => {
