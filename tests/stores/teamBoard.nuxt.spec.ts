@@ -68,12 +68,26 @@ describe('stores/teamBoard', () => {
   it('patch sends only the changed keys and replaces the card in place', async () => {
     const store = useTeamBoardStore()
     store.items = [makeTeamBoardCard({ id: 1 }), makeTeamBoardCard({ id: 2 })]
-    mockApi.patch.mockResolvedValueOnce(apiResponse(wire({ id: 1, assigned_to: null, due_date: null, title: 'Renamed' })))
+    mockApi.patch.mockResolvedValueOnce(apiResponse(wire({ id: 1, assignee_ids: [], due_date: null, title: 'Renamed' })))
 
-    await store.patch(1, { title: 'Renamed', assigned_to: null })
+    await store.patch(1, { title: 'Renamed', assignee_ids: [] })
 
-    expect(mockApi.patch).toHaveBeenCalledWith('/team-board/cards/1', { title: 'Renamed', assigned_to: null })
+    expect(mockApi.patch).toHaveBeenCalledWith('/team-board/cards/1', { title: 'Renamed', assignee_ids: [] })
     expect(store.items.map(card => card.title)).toEqual(['Renamed', 'Order new name cards'])
+  })
+
+  it('add and patch send assignee_ids; a card without the key parses to []', async () => {
+    const store = useTeamBoardStore()
+    mockApi.post.mockResolvedValueOnce(apiResponse(wire({ id: 9, assignee_ids: [2, 3] })))
+    const created = await store.add({ title: 'Book the venue', assignee_ids: [2, 3] })
+    expect(mockApi.post).toHaveBeenCalledWith('/team-board/cards', { title: 'Book the venue', assignee_ids: [2, 3] })
+    expect(created.assignee_ids).toEqual([2, 3])
+
+    const { assignee_ids: _omitted, ...legacy } = wire({ id: 10 }) as Record<string, unknown>
+    mockApi.patch.mockResolvedValueOnce(apiResponse(legacy))
+    const patched = await store.patch(10, { assignee_ids: [] })
+    expect(mockApi.patch).toHaveBeenLastCalledWith('/team-board/cards/10', { assignee_ids: [] })
+    expect(patched.assignee_ids).toEqual([])
   })
 
   it('move sends the lane and the drop position, and reports a rebalanced lane', async () => {

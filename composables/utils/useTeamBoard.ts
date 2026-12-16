@@ -111,6 +111,26 @@ export const checklistPayload = (drafts: readonly TeamBoardChecklistDraft[]): Ar
 export const sameChecklist = (a: ReadonlyArray<{ id?: string, text: string, done: boolean }>, b: ReadonlyArray<{ id?: string, text: string, done: boolean }>) =>
   JSON.stringify(a.map(i => [i.id ?? null, i.text, i.done])) === JSON.stringify(b.map(i => [i.id ?? null, i.text, i.done]))
 
+// Most people a card can have (the API 422s past it, fields.assignee_ids too_many).
+export const TEAM_BOARD_MAX_ASSIGNEES = 10
+
+// Whether two assignee lists are the same people in the same order (PATCH
+// leaves an unchanged list out).
+export const sameAssignees = (a: readonly number[] | null | undefined, b: readonly number[] | null | undefined) =>
+  JSON.stringify(a ?? []) === JSON.stringify(b ?? [])
+
+// The first `limit` assignees and how many more there are (avatars on the card face).
+export const visibleAssignees = (ids: readonly number[] | null | undefined, limit = 3) => ({
+  shown: (ids ?? []).slice(0, limit),
+  more: Math.max(0, (ids?.length ?? 0) - limit),
+})
+
+// Up to two initials for an avatar circle ("Anna Lee" -> "AL", "Somchai" -> "S").
+export const initialsOf = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase()
+}
+
 // PATCH sends only what differs from the saved card, so an untouched field is
 // never rewritten (and never fails validation the user didn't cause).
 export const teamBoardChanges = (payload: TeamBoardPatchPayload, card: TeamBoardCard): TeamBoardPatchPayload => {
@@ -118,6 +138,8 @@ export const teamBoardChanges = (payload: TeamBoardPatchPayload, card: TeamBoard
   for (const [key, value] of Object.entries(payload)) {
     if (key === 'labels') {
       if (JSON.stringify(value) !== JSON.stringify(card.labels)) changes[key] = value
+    } else if (key === 'assignee_ids') {
+      if (!sameAssignees(value as number[], card.assignee_ids)) changes[key] = value
     } else if (key === 'checklist') {
       if (!sameChecklist(value as TeamBoardPatchPayload['checklist'] & object, card.checklist)) changes[key] = value
     } else if (value !== card[key as keyof TeamBoardCard]) {

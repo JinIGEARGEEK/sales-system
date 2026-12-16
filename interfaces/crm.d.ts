@@ -1625,7 +1625,10 @@ interface TeamBoardCard {
   description: string
   status: TeamBoardStatus
   priority: TeamBoardPriority
-  assigned_to: number | null
+  // Everyone on the card, all equal (no owner); order = order added, max 10.
+  assignee_ids: number[]
+  // Legacy mirror of the first assignee: the Team Board never reads it.
+  assigned_to?: number | null
   // Date-only 'YYYY-MM-DD' (useDateOnly.ts), never passed through new Date().
   due_date: string | null
   // Orders the card inside its lane only (same fractional scheme as Deal.position).
@@ -1653,7 +1656,8 @@ interface TeamBoardCreatePayload {
   description?: string
   status?: TeamBoardStatus
   priority?: TeamBoardPriority
-  assigned_to?: number | null
+  // Max 10, unique; [] clears (PATCH).
+  assignee_ids?: number[]
   due_date?: string | null
   labels?: string[]
   // Items without an `id` get one from the server.
@@ -1661,8 +1665,8 @@ interface TeamBoardCreatePayload {
   recurrence?: TeamBoardRecurrence
 }
 // PATCH /team-board/cards/:id is a true partial update: only the keys sent
-// change, null clears assigned_to/due_date.
-type TeamBoardPatchPayload = Partial<Pick<TeamBoardCreatePayload, 'title' | 'description' | 'priority' | 'assigned_to' | 'due_date' | 'labels' | 'checklist' | 'recurrence'>>
+// change, null clears due_date, [] clears assignee_ids.
+type TeamBoardPatchPayload = Partial<Pick<TeamBoardCreatePayload, 'title' | 'description' | 'priority' | 'assignee_ids' | 'due_date' | 'labels' | 'checklist' | 'recurrence'>>
 // One lane (GET /team-board/lanes, Admin CRUD at /admin/team-board-lanes).
 interface TeamBoardLane {
   id: number
@@ -1705,7 +1709,8 @@ interface TeamBoardHistoryEntry {
   action: TeamBoardHistoryAction
   user_id: number | null
   user_name: string
-  // moved/reassigned: { from, to } (lane keys / user ids or null); updated: { fields }.
-  details: { from?: string | number | null, to?: string | number | null, fields?: string[] } | null
+  // moved: { from, to } lane keys; reassigned: { added, removed } user ids (older
+  // entries: { from, to } user ids or null); updated: { fields }.
+  details: { from?: string | number | null, to?: string | number | null, fields?: string[], added?: number[], removed?: number[] } | null
   created_at: Date
 }

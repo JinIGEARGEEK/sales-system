@@ -61,6 +61,16 @@ const describe = (entry: TeamBoardHistoryEntry) => {
     case 'moved':
       return t('crm.teamBoard.history.moved', { user, from: laneName(details?.from), to: laneName(details?.to) })
     case 'reassigned': {
+      // Current shape: { added, removed } user ids; older entries: { from, to }.
+      if (details?.added || details?.removed) {
+        const names = (ids: number[] | undefined) => (ids ?? []).map(memberName).join(', ')
+        const added = names(details.added)
+        const removed = names(details.removed)
+        if (added && removed) return t('crm.teamBoard.history.addedRemoved', { user, added, removed })
+        if (added) return t('crm.teamBoard.history.added', { user, added })
+        if (removed) return t('crm.teamBoard.history.removed', { user, removed })
+        return t('crm.teamBoard.history.updatedNoFields', { user })
+      }
       const from = memberName(details?.from)
       const to = memberName(details?.to)
       if (!from && to) return t('crm.teamBoard.history.assigned', { user, to })

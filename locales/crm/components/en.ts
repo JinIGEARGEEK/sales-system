@@ -90,6 +90,15 @@ export default {
     today: 'Contacted today',
     daysAgo: '{days} days ago',
   },
+  teamMemberMultiSelect: {
+    label: 'Assignees',
+    placeholder: 'Add team members',
+    search: 'Search team members...',
+    selected: '{count} selected',
+    hint: 'Everyone listed is equally responsible. Up to {max} people.',
+    full: 'Limit of {max} people reached. Remove someone to add another.',
+    remove: 'Remove {name}',
+  },
   teamMemberSelect: {
     label: 'Assigned To',
     placeholder: 'Select a team member',

@@ -90,6 +90,15 @@ export default {
     today: 'ติดต่อวันนี้',
     daysAgo: '{days} วันที่แล้ว',
   },
+  teamMemberMultiSelect: {
+    label: 'ผู้รับผิดชอบ',
+    placeholder: 'เพิ่มสมาชิกทีม',
+    search: 'ค้นหาสมาชิกทีม...',
+    selected: 'เลือกแล้ว {count} คน',
+    hint: 'ทุกคนที่เลือกรับผิดชอบเท่ากัน สูงสุด {max} คน',
+    full: 'ครบ {max} คนแล้ว เอาออกก่อนจึงจะเพิ่มคนอื่นได้',
+    remove: 'เอา {name} ออก',
+  },
   teamMemberSelect: {
     label: 'ผู้รับผิดชอบ',
     placeholder: 'เลือกผู้รับผิดชอบ',

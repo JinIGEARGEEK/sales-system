@@ -47,9 +47,28 @@
         <UIcon name="material-symbols:attach-file" class="size-3.5" />{{ card.attachment_count }}
       </span>
     </div>
-    <div class="flex items-center gap-1.5 text-xs text-(--color-gray)">
+    <div v-if="assignees.shown.length" class="flex items-center" role="group" :aria-label="assigneesLabel" :data-cy="`team-card-assignees-${card.id}`">
+      <span
+        v-for="id in assignees.shown"
+        :key="id"
+        class="-ml-1.5 flex size-6 items-center justify-center rounded-full bg-(--color-primary) text-[10px] text-white ring-2 ring-white first:ml-0"
+        :title="nameOf(id)"
+        role="img"
+        :aria-label="nameOf(id)"
+        :data-cy="`team-card-assignee-${card.id}`"
+      >{{ initialsOf(nameOf(id)) || '?' }}</span>
+      <span
+        v-if="assignees.more"
+        class="-ml-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-(--color-light-gray-2) px-1 text-[10px] ring-2 ring-white"
+        :title="moreNames"
+        role="img"
+        :aria-label="moreNames"
+        :data-cy="`team-card-assignees-more-${card.id}`"
+      >+{{ assignees.more }}</span>
+    </div>
+    <div v-else class="flex items-center gap-1.5 text-xs text-(--color-gray)">
       <UIcon name="material-symbols:person-outline" class="size-4 shrink-0" />
-      <span class="truncate">{{ assigneeName || t('crm.teamBoard.card.unassigned') }}</span>
+      <span class="truncate">{{ t('crm.teamBoard.card.unassigned') }}</span>
     </div>
   </div>
 </template>
@@ -70,5 +89,8 @@ const dueTone = computed(() => (overdue.value ? 'overdue' : dueSoon.value ? 'soo
 const dueColor = computed(() => (overdue.value ? 'error' : dueSoon.value ? 'warning' : 'neutral'))
 const progress = computed(() => checklistProgress(props.card.checklist))
 const labels = computed(() => visibleLabels(props.card.labels))
-const assigneeName = computed(() => teamMembersStore.nameOrBlank(props.card.assigned_to))
+const assignees = computed(() => visibleAssignees(props.card.assignee_ids))
+const nameOf = (id: number) => teamMembersStore.nameOrBlank(id) || `#${id}`
+const assigneesLabel = computed(() => t('crm.teamBoard.card.assignedTo', { names: (props.card.assignee_ids ?? []).map(nameOf).join(', ') }))
+const moreNames = computed(() => (props.card.assignee_ids ?? []).slice(assignees.value.shown.length).map(nameOf).join(', '))
 </script>

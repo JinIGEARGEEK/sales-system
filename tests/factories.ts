@@ -69,7 +69,7 @@ export const makeTeamBoardCard = (overrides: Partial<TeamBoardCard> = {}): TeamB
   description: '',
   status: 'todo',
   priority: 'medium',
-  assigned_to: null,
+  assignee_ids: [],
   due_date: null,
   position: 1,
   labels: [],
