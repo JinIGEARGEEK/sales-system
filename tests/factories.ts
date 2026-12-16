@@ -63,6 +63,22 @@ export const makeQuote = (overrides: Partial<Quote> = {}): Quote => ({
   ...overrides,
 } as Quote)
 
+export const makeTeamBoardCard = (overrides: Partial<TeamBoardCard> = {}): TeamBoardCard => ({
+  id: 1,
+  title: 'Order new name cards',
+  description: '',
+  status: 'todo',
+  priority: 'medium',
+  assigned_to: null,
+  due_date: null,
+  position: 1,
+  created_by: 1,
+  created_at: new Date('2026-12-01T03:00:00Z'),
+  updated_at: new Date('2026-12-01T03:00:00Z'),
+  completed_at: null,
+  ...overrides,
+})
+
 // Wraps `data` in the API's standard paginated envelope, as an Axios-shaped
 // `{ data }` response: pass `extra` to override any envelope field (e.g. a
 // non-default `total`/`page`) for a test that cares about pagination itself.

@@ -12,6 +12,7 @@ import crmLeads from './crm/leads/en'
 import crmProspects from './crm/prospects/en'
 import crmDeals from './crm/deals/en'
 import crmOverviewPipeline from './crm/overviewPipeline/en'
+import crmTeamBoard from './crm/teamBoard/en'
 import crmContacts from './crm/contacts/en'
 import crmCompanies from './crm/companies/en'
 import crmTags from './crm/tags/en'
@@ -51,6 +52,7 @@ export default {
     prospects: crmProspects,
     deals: crmDeals,
     overviewPipeline: crmOverviewPipeline,
+    teamBoard: crmTeamBoard,
     contacts: crmContacts,
     companies: crmCompanies,
     tags: crmTags,

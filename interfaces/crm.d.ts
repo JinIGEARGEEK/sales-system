@@ -93,6 +93,10 @@ type ProjectModalPayload = {
   company_id?: number
   deal_id?: number | null
 }
+// What CrmPipelineBoard needs of any card: where it sits and how it's ordered
+// in its lane. The Deals/Prospects boards use PipelineBoardCard below; the Team
+// Board's cards (TeamBoardCard, `_type: 'team_card'`) satisfy it too.
+interface BoardCardBase { id: number, _type: string, _lane: string, position: number }
 type PipelineBoardCard = ({ id: number, _type: 'deal', _lane: string } & Deal)
   | ({ id: number, _type: 'lead', _lane: string } & Lead)
   | ({ id: number, _type: 'prospect', _lane: string } & Prospect)
@@ -1605,3 +1609,41 @@ interface OutcomeNote extends OutcomeNoteInput {
   created_at: string
   updated_at: string
 }
+
+// Team Board (Overview section): standalone Kanban cards for internal team
+// work, never tied to a Prospect/Lead/Deal/Company/Contact (unlike Task).
+// Lanes are fixed (TEAM_BOARD_STATUSES in useTeamBoard.ts, mirrors the API's
+// models.ValidTeamBoardStatuses).
+type TeamBoardStatus = 'todo' | 'in_progress' | 'review' | 'done'
+type TeamBoardPriority = 'low' | 'medium' | 'high'
+interface TeamBoardCard {
+  id: number
+  title: string
+  description: string
+  status: TeamBoardStatus
+  priority: TeamBoardPriority
+  assigned_to: number | null
+  // Date-only 'YYYY-MM-DD' (useDateOnly.ts), never passed through new Date().
+  due_date: string | null
+  // Orders the card inside its lane only (same fractional scheme as Deal.position).
+  position: number
+  created_by: number
+  created_at: Date
+  updated_at: Date
+  // Set while status is 'done'.
+  completed_at: Date | null
+}
+// A card on the board: TeamBoardCard plus what CrmPipelineBoard places it by.
+type TeamBoardBoardCard = TeamBoardCard & { _type: 'team_card', _lane: TeamBoardStatus }
+// POST /team-board/cards. A new card is appended to its lane's end.
+interface TeamBoardCreatePayload {
+  title: string
+  description?: string
+  status?: TeamBoardStatus
+  priority?: TeamBoardPriority
+  assigned_to?: number | null
+  due_date?: string | null
+}
+// PATCH /team-board/cards/:id is a true partial update: only the keys sent
+// change, null clears assigned_to/due_date.
+type TeamBoardPatchPayload = Partial<Pick<TeamBoardCard, 'title' | 'description' | 'priority' | 'assigned_to' | 'due_date'>>

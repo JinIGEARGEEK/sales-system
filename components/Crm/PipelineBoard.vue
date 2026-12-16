@@ -16,18 +16,18 @@
       v-for="column in columns"
       :key="column.value"
       class="flex h-(--lane-h) w-64 shrink-0 flex-col overflow-hidden rounded-lg border shadow-xl"
-      :style="{ borderColor: getColumnBorderTint(String(column.value), entity) }"
+      :style="{ borderColor: borderTint(String(column.value)) }"
       :data-cy="`pipeline-column-${column.value}`"
       @dragover="onLaneDragOver($event, column.value)"
       @drop="onDrop(column.value)"
     >
       <div
         class="flex items-start justify-between gap-2 border-b border-white/40 px-3 py-2 backdrop-blur-2xl"
-        :style="{ backgroundColor: getColumnHeaderTint(String(column.value), entity) }"
+        :style="{ backgroundColor: headerTint(String(column.value)) }"
       >
         <div class="flex min-w-0 flex-col">
           <span class="text-sm font-medium text-white">{{ column.label }}</span>
-          <span class="text-[11px] text-white/70">{{ getStageDescription(String(column.value), entity) }}</span>
+          <span class="text-[11px] text-white/70">{{ stageDescription(String(column.value)) }}</span>
           <!-- Optional per-lane figure under the title (the Deals board's
                lane value + weighted value): white text on the header tint. -->
           <slot name="column-summary" :column="column" />
@@ -40,7 +40,7 @@
       <div
         class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
         :class="{ 'cursor-pointer': allowQuickAdd && !isLocked(column.value) }"
-        :style="{ backgroundColor: getColumnTint(String(column.value), entity) }"
+        :style="{ backgroundColor: bodyTint(String(column.value)) }"
         @click.self="onEmptyAreaClick(column.value)"
       >
         <!-- First load: placeholder cards instead of an empty lane that
@@ -156,17 +156,17 @@
       v-for="column in columns"
       :key="column.value"
       class="overflow-hidden rounded-lg border"
-      :style="{ borderColor: getColumnBorderTint(String(column.value), entity) }"
+      :style="{ borderColor: borderTint(String(column.value)) }"
     >
       <button
         type="button"
         class="flex w-full items-start justify-between gap-2 px-3 py-2 backdrop-blur-2xl"
-        :style="{ backgroundColor: getColumnHeaderTint(String(column.value), entity) }"
+        :style="{ backgroundColor: headerTint(String(column.value)) }"
         @click="toggleExpanded(String(column.value))"
       >
         <div class="flex min-w-0 flex-col items-start text-left">
           <span class="text-sm font-medium text-white">{{ column.label }}</span>
-          <span class="text-[11px] text-white/70">{{ getStageDescription(String(column.value), entity) }}</span>
+          <span class="text-[11px] text-white/70">{{ stageDescription(String(column.value)) }}</span>
           <slot name="column-summary" :column="column" />
         </div>
         <div class="flex shrink-0 items-center gap-2">
@@ -183,7 +183,7 @@
       <div
         v-show="isExpanded(String(column.value))"
         class="flex flex-col gap-2 p-3 backdrop-blur-xl"
-        :style="{ backgroundColor: getColumnTint(String(column.value), entity) }"
+        :style="{ backgroundColor: bodyTint(String(column.value)) }"
       >
         <template v-if="loading">
           <USkeleton v-for="i in SKELETON_CARDS" :key="`mobile-skeleton-${column.value}-${i}`" class="h-24 w-full rounded-lg" />
@@ -238,13 +238,13 @@
   </div>
 </template>
 
-<script setup lang="ts" generic="T extends PipelineBoardCard">
+<script setup lang="ts" generic="T extends BoardCardBase">
 import { useI18n } from 'vue-i18n'
 import type { StageEntity } from '~/composables/utils/usePipelineStageColors'
 
 const { t } = useI18n()
 
-// Generic over the caller's own card type (`PipelineBoardCard` in
+// Generic over the caller's own card type (`BoardCardBase` in
 // interfaces/crm.d.ts narrowed to what that board holds: Deals + Leads on
 // the Deals board, Prospects on the Prospects board), so @move/@select and
 // the #card slot hand back that narrower type instead of the full union.
@@ -277,6 +277,11 @@ const props = defineProps<{
   // their cards open on click but aren't dragged or moved out. Left out of
   // every "Move to" choice.
   lockedColumns?: string[]
+  // A board whose lanes aren't Deal/Lead/Prospect stages (the Team Board's
+  // fixed lanes) names each lane's colour and subtitle itself, keyed by
+  // column.value; a lane it leaves out falls back to the stage lookup.
+  laneColors?: Record<string, string>
+  laneDescriptions?: Record<string, string>
 }>()
 
 const isLocked = (value: string | number) => !!props.lockedColumns?.includes(String(value))
@@ -285,7 +290,15 @@ const movableColumns = computed(() => props.columns.filter(column => !isLocked(c
 
 const SKELETON_CARDS = 3
 
-const { getColumnHeaderTint, getColumnTint, getColumnBorderTint, getStageDescription } = usePipelineStageColors()
+const {
+  getColumnHeaderTint, getColumnTint, getColumnBorderTint, getStageDescription,
+  headerTintOf, bodyTintOf, borderTintOf,
+} = usePipelineStageColors()
+
+const headerTint = (value: string) => props.laneColors?.[value] ? headerTintOf(props.laneColors[value]) : getColumnHeaderTint(value, props.entity)
+const bodyTint = (value: string) => props.laneColors?.[value] ? bodyTintOf(props.laneColors[value]) : getColumnTint(value, props.entity)
+const borderTint = (value: string) => props.laneColors?.[value] ? borderTintOf(props.laneColors[value]) : getColumnBorderTint(value, props.entity)
+const stageDescription = (value: string) => props.laneDescriptions?.[value] ?? getStageDescription(value, props.entity)
 
 const emit = defineEmits<{
   // position is the drag's own computed insertion point within newValue's

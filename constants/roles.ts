@@ -78,6 +78,11 @@ export const PROJECT_FIELD_LIMITED_ROLES: Role[] = ['Operation']
 // TASK_ROLES plus Operation. Campaigns stay on TASK_ROLES.
 export const TASK_ASSIGNEE_ROLES: Role[] = [...TASK_ROLES, 'Operation']
 
+// Team Board (standalone team work cards): every role reads and writes it,
+// Operation included. A card is deleted by its creator or MANAGER_ROLES.
+// Mirrors the API's team-board routes, which are open to any signed-in role.
+export const TEAM_BOARD_ROLES: Role[] = [...TASK_ASSIGNEE_ROLES]
+
 // Ad campaigns and their monthly spend (2026-12-05): who adds/edits/deletes
 // them, records or imports spend, sees the Ad campaigns page and the Ad
 // performance report. Sales Rep only reads the list (the Ad campaign picker
