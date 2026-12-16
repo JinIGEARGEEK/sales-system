@@ -1,5 +1,5 @@
 import { useI18n } from 'vue-i18n'
-import { AD_CAMPAIGN_ROLES, PROSPECT_ROLES, SALES_PIPELINE_ROLES, TASK_ASSIGNEE_ROLES, TASK_ROLES } from '~/constants/roles'
+import { AD_CAMPAIGN_ROLES, PROSPECT_ROLES, SALES_PIPELINE_ROLES, TASK_ASSIGNEE_ROLES, TASK_ROLES, TEAM_BOARD_ROLES } from '~/constants/roles'
 
 // The app's navigation: one list, role-gated, shared by the desktop sidebar
 // and phone drawer (layouts/default.vue) and the phone bottom bar
@@ -53,7 +53,7 @@ export const useNavMenu = () => {
   const { hasRole } = useRole()
 
   // Sections, top to bottom: the overviews (Dashboard, Reports, Overview
-  // Pipeline), Marketing's funnel (Potential Customers, then the Campaigns and
+  // Pipeline, Team Board), Marketing's funnel (Potential Customers, then the Campaigns and
   // Ad campaigns that feed it), Sales' daily work (Leads, Deals, Tasks), the
   // shared records (Companies, Contacts, Activities, Tags), delivery, admin.
   // Section starts are worked out from what the viewer can see, so hiding a
@@ -76,6 +76,9 @@ export const useNavMenu = () => {
       // Overview Pipeline (FR-CRM-123); Prospect, Lead and Deal lanes on one
       // board for the weekly review, so it sits with the other overviews.
       { section: 'overview', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.overviewPipeline'), path: '/crm/overview-pipeline', roles: SALES_PIPELINE_ROLES },
+      // Team Board: standalone team work cards (no Lead/Deal behind them), for
+      // every role including Operation, so it sits right under the pipeline.
+      { section: 'overview', icon: 'material-symbols:dashboard-outline', label: t('layout.nav.teamBoard'), path: '/crm/team-board', roles: TEAM_BOARD_ROLES },
       // Prospects (§3.1a), the pre-Lead marketing funnel. Gated on its own
       // PROSPECT_ROLES rather than SALES_PIPELINE_ROLES (set-equal today, but
       // separate rules).
