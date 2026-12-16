@@ -124,4 +124,95 @@ describe('stores/teamBoard', () => {
     expect(mockApi.delete).toHaveBeenCalledWith('/team-board/cards/1')
     expect(store.items.map(card => card.id)).toEqual([2])
   })
+
+  it('fetchAll sends the filters and done_within_days, and defaults the new fields on an old card', async () => {
+    const { labels: _l, checklist: _c, recurrence: _r, comment_count: _cc, attachment_count: _ac, ...legacy } = wire()
+    mockApi.get.mockResolvedValueOnce(apiResponse([legacy, wire({ id: 2, labels: ['event'], checklist: [{ id: 'a', text: 'x', done: true }], recurrence: 'weekly', comment_count: 3 })]))
+
+    const cards = await useTeamBoardStore().fetchAll({ label: 'event', due: 'overdue', done_within_days: 14 })
+
+    expect(mockApi.get).toHaveBeenCalledWith('/team-board/cards', { params: { label: 'event', due: 'overdue', done_within_days: 14, page: 1, per_page: 500 } })
+    expect(cards[0]).toMatchObject({ labels: [], checklist: [], recurrence: 'none', comment_count: 0, attachment_count: 0 })
+    expect(cards[1]).toMatchObject({ labels: ['event'], recurrence: 'weekly', comment_count: 3 })
+  })
+
+  it('add and patch send labels, checklist and recurrence as given', async () => {
+    const store = useTeamBoardStore()
+    mockApi.post.mockResolvedValueOnce(apiResponse(wire({ id: 5 })))
+    await store.add({ title: 'Weekly sync', labels: ['ops'], checklist: [{ text: 'agenda', done: false }], recurrence: 'weekly', due_date: '2026-12-20' })
+    expect(mockApi.post).toHaveBeenCalledWith('/team-board/cards', { title: 'Weekly sync', labels: ['ops'], checklist: [{ text: 'agenda', done: false }], recurrence: 'weekly', due_date: '2026-12-20' })
+
+    mockApi.patch.mockResolvedValueOnce(apiResponse(wire({ id: 5, labels: [] })))
+    await store.patch(5, { labels: [] })
+    expect(mockApi.patch).toHaveBeenCalledWith('/team-board/cards/5', { labels: [] })
+  })
+
+  it('fetchLabels returns the label list', async () => {
+    mockApi.get.mockResolvedValueOnce({ data: { data: ['event', 'ops'] } })
+    expect(await useTeamBoardStore().fetchLabels()).toEqual(['event', 'ops'])
+    expect(mockApi.get).toHaveBeenCalledWith('/team-board/labels')
+  })
+
+  it('comments: fetch parses dates, post sends mentions and bumps the card count, delete lowers it', async () => {
+    const store = useTeamBoardStore()
+    store.items = [makeTeamBoardCard({ id: 1, comment_count: 1 })]
+    const raw = { id: 10, card_id: 1, body: 'Hi @Ann', author_id: 2, mentioned_user_ids: [4], created_at: '2026-12-02T03:00:00Z', updated_at: '2026-12-02T03:00:00Z' }
+
+    mockApi.get.mockResolvedValueOnce(apiResponse([raw]))
+    const list = await store.fetchComments(1)
+    expect(mockApi.get).toHaveBeenCalledWith('/team-board/cards/1/comments', { params: { per_page: 200 } })
+    expect(list[0]?.created_at).toBeInstanceOf(Date)
+
+    mockApi.post.mockResolvedValueOnce(apiResponse(raw))
+    await store.addComment(1, 'Hi @Ann', [4])
+    expect(mockApi.post).toHaveBeenCalledWith('/team-board/cards/1/comments', { body: 'Hi @Ann', mentioned_user_ids: [4] })
+    expect(store.items[0]?.comment_count).toBe(2)
+
+    mockApi.post.mockResolvedValueOnce(apiResponse(raw))
+    await store.addComment(1, 'Plain', [])
+    expect(mockApi.post).toHaveBeenLastCalledWith('/team-board/cards/1/comments', { body: 'Plain' })
+
+    mockApi.put.mockResolvedValueOnce(apiResponse({ ...raw, body: 'Edited' }))
+    const edited = await store.updateComment(10, 'Edited', [])
+    expect(mockApi.put).toHaveBeenCalledWith('/team-board/comments/10', { body: 'Edited' })
+    expect(edited.body).toBe('Edited')
+
+    mockApi.delete.mockResolvedValueOnce({})
+    await store.removeComment(1, 10)
+    expect(mockApi.delete).toHaveBeenCalledWith('/team-board/comments/10')
+    expect(store.items[0]?.comment_count).toBe(2)
+  })
+
+  it('fetchHistory returns the entries with parsed dates', async () => {
+    mockApi.get.mockResolvedValueOnce(apiResponse([
+      { id: 1, action: 'moved', user_id: 2, user_name: 'Ann Lee', details: { from: 'todo', to: 'done' }, created_at: '2026-12-02T03:00:00Z' },
+      { id: 2, action: 'created', user_id: null, user_name: '', details: null, created_at: '2026-12-01T03:00:00Z' },
+    ]))
+    const entries = await useTeamBoardStore().fetchHistory(7)
+    expect(mockApi.get).toHaveBeenCalledWith('/team-board/cards/7/history', { params: { per_page: 200 } })
+    expect(entries[0]?.details).toEqual({ from: 'todo', to: 'done' })
+    expect(entries[0]?.created_at).toBeInstanceOf(Date)
+    expect(entries[1]?.details).toBeNull()
+  })
+
+  it('adjustCount never goes below zero', () => {
+    const store = useTeamBoardStore()
+    store.items = [makeTeamBoardCard({ id: 1, attachment_count: 0 })]
+    store.adjustCount(1, 'attachment_count', -1)
+    expect(store.items[0]?.attachment_count).toBe(0)
+  })
+
+  it('trash: fetchTrash fills the trash list and restore removes the card from it', async () => {
+    const store = useTeamBoardStore()
+    mockApi.get.mockResolvedValueOnce(apiResponse([wire({ id: 8, deleted_at: '2026-12-10T03:00:00Z' })], { total: 1 }))
+    await store.fetchTrash(1, 10, 'banner')
+    expect(mockApi.get).toHaveBeenCalledWith('/team-board/cards/trash', { params: { page: 1, per_page: 10, search: 'banner' } })
+    expect(store.trashItems[0]?.deleted_at).toBeInstanceOf(Date)
+    expect(store.trashTotal).toBe(1)
+
+    mockApi.post.mockResolvedValueOnce(apiResponse(wire({ id: 8 })))
+    await store.restore(8)
+    expect(mockApi.post).toHaveBeenCalledWith('/team-board/cards/8/restore')
+    expect(store.trashItems).toEqual([])
+  })
 })

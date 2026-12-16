@@ -105,6 +105,8 @@ const lang = {
     synced_from_quote: 'The value follows the accepted quote. Change the quote instead.',
     not_an_option: 'Pick one of the listed options.',
     too_long: 'This is too long.',
+    too_many: 'There are too many.',
+    due_date_required: 'Set a due date first.',
     unknown_field: 'This field no longer exists. Reload the page.',
     inactive_field: 'This field has been retired and can\'t be changed.',
     immutable: 'This can\'t be changed after the field is created.',

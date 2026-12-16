@@ -3,10 +3,15 @@
 // Task reminders open the record's Tasks, mentions its Activity: the Deal
 // page's own tab route, the Company page's `?tab=`; Contacts, Leads and
 // Potential Customers show both on their single detail page. A reminder
-// whose Task has no record falls back to the all-tasks list.
+// whose Task has no record falls back to the all-tasks list. Team Board
+// notifications (a card assigned to you, an @mention on one) open the board
+// with that card's dialog (`?card=<id>`, which the page removes again).
 export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id'>): string => {
-  const isTask = notification.kind !== 'mention'
   const id = notification.related_id
+  if (notification.kind === 'team_card_assigned' || notification.kind === 'team_card_mention') {
+    return id ? `/crm/team-board?card=${id}` : '/crm/team-board'
+  }
+  const isTask = notification.kind !== 'mention'
   switch (id ? notification.related_type : '') {
     case 'deal':
       return `/crm/deals/${id}/${isTask ? 'tasks' : 'activity'}`
@@ -30,6 +35,9 @@ export const inAppNotificationIcon = (kind: InAppNotificationKind): string => {
     case 'task_overdue':
       return 'material-symbols:assignment-late-outline'
     case 'mention':
+    case 'team_card_mention':
       return 'material-symbols:alternate-email'
+    case 'team_card_assigned':
+      return 'material-symbols:assignment-ind-outline'
   }
 }

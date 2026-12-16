@@ -72,10 +72,29 @@ export const makeTeamBoardCard = (overrides: Partial<TeamBoardCard> = {}): TeamB
   assigned_to: null,
   due_date: null,
   position: 1,
+  labels: [],
+  checklist: [],
+  recurrence: 'none',
+  comment_count: 0,
+  attachment_count: 0,
   created_by: 1,
   created_at: new Date('2026-12-01T03:00:00Z'),
   updated_at: new Date('2026-12-01T03:00:00Z'),
   completed_at: null,
+  ...overrides,
+})
+
+export const makeTeamBoardLane = (overrides: Partial<TeamBoardLane> = {}): TeamBoardLane => ({
+  id: 1,
+  key: 'todo',
+  name: 'To do',
+  description: '',
+  color: '#5B5FE9',
+  sort_order: 1,
+  is_done: false,
+  is_active: true,
+  created_at: new Date('2026-12-01T03:00:00Z'),
+  updated_at: new Date('2026-12-01T03:00:00Z'),
   ...overrides,
 })
 

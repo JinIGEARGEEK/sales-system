@@ -13,6 +13,7 @@ export default {
     notifications: 'กฎการแจ้งเตือน',
     customFields: 'ฟิลด์เพิ่มเติม',
     documents: 'เอกสารใบเสนอราคา',
+    teamBoard: 'บอร์ดทีม',
   },
   relatedConfig: {
     heading: 'การตั้งค่าที่เกี่ยวข้อง',
@@ -46,6 +47,7 @@ export default {
       data: 'ข้อมูล',
       automation: 'ระบบอัตโนมัติ',
       documents: 'เอกสาร',
+      team: 'ทีม',
     },
   },
   stages: {
@@ -118,6 +120,26 @@ export default {
     reservedNameError: '"Converted" สงวนไว้สำหรับ Lead ที่แปลงแล้ว ไม่สามารถใช้ที่นี่ได้',
     saveSuccess: 'บันทึกสถานะ Lead สำเร็จ',
     deactivateSuccess: 'ปิดใช้งานสถานะ Lead สำเร็จ',
+  },
+  teamBoardLanes: {
+    heading: 'คอลัมน์ของบอร์ดทีม',
+    hint: 'คอลัมน์ของบอร์ดทีมเรียงจากซ้ายไปขวา คอลัมน์เสร็จแล้วจะทำให้การ์ดถือว่าเสร็จ ไม่เลยกำหนดอีก และการ์ดที่ทำซ้ำจะสร้างการ์ดรอบถัดไป',
+    addStage: 'เพิ่มคอลัมน์',
+    addTitle: 'เพิ่มคอลัมน์บอร์ดทีม',
+    editTitle: 'แก้ไขคอลัมน์บอร์ดทีม',
+    name: 'ชื่อคอลัมน์',
+    color: 'สี',
+    colorOption: 'สี {color}',
+    isDone: 'คอลัมน์เสร็จแล้ว (การ์ดในคอลัมน์นี้ถือว่าเสร็จ)',
+    done: 'คอลัมน์เสร็จแล้ว',
+    deactivateConfirm: 'ปิดใช้งานคอลัมน์นี้? คอลัมน์จะหายไปจากบอร์ด และปิดคอลัมน์ที่ยังมีการ์ดอยู่ไม่ได้',
+    saveSuccess: 'บันทึกคอลัมน์สำเร็จ',
+    deactivateSuccess: 'ปิดใช้งานคอลัมน์สำเร็จ',
+    errors: {
+      LANE_NOT_EMPTY: 'คอลัมน์นี้ยังมีการ์ดอยู่ ย้ายการ์ดไปคอลัมน์อื่นก่อน',
+      LAST_DONE_LANE: 'บอร์ดต้องมีคอลัมน์เสร็จแล้วอย่างน้อยหนึ่งคอลัมน์',
+      LAST_OPEN_LANE: 'บอร์ดต้องมีคอลัมน์ที่ยังไม่เสร็จอย่างน้อยหนึ่งคอลัมน์',
+    },
   },
   prospectStages: {
     heading: 'ขั้นตอนของ Potential Customer',

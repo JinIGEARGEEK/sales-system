@@ -10,6 +10,7 @@ export default {
     leads: 'Lead',
     companies: 'บริษัท',
     contacts: 'ผู้ติดต่อ',
+    teamCards: 'การ์ดบอร์ดทีม',
   },
   columns: {
     deals: {
@@ -36,6 +37,13 @@ export default {
     companies: {
       name: 'ชื่อ',
       industry: 'อุตสาหกรรม',
+      deletedAt: 'ลบเมื่อ',
+      action: 'การดำเนินการ',
+    },
+    teamCards: {
+      title: 'ชื่อการ์ด',
+      lane: 'คอลัมน์',
+      assignee: 'ผู้รับผิดชอบ',
       deletedAt: 'ลบเมื่อ',
       action: 'การดำเนินการ',
     },

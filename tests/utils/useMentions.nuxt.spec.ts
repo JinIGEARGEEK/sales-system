@@ -86,6 +86,8 @@ describe('inAppNotificationPath', () => {
 
   it('falls back to the lists when the source has no record', () => {
     expect(inAppNotificationPath({ kind: 'task_due', related_type: '', related_id: 0 })).toBe('/crm/tasks')
+    expect(inAppNotificationPath({ kind: 'team_card_assigned', related_type: 'team_card', related_id: 12 })).toBe('/crm/team-board?card=12')
+    expect(inAppNotificationPath({ kind: 'team_card_mention', related_type: 'team_card', related_id: 12 })).toBe('/crm/team-board?card=12')
     expect(inAppNotificationPath({ kind: 'mention', related_type: '', related_id: 0 })).toBe('/crm/activities')
   })
 })
