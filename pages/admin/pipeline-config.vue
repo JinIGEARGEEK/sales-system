@@ -113,6 +113,9 @@
     <div v-else-if="activeTab === 'documents'">
       <AdminPipelineConfigCompanyProfileCard />
     </div>
+    <div v-else-if="activeTab === 'teamBoard'">
+      <AdminPipelineConfigTeamBoardLanesPanel :loading="teamLanesLoading" />
+    </div>
     </div>
     </div>
     </AccessGate>
@@ -151,6 +154,7 @@ const revenueSizeOptionsStore = useRevenueSizeOptionsStore()
 const jobTitleOptionsStore = useJobTitleOptionsStore()
 const productCategoryOptionsStore = useProductCategoryOptionsStore()
 const customFieldsStore = useCustomFieldsStore()
+const teamBoardLanesStore = useTeamBoardLanesStore()
 
 // One section at a time (no child routes), picked by the tab strip (small
 // screens) or the grouped sub-navigation (lg+). `?tab=` selects it, so a
@@ -159,7 +163,7 @@ const customFieldsStore = useCustomFieldsStore()
 // (replace, not push) so a reload or a shared link keeps the section.
 // TAB_VALUES is the single list of sections: the strip's items and the
 // sub-nav's groups derive from it, so a deep link can't drift out of sync.
-const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'customFields', 'notifications', 'documents'] as const
+const TAB_VALUES = ['stages', 'revenue', 'leads', 'prospects', 'company', 'customFields', 'notifications', 'documents', 'teamBoard'] as const
 type TabValue = typeof TAB_VALUES[number]
 const isTab = (value: unknown): value is TabValue => typeof value === 'string' && TAB_VALUES.includes(value as TabValue)
 
@@ -169,6 +173,7 @@ const NAV_GROUPS: { key: string, tabs: TabValue[] }[] = [
   { key: 'data', tabs: ['company', 'customFields'] },
   { key: 'automation', tabs: ['notifications'] },
   { key: 'documents', tabs: ['documents'] },
+  { key: 'team', tabs: ['teamBoard'] },
 ]
 const TAB_ICONS: Record<TabValue, string> = {
   stages: 'material-symbols:view-kanban-outline',
@@ -179,6 +184,7 @@ const TAB_ICONS: Record<TabValue, string> = {
   customFields: 'material-symbols:dataset-outline',
   notifications: 'material-symbols:notifications-outline',
   documents: 'material-symbols:description-outline',
+  teamBoard: 'material-symbols:dashboard-outline',
 }
 
 const router = useRouter()
@@ -220,6 +226,7 @@ const revenueSizesLoading = ref(false)
 const jobTitlesLoading = ref(false)
 const productCategoriesLoading = ref(false)
 const customFieldsLoading = ref(false)
+const teamLanesLoading = ref(false)
 
 guardMounted(async () => {
   stagesLoading.value = true
@@ -248,6 +255,8 @@ guardMounted(async () => {
   productCategoryOptionsStore.fetchAll().catch(notifyApiError).finally(() => { productCategoriesLoading.value = false })
   customFieldsLoading.value = true
   customFieldsStore.fetchAll().catch(notifyApiError).finally(() => { customFieldsLoading.value = false })
+  teamLanesLoading.value = true
+  teamBoardLanesStore.fetchAll(true).catch(notifyApiError).finally(() => { teamLanesLoading.value = false })
   try {
     await appSettingsStore.fetchAll()
   } catch (err) {

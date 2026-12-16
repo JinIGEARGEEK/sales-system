@@ -10,6 +10,7 @@ export default {
     leads: 'Leads',
     companies: 'Companies',
     contacts: 'Contacts',
+    teamCards: 'Team Board cards',
   },
   columns: {
     deals: {
@@ -36,6 +37,13 @@ export default {
     companies: {
       name: 'Name',
       industry: 'Industry',
+      deletedAt: 'Deleted On',
+      action: 'Action',
+    },
+    teamCards: {
+      title: 'Title',
+      lane: 'Lane',
+      assignee: 'Assignee',
       deletedAt: 'Deleted On',
       action: 'Action',
     },

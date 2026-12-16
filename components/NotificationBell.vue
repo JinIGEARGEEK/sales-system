@@ -72,7 +72,7 @@
                 <div class="min-w-0 flex-1">
                   <p class="text-sm" :class="{ 'font-medium': !item.read_at }">{{ headline(item) }}</p>
                   <p v-if="item.related_name" class="truncate text-xs text-(--color-gray)">{{ item.related_name }}</p>
-                  <p v-if="item.kind === 'mention' && item.body" class="line-clamp-2 text-xs text-(--color-gray)">{{ item.body }}</p>
+                  <p v-if="(item.kind === 'mention' || item.kind === 'team_card_mention') && item.body" class="line-clamp-2 text-xs text-(--color-gray)">{{ item.body }}</p>
                   <p class="mt-0.5 flex items-center gap-2 text-xs text-(--color-gray)">
                     <span>{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
                     <UBadge v-if="item.task_status === 'done'" size="sm" variant="subtle" color="success">{{ t('layout.notifications.done') }}</UBadge>
@@ -126,6 +126,14 @@ const headline = (item: InAppNotification) => {
       return item.title?.trim()
         ? t('layout.notifications.mention', { actor, title: item.title })
         : t('layout.notifications.mentionNoTitle', { actor })
+    }
+    case 'team_card_assigned':
+    case 'team_card_mention': {
+      const actor = item.actor_name || t('layout.notifications.someone')
+      const key = item.kind === 'team_card_assigned' ? 'teamCardAssigned' : 'teamCardMention'
+      return item.title?.trim()
+        ? t(`layout.notifications.${key}`, { actor, title: item.title })
+        : t(`layout.notifications.${key}NoTitle`, { actor })
     }
   }
 }

@@ -102,6 +102,23 @@
           @restore="(row: Contact) => requestRestore({ entity: 'contact', row, name: row.name })"
         />
       </div>
+      <div v-else-if="activeTab === 'teamCards'">
+        <TableData
+          v-model:page="teamCardsPage"
+          :columns="teamCardsColumns"
+          :rows="teamCardsRows"
+          :total="teamBoardStore.trashTotal"
+          :total-page="teamCardsTotalPage"
+          :per-page="teamCardsPerPage"
+          :loading="teamCardsLoading"
+          server-paginated
+          v-bind="emptyStateProps"
+          @clear-filters="search = ''"
+          @change-page="onChangeTeamCardsPage"
+          @change-per-page="onChangeTeamCardsPerPage"
+          @restore="(row: TeamBoardCard) => requestRestore({ entity: 'team_card', row, name: row.title })"
+        />
+      </div>
 
       <CrmConfirmDeleteModal
         :open="restoreOpen"
@@ -132,13 +149,17 @@ const prospectsStore = useProspectsStore()
 const leadsStore = useLeadsStore()
 const companiesStore = useCompaniesStore()
 const contactsStore = useContactsStore()
+const teamBoardStore = useTeamBoardStore()
+const lanesStore = useTeamBoardLanesStore()
+const { nameOf: laneName } = useTeamBoardLanes()
+const teamMembersStore = useTeamMembersStore()
 
 // Trash is Admin/Sales Manager only, matching GET /deals/trash and /leads/trash RBAC.
 const { canAccess, guardMounted } = usePageAccess(...MANAGER_ROLES)
 
 // URL-synced (tab + search) so refresh and back/forward: e.g. returning
 // from a restored record: land on the same tab with the same search.
-const TRASH_TABS = ['deals', 'prospects', 'leads', 'companies', 'contacts']
+const TRASH_TABS = ['deals', 'prospects', 'leads', 'companies', 'contacts', 'teamCards']
 const activeTab = useQuerySyncedRef('tab', 'deals', 0, TRASH_TABS)
 // A refresh/back-forward onto a later tab would otherwise leave it scrolled
 // out of sight in this horizontally-scrolling strip on mobile.
@@ -154,6 +175,7 @@ const tabItems = computed(() => [
   { label: t('admin.trash.tabs.leads'), value: 'leads' },
   { label: t('admin.trash.tabs.companies'), value: 'companies' },
   { label: t('admin.trash.tabs.contacts'), value: 'contacts' },
+  { label: t('admin.trash.tabs.teamCards'), value: 'teamCards' },
 ])
 
 const emptyStateProps = computed(() => ({
@@ -418,8 +440,44 @@ watch(() => contactsStore.trashItems, (items) => {
   }
 })
 
-type TrashEntity = 'deal' | 'prospect' | 'lead' | 'company' | 'contact'
-type TrashRow = Deal | Prospect | Lead | Company | Contact
+const {
+  loading: teamCardsLoading,
+  page: teamCardsPage,
+  perPage: teamCardsPerPage,
+  totalPage: teamCardsTotalPage,
+  fetch: fetchTeamCardsTrash,
+  onChangePage: onChangeTeamCardsPage,
+  onChangePerPage: onChangeTeamCardsPerPage,
+} = useTrashTab<TeamBoardCard>(
+  (page, perPage) => teamBoardStore.fetchTrash(page, perPage, search.value),
+  () => teamBoardStore.trashTotal,
+)
+
+const teamCardsRows = computed(() => teamBoardStore.trashItems.map(card => ({
+  ...card,
+  laneName: laneName(card.status),
+  assigneeName: teamMembersStore.nameOrBlank(card.assigned_to) || '-',
+  deletedAtDisplay: card.deleted_at ? dateFormat(card.deleted_at) : '-',
+})))
+
+const teamCardsColumns = computed<TableDataColumn[]>(() => [
+  { label: t('admin.trash.columns.teamCards.title'), align: 'left', field: 'title' },
+  { label: t('admin.trash.columns.teamCards.lane'), align: 'left', field: 'laneName' },
+  { label: t('admin.trash.columns.teamCards.assignee'), align: 'left', field: 'assigneeName' },
+  { label: t('admin.trash.columns.teamCards.deletedAt'), align: 'left', field: 'deletedAtDisplay', fit: true },
+  {
+    label: t('admin.trash.columns.teamCards.action'),
+    align: 'left',
+    field: 'action',
+    type: TABLE_CARD_TYPE.ACTION,
+    actions: [
+      { label: t('admin.trash.actions.restore'), emitName: 'restore', isBorderBottom: false },
+    ],
+  },
+])
+
+type TrashEntity = 'deal' | 'prospect' | 'lead' | 'company' | 'contact' | 'team_card'
+type TrashRow = Deal | Prospect | Lead | Company | Contact | TeamBoardCard
 type RestoreTarget = { entity: TrashEntity, row: TrashRow, name: string }
 
 const { open: restoreOpen, target: restoreTarget, requestDelete: requestRestore, closeDelete: closeRestore } = useDeleteConfirm<RestoreTarget>()
@@ -430,11 +488,12 @@ const RESTORE_HANDLERS: Record<TrashEntity, (id: number) => Promise<unknown>> = 
   lead: id => leadsStore.restore(id),
   company: id => companiesStore.restore(id),
   contact: id => contactsStore.restore(id),
+  team_card: id => teamBoardStore.restore(id),
 }
 
-// Every entity's trash tab is named by its plain plural except "company":
-// the only one whose plural isn't just "+s".
-const tabKeyForEntity = (entity: TrashEntity) => (entity === 'company' ? 'companies' : `${entity}s`)
+// Every entity's trash tab is named by its plain plural except "company"
+// (companies) and "team_card" (teamCards).
+const tabKeyForEntity = (entity: TrashEntity) => (entity === 'company' ? 'companies' : entity === 'team_card' ? 'teamCards' : `${entity}s`)
 
 const onConfirmRestore = async () => {
   if (!restoreTarget.value) return
@@ -456,6 +515,10 @@ guardMounted(() => {
   fetchLeadsTrash()
   fetchCompaniesTrash()
   fetchContactsTrash()
+  fetchTeamCardsTrash()
+  // The lane names and assignees of the trashed cards.
+  lanesStore.ensureLoaded()
+  if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
 })
 
 // Refetches every tab together (not just the active one); each is a
@@ -470,11 +533,13 @@ watch(search, () => {
     leadsPage.value = 1
     companiesPage.value = 1
     contactsPage.value = 1
+    teamCardsPage.value = 1
     fetchDealsTrash()
     fetchProspectsTrash()
     fetchLeadsTrash()
     fetchCompaniesTrash()
     fetchContactsTrash()
+    fetchTeamCardsTrash()
   }, 400)
 })
 </script>

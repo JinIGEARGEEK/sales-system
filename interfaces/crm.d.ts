@@ -160,7 +160,7 @@ type AttachmentCategory = 'Quotation' | 'Proposal' | 'Estimation' | 'Plan' | 'Su
 // generic model, no dedicated Quote-attachments infrastructure.
 // 'prospect' added 2026-09-01: carried over to 'lead' by
 // POST /prospects/:id/convert, same as 'lead' is carried to 'deal'.
-type AttachmentRelatedType = 'lead' | 'deal' | 'company' | 'project' | 'quote' | 'prospect'
+type AttachmentRelatedType = 'lead' | 'deal' | 'company' | 'project' | 'quote' | 'prospect' | 'team_card'
 // Added 2026-08-23 (quotation-builder rebuild): 'excl_tax' is the default (7% VAT added on
 // top). Since 2026-10-01 'incl_tax' with VAT on backs VAT out of the prices instead of adding
 // it again (see useQuoteTotals / the API's ComputeQuoteTotals).
@@ -1051,7 +1051,7 @@ interface ActivityFormSubmit {
 // One in-app notification (GET /notifications, api-system-spec.md §7.8):
 // the top-bar bell. Named InAppNotification so it doesn't shadow the DOM's
 // own Notification type.
-type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention'
+type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_card_assigned' | 'team_card_mention'
 
 interface InAppNotification {
   id: number
@@ -1065,7 +1065,7 @@ interface InAppNotification {
   created_at: Date
   // The CRM record to open, resolved server-side from the Task/Activity;
   // related_id 0 when the source has none.
-  related_type: ActivityRelatedType | ''
+  related_type: ActivityRelatedType | 'team_card' | ''
   related_id: number
   related_name: string
   actor_name: string
@@ -1610,12 +1610,15 @@ interface OutcomeNote extends OutcomeNoteInput {
   updated_at: string
 }
 
-// Team Board (Overview section): standalone Kanban cards for internal team
-// work, never tied to a Prospect/Lead/Deal/Company/Contact (unlike Task).
-// Lanes are fixed (TEAM_BOARD_STATUSES in useTeamBoard.ts, mirrors the API's
-// models.ValidTeamBoardStatuses).
-type TeamBoardStatus = 'todo' | 'in_progress' | 'review' | 'done'
+// Lanes are Admin-configurable (TeamBoardLane, /admin/team-board-lanes; read
+// them from useTeamBoardLanesStore). A card's `status` is its lane's `key`.
+type TeamBoardStatus = string
 type TeamBoardPriority = 'low' | 'medium' | 'high'
+type TeamBoardRecurrence = 'none' | 'daily' | 'weekly' | 'monthly'
+interface TeamBoardChecklistItem { id: string, text: string, done: boolean }
+// What the card dialog edits: an item added there has no `id` yet (the API
+// assigns one on save) and a local `key` for v-for.
+interface TeamBoardChecklistDraft { key: string, id?: string, text: string, done: boolean }
 interface TeamBoardCard {
   id: number
   title: string
@@ -1627,11 +1630,20 @@ interface TeamBoardCard {
   due_date: string | null
   // Orders the card inside its lane only (same fractional scheme as Deal.position).
   position: number
+  labels: string[]
+  checklist: TeamBoardChecklistItem[]
+  // Anything but 'none' needs a due_date; entering a done lane makes the API
+  // create the next card and reset this one to 'none'.
+  recurrence: TeamBoardRecurrence
+  comment_count: number
+  attachment_count: number
   created_by: number
   created_at: Date
   updated_at: Date
-  // Set while status is 'done'.
+  // Set while the card sits in a done lane.
   completed_at: Date | null
+  // Trash only.
+  deleted_at?: Date | null
 }
 // A card on the board: TeamBoardCard plus what CrmPipelineBoard places it by.
 type TeamBoardBoardCard = TeamBoardCard & { _type: 'team_card', _lane: TeamBoardStatus }
@@ -1643,7 +1655,57 @@ interface TeamBoardCreatePayload {
   priority?: TeamBoardPriority
   assigned_to?: number | null
   due_date?: string | null
+  labels?: string[]
+  // Items without an `id` get one from the server.
+  checklist?: Array<{ id?: string, text: string, done: boolean }>
+  recurrence?: TeamBoardRecurrence
 }
 // PATCH /team-board/cards/:id is a true partial update: only the keys sent
 // change, null clears assigned_to/due_date.
-type TeamBoardPatchPayload = Partial<Pick<TeamBoardCard, 'title' | 'description' | 'priority' | 'assigned_to' | 'due_date'>>
+type TeamBoardPatchPayload = Partial<Pick<TeamBoardCreatePayload, 'title' | 'description' | 'priority' | 'assigned_to' | 'due_date' | 'labels' | 'checklist' | 'recurrence'>>
+// One lane (GET /team-board/lanes, Admin CRUD at /admin/team-board-lanes).
+interface TeamBoardLane {
+  id: number
+  key: string
+  name: string
+  description: string
+  // '#RRGGBB'.
+  color: string
+  sort_order: number
+  // A card entering it is complete (completed_at, recurrence, overdue ends).
+  is_done: boolean
+  is_active: boolean
+  created_at: Date
+  updated_at: Date
+}
+// POST takes name + optional description/color/is_done (a new lane goes last);
+// PUT sends the whole record. `sort_order` is how a reorder is saved (as for
+// Lead statuses); assumed accepted on PUT, see stores/teamBoardLanes.ts.
+interface TeamBoardLaneUpdatePayload {
+  name: string
+  description: string
+  color: string
+  is_done: boolean
+  is_active: boolean
+  sort_order?: number
+}
+type TeamBoardLaneCreatePayload = Pick<TeamBoardLaneUpdatePayload, 'name'> & Partial<Pick<TeamBoardLaneUpdatePayload, 'description' | 'color' | 'is_done'>>
+interface TeamBoardComment {
+  id: number
+  card_id: number
+  body: string
+  author_id: number
+  mentioned_user_ids: number[]
+  created_at: Date
+  updated_at: Date
+}
+type TeamBoardHistoryAction = 'created' | 'updated' | 'moved' | 'reassigned' | 'deleted' | 'restored'
+interface TeamBoardHistoryEntry {
+  id: number
+  action: TeamBoardHistoryAction
+  user_id: number | null
+  user_name: string
+  // moved/reassigned: { from, to } (lane keys / user ids or null); updated: { fields }.
+  details: { from?: string | number | null, to?: string | number | null, fields?: string[] } | null
+  created_at: Date
+}

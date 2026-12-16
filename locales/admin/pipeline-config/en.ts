@@ -13,6 +13,7 @@ export default {
     notifications: 'Notification Rules',
     customFields: 'Custom Fields',
     documents: 'Quote Document',
+    teamBoard: 'Team Board',
   },
   relatedConfig: {
     heading: 'Related Configuration',
@@ -46,6 +47,7 @@ export default {
       data: 'Data',
       automation: 'Automation',
       documents: 'Documents',
+      team: 'Team',
     },
   },
   stages: {
@@ -118,6 +120,26 @@ export default {
     reservedNameError: '"Converted" is reserved for converted Leads and can\'t be used here.',
     saveSuccess: 'Lead status saved',
     deactivateSuccess: 'Lead status deactivated',
+  },
+  teamBoardLanes: {
+    heading: 'Team Board Lanes',
+    hint: 'The lanes of the Team Board, left to right. A done lane marks its cards complete: they stop being overdue and repeating cards create their next card.',
+    addStage: 'Add Lane',
+    addTitle: 'Add Team Board Lane',
+    editTitle: 'Edit Team Board Lane',
+    name: 'Lane Name',
+    color: 'Colour',
+    colorOption: 'Colour {color}',
+    isDone: 'Done lane (cards here count as finished)',
+    done: 'Done lane',
+    deactivateConfirm: 'Deactivate this lane? It disappears from the board. A lane that still holds cards can\'t be deactivated.',
+    saveSuccess: 'Lane saved',
+    deactivateSuccess: 'Lane deactivated',
+    errors: {
+      LANE_NOT_EMPTY: 'This lane still has cards. Move them to another lane first.',
+      LAST_DONE_LANE: 'The board needs at least one done lane.',
+      LAST_OPEN_LANE: 'The board needs at least one open lane.',
+    },
   },
   prospectStages: {
     heading: 'Potential Customer Stages',

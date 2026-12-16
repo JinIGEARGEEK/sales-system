@@ -1,13 +1,22 @@
 <template>
-  <UModal :open="open" :title="card ? t('crm.teamBoard.modal.editTitle') : t('crm.teamBoard.modal.addTitle')" @update:open="onUpdateOpen">
+  <UModal
+    :open="open"
+    :title="card ? t('crm.teamBoard.modal.editTitle') : t('crm.teamBoard.modal.addTitle')"
+    :ui="{ content: 'max-w-3xl' }"
+    @update:open="onUpdateOpen"
+  >
     <template #body>
-      <Form ref="formRef">
+      <!-- An existing card gets Comments / Files / History next to the form
+      (a new card has nothing to attach them to yet). -->
+      <TabStrip v-if="card" v-model="activeTab" class="mb-4" :items="tabItems" data-cy="team-card-tabs" />
+
+      <Form v-show="activeTab === 'details'" ref="formRef">
         <div class="grid grid-cols-1 gap-3">
           <InputText v-model="form.title" :label="t('crm.teamBoard.modal.title')" name="title" rules="required" data-cy="team-card-title" />
           <InputTextarea v-model="form.description" :label="t('crm.teamBoard.modal.description')" name="description" />
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <InputSelect v-model="form.priority" :options="priorityOptions" :label="t('crm.teamBoard.modal.priority')" name="priority" rules="required" />
-            <InputDatePicker v-model="form.due_date" :label="t('crm.teamBoard.modal.dueDate')" name="due_date" />
+            <InputDatePicker v-model="form.due_date" :label="t('crm.teamBoard.modal.dueDate')" name="due_date" data-cy="team-card-due-date" />
           </div>
           <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" for-task />
           <!-- A new card lands in the lane whose "Add card" opened this; the
@@ -20,8 +29,27 @@
             name="status"
             rules="required"
           />
+          <div class="flex flex-col gap-1">
+            <InputSelect
+              v-model="form.recurrence"
+              :options="recurrenceOptions"
+              :label="t('crm.teamBoard.recurrenceLabel')"
+              name="recurrence"
+              :disable="!form.due_date"
+              data-cy="team-card-recurrence"
+            />
+            <p class="text-xs text-(--color-gray)" data-cy="team-card-recurrence-hint">
+              {{ form.due_date ? t('crm.teamBoard.recurrenceHint') : t('crm.teamBoard.recurrenceNeedsDue') }}
+            </p>
+          </div>
+          <CrmTeamBoardLabelsInput v-model="form.labels" :suggestions="labelSuggestions" />
+          <CrmTeamBoardChecklistEditor v-model="form.checklist" />
         </div>
       </Form>
+
+      <CrmTeamBoardComments v-if="card && activeTab === 'comments'" :card-id="card.id" />
+      <CrmTeamBoardFiles v-else-if="card && activeTab === 'files'" :card-id="card.id" />
+      <CrmTeamBoardHistory v-else-if="card && activeTab === 'history'" :card-id="card.id" />
     </template>
     <template #footer>
       <div class="flex items-center justify-between gap-3">
@@ -35,8 +63,8 @@
         />
         <span v-else />
         <div class="flex gap-3">
-          <ButtonPrimary :label="t('crm.teamBoard.modal.cancel')" cancel data-cy="team-card-cancel" @click="onUpdateOpen(false)" />
-          <ButtonPrimary :label="t('crm.teamBoard.modal.save')" :loading="loading" data-cy="team-card-save" @click="onSave" />
+          <ButtonPrimary :label="activeTab === 'details' ? t('crm.teamBoard.modal.cancel') : t('crm.teamBoard.modal.close')" cancel data-cy="team-card-cancel" @click="onUpdateOpen(false)" />
+          <ButtonPrimary v-if="activeTab === 'details'" :label="t('crm.teamBoard.modal.save')" :loading="loading" data-cy="team-card-save" @click="onSave" />
         </div>
       </div>
     </template>
@@ -47,6 +75,8 @@
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const lanesStore = useTeamBoardLanesStore()
+const { columns: laneColumns } = useTeamBoardLanes()
 
 const props = defineProps<{
   open: boolean
@@ -57,6 +87,8 @@ const props = defineProps<{
   defaultStatus?: TeamBoardStatus
   // Whether the viewer may delete `card` (its creator or a manager).
   canDelete?: boolean
+  // Labels in use on the board, offered under the labels box.
+  labelSuggestions?: string[]
 }>()
 
 const emit = defineEmits<{
@@ -67,7 +99,16 @@ const emit = defineEmits<{
 }>()
 
 const priorityOptions = computed<Select[]>(() => TEAM_BOARD_PRIORITIES.map(value => ({ value, label: t(`crm.teamBoard.priority.${value}`) })))
-const laneOptions = computed<Select[]>(() => TEAM_BOARD_STATUSES.map(value => ({ value, label: t(`crm.teamBoard.lanes.${value}`) })))
+const recurrenceOptions = computed<Select[]>(() => TEAM_BOARD_RECURRENCES.map(value => ({ value, label: t(`crm.teamBoard.recurrence.${value}`) })))
+const laneOptions = computed<Select[]>(() => laneColumns.value)
+
+const activeTab = ref('details')
+const tabItems = computed(() => [
+  { label: t('crm.teamBoard.tabs.details'), value: 'details' },
+  { label: `${t('crm.teamBoard.tabs.comments')}${props.card?.comment_count ? ` (${props.card.comment_count})` : ''}`, value: 'comments' },
+  { label: `${t('crm.teamBoard.tabs.files')}${props.card?.attachment_count ? ` (${props.card.attachment_count})` : ''}`, value: 'files' },
+  { label: t('crm.teamBoard.tabs.history'), value: 'history' },
+])
 
 const emptyForm = () => ({
   title: props.card?.title ?? '',
@@ -75,18 +116,32 @@ const emptyForm = () => ({
   priority: (props.card?.priority ?? 'medium') as string,
   due_date: props.card?.due_date ?? '',
   assigned_to: props.card?.assigned_to ? String(props.card.assigned_to) : '',
-  status: (props.card?.status ?? props.defaultStatus ?? TEAM_BOARD_DEFAULT_STATUS) as string,
+  status: (props.card?.status ?? props.defaultStatus ?? lanesStore.defaultKey) as string,
+  recurrence: (props.card?.recurrence ?? 'none') as string,
+  labels: [...(props.card?.labels ?? [])] as string[],
+  checklist: checklistDrafts(props.card?.checklist) as TeamBoardChecklistDraft[],
 })
 
 const { form, formRef, validateThenSubmit, showApiFieldErrors, loading, guard, guardDismiss } = useModalForm(() => props.open, emptyForm)
+
+// Every open starts on Details.
+watch(() => props.open, (value) => {
+  if (value) activeTab.value = 'details'
+})
+// A repeat needs a due date (the API 422s otherwise): clearing it resets it.
+watch(() => form.due_date, (value) => {
+  if (!value) form.recurrence = 'none'
+})
 
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
 // Save spins until the parent's handler resolves; a handler that resolves
 // false (it already toasted) or submitFailure() keeps the dialog open with
-// the form intact, and a 422's fields land on the matching inputs.
-const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', showApiFieldErrors)
-const updateAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'update', showApiFieldErrors)
+// the form intact, and a 422's fields land on the matching inputs (labels and
+// recurrence ones land on their own boxes).
+const showFieldErrors = (err: unknown) => showApiFieldErrors(err, { labels: 'label_draft' })
+const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', showFieldErrors)
+const updateAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'update', showFieldErrors)
 
 const onSubmit = guard(async () => {
   const shared = {
@@ -95,6 +150,9 @@ const onSubmit = guard(async () => {
     priority: form.priority as TeamBoardPriority,
     due_date: form.due_date || null,
     assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
+    labels: [...form.labels],
+    checklist: checklistPayload(form.checklist),
+    recurrence: (form.due_date ? form.recurrence : 'none') as TeamBoardRecurrence,
   }
   if (props.card) await updateAndClose(shared)
   else await submitAndClose({ ...shared, status: form.status as TeamBoardStatus })
