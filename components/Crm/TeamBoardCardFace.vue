@@ -48,23 +48,24 @@
       </span>
     </div>
     <div v-if="assignees.shown.length" class="flex items-center" role="group" :aria-label="assigneesLabel" :data-cy="`team-card-assignees-${card.id}`">
-      <span
-        v-for="id in assignees.shown"
-        :key="id"
-        class="-ml-1.5 flex size-6 items-center justify-center rounded-full bg-(--color-primary) text-[10px] text-white ring-2 ring-white first:ml-0"
-        :title="nameOf(id)"
-        role="img"
-        :aria-label="nameOf(id)"
-        :data-cy="`team-card-assignee-${card.id}`"
-      >{{ initialsOf(nameOf(id)) || '?' }}</span>
-      <span
-        v-if="assignees.more"
-        class="-ml-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-(--color-light-gray-2) px-1 text-[10px] ring-2 ring-white"
-        :title="moreNames"
-        role="img"
-        :aria-label="moreNames"
-        :data-cy="`team-card-assignees-more-${card.id}`"
-      >+{{ assignees.more }}</span>
+      <!-- A Nuxt UI tooltip with no open delay: the native `title` waits
+      about a second, too slow for reading who is on a card. -->
+      <UTooltip v-for="id in assignees.shown" :key="id" :text="nameOf(id)" :delay-duration="0" :content="{ side: 'top' }">
+        <span
+          class="-ml-1.5 flex size-6 items-center justify-center rounded-full bg-(--color-primary) text-[10px] text-white ring-2 ring-white first:ml-0"
+          role="img"
+          :aria-label="nameOf(id)"
+          :data-cy="`team-card-assignee-${card.id}`"
+        >{{ initialsOf(nameOf(id)) || '?' }}</span>
+      </UTooltip>
+      <UTooltip v-if="assignees.more" :text="moreNames" :delay-duration="0" :content="{ side: 'top' }">
+        <span
+          class="-ml-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-(--color-light-gray-2) px-1 text-[10px] ring-2 ring-white"
+          role="img"
+          :aria-label="moreNames"
+          :data-cy="`team-card-assignees-more-${card.id}`"
+        >+{{ assignees.more }}</span>
+      </UTooltip>
     </div>
     <div v-else class="flex items-center gap-1.5 text-xs text-(--color-gray)">
       <UIcon name="material-symbols:person-outline" class="size-4 shrink-0" />
