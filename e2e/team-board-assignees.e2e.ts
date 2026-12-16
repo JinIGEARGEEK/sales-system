@@ -43,6 +43,14 @@ test.describe('Team Board assignees', () => {
     await page.goto('/crm/team-board')
   })
 
+  test('hovering an assignee shows the full name at once', async ({ page }) => {
+    card = { ...card, assignee_ids: [2, 3] }
+    await page.reload()
+    await page.getByTestId('team-card-assignee-1').first().hover()
+    // No native-title delay: the tooltip is on screen well under a second.
+    await expect(page.locator('[data-reka-popper-content-wrapper]').getByText('Ann Lee').first()).toBeVisible({ timeout: 500 })
+  })
+
   test('add two assignees, then remove one', async ({ page }) => {
     const face = page.getByTestId('pipeline-column-todo')
     await expect(face.getByText('Unassigned')).toBeVisible()
