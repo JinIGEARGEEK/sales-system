@@ -100,7 +100,7 @@ test.describe('Team Board', () => {
 
     await expect(page.getByTestId('pipeline-column-review').getByText('Prepare audit pack')).toBeVisible()
     expect(created).toHaveLength(1)
-    expect(created[0]).toMatchObject({ title: 'Prepare audit pack', status: 'review', priority: 'medium', assigned_to: null, due_date: null, labels: [], checklist: [], recurrence: 'none' })
+    expect(created[0]).toMatchObject({ title: 'Prepare audit pack', status: 'review', priority: 'medium', assignee_ids: [], due_date: null, labels: [], checklist: [], recurrence: 'none' })
   })
 
   test('the Move to menu sends the move and the card changes lane', async ({ page }) => {

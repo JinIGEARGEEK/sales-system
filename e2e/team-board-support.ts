@@ -2,7 +2,7 @@
 const now = new Date().toISOString()
 
 export const teamCard = (overrides: Record<string, unknown> = {}) => ({
-  id: 1, title: 'Order name cards', description: '', status: 'todo', priority: 'medium', assigned_to: null,
+  id: 1, title: 'Order name cards', description: '', status: 'todo', priority: 'medium', assignee_ids: [],
   due_date: null, position: 1, labels: [], checklist: [], recurrence: 'none', comment_count: 0, attachment_count: 0,
   created_by: 1, created_at: now, updated_at: now, completed_at: null,
   ...overrides,

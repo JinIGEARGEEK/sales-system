@@ -6,6 +6,7 @@
 const parseCard = (card: TeamBoardCard): TeamBoardCard => ({
   ...card,
   due_date: toDateOnly(card.due_date),
+  assignee_ids: card.assignee_ids ?? [],
   labels: card.labels ?? [],
   checklist: card.checklist ?? [],
   recurrence: card.recurrence ?? 'none',
@@ -44,7 +45,7 @@ export const useTeamBoardStore = defineStore('teamBoard', {
   }),
   actions: {
     ...createTrashActions<TeamBoardCard>('/team-board/cards', parseCard),
-    // The cards matching `params` (search `q`, `assigned_to`, `priority`, `label`,
+    // The cards matching `params` (search `q`, `assigned_to` (a user id, "unassigned"), `mine`, `priority`, `label`,
     // `due`, `done_within_days`, ...),
     // following the pages until the last one. Doesn't touch `items`: the board
     // assigns it only when this was its latest request (a slow earlier search
@@ -69,7 +70,7 @@ export const useTeamBoardStore = defineStore('teamBoard', {
       return created
     },
     // Only the keys in `changes` are sent (a true partial update); null clears
-    // assigned_to / due_date.
+    // due_date; assignee_ids: [] clears the assignees.
     async patch (id: number, changes: TeamBoardPatchPayload): Promise<TeamBoardCard> {
       const { $api } = useNuxtApp()
       const response = await $api.patch<ApiResponse<TeamBoardCard>>(`/team-board/cards/${id}`, changes)

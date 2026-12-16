@@ -456,7 +456,7 @@ const {
 const teamCardsRows = computed(() => teamBoardStore.trashItems.map(card => ({
   ...card,
   laneName: laneName(card.status),
-  assigneeName: teamMembersStore.nameOrBlank(card.assigned_to) || '-',
+  assigneeName: (card.assignee_ids ?? []).map(id => teamMembersStore.nameOrBlank(id) || `#${id}`).join(', ') || '-',
   deletedAtDisplay: card.deleted_at ? dateFormat(card.deleted_at) : '-',
 })))
 

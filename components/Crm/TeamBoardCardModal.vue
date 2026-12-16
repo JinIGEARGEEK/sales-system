@@ -18,7 +18,7 @@
             <InputSelect v-model="form.priority" :options="priorityOptions" :label="t('crm.teamBoard.modal.priority')" name="priority" rules="required" />
             <InputDatePicker v-model="form.due_date" :label="t('crm.teamBoard.modal.dueDate')" name="due_date" data-cy="team-card-due-date" />
           </div>
-          <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" for-task />
+          <CrmTeamMemberMultiSelect v-model="form.assignee_ids" name="assignee_ids" :label="t('crm.teamBoard.modal.assignees')" data-cy="team-card-assignees" />
           <!-- A new card lands in the lane whose "Add card" opened this; the
           lane of an existing card changes by moving it on the board. -->
           <InputSelect
@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const lanesStore = useTeamBoardLanesStore()
 const { columns: laneColumns } = useTeamBoardLanes()
 
@@ -115,7 +115,7 @@ const emptyForm = () => ({
   description: props.card?.description ?? '',
   priority: (props.card?.priority ?? 'medium') as string,
   due_date: props.card?.due_date ?? '',
-  assigned_to: props.card?.assigned_to ? String(props.card.assigned_to) : '',
+  assignee_ids: [...(props.card?.assignee_ids ?? [])] as number[],
   status: (props.card?.status ?? props.defaultStatus ?? lanesStore.defaultKey) as string,
   recurrence: (props.card?.recurrence ?? 'none') as string,
   labels: [...(props.card?.labels ?? [])] as string[],
@@ -139,7 +139,15 @@ const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value)
 // false (it already toasted) or submitFailure() keeps the dialog open with
 // the form intact, and a 422's fields land on the matching inputs (labels and
 // recurrence ones land on their own boxes).
-const showFieldErrors = (err: unknown) => showApiFieldErrors(err, { labels: 'label_draft' })
+const showFieldErrors = (err: unknown) => {
+  showApiFieldErrors(err, { labels: 'label_draft' })
+  // fields.assignee_ids ["invalid"|"too_many"|"duplicate"] in this field's own words.
+  const code = getApiErrorFields(err)?.assignee_ids?.[0]
+  if (code) {
+    const key = `crm.teamBoard.assigneeError.${code}`
+    formRef.value?.setErrors({ assignee_ids: te(key) ? t(key, { max: TEAM_BOARD_MAX_ASSIGNEES }) : t('crm.teamBoard.assigneeError.invalid') })
+  }
+}
 const submitAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'submit', showFieldErrors)
 const updateAndClose = useAwaitableSubmit(() => onUpdateOpen(false), 'update', showFieldErrors)
 
@@ -149,7 +157,7 @@ const onSubmit = guard(async () => {
     description: form.description,
     priority: form.priority as TeamBoardPriority,
     due_date: form.due_date || null,
-    assigned_to: form.assigned_to ? Number(form.assigned_to) : null,
+    assignee_ids: [...form.assignee_ids],
     labels: [...form.labels],
     checklist: checklistPayload(form.checklist),
     recurrence: (form.due_date ? form.recurrence : 'none') as TeamBoardRecurrence,

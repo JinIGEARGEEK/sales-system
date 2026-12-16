@@ -90,6 +90,25 @@ describe('useTeamBoard helpers', () => {
     expect(teamBoardChanges({ checklist: [{ id: 'a1', text: 'one', done: false }, { text: 'two', done: false }] }, card).checklist).toHaveLength(2)
   })
 
+  it('teamBoardChanges compares assignee_ids as ordered arrays and sends [] to clear', () => {
+    const card = makeTeamBoardCard({ assignee_ids: [2, 3] })
+    expect(teamBoardChanges({ assignee_ids: [2, 3] }, card)).toEqual({})
+    expect(teamBoardChanges({ assignee_ids: [3, 2] }, card)).toEqual({ assignee_ids: [3, 2] })
+    expect(teamBoardChanges({ assignee_ids: [2] }, card)).toEqual({ assignee_ids: [2] })
+    expect(teamBoardChanges({ assignee_ids: [] }, card)).toEqual({ assignee_ids: [] })
+    expect(teamBoardChanges({ assignee_ids: [] }, makeTeamBoardCard())).toEqual({})
+  })
+
+  it('visibleAssignees shows the first three and counts the rest; initialsOf takes up to two letters', () => {
+    expect(visibleAssignees([1, 2, 3, 4, 5])).toEqual({ shown: [1, 2, 3], more: 2 })
+    expect(visibleAssignees([1])).toEqual({ shown: [1], more: 0 })
+    expect(visibleAssignees(undefined)).toEqual({ shown: [], more: 0 })
+    expect(initialsOf('Ann Lee')).toBe('AL')
+    expect(initialsOf('somchai')).toBe('S')
+    expect(initialsOf('  ')).toBe('')
+    expect(TEAM_BOARD_MAX_ASSIGNEES).toBe(10)
+  })
+
   describe('teamBoardLaneLabel', () => {
     const te = (key: string) => key.startsWith('crm.teamBoard.')
     const t = (key: string) => `th:${key}`
