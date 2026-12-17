@@ -11,7 +11,7 @@
           @click="addAttachmentOpen = true"
         />
       </div>
-      <CrmAttachmentList :attachments="dealAttachments" @remove="onRemoveAttachment" />
+      <CrmAttachmentList :attachments="dealAttachments" :loading="attachmentsLoading" @remove="onRemoveAttachment" />
     </ContainerTemplate>
 
     <CrmAddAttachmentModal
@@ -40,8 +40,9 @@ const dealId = Number(route.params.id)
 // SALES_PIPELINE_ROLES, so reuse it rather than re-listing the same 3 roles.
 const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 
+const attachmentsLoading = ref(true)
 onMounted(() => {
-  attachmentsStore.fetchForRelated('deal', dealId).catch(notifyApiError)
+  attachmentsStore.fetchForRelated('deal', dealId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
 })
 
 const addAttachmentOpen = ref(false)

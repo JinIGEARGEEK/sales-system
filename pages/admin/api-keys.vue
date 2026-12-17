@@ -1,18 +1,11 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-medium">{{ t('admin.apiKeys.index.heading') }}</h2>
-          <p class="text-sm text-(--color-gray)">{{ t('admin.apiKeys.index.subheading') }}</p>
-        </div>
-        <ButtonPrimary
-          :label="t('admin.apiKeys.index.addKey')"
-          icon="material-symbols:add"
-          @click="createModalOpen = true"
-        />
-      </div>
-
+  <CrmListPage
+    page-key="api-keys"
+    :title="t('admin.apiKeys.index.heading')"
+    :description="t('admin.apiKeys.index.subheading')"
+    :actions="headerActions"
+    :can-access="canAccess"
+  >
       <UCard :ui="GLASS_PANEL_UI">
         <TableData
           v-model:page="page"
@@ -53,8 +46,7 @@
         confirm-color="error"
         @confirm="confirmRevoke"
       />
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -136,6 +128,10 @@ const columns = computed<TableDataColumn[]>(() => [
 ])
 
 const createModalOpen = ref(false)
+
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  { key: 'add', label: t('admin.apiKeys.index.addKey'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, onSelect: () => { createModalOpen.value = true } },
+])
 const revealModalOpen = ref(false)
 const revealedKey = ref('')
 

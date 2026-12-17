@@ -1,18 +1,24 @@
 <template>
-  <div class="p-5">
-    <AccessGate :can-access="canAccess">
-      <div class="mb-4 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 class="text-xl font-medium">{{ t('crm.campaigns.index.heading') }}</h2>
-          <p class="text-sm text-(--color-gray)">{{ t('crm.campaigns.index.subheading') }}</p>
+  <CrmListPage
+    page-key="campaigns"
+    :title="t('crm.campaigns.index.heading')"
+    :description="t('crm.campaigns.index.subheading')"
+    :actions="headerActions"
+    :filter-count="activeFilterCount"
+    :can-access="canAccess"
+    @clear-filters="clearFilters"
+  >
+    <template #filters>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="w-full sm:w-72">
+          <InputText v-model="search" icon="material-symbols:search" :placeholder="t('crm.campaigns.index.searchPlaceholder')" name="campaignSearch" data-cy="campaign-search" />
         </div>
-        <ButtonPrimary
-          icon="material-symbols:campaign-outline"
-          :label="t('crm.campaigns.index.startCampaign')"
-          data-cy="start-campaign-button"
-          @click="navigateTo('/crm/campaigns/new')"
-        />
+        <!-- A dropdown, not pills: nine types (long in Thai) don't fit one row. -->
+        <div class="w-full sm:w-72">
+          <InputSelect v-model="typeFilter" :options="typeFilterOptions" name="campaignTypeFilter" data-cy="campaign-type-filter" />
+        </div>
       </div>
+    </template>
 
       <div v-if="loading" class="flex flex-col gap-3">
         <USkeleton v-for="i in 3" :key="`campaign-skeleton-${i}`" class="h-20 w-full rounded-lg" />
@@ -39,15 +45,6 @@
       </div>
 
       <div v-else class="flex flex-col gap-3">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div class="w-full sm:w-72">
-            <InputText v-model="search" :placeholder="t('crm.campaigns.index.searchPlaceholder')" name="campaignSearch" data-cy="campaign-search" />
-          </div>
-          <!-- A dropdown, not pills: nine types (long in Thai) don't fit one row. -->
-          <div class="w-full sm:w-72">
-            <InputSelect v-model="typeFilter" :options="typeFilterOptions" name="campaignTypeFilter" data-cy="campaign-type-filter" />
-          </div>
-        </div>
         <p class="text-xs text-(--color-gray)">{{ t('crm.campaigns.results.hint') }}</p>
 
         <p v-if="visibleCampaigns.length === 0" class="py-6 text-center text-sm text-(--color-gray)" data-cy="campaigns-no-results">
@@ -89,8 +86,7 @@
           <USkeleton v-else class="mt-4 h-24 w-full" />
         </ContainerTemplate>
       </div>
-    </AccessGate>
-  </div>
+  </CrmListPage>
 </template>
 
 <script setup lang="ts">
@@ -138,6 +134,24 @@ const visibleCampaigns = computed(() => {
     (typeFilter.value === ALL_TYPES || campaign.type === typeFilter.value)
     && (!term || campaign.name.toLowerCase().includes(term)))
 })
+
+const headerActions = computed<CrmHeaderAction[]>(() => [
+  {
+    key: 'start',
+    label: t('crm.campaigns.index.startCampaign'),
+    mobileLabel: t('layout.headerActions.add'),
+    icon: 'material-symbols:campaign-outline',
+    primary: true,
+    dataCy: 'start-campaign-button',
+    onSelect: () => navigateTo('/crm/campaigns/new'),
+  },
+])
+
+const activeFilterCount = computed(() => (search.value.trim() ? 1 : 0) + (typeFilter.value !== ALL_TYPES ? 1 : 0))
+const clearFilters = () => {
+  search.value = ''
+  typeFilter.value = ALL_TYPES
+}
 
 const progressFor = (campaignId: number): CampaignProgress | undefined => progressByCampaign.value[campaignId]
 </script>

@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div v-if="attachments.length === 0" class="py-6 text-center text-sm text-(--color-gray)">
+    <div v-if="loading" class="flex flex-col gap-2" data-cy="attachments-loading">
+      <USkeleton v-for="n in 2" :key="n" class="h-14 w-full" />
+    </div>
+    <div v-else-if="attachments.length === 0" class="py-6 text-center text-sm text-(--color-gray)">
       {{ t('crm.components.attachmentList.noAttachments') }}
     </div>
     <div v-else class="flex flex-col gap-2">
@@ -109,6 +112,8 @@ const attachmentsStore = useAttachmentsStore()
 
 defineProps<{
   attachments: Attachment[]
+  // The first fetch is still running: skeleton rows instead of a false "no attachments".
+  loading?: boolean
 }>()
 
 // Mirrors the backend's DELETE /attachments/:id check exactly; CanWrite(c,

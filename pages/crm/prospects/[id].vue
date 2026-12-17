@@ -220,7 +220,7 @@
               />
             </div>
           </template>
-          <CrmAttachmentList :attachments="prospectAttachments" @remove="onRemoveAttachment" />
+          <CrmAttachmentList :attachments="prospectAttachments" :loading="attachmentsLoading" @remove="onRemoveAttachment" />
         </UCard>
       </template>
     </CrmRecordDetailLayout>
@@ -298,6 +298,7 @@ const prospect = computed(() => prospectsStore.items.find(p => p.id === prospect
 // since-deactivated source) keeps its value selectable.
 const sourceOptions = computed<Select[]>(() => leadSourcesStore.optionsWith(prospect.value?.source))
 
+const attachmentsLoading = ref(true)
 guardMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Prospect, and
   // fetchAll's 200-row cache (newest-first) can miss an older one entirely.
@@ -305,7 +306,7 @@ guardMounted(() => {
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  attachmentsStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)
+  attachmentsStore.fetchForRelated('prospect', prospectId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
   activitiesStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)
 })
 

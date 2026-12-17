@@ -343,7 +343,7 @@
             @click="addAttachmentOpen = true"
           />
         </div>
-        <CrmAttachmentList :attachments="leadAttachments" @remove="onRemoveAttachment" />
+        <CrmAttachmentList :attachments="leadAttachments" :loading="attachmentsLoading" @remove="onRemoveAttachment" />
       </ContainerTemplate>
 
       <!-- Deal Outcome Factors: why it was Qualified/Disqualified, plus
@@ -472,6 +472,7 @@ const { showScore } = useLeadScoreVisibility(() => (lead.value ? [lead.value] : 
 // server-side: reload it (the score popover refetches on the change).
 const refreshLead = () => { leadsStore.fetchOne(leadId).catch(() => {}) }
 
+const attachmentsLoading = ref(true)
 onMounted(() => {
   leadStagesStore.ensureLoaded()
   // fetchOne, not fetchAll: this page only ever needs this one Lead, and
@@ -480,7 +481,7 @@ onMounted(() => {
   trackRecord(leadsStore.items.some(l => l.id === leadId) ? undefined : leadsStore.fetchOne(leadId).catch(notifyLoadError))
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  attachmentsStore.fetchForRelated('lead', leadId).catch(notifyApiError)
+  attachmentsStore.fetchForRelated('lead', leadId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
   activitiesStore.fetchForRelated('lead', leadId).catch(notifyApiError)
 })
 

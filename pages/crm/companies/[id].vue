@@ -350,7 +350,7 @@
           :add-label="canManageAttachments ? t('crm.companies.detail.addAttachment') : undefined"
           @add="addAttachmentOpen = true"
         >
-          <CrmAttachmentList :attachments="companyAttachments" @remove="onRemoveAttachment" />
+          <CrmAttachmentList :attachments="companyAttachments" :loading="attachmentsLoading" @remove="onRemoveAttachment" />
         </CrmRelatedList>
 
         <CrmAddAttachmentModal
@@ -438,6 +438,7 @@ const openCampaignModal = () => {
   if (company.value) openCampaignModalFor([{ type: 'company', id: company.value.id, name: company.value.name }])
 }
 
+const attachmentsLoading = ref(true)
 onMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Company, and
   // fetchAll's 200-row cache (newest-first) can miss an older one entirely;
@@ -457,7 +458,7 @@ onMounted(() => {
   activitiesStore.fetchForRelated('company', companyId).catch(notifyApiError)
   customerProductsStore.fetchForCompany(companyId).catch(notifyApiError)
   projectsStore.fetchForCompany(companyId).catch(notifyApiError)
-  attachmentsStore.fetchForRelated('company', companyId).catch(notifyApiError)
+  attachmentsStore.fetchForRelated('company', companyId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
   fetchOutstanding()
 })
 

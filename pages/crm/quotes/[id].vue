@@ -240,7 +240,7 @@
                 <ButtonPrimary :label="t('crm.quotes.editor.addAttachment')" icon="material-symbols:add" small data-cy="quote-add-attachment" @click="addAttachmentOpen = true" />
               </div>
             </template>
-            <CrmAttachmentList :attachments="quoteAttachments" @remove="onRemoveAttachment" />
+            <CrmAttachmentList :attachments="quoteAttachments" :loading="attachmentsLoading" @remove="onRemoveAttachment" />
           </UCard>
         </div>
       </div>
@@ -335,6 +335,7 @@ const loadQuoteAndDeal = async () => {
   return true
 }
 
+const attachmentsLoading = ref(true)
 onMounted(async () => {
   const loaded = loadQuoteAndDeal()
   trackRecord(loaded)
@@ -349,7 +350,7 @@ onMounted(async () => {
     projectsStore.fetchForCompany(deal.value.company_id).catch(notifyApiError)
   }
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  attachmentsStore.fetchForRelated('quote', quoteId).catch(notifyApiError)
+  attachmentsStore.fetchForRelated('quote', quoteId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
 })
 
 const PRICE_TYPE_OPTIONS: Select[] = [
