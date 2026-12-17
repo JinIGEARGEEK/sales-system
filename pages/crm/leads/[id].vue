@@ -244,7 +244,7 @@
                      its own save); the form keeps only the owner. -->
                 <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
                 <div class="md:col-span-2">
-                  <InputTextarea v-model="form.notes" :label="t('crm.leads.detail.background')" name="notes" rows="3" autoresize maxrows="8" />
+                  <CrmRichTextEditor v-model="form.notes" :label="t('crm.leads.detail.background')" name="notes" rows="4" :mentions="false" :hint="false" data-cy="lead-notes" />
                   <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.leads.detail.backgroundHint') }}</p>
                 </div>
               </fieldset>

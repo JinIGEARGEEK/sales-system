@@ -89,12 +89,16 @@ test('contact links and the save bar', async ({ page }) => {
 
   const bar = page.getByTestId('form-save-bar')
   await expect(bar.getByTestId('form-save-bar-dirty')).toHaveCount(0)
-  const notes = page.locator('form', { has: bar }).locator('textarea[name="notes"]')
-  await notes.fill('First call went well\nSent the proposal')
+  const notes = page.getByTestId('prospect-notes')
+  await notes.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Sent the proposal')
   await expect(bar.getByTestId('form-save-bar-dirty')).toHaveText(/Unsaved changes/)
 
   await bar.getByTestId('form-save-bar-discard').click()
-  await expect(notes).toHaveValue('First call went well')
+  await expect(notes).toContainText('First call went well')
+  await expect(notes).not.toContainText('Sent the proposal')
   await expect(bar.getByTestId('form-save-bar-dirty')).toHaveCount(0)
 })
 

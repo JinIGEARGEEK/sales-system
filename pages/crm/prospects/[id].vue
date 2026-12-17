@@ -117,7 +117,7 @@
             <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
             <InputText v-model="form.tags" :label="t('crm.prospects.detail.tags')" :placeholder="t('crm.prospects.detail.tagsPlaceholder')" name="tags" />
             <div class="md:col-span-2">
-              <InputTextarea v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" autoresize />
+              <CrmRichTextEditor v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" :mentions="false" :hint="false" data-cy="prospect-notes" />
             </div>
             <!-- Business Unit and ad attribution: folded while empty. -->
             <CrmMoreDetails :filled="moreDetailsFilled" :fields="MORE_DETAILS_FIELDS" :hint="t('crm.components.recordDetail.moreDetails.prospectHint')">

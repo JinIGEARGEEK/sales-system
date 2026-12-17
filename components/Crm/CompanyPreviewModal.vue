@@ -31,7 +31,8 @@
           </div>
           <div class="sm:col-span-2">
             <p class="text-(--color-gray)">{{ t('crm.companies.detail.notes') }}</p>
-            <p class="whitespace-pre-wrap">{{ company.notes || '-' }}</p>
+            <CrmRichText v-if="company.notes" :html="company.notes" />
+            <p v-else>-</p>
           </div>
           <CrmCustomFieldValues entity="company" :values="company.custom_fields" />
         </div>
