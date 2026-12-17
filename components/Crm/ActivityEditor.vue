@@ -12,10 +12,11 @@
     @keydown.enter.ctrl.prevent="save"
     @keydown.esc.stop="emit('close')"
   >
-    <CrmMentionTextarea
+    <CrmRichTextEditor
       v-model="form.notes"
       name="notes"
       rows="4"
+      submit-shortcut
       :placeholder="t('crm.components.activityComposer.placeholder')"
       hint
       data-cy="activity-edit-notes"
@@ -69,7 +70,7 @@ const formRef = ref<{ validate: () => Promise<{ valid: boolean }> } | null>(null
 const saving = ref(false)
 
 // A note-only activity can't be emptied (an older one keeps its subject).
-const canSave = computed(() => !!form.notes.trim() || !!props.activity.subject.trim())
+const canSave = computed(() => !isRichEmpty(form.notes) || !!props.activity.subject.trim())
 
 const save = async () => {
   if (saving.value || !canSave.value) return

@@ -59,11 +59,30 @@ describe('mentionedIdsIn', () => {
   })
 })
 
+describe('mentionedIdsIn (rich text)', () => {
+  it('reads the data-mention nodes, once each, in order', () => {
+    const html = '<p>Hi <span data-mention="4">@Bob Stone</span> and <span data-mention="1">@Ann Lee</span> <span data-mention="4">@Bob Stone</span></p>'
+    expect(mentionedIdsIn(html, members)).toEqual([4, 1])
+  })
+
+  it('also counts a typed "@Name" in the text, after the nodes', () => {
+    expect(mentionedIdsIn('<p><span data-mention="4">@Bob Stone</span> cc @Ann Lee</p>', members)).toEqual([4, 1])
+  })
+
+  it('finds nothing in formatted text with no mention, or an email address', () => {
+    expect(mentionedIdsIn('<p>mail <strong>ann@example.com</strong></p>', members)).toEqual([])
+  })
+
+  it('keeps matching legacy plain text by name', () => {
+    expect(mentionedIdsIn('Hi @Ann Lee\nand @Bob Stone', members)).toEqual([1, 4])
+  })
+})
+
 describe('splitMentions', () => {
   it('marks only the given members\' mentions', () => {
     expect(splitMentions('Hi @Ann Lee and @Bob Stone!', [ann])).toEqual([
       { text: 'Hi ', mention: false },
-      { text: '@Ann Lee', mention: true },
+      { text: '@Ann Lee', mention: true, id: 1 },
       { text: ' and @Bob Stone!', mention: false },
     ])
   })

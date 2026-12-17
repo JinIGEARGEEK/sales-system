@@ -44,13 +44,17 @@
             @close="editingId = null"
           />
           <!-- A meeting summary can run to pages: the first 4 lines, then
-               Show more. wrap-anywhere: a long link breaks instead of
+               Show more (CrmRichText clamp). A long link breaks instead of
                running out of the card. -->
-          <CrmClampedText v-else-if="item.notes" class="mt-1">
-            <p class="text-sm whitespace-pre-line wrap-anywhere" :class="item.subject ? 'text-(--color-gray)' : ''" data-cy="activity-note">
-              <CrmMentionText :text="item.notes" :mentioned-user-ids="item.mentioned_user_ids" />
-            </p>
-          </CrmClampedText>
+          <CrmRichText
+            v-else-if="item.notes"
+            :html="item.notes"
+            :mentioned-user-ids="item.mentioned_user_ids"
+            :clamp="4"
+            class="mt-1"
+            :class="item.subject ? 'text-(--color-gray)' : ''"
+            data-cy="activity-note"
+          />
         </div>
       </div>
     </div>

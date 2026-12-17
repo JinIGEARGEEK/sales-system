@@ -72,10 +72,13 @@
                 rules="required"
                 data-cy="campaign-priority-select"
               />
-              <InputTextarea
+              <CrmRichTextEditor
                 v-model="form.description"
                 :label="t('crm.components.addTaskModal.description')"
                 name="description"
+                rows="3"
+                :mentions="false"
+                :hint="false"
                 data-cy="campaign-description-input"
               />
             </div>

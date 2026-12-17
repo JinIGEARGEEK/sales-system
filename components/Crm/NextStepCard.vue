@@ -35,7 +35,7 @@
       />
       <div class="min-w-0 flex-1">
         <p class="text-sm font-medium wrap-anywhere">{{ task.title }}</p>
-        <p v-if="task.description" class="mt-0.5 line-clamp-2 text-xs text-(--color-gray)">{{ task.description }}</p>
+        <p v-if="plainText(task.description)" class="mt-0.5 line-clamp-2 text-xs whitespace-pre-line text-(--color-gray)">{{ plainText(task.description) }}</p>
         <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
           <UBadge
             :color="taskDueColor(task)"

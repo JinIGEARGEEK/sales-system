@@ -13,7 +13,7 @@
       <Form v-show="activeTab === 'details'" ref="formRef">
         <div class="grid grid-cols-1 gap-3">
           <InputText v-model="form.title" :label="t('crm.teamBoard.modal.title')" name="title" rules="required" data-cy="team-card-title" />
-          <InputTextarea v-model="form.description" :label="t('crm.teamBoard.modal.description')" name="description" />
+          <CrmRichTextEditor v-model="form.description" :label="t('crm.teamBoard.modal.description')" name="description" rows="3" :mentions="false" :hint="false" data-cy="team-card-description" />
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <InputSelect v-model="form.priority" :options="priorityOptions" :label="t('crm.teamBoard.modal.priority')" name="priority" rules="required" />
             <InputDatePicker v-model="form.due_date" :label="t('crm.teamBoard.modal.dueDate')" name="due_date" data-cy="team-card-due-date" />
