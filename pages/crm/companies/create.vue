@@ -109,14 +109,10 @@
             />
           </div>
           <div class="md:col-span-2">
-            <CrmRichTextEditor
+            <CrmRecordNotesField
               v-model="form.notes"
               :label="t('crm.companies.create.notes')"
               :placeholder="t('crm.companies.create.notesPlaceholder')"
-              name="notes"
-              rows="4"
-              :mentions="false"
-              :hint="false"
               data-cy="company-notes"
             />
           </div>

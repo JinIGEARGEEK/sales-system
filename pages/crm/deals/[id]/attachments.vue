@@ -23,47 +23,13 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { SALES_PIPELINE_ROLES } from '~/constants/roles'
 
 const { t } = useI18n()
 
 const route = useRoute()
-const { success, error } = useNotify()
-const { notifyApiError } = useApiErrorNotifier()
-const { hasRole } = useRole()
-const attachmentsStore = useAttachmentsStore()
-
 const dealId = Number(route.params.id)
 
-// Matches the backend's POST /attachments RBAC (Admin/Sales Rep/Sales Manager,
-// not Operation): internal/routes/routes.go. Same role set as
-// SALES_PIPELINE_ROLES, so reuse it rather than re-listing the same 3 roles.
-const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
+const { attachments: dealAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, canManage: canManageAttachments, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('deal', dealId, { addSuccess: 'crm.deals.detail.addAttachmentSuccess', removeSuccess: 'crm.deals.detail.removeAttachmentSuccess' })
 
-const attachmentsLoading = ref(true)
-onMounted(() => {
-  attachmentsStore.fetchForRelated('deal', dealId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
-})
-
-const addAttachmentOpen = ref(false)
-const dealAttachments = computed(() => attachmentsStore.forRelated('deal', dealId))
-
-const onAddAttachment = async (payload: AttachmentFormSubmit) => {
-  try {
-    await attachmentsStore.addFromForm('deal', dealId, payload)
-    success(t('crm.deals.detail.addAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-    return false
-  }
-}
-
-const onRemoveAttachment = async (id: number) => {
-  try {
-    await attachmentsStore.remove(id)
-    success(t('crm.deals.detail.removeAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-  }
-}
+onMounted(loadAttachments)
 </script>

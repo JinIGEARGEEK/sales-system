@@ -89,7 +89,7 @@
               <InputTextarea v-model="form.address" :label="t('crm.companies.detail.address')" name="address" rows="3" autoresize maxrows="6" />
             </div>
             <div class="md:col-span-2">
-              <CrmRichTextEditor v-model="form.notes" :label="t('crm.companies.detail.notes')" name="notes" rows="4" :mentions="false" :hint="false" data-cy="company-notes" />
+              <CrmRecordNotesField v-model="form.notes" :label="t('crm.companies.detail.notes')" data-cy="company-notes" />
             </div>
             <CrmCustomFieldInputs v-model="form.custom_fields" entity="company" :stored="company.custom_fields" />
             <!-- The tax/registry/legal/size block, folded while empty. -->
@@ -407,9 +407,6 @@ const { hasRole } = useRole()
 // not Operation); internal/routes/routes.go's companies.Post("/:companyId/projects", ...).
 // Same role set as SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
 const canManageProjects = computed(() => hasRole(...SALES_PIPELINE_ROLES))
-// Matches the backend's POST /attachments RBAC; same role set as Projects,
-// coincidentally, but a separate backend rule, so kept as its own computed.
-const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const companiesStore = useCompaniesStore()
 const contactsStore = useContactsStore()
 const dealsStore = useDealsStore()
@@ -420,7 +417,6 @@ const activitiesStore = useActivitiesStore()
 const productsStore = useProductsStore()
 const customerProductsStore = useCustomerProductsStore()
 const projectsStore = useProjectsStore()
-const attachmentsStore = useAttachmentsStore()
 const industryOptionsStore = useIndustryOptionsStore()
 const companySizeOptionsStore = useCompanySizeOptionsStore()
 const revenueSizeOptionsStore = useRevenueSizeOptionsStore()
@@ -438,7 +434,6 @@ const openCampaignModal = () => {
   if (company.value) openCampaignModalFor([{ type: 'company', id: company.value.id, name: company.value.name }])
 }
 
-const attachmentsLoading = ref(true)
 onMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Company, and
   // fetchAll's 200-row cache (newest-first) can miss an older one entirely;
@@ -458,7 +453,7 @@ onMounted(() => {
   activitiesStore.fetchForRelated('company', companyId).catch(notifyApiError)
   customerProductsStore.fetchForCompany(companyId).catch(notifyApiError)
   projectsStore.fetchForCompany(companyId).catch(notifyApiError)
-  attachmentsStore.fetchForRelated('company', companyId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
+  loadAttachments()
   fetchOutstanding()
 })
 
@@ -519,7 +514,7 @@ const reloadAfterMerge = () => {
   activitiesStore.fetchForRelated('company', companyId).catch(notifyApiError)
   customerProductsStore.fetchForCompany(companyId).catch(notifyApiError)
   projectsStore.fetchForCompany(companyId).catch(notifyApiError)
-  attachmentsStore.fetchForRelated('company', companyId).catch(notifyApiError)
+  loadAttachments()
   tasksStore.fetchForRelated('company', companyId).catch(notifyApiError)
 }
 
@@ -753,25 +748,5 @@ const onSave = guard(async (values: Record<string, unknown>, { setErrors }: Subm
   }
 })
 
-const addAttachmentOpen = ref(false)
-const companyAttachments = computed(() => attachmentsStore.forRelated('company', companyId))
-
-const onAddAttachment = async (payload: AttachmentFormSubmit) => {
-  try {
-    await attachmentsStore.addFromForm('company', companyId, payload)
-    success(t('crm.companies.detail.addAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-    return false
-  }
-}
-
-const onRemoveAttachment = async (id: number) => {
-  try {
-    await attachmentsStore.remove(id)
-    success(t('crm.companies.detail.removeAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-  }
-}
+const { attachments: companyAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, canManage: canManageAttachments, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('company', companyId, { addSuccess: 'crm.companies.detail.addAttachmentSuccess', removeSuccess: 'crm.companies.detail.removeAttachmentSuccess' })
 </script>

@@ -117,7 +117,7 @@
             <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
             <InputText v-model="form.tags" :label="t('crm.prospects.detail.tags')" :placeholder="t('crm.prospects.detail.tagsPlaceholder')" name="tags" />
             <div class="md:col-span-2">
-              <CrmRichTextEditor v-model="form.notes" :label="t('crm.prospects.detail.notes')" name="notes" rows="4" :mentions="false" :hint="false" data-cy="prospect-notes" />
+              <CrmRecordNotesField v-model="form.notes" :label="t('crm.prospects.detail.notes')" data-cy="prospect-notes" />
             </div>
             <!-- Business Unit and ad attribution: folded while empty. -->
             <CrmMoreDetails :filled="moreDetailsFilled" :fields="MORE_DETAILS_FIELDS" :hint="t('crm.components.recordDetail.moreDetails.prospectHint')">
@@ -262,7 +262,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { SubmissionContext } from 'vee-validate'
-import { PROSPECT_ROLES, SALES_PIPELINE_ROLES } from '~/constants/roles'
+import { PROSPECT_ROLES } from '~/constants/roles'
 import { BUSINESS_UNIT_OPTIONS, PROSPECT_CONVERTED_STATUS } from '~/constants/mockData'
 
 const { t } = useI18n()
@@ -276,15 +276,9 @@ const { pending: recordPending, track: trackRecord } = useRecordPending()
 // Matches the backend's RequireRoles(Admin, Marketing, Sales Manager) gate on
 // /prospects*; same reasoning as pages/crm/prospects/index.vue.
 const { canAccess, guardMounted } = usePageAccess(...PROSPECT_ROLES)
-const { hasRole } = useRole()
-// Matches the backend's POST /attachments RBAC (salesPipelineRoles, Marketing
-// included since 2026-09-23): internal/routes/routes.go. Same role set as
-// SALES_PIPELINE_ROLES, so reuse it rather than re-listing.
-const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 const prospectsStore = useProspectsStore()
 const leadsStore = useLeadsStore()
 const teamMembersStore = useTeamMembersStore()
-const attachmentsStore = useAttachmentsStore()
 const activitiesStore = useActivitiesStore()
 const leadSourcesStore = useLeadSourcesStore()
 const prospectStagesStore = useProspectStagesStore()
@@ -293,12 +287,13 @@ const goBack = useBackNavigation('/crm/prospects')
 const { parseTags } = useFormatter()
 
 const prospectId = Number(route.params.id)
+// Before guardMounted below: its callback runs during setup and calls loadAttachments.
+const { attachments: prospectAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, canManage: canManageAttachments, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('prospect', prospectId, { addSuccess: 'crm.leads.detail.addAttachmentSuccess', removeSuccess: 'crm.leads.detail.removeAttachmentSuccess' })
 const prospect = computed(() => prospectsStore.items.find(p => p.id === prospectId))
 // Prospects share the Lead source list; one saved before that (or with a
 // since-deactivated source) keeps its value selectable.
 const sourceOptions = computed<Select[]>(() => leadSourcesStore.optionsWith(prospect.value?.source))
 
-const attachmentsLoading = ref(true)
 guardMounted(() => {
   // fetchOne, not fetchAll: this page only ever needs this one Prospect, and
   // fetchAll's 200-row cache (newest-first) can miss an older one entirely.
@@ -306,7 +301,7 @@ guardMounted(() => {
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (prospectStagesStore.items.length === 0) prospectStagesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  attachmentsStore.fetchForRelated('prospect', prospectId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
+  loadAttachments()
   activitiesStore.fetchForRelated('prospect', prospectId).catch(notifyApiError)
 })
 
@@ -332,28 +327,7 @@ watch(() => prospect.value?.converted_lead_id, (leadId) => {
   if (leadId && !leadsStore.items.some(l => l.id === leadId)) leadsStore.fetchOne(leadId).catch(() => {})
 }, { immediate: true })
 
-const prospectAttachments = computed(() => attachmentsStore.forRelated('prospect', prospectId))
-const addAttachmentOpen = ref(false)
 const companyPreviewOpen = ref(false)
-
-const onAddAttachment = async (payload: AttachmentFormSubmit) => {
-  try {
-    await attachmentsStore.addFromForm('prospect', prospectId, payload)
-    success(t('crm.leads.detail.addAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-    return false
-  }
-}
-
-const onRemoveAttachment = async (id: number) => {
-  try {
-    await attachmentsStore.remove(id)
-    success(t('crm.leads.detail.removeAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-  }
-}
 
 const companyEditOpen = ref(false)
 const form = reactive({

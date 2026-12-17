@@ -301,7 +301,6 @@ const companiesStore = useCompaniesStore()
 const contactsStore = useContactsStore()
 const teamMembersStore = useTeamMembersStore()
 const projectsStore = useProjectsStore()
-const attachmentsStore = useAttachmentsStore()
 
 const quoteId = Number(route.params.id)
 const quote = computed(() => quotesStore.items.find(q => q.id === quoteId) ?? null)
@@ -335,7 +334,6 @@ const loadQuoteAndDeal = async () => {
   return true
 }
 
-const attachmentsLoading = ref(true)
 onMounted(async () => {
   const loaded = loadQuoteAndDeal()
   trackRecord(loaded)
@@ -350,7 +348,7 @@ onMounted(async () => {
     projectsStore.fetchForCompany(deal.value.company_id).catch(notifyApiError)
   }
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  attachmentsStore.fetchForRelated('quote', quoteId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
+  loadAttachments()
 })
 
 const PRICE_TYPE_OPTIONS: Select[] = [
@@ -562,25 +560,5 @@ const onConfirmSend = guard(async () => {
   }
 })
 
-const addAttachmentOpen = ref(false)
-const quoteAttachments = computed(() => attachmentsStore.forRelated('quote', quoteId))
-
-const onAddAttachment = async (payload: AttachmentFormSubmit) => {
-  try {
-    await attachmentsStore.addFromForm('quote', quoteId, payload)
-    success(t('crm.quotes.detail.addAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-    return false
-  }
-}
-
-const onRemoveAttachment = async (id: number) => {
-  try {
-    await attachmentsStore.remove(id)
-    success(t('crm.quotes.detail.removeAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-  }
-}
+const { attachments: quoteAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('quote', quoteId, { addSuccess: 'crm.quotes.detail.addAttachmentSuccess', removeSuccess: 'crm.quotes.detail.removeAttachmentSuccess' })
 </script>

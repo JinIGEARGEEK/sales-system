@@ -244,7 +244,7 @@
                      its own save); the form keeps only the owner. -->
                 <CrmTeamMemberSelect v-model="form.assigned_to" name="assigned_to" />
                 <div class="md:col-span-2">
-                  <CrmRichTextEditor v-model="form.notes" :label="t('crm.leads.detail.background')" name="notes" rows="4" :mentions="false" :hint="false" data-cy="lead-notes" />
+                  <CrmRecordNotesField v-model="form.notes" :label="t('crm.leads.detail.background')" data-cy="lead-notes" />
                   <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.leads.detail.backgroundHint') }}</p>
                 </div>
               </fieldset>
@@ -434,16 +434,11 @@ const { notifyApiError, notifyLoadError } = useApiErrorNotifier()
 const { pending: recordPending, track: trackRecord } = useRecordPending()
 const { hasRole } = useRole()
 const leadsStore = useLeadsStore()
-const attachmentsStore = useAttachmentsStore()
 const activitiesStore = useActivitiesStore()
 const leadSourcesStore = useLeadSourcesStore()
 const teamMembersStore = useTeamMembersStore()
 const goBack = useBackNavigation('/crm/leads')
 
-// Matches the backend's POST /attachments RBAC (Admin/Sales Rep/Sales Manager,
-// not Operation): internal/routes/routes.go. Same role set as
-// SALES_PIPELINE_ROLES, so reuse it rather than re-listing the same roles.
-const canManageAttachments = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 // Matches the backend's PUT/PATCH/convert/DELETE RBAC on /leads/:id (same
 // SALES_PIPELINE_ROLES set, Marketing included since 2026-09-23). Anyone
 // else (Operation, via a direct link) gets a read-only page.
@@ -472,7 +467,6 @@ const { showScore } = useLeadScoreVisibility(() => (lead.value ? [lead.value] : 
 // server-side: reload it (the score popover refetches on the change).
 const refreshLead = () => { leadsStore.fetchOne(leadId).catch(() => {}) }
 
-const attachmentsLoading = ref(true)
 onMounted(() => {
   leadStagesStore.ensureLoaded()
   // fetchOne, not fetchAll: this page only ever needs this one Lead, and
@@ -481,7 +475,7 @@ onMounted(() => {
   trackRecord(leadsStore.items.some(l => l.id === leadId) ? undefined : leadsStore.fetchOne(leadId).catch(notifyLoadError))
   if (leadSourcesStore.items.length === 0) leadSourcesStore.fetchAll().catch(notifyApiError)
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
-  attachmentsStore.fetchForRelated('lead', leadId).catch(notifyApiError).finally(() => { attachmentsLoading.value = false })
+  loadAttachments()
   activitiesStore.fetchForRelated('lead', leadId).catch(notifyApiError)
 })
 
@@ -490,13 +484,12 @@ onMounted(() => {
 // selectable rather than the field going blank.
 const sourceOptions = computed<Select[]>(() => leadSourcesStore.optionsWith(lead.value?.source))
 
-const leadAttachments = computed(() => attachmentsStore.forRelated('lead', leadId))
+const { attachments: leadAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, canManage: canManageAttachments, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('lead', leadId, { addSuccess: 'crm.leads.detail.addAttachmentSuccess', removeSuccess: 'crm.leads.detail.removeAttachmentSuccess' })
 
 // The summary strip / right rail: next open task, latest activity (newest
 // first; the timeline loads them).
 const { openTasks, nextTask, activities: leadActivity, lastActivity } = useRecordFollowUp('lead', leadId)
 const { tasks: leadTasks, overdueCount: leadOverdueTaskCount, addTaskOpen, editingTask, openAddTask, openEditTask, onSubmitTask, onUpdateTask } = useTaskList('lead', leadId, 'crm.leads.detail.addTaskSuccess', 'crm.leads.detail.editTaskSuccess')
-const addAttachmentOpen = ref(false)
 
 // Tabs (?tab=, so a refresh or a shared link keeps it), like Company detail.
 // The rail sits beside the Overview only (design-system §5.6.1).
@@ -717,27 +710,6 @@ const onDelete = async () => {
   markClean()
   notifyDeletedWithUndo({ id, name: recordName(name), restore: restoreId => leadsStore.restore(restoreId), onRestored: () => { router.push(`/crm/leads/${id}`) } })
   navigateTo('/crm/leads')
-}
-
-// ---- Attachments ----------------------------------------------------------
-
-const onAddAttachment = async (payload: AttachmentFormSubmit) => {
-  try {
-    await attachmentsStore.addFromForm('lead', leadId, payload)
-    success(t('crm.leads.detail.addAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-    return false
-  }
-}
-
-const onRemoveAttachment = async (id: number) => {
-  try {
-    await attachmentsStore.remove(id)
-    success(t('crm.leads.detail.removeAttachmentSuccess'))
-  } catch (err) {
-    error(getApiErrorMessage(err, t('global.genericError')))
-  }
 }
 
 // ---- Form -----------------------------------------------------------------

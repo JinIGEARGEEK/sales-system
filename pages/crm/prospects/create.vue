@@ -81,7 +81,7 @@
           </div>
           <CrmAdAttributionFields v-model="form.attribution" />
           <div class="md:col-span-2">
-            <CrmRichTextEditor v-model="form.notes" :label="t('crm.prospects.create.notes')" :placeholder="t('crm.prospects.create.notesPlaceholder')" name="notes" rows="4" :mentions="false" :hint="false" data-cy="prospect-notes" />
+            <CrmRecordNotesField v-model="form.notes" :label="t('crm.prospects.create.notes')" :placeholder="t('crm.prospects.create.notesPlaceholder')" data-cy="prospect-notes" />
           </div>
         </div>
 
