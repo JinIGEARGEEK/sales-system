@@ -79,30 +79,32 @@ test.describe('Inline activity composer', () => {
   test('logs a note inline and creates the follow-up task on the same record', async ({ page }) => {
     await page.goto('/crm/contacts/1')
     const composer = page.getByTestId('activity-composer')
-    const note = composer.locator('textarea[name="notes"]')
+    const note = composer.getByTestId('activity-notes')
     await expect(composer.getByTestId('activity-composer-options')).toBeHidden()
 
     await note.click()
     await expect(composer.getByTestId('activity-composer-options')).toBeVisible()
-    await note.fill('Intro call\nShe wants a demo next week')
+    await note.fill('Intro call')
+    await note.press('Enter')
+    await note.pressSequentially('She wants a demo next week')
     await composer.getByRole('checkbox', { name: 'Create follow-up task' }).click()
     await expect(composer.locator('input[name="follow_up_title"]')).toHaveValue('Follow up: Intro call')
     await composer.getByTestId('activity-save').click()
 
     await expect(page.getByText('Activity logged and follow-up task added', { exact: true })).toBeVisible()
     expect(activityPosts).toHaveLength(1)
-    expect(activityPosts[0]).toMatchObject({ related_type: 'contact', related_id: 1, type: 'note', subject: '', notes: 'Intro call\nShe wants a demo next week' })
+    expect(activityPosts[0]).toMatchObject({ related_type: 'contact', related_id: 1, type: 'note', subject: '', notes: '<p>Intro call</p><p>She wants a demo next week</p>' })
     expect(taskPosts).toHaveLength(1)
     expect(taskPosts[0]).toMatchObject({ related_type: 'contact', related_id: 1, title: 'Follow up: Intro call', assigned_to: ADMIN.id })
     // Saved: the box empties and folds.
-    await expect(note).toHaveValue('')
+    await expect(note).toHaveText('')
     await expect(composer.getByTestId('activity-composer-options')).toBeHidden()
   })
 
   test('the type is optional: a picked one is sent, Ctrl/⌘ + Enter saves', async ({ page }) => {
     await page.goto('/crm/contacts/1')
     const composer = page.getByTestId('activity-composer')
-    const note = composer.locator('textarea[name="notes"]')
+    const note = composer.getByTestId('activity-notes')
     await note.click()
     await composer.getByTestId('activity-type').click()
     await page.getByRole('option', { name: 'Call' }).click()
@@ -111,20 +113,20 @@ test.describe('Inline activity composer', () => {
 
     await expect(page.getByText('Activity logged', { exact: true })).toBeVisible()
     expect(activityPosts).toHaveLength(1)
-    expect(activityPosts[0]).toMatchObject({ type: 'call', notes: 'Called about pricing' })
+    expect(activityPosts[0]).toMatchObject({ type: 'call', notes: '<p>Called about pricing</p>' })
   })
 
   test('keeps the draft when the save fails', async ({ page }) => {
     failActivity = true
     await page.goto('/crm/contacts/1')
     const composer = page.getByTestId('activity-composer')
-    const note = composer.locator('textarea[name="notes"]')
+    const note = composer.getByTestId('activity-notes')
     await note.click()
     await note.fill('Intro call')
     await composer.getByTestId('activity-save').click()
 
     await expect(page.getByText('Server unavailable', { exact: true })).toBeVisible()
-    await expect(note).toHaveValue('Intro call')
+    await expect(note).toHaveText('Intro call')
     expect(activityPosts).toHaveLength(1)
     expect(taskPosts).toHaveLength(0)
   })

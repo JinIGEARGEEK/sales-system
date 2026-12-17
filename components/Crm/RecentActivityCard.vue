@@ -33,7 +33,7 @@
           <UIcon :name="iconFor(item.type)" class="size-3.5 text-(--color-primary)" aria-hidden="true" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm" :title="item.subject || item.notes">{{ item.subject || item.notes || activityTypeLabel(item.type) }}</p>
+          <p class="truncate text-sm" :title="item.subject || plainText(item.notes)">{{ item.subject || plainText(item.notes) || activityTypeLabel(item.type) }}</p>
           <p class="text-xs text-(--color-gray)">
             {{ activityTypeLabel(item.type) }} · {{ item.created_by }} · {{ dateTimeFormat(item.created_at) }}
           </p>

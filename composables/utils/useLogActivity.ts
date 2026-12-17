@@ -74,7 +74,7 @@ const HEADLINE_MAX = 80
 export const activityHeadline = (activity: { subject?: string | null, notes?: string | null }): string => {
   const subject = activity.subject?.trim()
   if (subject) return subject
-  const line = (activity.notes ?? '').trim().split('\n')[0]?.trim() ?? ''
+  const line = plainText(activity.notes).trim().split('\n')[0]?.trim() ?? ''
   return line.length > HEADLINE_MAX ? `${line.slice(0, HEADLINE_MAX - 1)}…` : line
 }
 

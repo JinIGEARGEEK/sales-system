@@ -500,11 +500,38 @@ export default {
     save: 'Save',
     shortcut: 'Ctrl/⌘ + Enter to save',
   },
-  // components/Crm/MentionTextarea.vue; @mention a teammate in a note.
-  mentionTextarea: {
+  // components/Crm/RichTextEditor.vue; the rich-text note box (toolbar +
+  // @mention a teammate). Formerly mentionTextarea.
+  richTextEditor: {
     hint: "Type {'@'} to mention a teammate. They get a notification.",
     suggestions: 'Teammates to mention',
     mentioned: 'Will notify: {names}',
+    toolbar: 'Text formatting',
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    strike: 'Strikethrough',
+    heading: 'Heading',
+    headingNormal: 'Normal text',
+    heading2: 'Heading',
+    heading3: 'Subheading',
+    bulletList: 'Bullet list',
+    numberedList: 'Numbered list',
+    quote: 'Quote',
+    code: 'Code',
+    link: 'Link',
+    clear: 'Clear formatting',
+    undo: 'Undo',
+    redo: 'Redo',
+    linkUrl: 'Link address',
+    linkPlaceholder: 'https://, mailto: or tel:',
+    linkApply: 'Apply',
+    linkRemove: 'Remove link',
+    linkCancel: 'Cancel',
+    linkInvalid: 'Enter a link starting with http://, https://, mailto: or tel:',
+    counter: '{count} / {max}',
+    loadFailed: 'The editor could not load.',
+    retry: 'Try again',
   },
   // Shared by components/Crm/CampaignTaskSetupForm.vue; used both inside
   // this modal (Companies-list bulk-select path) and inline on

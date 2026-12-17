@@ -82,7 +82,7 @@
             <p class="truncate text-sm" :class="task.status === 'done' ? 'text-(--color-gray) line-through' : 'font-medium'">
               {{ task.title }}
             </p>
-            <p v-if="task.description" class="truncate text-xs text-(--color-gray)">{{ task.description }}</p>
+            <p v-if="plainText(task.description)" class="truncate text-xs text-(--color-gray)">{{ plainText(task.description).split('\n')[0] }}</p>
           </button>
           <p class="truncate text-xs text-(--color-gray)">
             <NuxtLink v-if="task.path" :to="task.path" class="hover:underline">{{ task.relatedLabel }}</NuxtLink>

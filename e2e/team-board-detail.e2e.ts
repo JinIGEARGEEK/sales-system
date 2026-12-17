@@ -80,10 +80,10 @@ test.describe('Team Board card dialog', () => {
     await expect(dialog.getByTestId('team-card-comment')).toHaveCount(1)
     await expect(dialog.getByTestId('team-card-comment-body')).toContainText('Venue is booked')
 
-    await dialog.locator('textarea[data-cy="team-card-comment-input"]').fill('Invites go out Monday')
+    await dialog.getByTestId('team-card-comment-input').fill('Invites go out Monday')
     await dialog.getByTestId('team-card-comment-post').click()
     await expect(dialog.getByTestId('team-card-comment')).toHaveCount(2)
-    expect(posted).toEqual([{ body: 'Invites go out Monday' }])
+    expect(posted).toEqual([{ body: '<p>Invites go out Monday</p>' }])
     await expect(dialog.getByRole('tab', { name: 'Comments (1)' })).toBeVisible()
   })
 

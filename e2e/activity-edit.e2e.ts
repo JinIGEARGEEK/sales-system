@@ -43,8 +43,10 @@ test('the author edits their own activity in place', async ({ page }) => {
   // Only the author's entry has the pencil.
   await expect(page.getByTestId('activity-edit')).toHaveCount(1)
   await page.getByTestId('activity-edit').click()
-  const box = page.getByTestId('activity-editor').locator('textarea')
-  await expect(box).toHaveValue(`Kickoff with the client\n${LINK}`)
+  const box = page.getByTestId('activity-edit-notes')
+  // A legacy plain-text note opens in the editor as paragraphs with its line break.
+  await expect(box).toContainText('Kickoff with the client')
+  await expect(box).toContainText(LINK)
   await box.fill('Kickoff with the client, agreed on phase 1')
 
   // Cancel leaves it as it was.
@@ -56,7 +58,7 @@ test('the author edits their own activity in place', async ({ page }) => {
   await box.fill('Kickoff with the client, agreed on phase 1')
   await page.getByTestId('activity-edit-save').click()
   await expect(page.getByText('Activity updated', { exact: true })).toBeVisible()
-  expect(sent).toMatchObject({ type: 'meeting', subject: '', notes: 'Kickoff with the client, agreed on phase 1' })
+  expect(sent).toMatchObject({ type: 'meeting', subject: '', notes: '<p>Kickoff with the client, agreed on phase 1</p>' })
   await expect(page.getByTestId('activity-editor')).toHaveCount(0)
   await expect(page.getByTestId('activity-note').first()).toHaveText('Kickoff with the client, agreed on phase 1')
   await expect(page.getByTestId('activity-edited')).toHaveCount(1)

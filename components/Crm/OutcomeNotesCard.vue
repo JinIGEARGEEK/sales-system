@@ -50,15 +50,16 @@
           />
         </div>
       </fieldset>
-      <InputTextarea
+      <CrmRichTextEditor
         v-model="draft.content"
         :label="t('crm.outcome.notes.content')"
         :placeholder="t('crm.outcome.notes.contentPlaceholder')"
         name="content"
-        :rules="`required|max:${OUTCOME_MAX_TEXT}`"
+        rules="required"
         rows="3"
-        autoresize
-        maxrows="10"
+        :max-chars="OUTCOME_MAX_TEXT"
+        :mentions="false"
+        :hint="false"
         data-cy="outcome-note-content"
       />
       <div class="flex justify-end gap-2">
@@ -98,7 +99,7 @@
               {{ t('crm.outcome.notes.by', { name: memberName(note.created_by), date: dateFormat(note.note_date) }) }}
             </span>
           </div>
-          <p class="mt-1 text-sm whitespace-pre-line">{{ note.content }}</p>
+          <CrmRichText :html="note.content" class="mt-1" data-cy="outcome-note-body" />
         </div>
         <UDropdownMenu v-if="canManage(note)" :items="menuFor(note)" :content="{ align: 'end' }">
           <UButton

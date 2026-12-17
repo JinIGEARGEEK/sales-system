@@ -14,10 +14,13 @@
     @keydown.enter.ctrl.prevent="save"
     @keydown.esc="onEscape"
   >
-    <CrmMentionTextarea
+    <CrmRichTextEditor
+      ref="editorRef"
       v-model="form.notes"
       name="notes"
       :rows="expanded ? '3' : '1'"
+      :compact="!expanded"
+      submit-shortcut
       :placeholder="t('crm.components.activityComposer.placeholder')"
       :hint="expanded"
       data-cy="activity-notes"
@@ -99,6 +102,7 @@ const emptyForm = () => ({
 })
 const form = reactive(emptyForm())
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }>, resetForm: () => void } | null>(null)
+const editorRef = ref<{ focus: () => void } | null>(null)
 const expanded = ref(false)
 const saving = ref(false)
 
@@ -124,7 +128,7 @@ const start = (type: ActivityType) => {
   nextTick(() => {
     const box = composerId ? document.getElementById(composerId) : null
     box?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-    box?.querySelector('textarea')?.focus({ preventScroll: true })
+    editorRef.value?.focus()
   })
 }
 defineExpose({ start })

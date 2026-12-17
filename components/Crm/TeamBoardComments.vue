@@ -3,10 +3,11 @@
   Authors edit their own; the author or a manager deletes. -->
   <div class="flex flex-col gap-4" data-cy="team-card-comments">
     <Form ref="composerRef" class="flex flex-col gap-2" @submit="post">
-      <CrmMentionTextarea
+      <CrmRichTextEditor
         v-model="draft"
         name="comment_body"
         rows="3"
+        :max-chars="RICH_TEXT_MAX_CHARS"
         :placeholder="t('crm.teamBoard.comments.placeholder')"
         data-cy="team-card-comment-input"
       />
@@ -63,15 +64,13 @@
           </span>
         </div>
         <div v-if="editingId === comment.id" class="flex flex-col gap-2">
-          <CrmMentionTextarea v-model="editDraft" name="comment_edit" rows="3" data-cy="team-card-comment-edit-input" />
+          <CrmRichTextEditor v-model="editDraft" name="comment_edit" rows="3" :max-chars="RICH_TEXT_MAX_CHARS" data-cy="team-card-comment-edit-input" />
           <div class="flex justify-end gap-2">
             <ButtonPrimary :label="t('crm.teamBoard.comments.cancel')" cancel small fit-content @click="editingId = null" />
             <ButtonPrimary :label="t('crm.teamBoard.comments.save')" small fit-content :disabled="!editDraft.trim()" :loading="savingEdit" data-cy="team-card-comment-save" @click="saveEdit(comment)" />
           </div>
         </div>
-        <p v-else class="text-sm break-words whitespace-pre-wrap" data-cy="team-card-comment-body">
-          <CrmMentionText :text="comment.body" :mentioned-user-ids="comment.mentioned_user_ids" />
-        </p>
+        <CrmRichText v-else :html="comment.body" :mentioned-user-ids="comment.mentioned_user_ids" data-cy="team-card-comment-body" />
       </li>
     </ul>
 

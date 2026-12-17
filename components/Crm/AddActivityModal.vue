@@ -12,7 +12,7 @@
             :record-placeholder="t('crm.components.addActivityModal.relatesToRecordPlaceholder')"
             :company-record-placeholder="t('crm.components.addActivityModal.relatesToCompanyPlaceholder')"
           />
-          <CrmMentionTextarea v-model="form.notes" :label="t('crm.components.addActivityModal.notes')" :placeholder="t('crm.components.activityComposer.placeholder')" name="notes" rules="required" rows="4" data-cy="activity-notes" />
+          <CrmRichTextEditor v-model="form.notes" :label="t('crm.components.addActivityModal.notes')" :placeholder="t('crm.components.activityComposer.placeholder')" name="notes" rules="required" rows="4" data-cy="activity-notes" />
           <div class="grid grid-cols-2 gap-3">
             <InputSelect v-model="form.type" :options="activityTypeOptions" :label="t('crm.components.addActivityModal.type')" name="type" data-cy="activity-type" />
             <InputDatePicker v-model="form.date" :label="t('crm.components.addActivityModal.date')" name="date" rules="required" />

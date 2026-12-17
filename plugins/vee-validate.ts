@@ -43,6 +43,12 @@ export default defineNuxtPlugin((nuxtApp) => {
   // name); pair with `required` (useRecordName.ts).
   defineRule('record_name', (value: unknown) => isMeaningfulName(value))
 
+  // Rich-text notes (CrmRichTextEditor): the limits apply to the text the
+  // reader sees (`rich_max:4000`) and to the stored HTML (the API's 20000
+  // bytes hard cap). Empty is `required`'s job: the editor emits '' for it.
+  defineRule('rich_max', (value: unknown, [limit]: string[]) => plainText(String(value ?? '')).length <= Number(limit))
+  defineRule('rich_bytes', (value: unknown) => richTextBytes(String(value ?? '')) <= RICH_TEXT_MAX_BYTES)
+
   // A date-only 'YYYY-MM-DD' that isn't after today (local day): when
   // something already happened, e.g. an outcome review's decision date.
   defineRule('not_future_date', (value: unknown) => {
@@ -67,6 +73,8 @@ configure({
         close_date_required: 'กรุณาระบุวันที่คาดว่าจะปิดดีล เมื่อดีลผ่านช่วงคัดกรองแล้ว',
         record_name: '{field} ต้องมีตัวอักษรหรือตัวเลขอย่างน้อย 2 ตัว',
         not_future_date: '{field} ต้องไม่เกินวันนี้',
+        rich_max: 'ข้อความยาวเกินกำหนด',
+        rich_bytes: 'ข้อความและการจัดรูปแบบยาวเกินกำหนด กรุณาตัดทอน',
       },
     },
     en: {
@@ -78,6 +86,8 @@ configure({
         close_date_required: 'Set an expected close date: this deal is past the qualifying stages',
         record_name: '{field} needs at least 2 letters or digits',
         not_future_date: '{field} can\'t be in the future',
+        rich_max: 'The text is too long',
+        rich_bytes: 'The text and its formatting are too long: shorten it',
       },
     },
   }),

@@ -1,12 +1,14 @@
-// @mentions in Activity notes (FR-CRM-034).
+// @mentions in notes (FR-CRM-034).
 //
-// Format: the note keeps plain, readable text ("@First Last", the
-// teammate's name exactly as GET /team-members gives it) and the save sends
-// the mentioned teammates' ids alongside as `mentioned_user_ids`. The API
-// notifies each id whose "@name" is still in the note (api-system-spec.md
-// §7.2), so deleting a mention from the text before saving un-mentions it.
-// Plain text rather than a `@[Name](user:ID)` token keeps the note readable
-// everywhere it already goes (timelines, CSV, Open API) with no renderer.
+// Since 2026-12-17 a note is rich text (useRichText.ts): the editor writes a
+// mention as `<span data-mention="<userId>">@First Last</span>` and the save
+// sends the mentioned teammates' ids alongside as `mentioned_user_ids`
+// (mentionedIdsIn reads the nodes). Legacy notes are plain text with a
+// readable "@First Last" (the teammate's name exactly as GET /team-members
+// gives it): the same helpers match those by name, so older notes still
+// highlight and a typed or pasted "@Name" still counts. The API notifies each
+// id whose mention is still in the note (api-system-spec.md §7.2), so
+// deleting a mention before saving un-mentions it.
 
 interface MentionMember { id: number, name: string }
 
@@ -60,23 +62,25 @@ const scanMentions = <T extends MentionMember>(text: string, members: T[], onMat
 }
 
 // The ids of the members text @mentions, each once, in order of appearance.
+// A rich-text note (HTML) contributes its `data-mention` nodes first, then
+// any "@Name" typed or pasted as plain text; a legacy note is text only.
 export const mentionedIdsIn = (text: string, members: MentionMember[]): number[] => {
-  const ids: number[] = []
-  scanMentions(text, members, (member) => {
+  const ids = looksLikeHtml(text) ? mentionedIdsInHtml(text) : []
+  scanMentions(plainText(text), members, (member) => {
     if (!ids.includes(member.id)) ids.push(member.id)
   })
   return ids
 }
 
-// Splits text into plain and mention segments for display (CrmMentionText),
-// marking only the given members' mentions.
-export const splitMentions = (text: string, members: MentionMember[]): Array<{ text: string, mention: boolean }> => {
-  const segments: Array<{ text: string, mention: boolean }> = []
+// Splits legacy plain text into plain and mention segments for display
+// (legacyTextToHtml), marking only the given members' mentions.
+export const splitMentions = (text: string, members: MentionMember[]): Array<{ text: string, mention: boolean, id?: number }> => {
+  const segments: Array<{ text: string, mention: boolean, id?: number }> = []
   let from = 0
-  scanMentions(text, members, (_member, at, length) => {
+  scanMentions(text, members, (member, at, length) => {
     if (at < from) return
     if (at > from) segments.push({ text: text.slice(from, at), mention: false })
-    segments.push({ text: text.slice(at, at + length), mention: true })
+    segments.push({ text: text.slice(at, at + length), mention: true, id: member.id })
     from = at + length
   })
   if (from < text.length) segments.push({ text: text.slice(from), mention: false })
