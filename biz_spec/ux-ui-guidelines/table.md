@@ -1,6 +1,6 @@
 # UX/UI Guideline สำหรับ Table
 
-> ⚠️ **This doc was written for a different app** (React + shadcn/ui `TableRow`/`DropdownMenuItem`, `table-fixed` + per-column `w-[...]`) — this repo's shared table is `components/Table/Data.vue` (Nuxt UI `UDropdownMenu`, plain `<table>`). Read for the underlying principle only. Note: §12.2 and the later "แยกให้ชัดว่า" section below both ask for a differentiated "no data yet" vs. "no search/filter results" empty state — this directly contradicts `bof-layout.md`'s own explicit "use the same message for both" rule, and this app's actual implementation follows the single-message rule (`global.noData`, `components/Table/Data.vue`). Until product actually wants two distinct messages, treat `bof-layout.md`'s rule as the one in effect here.
+> ⚠️ **This doc was written for a different app** (React + shadcn/ui `TableRow`/`DropdownMenuItem`, `table-fixed` + per-column `w-[...]`); this repo's shared table is `components/Table/Data.vue` (Nuxt UI `UDropdownMenu`, plain `<table>`). Read for the underlying principle only. Note: §12.2 and the later "แยกให้ชัดว่า" section below both ask for a differentiated "no data yet" vs. "no search/filter results" empty state; this directly contradicts `bof-layout.md`'s own explicit "use the same message for both" rule, and this app's actual implementation follows the single-message rule (`global.noData`, `components/Table/Data.vue`). Until product actually wants two distinct messages, treat `bof-layout.md`'s rule as the one in effect here.
 
 # DESKTOP #
 ## 1. วัตถุประสงค์
@@ -68,26 +68,26 @@ Table ควรประกอบด้วยองค์ประกอบด�
 ### 4.1 Alignment
 - **ข้อความทั่วไป**: ชิดซ้าย
 - **ตัวเลข / จำนวน / ราคา / เปอร์เซ็นต์**: ชิดขวา
-- **เบอร์โทรศัพท์**: แสดงในรูปแบบ `xxx-xxx-xxxx` เสมอ — ใช้ `phoneFormat()` จาก `useFormatter()` ห้ามแสดงตัวเลขดิบ
-- **วันที่**: แสดงรูปแบบ `วว/ดด/ปป` (พ.ศ. 2 หลัก) เสมอ — ใช้ `dateFormat()` จาก `useFormatter()` (format: `DD/MM/BB`) ชิดซ้าย
+- **เบอร์โทรศัพท์**: แสดงในรูปแบบ `xxx-xxx-xxxx` เสมอ; ใช้ `phoneFormat()` จาก `useFormatter()` ห้ามแสดงตัวเลขดิบ
+- **วันที่**: แสดงรูปแบบ `วว/ดด/ปป` (พ.ศ. 2 หลัก) เสมอ; ใช้ `dateFormat()` จาก `useFormatter()` (format: `DD/MM/BB`) ชิดซ้าย
 - **วันที่ + เวลา**: ใช้ `dateTimeFormat()` จาก `useFormatter()` ชิดซ้าย
 - **Status / Tag / Badge**: จัดให้อ่านง่ายและมีระยะห่างเหมาะสม
-- **Action**: อยู่ในคอลัมน์สุดท้ายเสมอ — **header และ cell content จัดกลาง (`text-center`)** ห้ามใช้ชิดขวา
-  - หัวคอลัมน์ใช้ `tc('actions')` (ภาษาไทย: "จัดการ", EN: "Actions") — ห้ามเว้นว่าง
+- **Action**: อยู่ในคอลัมน์สุดท้ายเสมอ; **header และ cell content จัดกลาง (`text-center`)** ห้ามใช้ชิดขวา
+  - หัวคอลัมน์ใช้ `tc('actions')` (ภาษาไทย: "จัดการ", EN: "Actions"); ห้ามเว้นว่าง
 
 ### 4.2 Column Width
 
 **ใช้ `table-fixed` + กำหนดความกว้าง `w-[...]` ทุกคอลัมน์โดยไม่มีข้อยกเว้น**
 
 - เพิ่ม `className="table-fixed"` บน `<Table>` เสมอ เพื่อล็อก layout ไม่ให้ขยับเมื่อเปลี่ยนหน้า
-- **ทุกคอลัมน์ต้องกำหนด `w-[...]`** — ห้ามทิ้งคอลัมน์ใดไว้โดยไม่กำหนดความกว้าง
+- **ทุกคอลัมน์ต้องกำหนด `w-[...]`**: ห้ามทิ้งคอลัมน์ใดไว้โดยไม่กำหนดความกว้าง
   - เหตุผล: กับ `table-fixed` คอลัมน์ที่ไม่มีความกว้างจะกินพื้นที่ที่เหลือทั้งหมด ทำให้ layout พัง
   - เมื่อทุกคอลัมน์มีความกว้าง browser จะ scale ตามสัดส่วนที่กำหนด ทำให้ตารางดูสมดุลในทุกขนาดจอ
-- คอลัมน์ชื่อ/รายละเอียดหลัก — ให้ค่า `w-[...]` ที่ใหญ่กว่าคอลัมน์รอง เพื่อให้ได้พื้นที่มากขึ้นตามสัดส่วน
+- คอลัมน์ชื่อ/รายละเอียดหลัก: ให้ค่า `w-[...]` ที่ใหญ่กว่าคอลัมน์รอง เพื่อให้ได้พื้นที่มากขึ้นตามสัดส่วน
 - คอลัมน์รองทุกตัวกำหนดความกว้างตามเนื้อหาจริง (เช่น status, จำนวน, วันที่)
 - หลีกเลี่ยงการตั้งคอลัมน์ทั้งหมดกว้างเท่ากันโดยไม่มีเหตุผล
-- **ใช้ `w-[X%]` แทน `w-[Xpx]` เมื่อต้องการให้ตารางปรับสัดส่วนตามความกว้างหน้าจอ** — เหมาะกับตารางที่มีหลายคอลัมน์และต้องการให้ดูสมดุลในทุกขนาดจอ ส่วน `w-[Xpx]` ใช้เฉพาะคอลัมน์ที่มีเนื้อหาขนาดคงที่เท่านั้น เช่น Actions, Toggle
-- **ทุกแถวต้องเป็น 1 บรรทัดเสมอ** — เซลล์ที่เนื้อหาอาจยาวต้องใส่ `truncate` เพื่อตัดข้อความแทนการ wrap
+- **ใช้ `w-[X%]` แทน `w-[Xpx]` เมื่อต้องการให้ตารางปรับสัดส่วนตามความกว้างหน้าจอ**: เหมาะกับตารางที่มีหลายคอลัมน์และต้องการให้ดูสมดุลในทุกขนาดจอ ส่วน `w-[Xpx]` ใช้เฉพาะคอลัมน์ที่มีเนื้อหาขนาดคงที่เท่านั้น เช่น Actions, Toggle
+- **ทุกแถวต้องเป็น 1 บรรทัดเสมอ**: เซลล์ที่เนื้อหาอาจยาวต้องใส่ `truncate` เพื่อตัดข้อความแทนการ wrap
 
 **คอลัมน์ที่มีขนาดตายตัวทั้งระบบ (System-wide fixed widths)**
 
@@ -95,8 +95,8 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 | คอลัมน์ | ขนาด | หมายเหตุ |
 |---|---|---|
-| จัดการ (Actions) | `w-[72px]` | meatball menu (`MoreHorizontal`) — จัดกลาง |
-| Toggle (แสดงบนเว็บ) | `w-[90px]` | `<Switch>` — จัดกลาง |
+| จัดการ (Actions) | `w-[72px]` | meatball menu (`MoreHorizontal`): จัดกลาง |
+| Toggle (แสดงบนเว็บ) | `w-[90px]` | `<Switch>`: จัดกลาง |
 
 > **เหตุผล:** หากไม่ lock column width ตาราง layout จะยืดหดตามเนื้อหาของแต่ละหน้า ทำให้สายตาผู้ใช้ต้องปรับตัวใหม่ทุกครั้งที่เปลี่ยนหน้า คอลัมน์จัดการและ toggle ใช้ขนาดเดียวกันทั้งระบบเพราะเนื้อหาไม่เปลี่ยน
 
@@ -104,7 +104,7 @@ Table ควรประกอบด้วยองค์ประกอบด�
 - คอลัมน์สำคัญควรอยู่ด้านซ้าย เพราะตาเริ่มอ่านจากนั้น
 - คอลัมน์ action และ metadata รองควรอยู่ด้านขวา
 - คอลัมน์ที่ผู้ใช้ต้องเรียงลำดับบ่อยควรอยู่ใกล้กัน
-- **คอลัมน์สถานะ (Status) ต้องอยู่ก่อนคอลัมน์จัดการ (Action) เสมอ** — ห้ามวางคอลัมน์ toggle หรือ meatball icon ก่อนสถานะ
+- **คอลัมน์สถานะ (Status) ต้องอยู่ก่อนคอลัมน์จัดการ (Action) เสมอ**: ห้ามวางคอลัมน์ toggle หรือ meatball icon ก่อนสถานะ
 
 ---
 
@@ -123,11 +123,11 @@ Table ควรประกอบด้วยองค์ประกอบด�
 | ส่วน | Weight | Tailwind | หมายเหตุ |
 |------|--------|----------|----------|
 | Column Header | 500 | `font-medium` | หนักกว่า body เล็กน้อย เพื่อแยก header ออกจากข้อมูล |
-| Body — ทั่วไป | 400 | `font-normal` | ใช้เป็น default สำหรับทุกเซลล์ |
-| Body — Totals / Summary row | 500 | `font-medium` | เน้นแถวสรุปให้เด่นกว่า body ปกติ |
+| Body: ทั่วไป | 400 | `font-normal` | ใช้เป็น default สำหรับทุกเซลล์ |
+| Body: Totals / Summary row | 500 | `font-medium` | เน้นแถวสรุปให้เด่นกว่า body ปกติ |
 
 **แนวทางปฏิบัติ**
-- ไม่ใช้ `font-semibold` (600) / `font-bold` (700) ที่ใดเลย — 500 คือน้ำหนักสูงสุดของทั้งระบบ (design-system §3.2); `<th>`/`<b>`/`<strong>` ถูก cap ที่ 500 ใน `global.css`
+- ไม่ใช้ `font-semibold` (600) / `font-bold` (700) ที่ใดเลย: 500 คือน้ำหนักสูงสุดของทั้งระบบ (design-system §3.2); `<th>`/`<b>`/`<strong>` ถูก cap ที่ 500 ใน `global.css`
 - ไม่ใช้ `font-mono` กับข้อมูลใน cell เพราะทำให้ font family ไม่สม่ำเสมอกับส่วนอื่นของระบบ ซึ่งใช้ Prompt เป็นฟอนต์หลัก
 - ข้อมูลตัวเลข (ราคา, จำนวน, เปอร์เซ็นต์) ให้เพิ่ม `tabular-nums` เพื่อให้ digit แต่ละตัวกว้างเท่ากัน อ่านง่ายเมื่อเรียงกันในคอลัมน์
 
@@ -138,17 +138,17 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 ### 5.3 Color Usage
 
-**กฎหลัก: ใช้สีจาก `color-tokens.css` เท่านั้น — ห้ามใช้ shadcn alias**
+**กฎหลัก: ใช้สีจาก `color-tokens.css` เท่านั้น; ห้ามใช้ shadcn alias**
 
 | ส่วน | Token | Tailwind | ค่า |
 |------|-------|----------|-----|
 | Body cell (ทั่วไป) | `--color-black` | inherit / `text-foreground` | `#333C47` |
 | Column Header | `--color-dark-gray` | `text-dark-gray` | `#666B75` |
 
-- **ห้ามใช้ `text-muted-foreground`** — เป็น shadcn alias ไม่ใช่ชื่อ token โดยตรง ให้ใช้ `text-dark-gray` แทน
-- **Body cell ทุก cell ต้องใช้สีดำ (`--color-black`) เสมอ** — ห้ามใช้ `text-gray` หรือสีเทาจางกว่านี้กับข้อมูลใน cell ไม่ว่าจะเป็นคอลัมน์หลักหรือรอง เพราะทำให้อ่านยากและ contrast ต่ำเกินไป
-- Body cell ไม่ต้องระบุสีเพิ่มเติม — `TableCell` inherit สีจาก `body` ซึ่งใช้ `--color-black` อยู่แล้ว
-- ข้อมูลรอง (secondary info) เช่น รหัส, sub-label ใช้ได้สูงสุดถึง `text-dark-gray` (`#666B75`) — ห้ามจางกว่านี้
+- **ห้ามใช้ `text-muted-foreground`**: เป็น shadcn alias ไม่ใช่ชื่อ token โดยตรง ให้ใช้ `text-dark-gray` แทน
+- **Body cell ทุก cell ต้องใช้สีดำ (`--color-black`) เสมอ**: ห้ามใช้ `text-gray` หรือสีเทาจางกว่านี้กับข้อมูลใน cell ไม่ว่าจะเป็นคอลัมน์หลักหรือรอง เพราะทำให้อ่านยากและ contrast ต่ำเกินไป
+- Body cell ไม่ต้องระบุสีเพิ่มเติม: `TableCell` inherit สีจาก `body` ซึ่งใช้ `--color-black` อยู่แล้ว
+- ข้อมูลรอง (secondary info) เช่น รหัส, sub-label ใช้ได้สูงสุดถึง `text-dark-gray` (`#666B75`): ห้ามจางกว่านี้
 - ใช้สีเน้นเฉพาะข้อมูลที่สำคัญ เช่น `text-error`, `text-success`, `text-warning`
 - หลีกเลี่ยง table ที่มีสีมากเกินไปจนอ่านยาก
 - Header background หรือ row hover ควร subtle และไม่ลดความชัดเจนของข้อมูล
@@ -164,8 +164,8 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 ตารางที่รองรับการเรียงลำดับแถวด้วยมือ ต้องใช้รูปแบบนี้เป็นมาตรฐาน:
 
-- **ใช้ drag handle เท่านั้น** — แสดง `GripVertical` icon ที่คอลัมน์ซ้ายสุดก่อน content ทุกอย่าง
-- ใช้ native HTML5 drag-drop events (`draggable`, `onDragStart`, `onDragEnter`, `onDragOver`, `onDrop`) — ไม่ใช้ third-party drag library เพิ่มเติม
+- **ใช้ drag handle เท่านั้น**: แสดง `GripVertical` icon ที่คอลัมน์ซ้ายสุดก่อน content ทุกอย่าง
+- ใช้ native HTML5 drag-drop events (`draggable`, `onDragStart`, `onDragEnter`, `onDragOver`, `onDrop`): ไม่ใช้ third-party drag library เพิ่มเติม
 - แสดง visual feedback ขณะลาก: `border-t-2 border-primary` บน row ที่เป็น drop target
 - สี handle: `text-gray` ปกติ, `cursor-grab` / `active:cursor-grabbing`
 
@@ -173,7 +173,7 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 | คอลัมน์ | ขนาด | หมายเหตุ |
 |---|---|---|
-| Drag handle | `w-[24px]` | `GripVertical` icon — ไม่มี header label |
+| Drag handle | `w-[24px]` | `GripVertical` icon: ไม่มี header label |
 
 ---
 
@@ -186,7 +186,7 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 **กฎการเรียงลำดับคอลัมน์สถานะ**
 
-หลักการ: **รายการที่พร้อมใช้งานหรือเผยแพร่อยู่ต้องขึ้นมาก่อนเสมอ** — ผู้ใช้สนใจสิ่งที่ active อยู่มากที่สุด ไม่ควรต้องเลื่อนหาเอง
+หลักการ: **รายการที่พร้อมใช้งานหรือเผยแพร่อยู่ต้องขึ้นมาก่อนเสมอ**; ผู้ใช้สนใจสิ่งที่ active อยู่มากที่สุด ไม่ควรต้องเลื่อนหาเอง
 
 | ประเภทสถานะ | ลำดับ (บน → ล่าง) |
 |---|---|
@@ -211,8 +211,8 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 ### 7.2 Filter
 - ใช้สำหรับกรองข้อมูลตามสถานะ วันที่ ประเภท ช่วงเวลา หรือหมวดหมู่
-- **ป้าย "ทั้งหมด" ใน dropdown filter** ให้ใช้รูปแบบ **"[ชื่อ field]ทั้งหมด"** เสมอ — ไม่ใช้ "ทุก[ชื่อ field]"
-- **ข้อยกเว้น — Status Pill Buttons:** ตัวเลือก "ทั้งหมด" ใน pill ให้ใช้แค่ **"ทั้งหมด"** เพียงอย่างเดียว เพราะ label "สถานะ" กำกับอยู่เหนือ pill group แล้ว ไม่จำเป็นต้องซ้ำชื่อ field
+- **ป้าย "ทั้งหมด" ใน dropdown filter** ให้ใช้รูปแบบ **"[ชื่อ field]ทั้งหมด"** เสมอ: ไม่ใช้ "ทุก[ชื่อ field]"
+- **ข้อยกเว้น: Status Pill Buttons:** ตัวเลือก "ทั้งหมด" ใน pill ให้ใช้แค่ **"ทั้งหมด"** เพียงอย่างเดียว เพราะ label "สถานะ" กำกับอยู่เหนือ pill group แล้ว ไม่จำเป็นต้องซ้ำชื่อ field
 - รูปแบบ UI, พฤติกรรม และกฎการออกแบบ filter ทั้งหมด → ดูที่ [filter.md](filter.md)
 
 ### 7.3 Applied Filter Visibility
@@ -241,7 +241,7 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 ### 9.0 กฎหลัก: จำนวน Action ในคอลัมน์จัดการ
 - **หาก action มีเพียง 1 รายการ** ให้แสดงเป็น icon button inline ได้
-- **หาก action มีมากกว่า 1 รายการ** ต้องรวมทุก action ไว้ใน **meatball menu** (`⋯` — ไอคอน `MoreHorizontal`) เสมอ ห้ามวาง icon button หลายตัวเรียงกัน
+- **หาก action มีมากกว่า 1 รายการ** ต้องรวมทุก action ไว้ใน **meatball menu** (`⋯`: ไอคอน `MoreHorizontal`) เสมอ ห้ามวาง icon button หลายตัวเรียงกัน
   - ใช้ `DropdownMenu` + `DropdownMenuTrigger` + `DropdownMenuContent` + `DropdownMenuItem` จาก `@/components/ui/dropdown-menu`
   - Trigger เป็น `Button variant="ghost" size="icon"` ขนาด `size-8` พร้อม `MoreHorizontal` icon
   - `DropdownMenuContent` ให้ใช้ `align="end"`
@@ -259,7 +259,7 @@ Table ควรประกอบด้วยองค์ประกอบด�
 ลบ            (ถ้ามี)
 ```
 
-- **ดูรายละเอียด** ต้องอยู่บนสุดเสมอ — เป็น read-only action ที่ไม่เปลี่ยนแปลงข้อมูล
+- **ดูรายละเอียด** ต้องอยู่บนสุดเสมอ: เป็น read-only action ที่ไม่เปลี่ยนแปลงข้อมูล
 - **`<DropdownMenuSeparator />`** คั่นระหว่าง "ดูรายละเอียด" กับ action ที่เปลี่ยนแปลงข้อมูล (แก้ไข, ลบ) ทุกครั้ง
 - **แก้ไข** และ **ลบ** อยู่ถัดจาก separator โดยไม่มี separator คั่นกันอีก
 - กฎนี้ใช้กับทุก meatball menu ในระบบที่มี "ดูรายละเอียด" เป็นหนึ่งใน action
@@ -307,8 +307,8 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 > **Implementation จริงในระบบนี้:**
 > - **Keyboard**: `Table/Data.vue` รองรับ `Esc` เพื่อล้างการเลือกทั้งหมด และ `Cmd/Ctrl+A` เพื่อเลือกทุกแถวในหน้าปัจจุบัน (ทำงานเฉพาะเมื่อ table เองมี focus และเปิดโหมด selection อยู่)
-> - **Undo หลัง Bulk Archive**: เนื่องจาก Archive เป็น soft-delete (ย้ายไป Trash, กู้คืนได้ผ่าน `restore` ต่อ record) — toast ที่ขึ้นหลัง archive สำเร็จมีปุ่ม "Undo" แนบมาด้วยเสมอ (`useBulkArchiveUndo` composable) ผู้ใช้ไม่ต้องไปหน้า Trash เพื่อกู้คืนกรณี archive ผิด
-> - **Entity ที่ไม่มี assignee/tags (เช่น Staff/User)**: `CrmBulkActionBar`/`CrmCampaignBulkActionBar` ถูกออกแบบมาสำหรับ reassign/tag/archive/campaign โดยเฉพาะ — entity ที่ไม่มี concept เหล่านั้น (เช่น `pages/admin/users/index.vue`) ไม่ควรถูกยัดเข้า component เดิม แต่ให้สร้าง action bar เฉพาะที่ยังคงโครงเดิม (sticky bottom bar, selected-count label, ปุ่ม Cancel) ตามตัวอย่าง `components/Admin/UserBulkActionBar.vue` (Activate/Deactivate — Deactivate ผ่าน confirm modal เพราะ revoke การ login ทันที ส่วน Activate กลับคืนได้เองจึงไม่ต้อง confirm)
+> - **Undo หลัง Bulk Archive**: เนื่องจาก Archive เป็น soft-delete (ย้ายไป Trash, กู้คืนได้ผ่าน `restore` ต่อ record); toast ที่ขึ้นหลัง archive สำเร็จมีปุ่ม "Undo" แนบมาด้วยเสมอ (`useBulkArchiveUndo` composable) ผู้ใช้ไม่ต้องไปหน้า Trash เพื่อกู้คืนกรณี archive ผิด
+> - **Entity ที่ไม่มี assignee/tags (เช่น Staff/User)**: `CrmBulkActionBar`/`CrmCampaignBulkActionBar` ถูกออกแบบมาสำหรับ reassign/tag/archive/campaign โดยเฉพาะ; entity ที่ไม่มี concept เหล่านั้น (เช่น `pages/admin/users/index.vue`) ไม่ควรถูกยัดเข้า component เดิม แต่ให้สร้าง action bar เฉพาะที่ยังคงโครงเดิม (sticky bottom bar, selected-count label, ปุ่ม Cancel) ตามตัวอย่าง `components/Admin/UserBulkActionBar.vue` (Activate/Deactivate, Deactivate ผ่าน confirm modal เพราะ revoke การ login ทันที ส่วน Activate กลับคืนได้เองจึงไม่ต้อง confirm)
 
 ---
 
@@ -328,7 +328,7 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 > **Implementation จริงในระบบนี้ (`Table/Pagination.vue`):**
 > - เมื่อจำนวนหน้ามากกว่า 5 หน้า จะมีช่อง "ไปหน้าที่..." ให้พิมพ์เลขหน้าโดยตรง แทนที่จะต้องกด previous/next ทีละครั้ง
-> - ค่า "แถวต่อหน้า" ที่ผู้ใช้เลือกล่าสุดจะถูกจำไว้ผ่าน `localStorage` ข้ามเซสชัน **แยก key ตาม route path ของแต่ละหน้า** — ตารางจะไม่รีเซ็ตกลับไป 10 แถวทุกครั้งที่เปิดใหม่ และการเลือก 100 แถวในตาราง Leads จะไม่ไปเปลี่ยนค่า default ของตาราง Contacts/Companies อื่นที่ไม่เกี่ยวข้องกัน
+> - ค่า "แถวต่อหน้า" ที่ผู้ใช้เลือกล่าสุดจะถูกจำไว้ผ่าน `localStorage` ข้ามเซสชัน **แยก key ตาม route path ของแต่ละหน้า**: ตารางจะไม่รีเซ็ตกลับไป 10 แถวทุกครั้งที่เปิดใหม่ และการเลือก 100 แถวในตาราง Leads จะไม่ไปเปลี่ยนค่า default ของตาราง Contacts/Companies อื่นที่ไม่เกี่ยวข้องกัน
 
 ### 11.2 Load More
 เหมาะเมื่อผู้ใช้ต้องการดูต่อเนื่อง แต่ไม่ต้องการรู้หมายเลขหน้า
@@ -418,8 +418,8 @@ Table ควรประกอบด้วยองค์ประกอบด�
 
 ### 15.4 คำย่อใน Column Header (เช่น MQL, SQL)
 - เมื่อคอลัมน์แสดงค่าเป็นคำย่อ/ศัพท์เฉพาะที่ผู้ใช้ทั่วไปอาจไม่คุ้นเคย (เช่น badge "MQL"/"SQL" ในคอลัมน์คะแนนของ Lead) ให้ใส่ไอคอน info (`material-symbols:info-outline`) ต่อท้าย header label พร้อม `UTooltip` อธิบายความหมายของแต่ละค่าแบบสั้น กระชับ (แนวเดียวกับ tooltip อื่นในระบบ ไม่ใช่ย่อหน้ายาว)
-- นี่คือทางเลือกที่เบากว่าการเปลี่ยนชื่อ column header ทั้งหมด (§15.1) — ใช้เมื่อคำย่อนั้นเป็นศัพท์ domain ที่ผู้ใช้ควรเรียนรู้ (เช่น MQL/SQL เป็นคำที่ทีมขาย/การตลาดใช้จริง) ไม่ใช่ศัพท์ภายในที่ควรเลี่ยงตั้งแต่แรก
-- Reference implementation: `TableDataColumn.tooltip` (`interfaces/tableData.d.ts`) + header rendering ใน `components/Table/Data.vue` — ใช้ได้กับทุกหน้าที่ใช้ `TableData` component นี้ ไม่ต้องเขียนซ้ำ
+- นี่คือทางเลือกที่เบากว่าการเปลี่ยนชื่อ column header ทั้งหมด (§15.1): ใช้เมื่อคำย่อนั้นเป็นศัพท์ domain ที่ผู้ใช้ควรเรียนรู้ (เช่น MQL/SQL เป็นคำที่ทีมขาย/การตลาดใช้จริง) ไม่ใช่ศัพท์ภายในที่ควรเลี่ยงตั้งแต่แรก
+- Reference implementation: `TableDataColumn.tooltip` (`interfaces/tableData.d.ts`) + header rendering ใน `components/Table/Data.vue`; ใช้ได้กับทุกหน้าที่ใช้ `TableData` component นี้ ไม่ต้องเขียนซ้ำ
 
 ---
 
@@ -690,7 +690,7 @@ content = """# Mobile Responsive Table UX/UI Guideline
 
 ### 9.0 กฎหลัก
 - **ใช้ Badge/pill เฉพาะคอลัมน์สถานะ (Status) เท่านั้น**
-- คอลัมน์อื่น ๆ เช่น บทบาท, ประเภท, หมวดหมู่, tag, รูปแบบ ให้แสดงเป็น**ข้อความปกติ** (plain text) — ไม่ใช้ Badge, pill, หรือ chip
+- คอลัมน์อื่น ๆ เช่น บทบาท, ประเภท, หมวดหมู่, tag, รูปแบบ ให้แสดงเป็น**ข้อความปกติ** (plain text): ไม่ใช้ Badge, pill, หรือ chip
 
 ### 9.1 หลักการ
 status ต้องสแกนได้เร็วที่สุดภายใน card
@@ -714,15 +714,15 @@ status ต้องสแกนได้เร็วที่สุดภาย�
 - อย่าพึ่งแค่สี ต้องมีข้อความชัดเจนด้วย
 
 ### 9.5 Caption บรรทัดที่สองใต้ Badge (added 2026-09-15)
-เมื่อ record หนึ่งแปลง/เชื่อมโยงไปเป็นอีก record หนึ่งที่มีสถานะเป็นของตัวเอง (เช่น Lead ที่ถูก convert เป็น Deal แล้ว) **ห้ามเขียนทับ status เดิมของ record ต้นทาง** — status ของ Lead ต้อง freeze ไว้ตามค่าตอน convert เสมอ (ดู FR-CRM-004/020) เพื่อไม่ให้ประวัติเพี้ยน
+เมื่อ record หนึ่งแปลง/เชื่อมโยงไปเป็นอีก record หนึ่งที่มีสถานะเป็นของตัวเอง (เช่น Lead ที่ถูก convert เป็น Deal แล้ว) **ห้ามเขียนทับ status เดิมของ record ต้นทาง**: status ของ Lead ต้อง freeze ไว้ตามค่าตอน convert เสมอ (ดู FR-CRM-004/020) เพื่อไม่ให้ประวัติเพี้ยน
 
-แทนที่จะเขียนทับ ให้แสดง status ของ record ปลายทาง (เช่น Deal stage: Won/Lost/อื่น ๆ) เป็น **caption บรรทัดเล็กสีเทา (muted) อยู่ใต้ badge เดิม** — ใช้สีเดียวกับ convention ของ record ปลายทางนั้น (เช่น Won = success, Lost = error, ตาม `useDealStageColor` ที่ Deal Kanban/detail ใช้อยู่แล้ว) เพื่อให้อ่านแล้วรู้ทันทีว่าเป็น "ข้อมูลอ้างอิง" ไม่ใช่ status หลักของแถวนั้น
+แทนที่จะเขียนทับ ให้แสดง status ของ record ปลายทาง (เช่น Deal stage: Won/Lost/อื่น ๆ) เป็น **caption บรรทัดเล็กสีเทา (muted) อยู่ใต้ badge เดิม**; ใช้สีเดียวกับ convention ของ record ปลายทางนั้น (เช่น Won = success, Lost = error, ตาม `useDealStageColor` ที่ Deal Kanban/detail ใช้อยู่แล้ว) เพื่อให้อ่านแล้วรู้ทันทีว่าเป็น "ข้อมูลอ้างอิง" ไม่ใช่ status หลักของแถวนั้น
 
-ตัวอย่างที่ใช้จริง: หน้า Leads list (`pages/crm/leads/index.vue`) แท็บ "Converted" — badge บนคือ Lead status เดิม (เช่น "Qualified", ค้างไว้ตลอด), caption ล่างคือ "Deal Won"/"Deal Lost"/ชื่อ stage ปัจจุบันของ Deal ที่ผูกอยู่ (component: `components/Table/Card/Status.vue`, props `caption`/`captionColor`)
+ตัวอย่างที่ใช้จริง: หน้า Leads list (`pages/crm/leads/index.vue`) แท็บ "Converted"; badge บนคือ Lead status เดิม (เช่น "Qualified", ค้างไว้ตลอด), caption ล่างคือ "Deal Won"/"Deal Lost"/ชื่อ stage ปัจจุบันของ Deal ที่ผูกอยู่ (component: `components/Table/Card/Status.vue`, props `caption`/`captionColor`)
 
 ### 9.6 Per-entity status-color composables (added 2026-09-16)
 
-**ห้ามสร้าง status badge สีเดียว (neutral ตายตัว) แล้วปล่อยไว้** — ทุก status column ที่มีมากกว่า 1 ค่าที่เป็นไปได้ ต้อง map เป็นสี success/info/warning/error/neutral ตาม §9.0/§9.3 ผ่าน composable เฉพาะของ entity นั้น ไม่ใช่ inline ternary ที่จุดเรียกใช้ (กระจาย logic แล้วแก้ไม่ครบทุกที่) — แต่ละ composable ยังคงแยกไฟล์/ชื่อ export ของตัวเอง (`useXStatusColor`) ตาม convention เดิม เพื่อให้ยังหาเจอง่ายจากชื่อ entity, ส่วน switch/map ภายในใช้ helper กลาง `badgeColorFromMap` (`composables/utils/useBadgeColor.ts`) แทนการเขียน switch ซ้ำทุกไฟล์:
+**ห้ามสร้าง status badge สีเดียว (neutral ตายตัว) แล้วปล่อยไว้**: ทุก status column ที่มีมากกว่า 1 ค่าที่เป็นไปได้ ต้อง map เป็นสี success/info/warning/error/neutral ตาม §9.0/§9.3 ผ่าน composable เฉพาะของ entity นั้น ไม่ใช่ inline ternary ที่จุดเรียกใช้ (กระจาย logic แล้วแก้ไม่ครบทุกที่); แต่ละ composable ยังคงแยกไฟล์/ชื่อ export ของตัวเอง (`useXStatusColor`) ตาม convention เดิม เพื่อให้ยังหาเจอง่ายจากชื่อ entity, ส่วน switch/map ภายในใช้ helper กลาง `badgeColorFromMap` (`composables/utils/useBadgeColor.ts`) แทนการเขียน switch ซ้ำทุกไฟล์:
 
 | Composable | Entity status | สี |
 |---|---|---|
@@ -730,14 +730,14 @@ status ต้องสแกนได้เร็วที่สุดภาย�
 | `useContractStatusColor` | Contract: draft/sent/signed/expired | draft=neutral, sent=info, signed=success, expired=warning |
 | `useProjectStatusColor` | Project: Not Started/In Progress/On Hold/Completed/Cancelled | Not Started=neutral, In Progress=info, On Hold=warning, Completed=success, Cancelled=error |
 | `useCustomerProductStatusColor` | CustomerProduct: Interested/Trial/Active/Churned | Interested=neutral, Trial=info, Active=success, Churned=error |
-| `useLeadStatusColor` | Lead status (Admin-configurable, `useLeadStagesStore`) | By meaning first: the qualified status = success, parked (e.g. Nurturing) = warning, disqualified = error. Then the seeded names: New = info (blue), Contacted = purple (the app's extra Nuxt UI colour, Tailwind violet — `nuxt.config.ts` `ui.theme.colors`). An Admin-added plain status gets a palette colour by its id, so it is the same on every page. **2026-12-02:** the Leads list groups rows in the configured status order by default (`GET /leads?sort=status`, newest first within a status; updated 2026-12-04); the Status column header sorts it too |
+| `useLeadStatusColor` | Lead status (Admin-configurable, `useLeadStagesStore`) | By meaning first: the qualified status = success, parked (e.g. Nurturing) = warning, disqualified = error. Then the seeded names: New = info (blue), Contacted = purple (the app's extra Nuxt UI colour, Tailwind violet, `nuxt.config.ts` `ui.theme.colors`). An Admin-added plain status gets a palette colour by its id, so it is the same on every page. **2026-12-02:** the Leads list groups rows in the configured status order by default (`GET /leads?sort=status`, newest first within a status; updated 2026-12-04); the Status column header sorts it too |
 | `usePaymentInstallmentStatusColor` | PaymentInstallment: paid/partial/overdue/upcoming | paid=success, partial=warning, overdue=error, upcoming=neutral |
 | `useActiveStatusBadge` (`activeStatusColor`) | on/off: active vs archived/inactive/revoked | active=success, อื่น=neutral (label ส่งเข้าไปเองต่อ entity) |
 | `taskDueColor` / `taskPriorityColor` (`useTaskColor.ts`) | Task due date / priority | overdue=error, due today=primary, อื่น=neutral; high=error, อื่น=neutral |
 
-**Label ของ status** มาจาก composable เดียวกัน (`quoteStatusLabel`, `contractStatusLabel`, `projectStatusLabel`, `customerProductStatusLabel`) ผ่าน `statusLabelFromGroup(group, status, keys?)` ใน `useBadgeColor.ts` ซึ่งอ่าน `global.status.<group>.*` (en + th) — ห้ามแสดงค่า raw จาก API ("accepted", "In Progress") หรือเขียน map label เองในหน้า; ค่าที่ frontend ยังไม่รู้จักจะ fallback เป็นค่า raw แทน i18n key path. ตัวเลือกของ status select ก็มาจาก composable เดียวกัน (`quoteStatusOptionsFor(status)` = เฉพาะการเปลี่ยนที่ API อนุญาต, `contractEditableStatusOptions` = ไม่มี Signed)
+**Label ของ status** มาจาก composable เดียวกัน (`quoteStatusLabel`, `contractStatusLabel`, `projectStatusLabel`, `customerProductStatusLabel`) ผ่าน `statusLabelFromGroup(group, status, keys?)` ใน `useBadgeColor.ts` ซึ่งอ่าน `global.status.<group>.*` (en + th): ห้ามแสดงค่า raw จาก API ("accepted", "In Progress") หรือเขียน map label เองในหน้า; ค่าที่ frontend ยังไม่รู้จักจะ fallback เป็นค่า raw แทน i18n key path. ตัวเลือกของ status select ก็มาจาก composable เดียวกัน (`quoteStatusOptionsFor(status)` = เฉพาะการเปลี่ยนที่ API อนุญาต, `contractEditableStatusOptions` = ไม่มี Signed)
 
-`useDealStageColor`/`useProspectStageColor` ไม่ได้ใช้ `badgeColorFromMap` เพราะสีของ Deal/Prospect stage มาจาก flag ของแถว pipeline stage ใน store (`is_won_stage`/`is_lost_stage`/`is_disqualified_stage`, ดู admin pipeline config) ไม่ใช่ fixed map ของ string status — Admin เพิ่ม stage เองได้ ระบบต้องยัง infer สีถูกโดยไม่ต้องแก้ code
+`useDealStageColor`/`useProspectStageColor` ไม่ได้ใช้ `badgeColorFromMap` เพราะสีของ Deal/Prospect stage มาจาก flag ของแถว pipeline stage ใน store (`is_won_stage`/`is_lost_stage`/`is_disqualified_stage`, ดู admin pipeline config) ไม่ใช่ fixed map ของ string status: Admin เพิ่ม stage เองได้ ระบบต้องยัง infer สีถูกโดยไม่ต้องแก้ code
 
 เมื่อเพิ่ม status ใหม่ให้ entity ใดๆ ข้างต้น หรือเพิ่ม entity ใหม่ที่มี status column ต้องอัปเดต enum/type ที่เกี่ยวข้องใน `interfaces/crm.d.ts` และ map สีที่ composable ให้ครบ ไม่ปล่อยให้ fallback ไป neutral โดยไม่ได้ตั้งใจ
 

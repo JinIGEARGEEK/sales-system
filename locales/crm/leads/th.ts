@@ -25,7 +25,7 @@ export default {
       source: 'แหล่งที่มา',
       status: 'สถานะ',
       classification: 'คะแนน',
-      classificationTooltip: 'คะแนน 0–100 = Fit + Behavior + Intent + Recency (ดูวิธีการให้คะแนน) · Marketing Qualified Lead (MQL) – คือ lead ที่มาจากแชนแนลการตลาดเช่นเว็บไซต์ หรือผ่านการทำ content marketing · Sales Qualified Lead (SQL) - คือ Lead ที่เกิดจากการกรอง MQL แล้วพบว่ามีความต้องการซื้อสินค้า เป็น lead ที่มาพร้อมกับโอกาสในการขาย',
+      classificationTooltip: 'คะแนน 0–100 = Fit + Behavior + Intent + Recency (ดูวิธีการให้คะแนน) · Marketing Qualified Lead (MQL) คือ lead ที่มาจากแชนแนลการตลาดเช่นเว็บไซต์ หรือผ่านการทำ content marketing · Sales Qualified Lead (SQL) คือ Lead ที่เกิดจากการกรอง MQL แล้วพบว่ามีความต้องการซื้อสินค้า เป็น lead ที่มาพร้อมกับโอกาสในการขาย',
       assignedTo: 'ผู้รับผิดชอบ',
       created: 'สร้างเมื่อ',
       action: 'การดำเนินการ',

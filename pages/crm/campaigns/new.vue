@@ -446,7 +446,7 @@ watch(entitySearch, () => {
 const now = new Date()
 const defaultCampaignName = computed(() => {
   const monthName = new Intl.DateTimeFormat(locale.value === 'th' ? 'th-TH' : 'en-US', { month: 'long' }).format(now)
-  return `${t(`crm.campaigns.index.type.${defaultType.value}`)} – ${monthName} ${buddhistYear(now.getFullYear())}`
+  return `${t(`crm.campaigns.index.type.${defaultType.value}`)} · ${monthName} ${buddhistYear(now.getFullYear())}`
 })
 const defaultDueDate = computed(() => {
   const due = new Date()

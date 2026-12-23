@@ -59,7 +59,7 @@
 - Form:
   - Inline Validation: แสดง error message ทันทีเมื่อผู้ใช้กรอกข้อมูลผิด
   - Error จาก server (422) แสดงใต้ช่องที่ผิดเหมือน inline validation; ถ้ามี field ที่ไม่มีช่องในฟอร์ม ให้แจ้งด้วย toast ด้วย ห้ามให้ error หายไปเงียบ ๆ (`useApiFormErrors`, design-system.md §5.7)
-  - บันทึกไม่สำเร็จต้องอยู่หน้าเดิมพร้อมข้อมูลที่กรอกไว้ — ไม่ redirect ไปหน้า error
+  - บันทึกไม่สำเร็จต้องอยู่หน้าเดิมพร้อมข้อมูลที่กรอกไว้: ไม่ redirect ไปหน้า error
   - Progressive Disclosure: ซ่อน fields ที่ไม่จำเป็นจนกว่าจะมีการเลือก option ที่เกี่ยวข้อง
   - Autosave: บันทึกข้อมูลอัตโนมัติใน background เพื่อลดการสูญหาย
 - Modal dialogs: accessible focus management
@@ -68,7 +68,7 @@
   - Success/Failure Toasts: แจ้งผลการทำงานด้วย toast notifications ที่ไม่รบกวน flow
   - Undo Option: ให้ผู้ใช้สามารถย้อนกลับ action ได้ เช่น delete
 - Overview boards (read-first): สำหรับหน้าภาพรวมที่ใช้ "อ่าน" มากกว่า "ย้ายการ์ด" เช่น Overview Pipeline (FR-CRM-123)
-  - ไม่รองรับ drag-and-drop — ให้ลิงก์ไปยังบอร์ดของแต่ละ entity แทน และให้เปลี่ยนขั้นตอนได้จาก side panel (พร้อม Undo)
+  - ไม่รองรับ drag-and-drop: ให้ลิงก์ไปยังบอร์ดของแต่ละ entity แทน และให้เปลี่ยนขั้นตอนได้จาก side panel (พร้อม Undo)
   - คอลัมน์ปลายทาง (Won/Lost/Disqualified/Converted) แสดงเฉพาะรายการในช่วงเวลาที่เลือก ใช้เส้นขอบแบบ dashed และป้าย "In period" เพื่อแยกจากคอลัมน์ที่เปิดอยู่
   - สถานะที่ต้องสังเกตต้องแสดงด้วยรูปแบบ ไม่ใช่แค่ตัวเลข: ขอบซ้ายสีเหลือง = ค้าง (เกิน 14 วัน), ชิป "Moved" = เปลี่ยนขั้นตอนในช่วงเวลานี้
   - ตัวกรองเก็บไว้ใน URL เพื่อแชร์มุมมองได้; การพับ/ขยายโซนเป็นค่าของผู้ใช้แต่ละคน (localStorage)

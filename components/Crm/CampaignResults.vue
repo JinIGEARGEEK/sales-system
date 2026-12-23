@@ -44,7 +44,7 @@ const stats = computed(() => [
   {
     key: 'response',
     label: t('crm.campaigns.results.responseRate'),
-    value: recorded.value === 0 ? '–' : `${Math.round((reached.value / recorded.value) * 100)}%`,
+    value: recorded.value === 0 ? '-' : `${Math.round((reached.value / recorded.value) * 100)}%`,
     hint: recorded.value === 0
       ? t('crm.campaigns.results.responseRateEmpty')
       : t('crm.campaigns.results.responseRateHint', { reached: reached.value, recorded: recorded.value }),

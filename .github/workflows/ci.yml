@@ -39,7 +39,7 @@ jobs:
         run: pnpm build
 
       # End-to-end smoke tests (e2e/*.e2e.ts) against the build above, with
-      # the API mocked inside each test — no backend or database needed.
+      # the API mocked inside each test: no backend or database needed.
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 

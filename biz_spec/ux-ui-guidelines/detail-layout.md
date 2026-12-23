@@ -1,6 +1,6 @@
 # Detail Page Layout Guidelines
 
-> ⚠️ **This doc was written for a different app** — the `/courses/[code]` canonical example below is a React + shadcn/ui LMS backoffice, not this repo. This is a Nuxt 4 + Nuxt UI 3 CRM (`pages/crm/*/[id].vue`, `pages/admin/users/[id].vue`); none of the component names below exist here. Read this only for the underlying layout principle, not the literal markup — `design-system.md` §5.4-adjacent conventions (back-arrow + inline `<h2>` header, consistent across all detail pages) reflect what's actually built.
+> ⚠️ **This doc was written for a different app**: the `/courses/[code]` canonical example below is a React + shadcn/ui LMS backoffice, not this repo. This is a Nuxt 4 + Nuxt UI 3 CRM (`pages/crm/*/[id].vue`, `pages/admin/users/[id].vue`); none of the component names below exist here. Read this only for the underlying layout principle, not the literal markup: `design-system.md` §5.4-adjacent conventions (back-arrow + inline `<h2>` header, consistent across all detail pages) reflect what's actually built.
 
 อ้างอิงจากหน้า `/courses/[code]` เป็น canonical example  
 ใช้เป็น guideline สำหรับทุกหน้า detail ในระบบ backoffice นี้
@@ -38,13 +38,13 @@
 
 | องค์ประกอบ | กฎ |
 |---|---|
-| ปุ่มกลับ | ไอคอนลูกศรซ้าย, กดแล้วกลับไปหน้า list เสมอ — ใช้ `variant="ghost"` + `className="p-0 hover:bg-transparent group cursor-pointer"` และ icon ใช้ `className="size-5 group-hover:text-primary transition-colors"` (ไม่มี background hover, ลูกศรเปลี่ยนสี primary เมื่อ hover) |
+| ปุ่มกลับ | ไอคอนลูกศรซ้าย, กดแล้วกลับไปหน้า list เสมอ: ใช้ `variant="ghost"` + `className="p-0 hover:bg-transparent group cursor-pointer"` และ icon ใช้ `className="size-5 group-hover:text-primary transition-colors"` (ไม่มี background hover, ลูกศรเปลี่ยนสี primary เมื่อ hover) |
 | ชื่อ (Title) | แสดง รหัส + ชื่อ เช่น "PHY-001 ฟิสิกส์ ม.ปลาย", ตัวอักษรใหญ่ |
 | Status Badge | แสดงสถานะทันทีหลังชื่อ ใช้สี badge มาตรฐาน ไม่ออกแบบเอง |
 | Tags | แสดงเมื่อมีข้อมูล วางหลัง Badge, มีไอคอน tag นำหน้า |
 | ปุ่ม Action | ชิดขวาสุดของ header, ปุ่มหลักคือ "แก้ไข" (outline style + ไอคอนดินสอ) |
 
-> **หมายเหตุ:** ข้อความนี้อ้างอิง component ชื่อ `PageHeader` ของแอปต้นทาง (LMS คนละตัวกับ repo นี้) — **ไม่เกี่ยวกับ `components/PageHeader.vue` ของ repo นี้** ซึ่งเพิ่งถูกสร้างขึ้น (2026-09-17) และใช้กับ**ทั้ง** detail page และ report page (ดู `design-system.md` §5.6) ตรงข้ามกับสิ่งที่บรรทัดนี้บอก อย่าสับสนชื่อ component ที่ซ้ำกันระหว่างสองแอป — ยึด `design-system.md` เป็นหลักเสมอ ไม่ใช่ไฟล์นี้
+> **หมายเหตุ:** ข้อความนี้อ้างอิง component ชื่อ `PageHeader` ของแอปต้นทาง (LMS คนละตัวกับ repo นี้); **ไม่เกี่ยวกับ `components/PageHeader.vue` ของ repo นี้** ซึ่งเพิ่งถูกสร้างขึ้น (2026-09-17) และใช้กับ**ทั้ง** detail page และ report page (ดู `design-system.md` §5.6) ตรงข้ามกับสิ่งที่บรรทัดนี้บอก อย่าสับสนชื่อ component ที่ซ้ำกันระหว่างสองแอป; ยึด `design-system.md` เป็นหลักเสมอ ไม่ใช่ไฟล์นี้
 
 ---
 
@@ -60,8 +60,8 @@
 
 ### เมื่อไม่ต้องใช้ Tab
 
-- หน้าที่มีเนื้อหาประเภทเดียว — ใช้ Section Divider (เส้นแบ่ง) แทน
-- ถ้ามี tab เดียว — ไม่ต้องใส่ tab เลย
+- หน้าที่มีเนื้อหาประเภทเดียว: ใช้ Section Divider (เส้นแบ่ง) แทน
+- ถ้ามี tab เดียว: ไม่ต้องใส่ tab เลย
 
 ---
 
@@ -78,12 +78,12 @@
 
 ### เมื่อไม่ต้องใช้ Two-Column
 
-- Tab ที่แสดงตาราง (table) ขนาดใหญ่ — ใช้ full-width แทน เพื่อให้ตารางมีที่แสดงเยอะ
-- หน้าที่เน้น form หรือมีตารางเดียว — ใช้ single column
+- Tab ที่แสดงตาราง (table) ขนาดใหญ่: ใช้ full-width แทน เพื่อให้ตารางมีที่แสดงเยอะ
+- หน้าที่เน้น form หรือมีตารางเดียว: ใช้ single column
 
 ---
 
-## 5. เนื้อหาหลัก — Section Pattern
+## 5. เนื้อหาหลัก: Section Pattern
 
 เนื้อหาหลักแบ่งเป็น section ย่อย แต่ละ section มีโครงสร้างเดียวกัน:
 
@@ -105,7 +105,7 @@
 
 - ทุก section ต้องมีข้อความ fallback สีจาง เมื่อไม่มีข้อมูล
 - ห้ามแสดง section เปล่าๆ โดยไม่มีข้อความบอก
-- Record ที่ไม่พบ (404): แสดง `NotFoundState` ในหน้าเดิม ไม่ต้องมี toast ซ้ำ; ไม่มีสิทธิ์ (403) แจ้ง toast "คุณไม่มีสิทธิ์เข้าถึงหน้านี้" (`notifyLoadError`) — ส่วนหน้าที่ไม่มีอยู่จริงจะไปที่หน้า error (`error.vue`) พร้อมปุ่มกลับหน้าแรก
+- Record ที่ไม่พบ (404): แสดง `NotFoundState` ในหน้าเดิม ไม่ต้องมี toast ซ้ำ; ไม่มีสิทธิ์ (403) แจ้ง toast "คุณไม่มีสิทธิ์เข้าถึงหน้านี้" (`notifyLoadError`); ส่วนหน้าที่ไม่มีอยู่จริงจะไปที่หน้า error (`error.vue`) พร้อมปุ่มกลับหน้าแรก
 
 ---
 
@@ -150,7 +150,7 @@ Tab ที่แสดงรายการข้อมูล (เช่น ร�
 
 ## 8. Status Badge
 
-> ดูกฎทั้งหมดที่ [table.md — ข้อ 9](table.md) ใช้ระบบเดียวกันทั้ง list page และ detail page ไม่มีข้อยกเว้น
+> ดูกฎทั้งหมดที่ [table.md: ข้อ 9](table.md) ใช้ระบบเดียวกันทั้ง list page และ detail page ไม่มีข้อยกเว้น
 
 ---
 
@@ -193,7 +193,7 @@ Tab ที่แสดงรายการข้อมูล (เช่น ร�
 
 | การกระทำ | ปลายทาง |
 |---|---|
-| กดปุ่ม "กลับ" | หน้าก่อนหน้าจริงใน in-app history (เช่น มาจาก Deal detail → กลับไป Deal detail) ถ้าไม่มี history ใน app (เปิดลิงก์ตรง, refresh หน้า) → fallback ไปหน้า list ของ menu นั้น (`/[menu]`) — ใช้ `useBackNavigation('/[menu]')` |
+| กดปุ่ม "กลับ" | หน้าก่อนหน้าจริงใน in-app history (เช่น มาจาก Deal detail → กลับไป Deal detail) ถ้าไม่มี history ใน app (เปิดลิงก์ตรง, refresh หน้า) → fallback ไปหน้า list ของ menu นั้น (`/[menu]`): ใช้ `useBackNavigation('/[menu]')` |
 | กดปุ่ม "แก้ไข" | หน้า edit (`/[menu]/[id]/edit`) |
 | กด "ดูรายละเอียด" ใน dropdown (cross-link) | หน้า detail ของ menu อื่น (`/[other-menu]/[id]`) |
 
@@ -208,12 +208,12 @@ Layout หลักเหมือนกันทุก menu แต่ปรั�
 | Menu | Two-Column | Tabs | Sidebar ประเภท | หมายเหตุ |
 |---|---|---|---|---|
 | **Courses** | ✅ (60:40) | ✅ รายละเอียด + สมาชิก | Lesson tree (expand/collapse) | ต้นแบบหลัก |
-| **Members** | ❌ | ✅ ข้อมูล + ประวัติ | — | เน้น profile + ประวัติ order/คอร์ส |
+| **Members** | ❌ | ✅ ข้อมูล + ประวัติ | - | เน้น profile + ประวัติ order/คอร์ส |
 | **Orders** | ✅ (60:40) | ❌ | สรุปยอด + payment | Sidebar แสดงสรุปการชำระเงิน |
 | **Teachers** | ✅ (60:40) | ✅ profile + คอร์ส | สรุปรายได้ / รายชื่อคอร์ส | |
-| **Promotions** | ❌ | ❌ | — | เนื้อหาไม่ซับซ้อน ใช้ single column |
+| **Promotions** | ❌ | ❌ | - | เนื้อหาไม่ซับซ้อน ใช้ single column |
 | **Learning Plans** | ✅ (67:33) | ❌ | สรุปแผน / schedule | |
-| **Articles / CMS** | ❌ | ❌ | — | Full-width preview + meta |
+| **Articles / CMS** | ❌ | ❌ | - | Full-width preview + meta |
 
 ### หลักการตัดสินใจ Layout
 
@@ -248,8 +248,8 @@ Tab นั้นมีตารางขนาดใหญ่?
 ## 14. สิ่งที่ห้ามทำ
 
 - ❌ ห้ามสร้าง badge สีหรือ style เองแทน badge มาตรฐาน
-- ❌ ห้าม hardcode สีตรงๆ เช่น `green`, `red-100` — ใช้ design token เสมอ
-- ❌ ห้ามมี tab เดียว — ถ้ามีแค่ 1 view ให้ใช้ section layout
+- ❌ ห้าม hardcode สีตรงๆ เช่น `green`, `red-100`: ใช้ design token เสมอ
+- ❌ ห้ามมี tab เดียว: ถ้ามีแค่ 1 view ให้ใช้ section layout
 - ❌ ห้าม tab ซ้อน tab (nested tabs)
 - ❌ ห้ามใช้ two-column เมื่อ sidebar ไม่มีข้อมูลที่จำเป็นต้องเห็นตลอด
 - ❌ ห้าม render section เปล่าโดยไม่มี fallback text

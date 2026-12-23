@@ -1,6 +1,6 @@
 # **I GEAR GEEK Sales CRM**
 
-A CRM frontend for I GEAR GEEK's Sales team — leads, companies/contacts, a Kanban deal pipeline, quotes, payments, activity/task tracking, and a filterable sales dashboard.
+A CRM frontend for I GEAR GEEK's Sales team: leads, companies/contacts, a Kanban deal pipeline, quotes, payments, activity/task tracking, and a filterable sales dashboard.
 
 Built with **Nuxt 4 + Nuxt UI 3 + Tailwind CSS v4**, running as a Single Page Application (SPA, `ssr: false`).
 
@@ -10,18 +10,18 @@ Built with **Nuxt 4 + Nuxt UI 3 + Tailwind CSS v4**, running as a Single Page Ap
 
 This app covers the sales lifecycle from an inbound Lead through a Won/Lost Deal, and beyond into ongoing customer/product/project tracking:
 
-- **Leads** (`/crm/leads`) — capture, qualify, convert to a Deal (and Company/Contact if new), or disqualify.
-- **Deals** (`/crm/deals`) — a unified Kanban pipeline (Lead → Qualified → Proposition → Negotiation → Won/Lost) where **unconverted Leads render as cards alongside Deals**: dragging a Lead card within Lead/Qualified/Lost just updates its status, while dragging it into Proposition/Negotiation/Won auto-converts it into a real Deal in place. Deals also carry per-Deal Quotes (PDF upload, or line items that can each optionally reference a Product from the catalog alongside free-text entries), Payments (installments toward the Deal's total value), Tasks/follow-ups, file/link Attachments, and an activity timeline. "Proposition" is the display label for the `Proposal Sent` stage value — the underlying `DealStage` type/API contract is unchanged.
-- **Companies & Contacts** (`/crm/companies`, `/crm/contacts`) — the customer database, with tagging, per-record Tasks and Attachments, related Deals/Projects, and a FlowAccount-export bulk-import flow.
-- **Projects & Products** (`/crm/projects`) — a company-scoped Project catalog (status, target date, an optional link back to the Deal it originated from) and a shared Product Catalog (full CRUD) used to track which Products each Company is using (Customer↔Product).
-- **Tags** (`/crm/tags`) — shared segmentation labels (Tier/Industry/Priority) used across Companies and Contacts.
-- **Tasks** (`/crm/tasks`) — every follow-up task across all Deals/Contacts/Companies in one filterable list, with bulk mark-done/reassign and a confirm-before-done dialog; a Deal marked "Won" auto-creates a kickoff-call follow-up task.
-- **Activities** (`/crm/activities`) — every logged call/email/meeting across all Companies/Contacts/Deals/Prospects/Leads in one searchable, filterable list (by type and related record type), each row linking back to its related record — for customer-support/upsell follow-up, alongside the existing per-record activity timelines. A "Log Activity" form is reachable from this list (with its own Company/Contact/Deal/Prospect picker) and from the Company/Contact/Deal detail pages' own Activity section.
-- **Sales Pipeline Dashboard** (`/`) — pipeline value/win rate/revenue trend/forecast trend/pipeline coverage, filterable by date range, Business Unit, and Channel; a per-rep leaderboard; an "Upcoming Follow-ups" task widget; and stale-account upsell prompts.
-- **Global search** (top nav) — find a Deal, Company, Contact, or Lead by name from anywhere in the app.
-- **Admin** (`/admin/users`, `/admin/activity-log`, `/admin/pipeline-config`, `/admin/api-keys`) — staff account CRUD; a real audit-log viewer backed by `GET /audit-log` (filterable by entity type/date range, with a before/after diff view); Admin-configurable pipeline stages/Lead sources/quarterly sales quota, superseding the old hardcoded `DEAL_STAGE_OPTIONS`/`CHANNEL_OPTIONS`/`LEAD_SOURCE_OPTIONS`/quota constants; and, under **Settings → API Keys**, issuing/revoking the `X-API-Key` credentials external integrations use to create/read/update Company/Contact records without a staff login (see below).
+- **Leads** (`/crm/leads`): capture, qualify, convert to a Deal (and Company/Contact if new), or disqualify.
+- **Deals** (`/crm/deals`): a unified Kanban pipeline (Lead → Qualified → Proposition → Negotiation → Won/Lost) where **unconverted Leads render as cards alongside Deals**: dragging a Lead card within Lead/Qualified/Lost just updates its status, while dragging it into Proposition/Negotiation/Won auto-converts it into a real Deal in place. Deals also carry per-Deal Quotes (PDF upload, or line items that can each optionally reference a Product from the catalog alongside free-text entries), Payments (installments toward the Deal's total value), Tasks/follow-ups, file/link Attachments, and an activity timeline. "Proposition" is the display label for the `Proposal Sent` stage value: the underlying `DealStage` type/API contract is unchanged.
+- **Companies & Contacts** (`/crm/companies`, `/crm/contacts`): the customer database, with tagging, per-record Tasks and Attachments, related Deals/Projects, and a FlowAccount-export bulk-import flow.
+- **Projects & Products** (`/crm/projects`): a company-scoped Project catalog (status, target date, an optional link back to the Deal it originated from) and a shared Product Catalog (full CRUD) used to track which Products each Company is using (Customer↔Product).
+- **Tags** (`/crm/tags`): shared segmentation labels (Tier/Industry/Priority) used across Companies and Contacts.
+- **Tasks** (`/crm/tasks`): every follow-up task across all Deals/Contacts/Companies in one filterable list, with bulk mark-done/reassign and a confirm-before-done dialog; a Deal marked "Won" auto-creates a kickoff-call follow-up task.
+- **Activities** (`/crm/activities`): every logged call/email/meeting across all Companies/Contacts/Deals/Prospects/Leads in one searchable, filterable list (by type and related record type), each row linking back to its related record, for customer-support/upsell follow-up, alongside the existing per-record activity timelines. A "Log Activity" form is reachable from this list (with its own Company/Contact/Deal/Prospect picker) and from the Company/Contact/Deal detail pages' own Activity section.
+- **Sales Pipeline Dashboard** (`/`): pipeline value/win rate/revenue trend/forecast trend/pipeline coverage, filterable by date range, Business Unit, and Channel; a per-rep leaderboard; an "Upcoming Follow-ups" task widget; and stale-account upsell prompts.
+- **Global search** (top nav): find a Deal, Company, Contact, or Lead by name from anywhere in the app.
+- **Admin** (`/admin/users`, `/admin/activity-log`, `/admin/pipeline-config`, `/admin/api-keys`): staff account CRUD; a real audit-log viewer backed by `GET /audit-log` (filterable by entity type/date range, with a before/after diff view); Admin-configurable pipeline stages/Lead sources/quarterly sales quota, superseding the old hardcoded `DEAL_STAGE_OPTIONS`/`CHANNEL_OPTIONS`/`LEAD_SOURCE_OPTIONS`/quota constants; and, under **Settings → API Keys**, issuing/revoking the `X-API-Key` credentials external integrations use to create/read/update Company/Contact records without a staff login (see below).
 
-**Current build status:** this app is API-backed by a real Go/Postgres backend — see the sibling [`sales-system-api`](../sales-system-api) repo. Role-based access control (Admin / Sales Rep / Sales Manager / Production) is enforced **server-side**; the frontend mirrors it (via `useRole`) only to hide actions the backend would reject, never as the actual security boundary. `biz_spec/api-system-spec.md` is the API contract both repos are kept in sync against — check it (and `biz_spec/feature-spec.md`'s §9 gap summary) before assuming a given endpoint/requirement is or isn't implemented; a handful of narrower items (Tag/custom-field Admin configurability, Task push notifications) are still unbuilt or partial. The Deals Kanban view now paginates per pipeline stage rather than fetching every open Deal at once.
+**Current build status:** this app is API-backed by a real Go/Postgres backend; see the sibling [`sales-system-api`](../sales-system-api) repo. Role-based access control (Admin / Sales Rep / Sales Manager / Production) is enforced **server-side**; the frontend mirrors it (via `useRole`) only to hide actions the backend would reject, never as the actual security boundary. `biz_spec/api-system-spec.md` is the API contract both repos are kept in sync against: check it (and `biz_spec/feature-spec.md`'s §9 gap summary) before assuming a given endpoint/requirement is or isn't implemented; a handful of narrower items (Tag/custom-field Admin configurability, Task push notifications) are still unbuilt or partial. The Deals Kanban view now paginates per pipeline stage rather than fetching every open Deal at once.
 
 ### Documentation (`biz_spec/`)
 
@@ -31,21 +31,21 @@ The business requirements, acceptance criteria, API contract, and UI conventions
 |---|---|
 | `biz_spec/feature-spec.md` | Full functional/non-functional requirements (SRS), data model, and an implementation gap summary |
 | `biz_spec/user-story.md` | Role-based user stories and use cases, traceable to `feature-spec.md` requirement IDs |
-| `biz_spec/api-system-spec.md` | The backend API contract this frontend expects — for a separate backend repo to implement against |
+| `biz_spec/api-system-spec.md` | The backend API contract this frontend expects, for a separate backend repo to implement against |
 | `biz_spec/design-system.md` | Design tokens, layout conventions, and component patterns actually implemented in this codebase |
 | `biz_spec/ux-ui-guidelines/` | Per-pattern UI guidelines (filters, tables, modals, detail layouts, BOF layout) |
 
-Read `feature-spec.md` and `design-system.md` before adding a new page or entity — they describe what already exists so new work stays consistent instead of re-deriving conventions from scratch.
+Read `feature-spec.md` and `design-system.md` before adding a new page or entity; they describe what already exists so new work stays consistent instead of re-deriving conventions from scratch.
 
 ### Creating and using an API key (external integrations)
 
-External systems (a marketing tool, another CRM, a sync job) can create/read/update Company and Contact records via a separate `X-API-Key`-authenticated surface (`/open/companies`, `/open/contacts`) instead of the staff login flow — see `sales-system-api`'s [`docs/OPEN_API_GUIDE.md`](../sales-system-api/docs/OPEN_API_GUIDE.md) for the full integrator-facing reference (request/response shapes, error codes, curl examples). To issue one from this app:
+External systems (a marketing tool, another CRM, a sync job) can create/read/update Company and Contact records via a separate `X-API-Key`-authenticated surface (`/open/companies`, `/open/contacts`) instead of the staff login flow; see `sales-system-api`'s [`docs/OPEN_API_GUIDE.md`](../sales-system-api/docs/OPEN_API_GUIDE.md) for the full integrator-facing reference (request/response shapes, error codes, curl examples). To issue one from this app:
 
 1. Log in as an **Admin**.
 2. Sidebar → **Settings** → **API Keys** (`/admin/api-keys`).
-3. **Add key** → give it a **Name** and pick an **Acts as** owner (an active staff user — every call made with this key is attributed to them, `created_by`/`updated_by`).
-4. The **raw key is shown exactly once**, in a reveal dialog with a copy button — copy it into a secrets manager before clicking Done; it can't be retrieved again afterward, only revoked and replaced with a new one.
-5. Hand the copied key to whoever's building the integration. They authenticate every call with an `X-API-Key: <key>` header — no login, no JWT.
+3. **Add key** → give it a **Name** and pick an **Acts as** owner (an active staff user; every call made with this key is attributed to them, `created_by`/`updated_by`).
+4. The **raw key is shown exactly once**, in a reveal dialog with a copy button: copy it into a secrets manager before clicking Done; it can't be retrieved again afterward, only revoked and replaced with a new one.
+5. Hand the copied key to whoever's building the integration. They authenticate every call with an `X-API-Key: <key>` header: no login, no JWT.
 
 The API Keys table lists every key's name, owner, status, and last-used time, with a **Revoke** action per row (immediate; instantly kills that key rather than deleting its row, so the audit trail survives).
 
@@ -70,7 +70,7 @@ The API Keys table lists every key's name, owner, status, and last-used time, wi
 - **บริหารงานติดตามของทั้งทีม:** เซลล์เปิดหน้า "งานติดตาม" (`/crm/tasks`) เพื่อดู กรอง และจัดการงานทั้งหมดของตนในที่เดียว รวมถึงเลือกหลายรายการเพื่อทำเสร็จหรือมอบหมายใหม่พร้อมกัน
 - **ตรวจสอบภาพรวมยอดขาย:** หัวหน้าทีมเปิด Dashboard เพื่อดู Win Rate, มูลค่า Pipeline, และ Leaderboard ของทีม พร้อมค้นหา Deal/บริษัท/ผู้ติดต่อที่ต้องการจากช่องค้นหาส่วนกลาง
 
-> หมายเหตุ: ระบบเชื่อมต่อกับ Backend จริง (Go + PostgreSQL, ดู repo `sales-system-api`) แล้ว ไม่ได้ใช้ข้อมูลจำลองอีกต่อไป — ดู `biz_spec/api-system-spec.md` สำหรับ API Contract
+> หมายเหตุ: ระบบเชื่อมต่อกับ Backend จริง (Go + PostgreSQL, ดู repo `sales-system-api`) แล้ว ไม่ได้ใช้ข้อมูลจำลองอีกต่อไป; ดู `biz_spec/api-system-spec.md` สำหรับ API Contract
 
 ---
 
@@ -108,11 +108,11 @@ sales-system/
 │   ├── Table/                    # Data table with pagination and card types
 │   └── Container/                # Layout containers
 │
-├── constants/mockData/           # Despite the folder name, this is no longer seed data — stores are API-backed. Holds per-stage fallback colors and small pure-JS helpers (e.g. findDuplicateDeals) shared across pages; the old hardcoded DEAL_STAGE_OPTIONS/CHANNEL_OPTIONS/LEAD_SOURCE_OPTIONS lists were removed in favor of the Admin-configurable `stores/pipelineStages.ts`/`stores/leadSources.ts`.
+├── constants/mockData/           # Despite the folder name, this is no longer seed data: stores are API-backed. Holds per-stage fallback colors and small pure-JS helpers (e.g. findDuplicateDeals) shared across pages; the old hardcoded DEAL_STAGE_OPTIONS/CHANNEL_OPTIONS/LEAD_SOURCE_OPTIONS lists were removed in favor of the Admin-configurable `stores/pipelineStages.ts`/`stores/leadSources.ts`.
 ├── contracts/api-rules.json      # The API's business rules (generated by sales-system-api); tests/contracts/apiRules.nuxt.spec.ts checks the frontend's mirrors against it
 ├── interfaces/                   # TypeScript interfaces (crm.d.ts, auth.d.ts, admin.d.ts, api.d.ts, ...)
 ├── locales/                      # Language files (en, th)
-├── stores/                       # Pinia stores, one per entity — all API-backed (leads, deals, companies, contacts, payments, tags, tasks, projects, products, customerProducts, quotes, contracts, attachments, users, ...)
+├── stores/                       # Pinia stores, one per entity: all API-backed (leads, deals, companies, contacts, payments, tags, tasks, projects, products, customerProducts, quotes, contracts, attachments, users, ...)
 ├── pages/
 │   ├── crm/
 │   │   ├── leads/ deals/ companies/ contacts/ tags/ tasks/ projects/   # Kanban + list views, bulk actions on Deals/Leads (multi-select toolbar)
@@ -140,7 +140,7 @@ sales-system/
 
 ## **Getting Started**
 
-This frontend needs the [`sales-system-api`](../sales-system-api) backend (and a Postgres database) running to actually log in or load any data — it is not a standalone mock-data app. Start the backend first (see that repo's README: `cp .env.example .env`, then `go run ./cmd/api`; the first run seeds an Admin account and prints its email/password to stdout), then come back here.
+This frontend needs the [`sales-system-api`](../sales-system-api) backend (and a Postgres database) running to actually log in or load any data; it is not a standalone mock-data app. Start the backend first (see that repo's README: `cp .env.example .env`, then `go run ./cmd/api`; the first run seeds an Admin account and prints its email/password to stdout), then come back here.
 
 ### **1. Clone the project**
 
@@ -229,25 +229,9 @@ Configure these in **Bitbucket > Repository Settings > Deployments > Environment
 
 ---
 
-## **AI Integration (Claude Code)**
+## **Project conventions**
 
-This project includes a `CLAUDE.md` file at the project root for **Claude Code** AI assistant integration.
-
-### **Before starting the project:**
-
-1. **Review `CLAUDE.md`** — It contains project conventions, architecture decisions, and rules that Claude Code will follow when assisting with development.
-2. **Customize for your project** — Update the `CLAUDE.md` file to match your team's specific conventions, API patterns, and coding standards.
-3. **Keep it updated** — As the project evolves, update `CLAUDE.md` to reflect new patterns, components, or rules so the AI stays aligned with the codebase.
-
-The `CLAUDE.md` file covers:
-- Project structure and tech stack
-- Component patterns and naming conventions
-- Icon system (Material Symbols)
-- State management and API call patterns
-- Form validation conventions
-- Instructions to always read `.spec` test files before modifying components
-
-> **Tip:** The more accurate your `CLAUDE.md` is, the better Claude Code will understand and assist with your project.
+`CLAUDE.md` at the project root holds the working conventions: project structure, component and naming patterns, icons, state management and API calls, form validation, and testing notes. Read it before changing code, and update it when a convention changes.
 
 ---
 
