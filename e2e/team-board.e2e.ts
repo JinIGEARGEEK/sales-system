@@ -160,7 +160,9 @@ test.describe('Team Board', () => {
     await page.getByTestId('pipeline-move-team_card-3').click()
     await page.getByRole('menuitem', { name: 'Move to Done' }).click()
 
-    await expect(page.getByText('Next repeat created')).toBeVisible()
+    // exact: a new toast's text is briefly in the page twice (the toast, and a
+    // screen-reader announcement prefixed "Notification").
+    await expect(page.getByText('Next repeat created', { exact: true })).toBeVisible()
     expect(cardRequests.length).toBeGreaterThan(before)
     await expect(page.getByTestId('pipeline-column-todo').getByText('Print the flyers')).toBeVisible()
   })
@@ -178,7 +180,7 @@ test.describe('Team Board', () => {
     await page.getByTestId('pipeline-move-team_card-1').click()
     await page.getByRole('menuitem', { name: 'Move to Done' }).click()
 
-    await expect(page.getByText('Lane changed')).toBeVisible()
+    await expect(page.getByText('Lane changed', { exact: true })).toBeVisible()
     await expect(todo.getByText('Order name cards')).toBeVisible()
     const before = cardRequests.length
     await page.getByRole('button', { name: 'Reload board' }).click()

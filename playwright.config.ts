@@ -4,7 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 // pick them up). They run against the production build (`pnpm build`
 // first) with every /api/v1/* call answered by fixtures inside the test
 // (see e2e/support.ts), so no backend or database is needed.
-const PORT = Number(process.env.E2E_PORT || 3100)
+// Not 3000/3100, which other local apps commonly take.
+const PORT = Number(process.env.E2E_PORT || 3917)
 
 function e2eWorkers (value: string | undefined): number | string | undefined {
   if (!value) return undefined
@@ -52,7 +53,9 @@ export default defineConfig({
     command: 'node .output/server/index.mjs',
     url: `http://localhost:${PORT}`,
     env: { PORT: String(PORT) },
-    reuseExistingServer: !process.env.CI,
+    // Never reuse whatever already answers on the port: it may be another app,
+    // and every test would then run against it. A busy port fails the run.
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 })
