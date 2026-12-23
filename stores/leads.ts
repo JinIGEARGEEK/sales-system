@@ -118,6 +118,7 @@ export const useLeadsStore = defineStore('leads', {
     },
     ...createFetchOneAction<Lead>('/leads', parseDates),
     ...createConsentAction<Lead>('/leads'),
+    ...createPreviewStatusAction<Lead>(),
     ...createBulkResourceActions<Lead>('/leads', parseDates),
     ...createDuplicatesActions('/leads'),
     ...createMergeAction<Lead>('/leads', parseDates),

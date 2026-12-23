@@ -1,7 +1,6 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type Sortable from 'sortablejs'
 
-export const PHONE_QUERY = '(max-width: 767px)'
 // Hold this long before a card lifts, so a swipe still scrolls.
 export const TOUCH_DRAG_DELAY = 300
 
@@ -19,8 +18,8 @@ export interface TouchCardDrop {
  * well on touch): makes every `[data-drag-lane]` under `root` a SortableJS list
  * of `[data-drag-card]` elements. SortableJS moves DOM nodes itself, which Vue
  * doesn't know about, so each drop first puts the card back and then reports
- * it: the data change is what moves the card. SortableJS is loaded only on
- * phones. `watchSource` changing (lanes added, first load done) rebinds.
+ * it: the data change is what moves the card. SortableJS is loaded only once
+ * `root` exists, i.e. on the phone board. `watchSource` changing (lanes added, first load done) rebinds.
  */
 export const useTouchCardDrag = (
   root: MaybeRefOrGetter<HTMLElement | null | undefined>,
@@ -34,7 +33,6 @@ export const useTouchCardDrag = (
   let instances: Sortable[] = []
   let run = 0
   let next: Node | null = null
-  let media: MediaQueryList | undefined
 
   const destroy = () => {
     instances.forEach(instance => instance.destroy())
@@ -45,7 +43,7 @@ export const useTouchCardDrag = (
   const bind = async () => {
     const current = ++run
     destroy()
-    if (!toValue(root) || !media?.matches) return
+    if (!toValue(root)) return
     const { default: SortableJs } = await import('sortablejs')
     const el = toValue(root)
     if (current !== run || !el) return
@@ -91,15 +89,10 @@ export const useTouchCardDrag = (
     }
   }
 
-  onMounted(() => {
-    media = window.matchMedia?.(PHONE_QUERY)
-    media?.addEventListener('change', bind)
-    bind()
-  })
+  onMounted(bind)
   watch([() => toValue(root), watchSource], bind, { flush: 'post' })
   onBeforeUnmount(() => {
     run++
-    media?.removeEventListener('change', bind)
     destroy()
   })
 

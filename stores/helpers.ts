@@ -83,6 +83,24 @@ export const createConsentAction = <T extends { id: number } & MarketingConsentF
   },
 })
 
+// Shows a board move before the API answers (Leads, Prospects): the record
+// takes the new status, at `position` or after every other card. Returns the
+// undo for a failed move; it does nothing once something newer (the API's
+// answer, a refetch, another move) replaced the previewed record.
+export const createPreviewStatusAction = <T extends { id: number, status: string, position: number }>() => ({
+  previewStatus (this: { items: T[] }, id: number, status: string, position?: number): () => void {
+    const index = this.items.findIndex(item => item.id === id)
+    const before = this.items[index]
+    if (!before) return () => {}
+    const preview = { ...before, status, position: position ?? Math.max(0, ...this.items.map(item => item.position ?? 0)) + 1 }
+    this.items[index] = preview
+    return () => {
+      const current = this.items.findIndex(item => toRaw(item) === preview)
+      if (current !== -1) this.items[current] = before
+    }
+  },
+})
+
 export const nextId = <T extends { id: number }>(items: T[]): number => Math.max(0, ...items.map(item => item.id)) + 1
 
 // Shared by every resource that got a GET :resource/trash + POST :id/restore pair

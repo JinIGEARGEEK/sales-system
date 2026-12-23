@@ -1,6 +1,7 @@
 <template>
   <CrmListPage
     page-key="team-board"
+    phone-filters-collapsed
     :title="t('crm.teamBoard.heading')"
     :description="t('crm.teamBoard.subheading')"
     :actions="headerActions"

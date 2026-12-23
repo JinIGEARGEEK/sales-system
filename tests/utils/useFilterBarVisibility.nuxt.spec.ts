@@ -26,6 +26,19 @@ describe('useFilterBarVisibility', () => {
     expect(stored()).toEqual([])
   })
 
+  it('hiddenByDefault: hidden until shown, remembered apart from the usual choice', () => {
+    localStorage.removeItem('filter-bars-shown')
+    const phone = useFilterBarVisibility('deals', { hiddenByDefault: true })
+    expect(phone.open.value).toBe(false)
+    phone.toggle()
+    expect(phone.open.value).toBe(true)
+    expect(useFilterBarVisibility('deals', { hiddenByDefault: true }).open.value).toBe(true)
+    phone.toggle()
+    expect(useFilterBarVisibility('deals', { hiddenByDefault: true }).open.value).toBe(false)
+    expect(stored()).toBeNull()
+    expect(useFilterBarVisibility('deals').open.value).toBe(true)
+  })
+
   it('keeps other pages\' hidden bars when toggling one', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(['deals']))
     useFilterBarVisibility('leads').toggle()

@@ -364,6 +364,8 @@ watch(pipelineItems, (items) => {
 const onMove = async (item: Prospect & { _type: 'prospect' }, newStatus: string, position?: number) => {
   const statusChanged = item.status !== newStatus
   if (!statusChanged && position === undefined) return
+  // The card moves now and goes back if the API refuses.
+  const putBack = prospectsStore.previewStatus(item.id, newStatus, position)
   try {
     // PATCH /prospects/:id/status only ever touches status/position, unlike
     // the full-record PUT /prospects/:id; no risk of blanking the rest of
@@ -373,6 +375,7 @@ const onMove = async (item: Prospect & { _type: 'prospect' }, newStatus: string,
     // X" toast (misleading when nothing moved between columns).
     if (statusChanged) success(t('crm.prospects.index.prospectStatusUpdated', { status: newStatus }))
   } catch (err) {
+    putBack()
     error(getApiErrorMessage(err, t('global.genericError')))
   }
 }

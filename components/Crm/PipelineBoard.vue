@@ -1,13 +1,13 @@
 <template>
   <!-- Desktop/tablet: drag-and-drop columns side by side. Native HTML5 drag
-       doesn't suit touch, so this view is hidden below md and replaced with
+       doesn't suit touch, so phones (usePhoneBoard) get
        the phone board further down. -->
   <!-- Lanes are as tall as fits on screen below the board's top (at most
        575px, at least 360px; useLaneHeight), same as the Overview Pipeline's
        lanes; their cards scroll inside them. Like the Overview Pipeline, the
        board gets edge cues while lanes sit off-screen and rounds its
        clipping edges to the lanes' rounded-lg (useScrollCues). -->
-  <div class="relative hidden md:block" @dragover.capture="onEdgeDragOver">
+  <div v-if="!isPhoneBoard" class="relative" @dragover.capture="onEdgeDragOver">
   <!-- Read out on every card (aria-describedby): the keyboard moves. -->
   <span :id="keyboardHintId" class="sr-only">{{ t('crm.components.pipelineBoard.keyboardHint') }}</span>
   <CrmKanbanScrollCues :can-scroll="canScroll" data-cy="pipeline" @scroll="scrollBy" />
@@ -102,7 +102,8 @@
             </div>
             <!-- Non-drag move (keyboard / no mouse): a sibling of the card, not
                  inside it, so it isn't a button nested in a button. Hidden
-                 until the card is hovered or anything in it has focus. Emits
+                 until the card is hovered or anything in it has focus; always
+                 there on touch screens, which can't hover. Emits
                  the same `move` as a drop, so the caller's lost-reason /
                  Won hand-off applies. -->
             <UDropdownMenu v-if="!isLocked(column.value)" :items="moveMenuItems(item)" :content="{ align: 'end' }">
@@ -111,7 +112,7 @@
                 variant="ghost"
                 color="neutral"
                 size="xs"
-                class="absolute right-1 bottom-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+                class="absolute right-1 bottom-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
                 :aria-label="t('crm.components.pipelineBoard.moveMenu')"
                 :data-cy="`pipeline-move-${item._type}-${item.id}`"
               />
@@ -151,7 +152,7 @@
   <!-- Phones: a Trello-style board. One lane fills most of the screen with the
   next one peeking, swiped sideways with snapping; chips above jump to a lane.
   Hold a card to drag it (useTouchCardDrag), or use its "Move to" button. -->
-  <div class="md:hidden" data-cy="pipeline-mobile">
+  <div v-else data-cy="pipeline-mobile">
     <div ref="chipsRef" class="scrollbar-hide mb-2 flex gap-2 overflow-x-auto pb-1">
       <button
         v-for="(column, index) in columns"
@@ -172,14 +173,14 @@
     <!-- Snapping is off mid-drag, or it fights the drag's edge scrolling. -->
     <div
       ref="mobileRef"
-      class="scrollbar-hide relative flex h-[calc(100dvh-var(--layout-header-height)-var(--layout-bottom-nav-height)-env(safe-area-inset-bottom)-var(--layout-banner-height,0px)-4.5rem)] min-h-96 gap-3 overflow-x-auto overscroll-x-contain"
+      class="scrollbar-hide relative flex h-[calc(100dvh-var(--layout-header-height)-var(--layout-bottom-nav-height)-env(safe-area-inset-bottom)-var(--layout-banner-height,0px)-4.5rem)] min-h-96 gap-3 md:h-[calc(100dvh-var(--layout-header-height)-var(--layout-banner-height,0px)-4.5rem)] md:min-h-60 overflow-x-auto overscroll-x-contain"
       :class="{ 'snap-x snap-mandatory': !dragging }"
       @scroll.passive="onMobileScroll"
     >
       <div
         v-for="column in columns"
         :key="column.value"
-        class="flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-lg border"
+        class="flex w-[85%] shrink-0 snap-start md:w-72 flex-col overflow-hidden rounded-lg border"
         :style="{ borderColor: borderTint(String(column.value)) }"
         :data-cy="`pipeline-mobile-column-${column.value}`"
       >
@@ -218,7 +219,7 @@
               tabindex="0"
               class="min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)"
               @click="onMobileSelect(item)"
-              @keydown.enter.space.prevent="emit('select', item)"
+              @keydown.enter.space.prevent="onMobileSelect(item)"
             >
               <slot name="card" :item="item" />
             </div>
@@ -285,8 +286,10 @@
 <script setup lang="ts" generic="T extends BoardCardBase">
 import { useI18n } from 'vue-i18n'
 import type { StageEntity } from '~/composables/utils/usePipelineStageColors'
+import type { BoardPlace } from '~/composables/utils/useBoardPlace'
 
 const { t } = useI18n()
+const isPhoneBoard = usePhoneBoard()
 
 // Generic over the caller's own card type (`BoardCardBase` in
 // interfaces/crm.d.ts narrowed to what that board holds: Deals + Leads on
@@ -380,9 +383,13 @@ const draggingItem = ref<PipelineCard | null>(null)
 // being reordered within its own lane.
 const dropTarget = ref<{ lane: string, index: number } | null>(null)
 
+// Phone drag: SortableJS is holding the lanes' DOM, so a refetch landing
+// mid-drag waits until the card is let go.
+const heldItems = shallowRef<PipelineCard[] | null>(null)
+
 const grouped = computed(() => {
   const result: Record<string, PipelineCard[]> = {}
-  for (const item of props.items) {
+  for (const item of heldItems.value ?? props.items) {
     (result[item._lane] ||= []).push(item)
   }
   for (const lane of Object.keys(result)) {
@@ -573,8 +580,36 @@ const goToLane = (index: number) => {
   const lane = laneElements()[index]
   if (lane) mobileRef.value?.scrollTo({ left: lane.offsetLeft, behavior: 'smooth' })
 }
+// The board reopens where the viewer left it (useBoardPlace): the lane as
+// soon as the lanes exist, its own scroll once its cards do.
+const pagePath = useRoute().path
+const savePlace = (top = 0) => {
+  const column = props.columns[activeLane.value]
+  if (column) saveBoardPlace(pagePath, { lane: String(column.value), top })
+}
+let place: BoardPlace | null = null
+let laneRestored = false
+const restorePlace = () => {
+  const index = props.columns.findIndex(column => String(column.value) === place?.lane)
+  const lane = laneElements()[index]
+  if (!place || !lane) return
+  if (!laneRestored) {
+    mobileRef.value!.scrollLeft = lane.offsetLeft
+    laneRestored = true
+  }
+  if (props.loading || !grouped.value[place.lane]?.length) return
+  lane.querySelector('[data-drag-lane]')!.scrollTop = place.top
+  place = null
+}
+watch(mobileRef, (el) => {
+  place = el ? readBoardPlace(pagePath) : null
+  laneRestored = false
+}, { flush: 'post' })
+watch([mobileRef, () => props.columns, () => props.loading, grouped], restorePlace, { flush: 'post' })
+
 // Keeps the current chip in view without scrolling the page.
 watch(activeLane, (index) => {
+  savePlace()
   const row = chipsRef.value
   const chip = row?.children[index] as HTMLElement | undefined
   if (row && chip) row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
@@ -591,8 +626,14 @@ const { dragging, justDragged } = useTouchCardDrag(mobileRef, {
   },
 })
 
+watch(dragging, (on) => { heldItems.value = on ? props.items : null }, { flush: 'sync' })
+
 const onMobileSelect = (item: PipelineCard) => {
-  if (!justDragged()) emit('select', item)
+  if (justDragged()) return
+  const index = props.columns.findIndex(column => String(column.value) === item._lane)
+  // A card in the peeking lane keeps the current lane as the place.
+  savePlace(index === activeLane.value ? laneElements()[index]?.querySelector('[data-drag-lane]')?.scrollTop : 0)
+  emit('select', item)
 }
 
 // pb-1.5 under the lanes + the board's 8px scrollbar (scrollbar-thin) + the

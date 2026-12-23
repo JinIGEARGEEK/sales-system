@@ -1,6 +1,7 @@
 <template>
   <CrmListPage
     page-key="deals"
+    phone-filters-collapsed
     :title="t('crm.deals.index.heading')"
     :description="t('crm.deals.index.description')"
     :actions="headerActions"
@@ -317,6 +318,20 @@ const refetchStageDeals = async (stageName: string) => {
     page: pagesToRefetch,
   }
 }
+
+// Puts a Deal in its stage's bucket, out of whichever held it, totals
+// included: the board shows a move at once (and takes it back on failure).
+const placeDeal = (deal: Deal) => {
+  for (const bucket of Object.values(dealStageBuckets.value)) {
+    const kept = bucket.items.filter(d => d.id !== deal.id)
+    bucket.total -= bucket.items.length - kept.length
+    bucket.items = kept
+  }
+  const target = (dealStageBuckets.value[deal.stage] ??= { items: [], total: 0, page: 1 })
+  target.items = [...target.items, deal]
+  target.total += 1
+}
+const endOfStage = (stage: string) => (dealStageBuckets.value[stage]?.items ?? []).reduce((max, deal) => Math.max(max, deal.position), 0) + 1
 
 const hasMoreDeals = (stageName: string) => {
   const bucket = dealStageBuckets.value[stageName]
@@ -730,16 +745,24 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
   const originStage = item.stage
   const stageChanged = originStage !== newStage
   if (!stageChanged && position === undefined) return null
+  // The card moves now; `before` puts it back if the API doesn't agree.
+  const before = loadedDeals.value.find(deal => deal.id === item.id)
+  const putBack = () => { if (before) placeDeal(before) }
+  if (before) placeDeal({ ...before, stage: newStage as DealStage, position: position ?? endOfStage(newStage) })
   try {
     const updated = await wonDealGuard.updateStage(item.id, newStage as DealStage, { position, ...close })
-    // Explained or dismissed: nothing moved, the card stays where it was.
-    if (!updated) return null
+    // Explained or dismissed: nothing moved, the card goes back.
+    if (!updated) {
+      putBack()
+      return null
+    }
+    placeDeal(updated)
     // A same-stage drop is just a within-lane reorder; no stage actually
     // changed, so skip the "moved to X" toast (misleading when nothing
     // moved between columns) and only refetch the one affected bucket.
     if (stageChanged) success(t('crm.deals.index.dealMovedTo', { stage: newStage }))
     // Board state for Deals lives in `dealStageBuckets`, keyed per stage;
-    // simplest/safest way to keep both columns correct (including their
+    // safest way to keep both columns correct (including their
     // header totals) after a move is to refetch each affected stage rather
     // than hand-splice the moved card between local arrays. Origin and
     // destination may be the same bucket in edge cases (e.g. two rapid
@@ -757,9 +780,7 @@ const moveDeal = async (item: Deal & { _type: 'deal' }, newStage: string, positi
     ]).catch(notifyApiError)
     return updated
   } catch (err) {
-    // Nothing was mutated optimistically, so there's nothing to roll back:
-    // the card simply stays put in its origin column (the mobile stage
-    // select is bound to the card's lane, so it snaps back too).
+    putBack()
     notifyStageChangeError(err)
     return null
   }
@@ -780,6 +801,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
     // (useLeadStatusMove); cancelling leaves the card in its lane.
     const answer = statusChanged ? await leadStatusMove.ask(lead, newStatus) : {}
     if (!answer) return
+    const putBack = leadsStore.previewStatus(lead.id, newStatus, position)
     try {
       // PATCH /leads/:id/status only ever touches status/position, unlike
       // the full-record PUT /leads/:id; no risk of blanking the rest of the
@@ -790,6 +812,7 @@ const moveLead = async (item: Lead & { _type: 'lead' }, newStage: string, positi
         success(t('crm.deals.index.leadStatusUpdated', { status: newStatus }), undefined, taskAdded ? { description: t('crm.leads.nurture.taskAdded') } : {})
       }
     } catch (err) {
+      putBack()
       error(getApiErrorMessage(err, t('global.genericError')))
     }
     return

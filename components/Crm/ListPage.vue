@@ -32,6 +32,17 @@
       <slot name="tabs" />
 
       <template v-if="hasFilters">
+        <!-- Collapsed by default on phones: the way in sits on the page, not
+        only in the header's ⋮ menu. -->
+        <CrmFilterToggle
+          v-if="collapseFilters"
+          class="mb-3 md:hidden"
+          data-cy="filter-toggle-phone"
+          :open="filtersOpen"
+          :count="filterCount"
+          :controls="filterBarId"
+          @toggle="toggleFilters"
+        />
         <CrmFiltersHiddenHint :open="filtersOpen" :count="filterCount" @show="toggleFilters" @clear="emit('clearFilters')" />
         <CrmFilterBar v-show="filtersOpen" :id="filterBarId" class="mb-4">
           <slot name="filters" />
@@ -60,6 +71,9 @@ const props = withDefaults(defineProps<{
   filterCount?: number
   // usePageAccess's verdict; false shows AccessGate's notice instead.
   canAccess?: boolean
+  // Board pages: the filter bar starts hidden on phones, so the lanes get
+  // the screen.
+  phoneFiltersCollapsed?: boolean
 }>(), {
   description: undefined,
   actions: () => [],
@@ -76,8 +90,10 @@ const slots = useSlots()
 const hasFilters = computed(() => !!slots.filters)
 const filterBarId = computed(() => `${props.pageKey}-filter-bar`)
 
-// Shown until the viewer hides it; remembered per page.
-const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility(props.pageKey)
+// Shown until the viewer hides it (the other way round for a board on a
+// phone); remembered per page.
+const collapseFilters = props.phoneFiltersCollapsed && usePhoneBoard().value
+const { open: filtersOpen, toggle: toggleFilters } = useFilterBarVisibility(props.pageKey, { hiddenByDefault: collapseFilters })
 
 defineExpose({ filtersOpen, toggleFilters })
 </script>
