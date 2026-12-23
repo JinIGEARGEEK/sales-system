@@ -70,6 +70,7 @@
                   <UIcon name="material-symbols:sell-outline" class="size-4 text-(--color-chart-violet)" />
                 </div>
                 <CardTitle size="lg">{{ t('crm.dashboard.upsellOpportunities') }}</CardTitle>
+                <UBadge v-if="upsellCandidates.length > 0" color="neutral" variant="subtle" :label="upsellCountLabel" data-cy="upsell-count" />
               </div>
               <InputSelect
                 v-model="upsellMinStaleDays"
@@ -88,20 +89,22 @@
           card sits next to the tabbed card above, whose height now varies by
           tab (a long stage list vs. a fixed-size chart), so this list must
           not force the row taller than whichever tab happens to be active. -->
-          <div v-else class="flex max-h-96 flex-col gap-2 overflow-y-auto scrollbar-hide">
-            <NuxtLink
-              v-for="candidate in upsellCandidates"
-              :key="candidate.company.id"
-              :to="`/crm/companies/${candidate.company.id}`"
-              class="flex items-center justify-between gap-2 rounded-lg border border-(--color-light-gray-2) px-4 py-3 hover:bg-(--color-light-gray-1)"
-            >
-              <div class="min-w-0">
-                <p class="truncate text-sm font-medium">{{ candidate.company.name }}</p>
-                <p class="truncate text-xs text-(--color-gray)">{{ candidate.company.industry }}</p>
-              </div>
-              <UBadge :color="candidate.contact.color" variant="subtle" class="w-28 shrink-0 justify-center truncate whitespace-nowrap">{{ candidate.contact.label }}</UBadge>
-            </NuxtLink>
-          </div>
+          <DashboardScrollList v-else class="-mx-2 max-h-96" data-cy="upsell-list">
+            <div class="divide-y divide-(--color-light-gray-2)">
+              <NuxtLink
+                v-for="candidate in upsellCandidates"
+                :key="candidate.company.id"
+                :to="`/crm/companies/${candidate.company.id}`"
+                class="flex items-center justify-between gap-2 px-2 py-3 -outline-offset-2 hover:bg-(--color-light-gray-1)"
+              >
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium" :title="candidate.company.name">{{ candidate.company.name }}</p>
+                  <p v-if="candidate.company.industry" class="truncate text-xs text-(--color-gray)">{{ candidate.company.industry }}</p>
+                </div>
+                <UBadge :color="candidate.contact.color" variant="subtle" class="w-28 shrink-0 justify-center truncate whitespace-nowrap">{{ candidate.contact.label }}</UBadge>
+              </NuxtLink>
+            </div>
+          </DashboardScrollList>
         </UCard>
       </div>
     </div>
@@ -114,7 +117,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const { currencyCompact } = useFormatter()
 
-defineProps<{
+const props = defineProps<{
   upsellCandidates: { company: Company, contact: { color: LastContactColor, label: string } }[]
   upsellStaleDaysOptions: Select[]
   funnelStages: { label: string, value: number, barClass?: string }[]
@@ -124,6 +127,11 @@ defineProps<{
   outcomeTotal: number
   outcomeTotalPreviewLabel: string
 }>()
+
+// The API sends at most the 30 most-stale accounts (its upsellCap), so a full
+// list means "30 or more", not exactly 30.
+const UPSELL_CAP = 30
+const upsellCountLabel = computed(() => props.upsellCandidates.length >= UPSELL_CAP ? `${UPSELL_CAP}+` : String(props.upsellCandidates.length))
 
 const upsellMinStaleDays = defineModel<number>('upsellMinStaleDays', { required: true })
 

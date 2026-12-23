@@ -149,4 +149,25 @@ test.describe('Dashboard', () => {
     // Same row as the title on desktop.
     expect(Math.abs(box!.y - heading!.y)).toBeLessThan(40)
   })
+
+  test('fades the edge of the upsell list that has more rows', async ({ page }) => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Company ${i + 1}`, industry: i % 2 ? 'Retail' : '', last_activity_at: null }))
+    summary = { ...SUMMARY, upsell_opportunities: rows as never[] }
+    await page.goto('/')
+
+    const list = page.getByTestId('upsell-list')
+    await list.scrollIntoViewIfNeeded()
+    await expect(list.getByRole('link')).toHaveCount(12)
+    await expect(page.getByTestId('upsell-count')).toHaveText('12')
+    const mask = () => list.evaluate(el => getComputedStyle(el).maskImage)
+    const TOP_FADED = /^linear-gradient\((to bottom, )?rgba\(0, 0, 0, 0\)/
+    const BOTTOM_FADED = /rgba\(0, 0, 0, 0\)( 100%)?\)$/
+
+    await expect.poll(mask).toMatch(BOTTOM_FADED)
+    expect(await mask()).not.toMatch(TOP_FADED)
+    await list.evaluate(el => el.scrollTo(0, 100))
+    await expect.poll(mask).toMatch(TOP_FADED)
+    await list.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await expect.poll(mask).not.toMatch(BOTTOM_FADED)
+  })
 })
