@@ -268,25 +268,49 @@ test('the Move to sheet closes with a swipe down, and with Cancel', async ({ pag
 test('a Move to list too long for the screen scrolls, and a swipe never leaves the sheet stuck', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 240 })
   await openDeals(page)
+  const touch = await touchscreen(page)
   await page.getByTestId('pipeline-mobile-move-deal-31').click()
-  const last = page.getByTestId('pipeline-move-cancel')
   await expect(page.getByRole('dialog')).toBeVisible()
-  await page.waitForTimeout(700)
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Input.synthesizeScrollGesture', { x: 400, y: 200, yDistance: -400, gestureSourceType: 'touch' })
+  await page.waitForTimeout(700) // the slide-in
+  const last = page.getByTestId('pipeline-move-cancel')
+  await expect(last).not.toBeInViewport()
+  // Two swipes up: the list is longer than one reaches.
+  for (let swipe = 0; swipe < 2; swipe++) {
+    await touch('touchStart', { x: 400, y: 215 })
+    for (let i = 1; i <= 10; i++) await touch('touchMove', { x: 400, y: 215 - 15 * i })
+    await touch('touchEnd')
+  }
   await expect(last).toBeInViewport()
   await expect(page.locator('.vaul-dragging')).toHaveCount(0)
 })
 
-test('a held card lifts before the finger moves', async ({ page }) => {
+test('a held card lifts before the finger moves, and letting go in place does not open it', async ({ page }) => {
   await openDeals(page)
-  await expect.poll(() => page.locator('[data-drag-lane]').first().evaluate(el => Object.keys(el).some(key => key.startsWith('Sortable')))).toBe(true)
+  const touch = await touchscreen(page)
   const box = (await card(page).boundingBox())!
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 40, y: box.y + 30 }] })
+  const point = { x: box.x + 40, y: box.y + 30 }
+  await touch('touchStart', point)
   await expect(card(page)).toHaveClass(/kanban-card-held/)
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await touch('touchEnd')
   await expect(card(page)).not.toHaveClass(/kanban-card-held/)
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/crm\/deals$/)
+
+  // A plain tap still opens it.
+  await touch('touchStart', point)
+  await touch('touchEnd')
+  await expect(page).toHaveURL(/\/crm\/deals\/31/)
+})
+
+test.describe('narrow window with a mouse', () => {
+  test.use({ isMobile: false, hasTouch: false })
+
+  test('a click opens a card', async ({ page }) => {
+    await openDeals(page)
+    await touchscreen(page) // once dragging is ready
+    await card(page).getByText('Renewal Deal').click()
+    await expect(page).toHaveURL(/\/crm\/deals\/31/)
+  })
 })
 
 test.describe('touch tablet', () => {

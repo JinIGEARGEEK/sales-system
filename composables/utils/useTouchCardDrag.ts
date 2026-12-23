@@ -26,8 +26,9 @@ export const useTouchCardDrag = (
   { watchSource, onDrop }: { watchSource: () => unknown, onDrop: (drop: TouchCardDrop) => void },
 ) => {
   const dragging = ref(false)
-  // A long-press released in place can still fire a click: ignore it.
+  // Letting go of a lifted card, moved or not, still fires a click: ignore it.
   let endedAt = 0
+  let liftedByTouch = false
   const justDragged = () => Date.now() - endedAt < 350
 
   let instances: Sortable[] = []
@@ -71,6 +72,16 @@ export const useTouchCardDrag = (
         scrollSensitivity: 60,
         scrollSpeed: 12,
         ghostClass: 'kanban-card-slot',
+        // A finger lifts a card only after the hold; a mouse "chooses" it on
+        // every press, and its click must still open the card.
+        onChoose: (event) => {
+          const { originalEvent } = event as typeof event & { originalEvent?: Event }
+          liftedByTouch = (originalEvent as PointerEvent | undefined)?.pointerType === 'touch' || originalEvent?.type === 'touchstart'
+        },
+        onUnchoose: () => {
+          if (liftedByTouch) endedAt = Date.now()
+          liftedByTouch = false
+        },
         onStart: (event) => {
           next = event.item.nextSibling
           dragging.value = true
