@@ -6,7 +6,6 @@ export default {
     keyboardHint: 'ใช้ปุ่มลูกศรเพื่อไปยังการ์ดหรือขั้นถัดไป กด Shift + ลูกศรเพื่อย้ายการ์ดนี้',
     moveMenu: 'ย้ายไปขั้นอื่น',
     moveTo: 'ย้ายไป {stage}',
-    stageSelect: 'ขั้น',
     stageDescriptions: {
       lead: 'ลูกค้าที่มีแนวโน้มใหม่',
       qualified: 'ผ่านการคัดกรองแล้ว',

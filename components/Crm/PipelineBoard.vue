@@ -1,7 +1,7 @@
 <template>
   <!-- Desktop/tablet: drag-and-drop columns side by side. Native HTML5 drag
-       has no touch equivalent, so this view is hidden below md and replaced
-       with a stacked, tap-driven layout instead of being offered unusably. -->
+       doesn't suit touch, so this view is hidden below md and replaced with
+       the phone board further down. -->
   <!-- Lanes are as tall as fits on screen below the board's top (at most
        575px, at least 360px; useLaneHeight), same as the Overview Pipeline's
        lanes; their cards scroll inside them. Like the Overview Pipeline, the
@@ -148,93 +148,137 @@
   </div>
   </div>
 
-  <!-- Mobile: each stage is a collapsible section instead of a side-scrolling
-       column, and moving a card between stages is a tap-and-pick (the per-card
-       stage select below) instead of drag-and-drop. -->
-  <div class="flex flex-col gap-3 md:hidden">
-    <div
-      v-for="column in columns"
-      :key="column.value"
-      class="overflow-hidden rounded-lg border"
-      :style="{ borderColor: borderTint(String(column.value)) }"
-    >
+  <!-- Phones: a Trello-style board. One lane fills most of the screen with the
+  next one peeking, swiped sideways with snapping; chips above jump to a lane.
+  Hold a card to drag it (useTouchCardDrag), or use its "Move to" button. -->
+  <div class="md:hidden" data-cy="pipeline-mobile">
+    <div ref="chipsRef" class="scrollbar-hide mb-2 flex gap-2 overflow-x-auto pb-1">
       <button
+        v-for="(column, index) in columns"
+        :key="column.value"
         type="button"
-        class="flex w-full items-start justify-between gap-2 px-3 py-2 backdrop-blur-2xl"
-        :style="{ backgroundColor: headerTint(String(column.value)) }"
-        @click="toggleExpanded(String(column.value))"
+        class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs"
+        :class="activeLane === index ? 'border-transparent text-white' : 'border-(--color-card-border) bg-white/70'"
+        :style="activeLane === index ? { backgroundColor: headerTint(String(column.value)) } : undefined"
+        :aria-current="activeLane === index ? 'true' : undefined"
+        :data-cy="`pipeline-chip-${column.value}`"
+        @click="goToLane(index)"
       >
-        <div class="flex min-w-0 flex-col items-start text-left">
-          <span class="text-sm font-medium text-white">{{ column.label }}</span>
-          <span class="text-[11px] text-white/70">{{ stageDescription(String(column.value)) }}</span>
-          <slot name="column-summary" :column="column" />
-        </div>
-        <div class="flex shrink-0 items-center gap-2">
-          <span class="rounded-full bg-white/25 px-2 py-0.5 text-xs font-medium text-white">
-            {{ columnCounts?.[column.value] ?? (grouped[column.value]?.length || 0) }}
-          </span>
-          <UIcon
-            :name="isExpanded(String(column.value)) ? 'material-symbols:expand-less' : 'material-symbols:expand-more'"
-            class="size-4 text-white"
-          />
-        </div>
+        {{ column.label }}
+        <span class="tabular-nums">{{ laneCount(column.value) }}</span>
       </button>
+    </div>
 
+    <!-- Snapping is off mid-drag, or it fights the drag's edge scrolling. -->
+    <div
+      ref="mobileRef"
+      class="scrollbar-hide relative flex h-[calc(100dvh-var(--layout-header-height)-var(--layout-bottom-nav-height)-env(safe-area-inset-bottom)-var(--layout-banner-height,0px)-4.5rem)] min-h-96 gap-3 overflow-x-auto overscroll-x-contain"
+      :class="{ 'snap-x snap-mandatory': !dragging }"
+      @scroll.passive="onMobileScroll"
+    >
       <div
-        v-show="isExpanded(String(column.value))"
-        class="flex flex-col gap-2 p-3 backdrop-blur-xl"
-        :style="{ backgroundColor: bodyTint(String(column.value)) }"
+        v-for="column in columns"
+        :key="column.value"
+        class="flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-lg border"
+        :style="{ borderColor: borderTint(String(column.value)) }"
+        :data-cy="`pipeline-mobile-column-${column.value}`"
       >
-        <template v-if="loading">
-          <USkeleton v-for="i in SKELETON_CARDS" :key="`mobile-skeleton-${column.value}-${i}`" class="h-24 w-full rounded-lg" />
-        </template>
         <div
-          v-for="item in loading ? [] : grouped[column.value] || []"
-          :key="`${item._type}-${item.id}`"
-          class="flex flex-col gap-2 rounded-lg border border-(--color-card-border) bg-white p-3"
+          class="flex items-start justify-between gap-2 px-3 py-2 backdrop-blur-2xl"
+          :style="{ backgroundColor: headerTint(String(column.value)) }"
         >
-          <div
-            role="button"
-            tabindex="0"
-            class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)"
-            @click="emit('select', item)"
-            @keydown.enter.space.prevent="emit('select', item)"
-          >
-            <slot name="card" :item="item" />
+          <div class="flex min-w-0 flex-col">
+            <span class="text-sm font-medium text-white">{{ column.label }}</span>
+            <span class="text-[11px] text-white/70">{{ stageDescription(String(column.value)) }}</span>
+            <slot name="column-summary" :column="column" />
           </div>
-          <USelectMenu
-            v-if="!isLocked(column.value)"
-            :model-value="column.value"
-            :items="movableColumns"
-            value-key="value"
-            label-key="label"
-            size="xs"
-            class="self-end"
-            :aria-label="t('crm.components.pipelineBoard.stageSelect')"
-            @update:model-value="(value) => onMobileMove(item, value)"
-          />
+          <span class="shrink-0 rounded-full bg-white/25 px-2 py-0.5 text-xs font-medium text-white">
+            {{ laneCount(column.value) }}
+          </span>
         </div>
 
-        <!-- No hover-to-insert-between-cards affordance here (unlike the
-             desktop lane above): touch has no hover state, so mobile only
-             gets the always-visible bottom "+ Add" row, same as the desktop
-             lane's static one. -->
-        <button
-          v-if="allowQuickAdd && !loading && !isLocked(column.value)"
-          type="button"
-          class="flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs text-(--color-gray) transition-colors hover:text-(--color-black)"
-          @click="emitAddInColumn(column.value)"
+        <div
+          class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
+          :style="{ backgroundColor: bodyTint(String(column.value)) }"
+          :data-drag-lane="column.value"
+          :data-drag-locked="isLocked(column.value)"
         >
-          <UIcon name="material-symbols:add" class="size-4" />
-          {{ t('crm.components.pipelineBoard.addInColumn') }}
-        </button>
-        <div v-else-if="!loading && !grouped[column.value]?.length" class="py-4 text-center text-xs text-(--color-gray)">
-          {{ t('crm.components.pipelineBoard.noItems') }}
+          <template v-if="loading">
+            <USkeleton v-for="i in SKELETON_CARDS" :key="`mobile-skeleton-${column.value}-${i}`" class="h-24 w-full shrink-0 rounded-lg" />
+          </template>
+          <div
+            v-for="item in loading ? [] : grouped[column.value] || []"
+            :key="`${item._type}-${item.id}`"
+            class="flex shrink-0 items-start gap-1 rounded-lg border border-(--color-card-border) bg-white p-3 select-none [-webkit-touch-callout:none]"
+            :data-drag-card="cardKey(item)"
+            :data-cy="`pipeline-mobile-card-${item._type}-${item.id}`"
+          >
+            <div
+              role="button"
+              tabindex="0"
+              class="min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)"
+              @click="onMobileSelect(item)"
+              @keydown.enter.space.prevent="emit('select', item)"
+            >
+              <slot name="card" :item="item" />
+            </div>
+            <UButton
+              v-if="!isLocked(column.value)"
+              icon="material-symbols:more-horiz"
+              variant="ghost"
+              color="neutral"
+              size="sm"
+              class="-mt-1.5 -mr-1.5 shrink-0"
+              data-no-drag
+              :aria-label="t('crm.components.pipelineBoard.moveMenu')"
+              :data-cy="`pipeline-mobile-move-${item._type}-${item.id}`"
+              @click="() => { moving = item }"
+            />
+          </div>
+          <div v-if="!loading && !grouped[column.value]?.length" class="py-4 text-center text-xs text-(--color-gray)">
+            {{ t('crm.components.pipelineBoard.noItems') }}
+          </div>
         </div>
 
-        <slot name="column-footer" :column="column" />
+        <!-- Pinned under the cards, like Trello's "+ Add a card". -->
+        <div class="flex flex-col px-3 pb-1 empty:hidden" :style="{ backgroundColor: bodyTint(String(column.value)) }">
+          <button
+            v-if="allowQuickAdd && !loading && !isLocked(column.value)"
+            type="button"
+            class="flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs text-(--color-gray)"
+            :data-cy="`pipeline-mobile-add-${column.value}`"
+            @click="emitAddInColumn(column.value)"
+          >
+            <UIcon name="material-symbols:add" class="size-4" />
+            {{ t('crm.components.pipelineBoard.addInColumn') }}
+          </button>
+          <slot name="column-footer" :column="column" />
+        </div>
       </div>
     </div>
+
+    <USlideover
+      :open="!!moving"
+      side="bottom"
+      :title="t('crm.components.pipelineBoard.moveMenu')"
+      @update:open="(open: boolean) => { if (!open) moving = null }"
+    >
+      <template #body>
+        <div class="flex flex-col gap-2 pb-[env(safe-area-inset-bottom)]">
+          <UButton
+            v-for="column in moveTargets"
+            :key="column.value"
+            block
+            size="lg"
+            color="neutral"
+            variant="outline"
+            :label="column.label"
+            :data-cy="`pipeline-move-to-${column.value}`"
+            @click="pickMoveTarget(column.value)"
+          />
+        </div>
+      </template>
+    </USlideover>
   </div>
 </template>
 
@@ -302,7 +346,7 @@ const stageDescription = (value: string) => props.laneDescriptions?.[value] ?? g
 
 const emit = defineEmits<{
   // position is the drag's own computed insertion point within newValue's
-  // lane (undefined for the mobile dropdown-move, which has no drag geometry
+  // lane (undefined for the "Move to" menu and sheet, which have no drag geometry
   // to compute one from: the backend then auto-appends to the lane's end).
   move: [item: PipelineCard, newValue: string, position?: number]
   select: [item: PipelineCard]
@@ -424,21 +468,8 @@ const onDrop = (columnValue: string | number) => {
   dropTarget.value = null
 }
 
-// Mobile sections default open (mirrors the desktop board showing every
-// column at once) but can be collapsed to cut down scrolling on a long
-// pipeline.
-const collapsedColumns = ref(new Set<string>())
-const isExpanded = (value: string) => !collapsedColumns.value.has(value)
-const toggleExpanded = (value: string) => {
-  if (collapsedColumns.value.has(value)) {
-    collapsedColumns.value.delete(value)
-  } else {
-    collapsedColumns.value.add(value)
-  }
-}
-
 // Desktop card's "Move to…" menu: every other column. No position, like the
-// mobile select: the backend appends to the target lane's end.
+// phone's move sheet: the backend appends to the target lane's end.
 const moveMenuItems = (item: PipelineCard) => movableColumns.value
   .filter(column => String(column.value) !== item._lane)
   .map(column => ({
@@ -509,8 +540,59 @@ const onCardKeydown = (event: KeyboardEvent, item: PipelineCard, lane: string, i
   refocusAfterMove(item)
 }
 
-const onMobileMove = (item: PipelineCard, value: string | number) => {
-  if (String(value) !== item._lane) emit('move', item, String(value))
+// ── Phone board ────────────────────────────────────────────────────────
+const cardKey = (item: PipelineCard) => `${item._type}-${item.id}`
+const laneCount = (value: string | number) => props.columnCounts?.[value] ?? (grouped.value[value]?.length || 0)
+
+// The "Move to" sheet: the card it was opened for.
+const moving = shallowRef<PipelineCard | null>(null)
+const moveTargets = computed(() => movableColumns.value.filter(column => String(column.value) !== moving.value?._lane))
+const pickMoveTarget = (value: string | number) => {
+  const item = moving.value
+  moving.value = null
+  if (item) emit('move', item, String(value))
+}
+
+// The chip of the lane at the board's left edge is the current one; scrolled
+// to the end, the last lane is (it can't reach the left edge).
+const mobileRef = useTemplateRef<HTMLElement>('mobileRef')
+const chipsRef = useTemplateRef<HTMLElement>('chipsRef')
+const activeLane = ref(0)
+const laneElements = () => Array.from(mobileRef.value?.children ?? []) as HTMLElement[]
+const onMobileScroll = () => {
+  const el = mobileRef.value
+  if (!el) return
+  const lanes = laneElements()
+  const atEnd = el.scrollLeft > 0 && el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+  const distance = (lane: HTMLElement) => Math.abs(lane.offsetLeft - el.scrollLeft)
+  activeLane.value = atEnd
+    ? lanes.length - 1
+    : lanes.reduce((best, lane, i) => (distance(lane) < distance(lanes[best]!) ? i : best), 0)
+}
+const goToLane = (index: number) => {
+  const lane = laneElements()[index]
+  if (lane) mobileRef.value?.scrollTo({ left: lane.offsetLeft, behavior: 'smooth' })
+}
+// Keeps the current chip in view without scrolling the page.
+watch(activeLane, (index) => {
+  const row = chipsRef.value
+  const chip = row?.children[index] as HTMLElement | undefined
+  if (row && chip) row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
+})
+
+const { dragging, justDragged } = useTouchCardDrag(mobileRef, {
+  watchSource: () => [props.loading, props.columns.map(column => column.value).join(), props.lockedColumns?.join()].join('|'),
+  onDrop: ({ key, from, to, oldIndex, newIndex }) => {
+    const item = grouped.value[from]?.find(card => cardKey(card) === key)
+    if (!item || (from === to && oldIndex === newIndex)) return
+    // computeDropPosition counts the dragged card's own slot within its lane.
+    const index = from === to && newIndex > oldIndex ? newIndex + 1 : newIndex
+    emit('move', item, to, computeDropPosition(to, index, item))
+  },
+})
+
+const onMobileSelect = (item: PipelineCard) => {
+  if (!justDragged()) emit('select', item)
 }
 
 // pb-1.5 under the lanes + the board's 8px scrollbar (scrollbar-thin) + the

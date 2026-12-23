@@ -6,7 +6,6 @@ export default {
     keyboardHint: 'Arrow keys go to the next card or stage. Shift + arrow keys move this card.',
     moveMenu: 'Move to another stage',
     moveTo: 'Move to {stage}',
-    stageSelect: 'Stage',
     stageDescriptions: {
       lead: 'New potential customer',
       qualified: 'Confirmed as a good fit',

@@ -87,7 +87,7 @@
           and on its own board. Terminal lanes add an "In period" tag. From md up every lane is as tall as fits on screen (at most 575px,
           at least 360px; useLaneHeight, same as the Deals/Prospects boards)
           and its cards scroll inside it. -->
-          <div v-if="!isCollapsed(zone.key)" class="flex flex-1 flex-col gap-4 px-3 pb-3 md:flex-row md:items-stretch">
+          <div v-if="!isCollapsed(zone.key)" class="flex flex-1 flex-col gap-2 px-3 pb-3 md:flex-row md:items-stretch md:gap-4">
             <div
               v-for="lane in zone.lanes"
               ref="laneEls"
@@ -97,9 +97,18 @@
               :data-cy="`overview-lane-${zone.key}-${isOtherLane(lane) ? 'other' : lane.name}`"
             >
               <div
-                class="flex flex-col gap-1 border-b border-white/40 px-3 py-2 backdrop-blur-2xl"
+                class="relative flex flex-col gap-1 border-b border-white/40 px-3 py-2 backdrop-blur-2xl"
                 :style="{ backgroundColor: laneHeader(zone.key, lane) }"
               >
+                <!-- Phones: the whole header opens and closes the lane. -->
+                <button
+                  type="button"
+                  class="absolute inset-0 cursor-pointer md:hidden"
+                  :aria-expanded="isLaneOpen(zone, lane)"
+                  :aria-label="t(isLaneOpen(zone, lane) ? 'crm.overviewPipeline.collapse' : 'crm.overviewPipeline.expand', { zone: laneLabel(lane) })"
+                  :data-cy="`overview-lane-toggle-${zone.key}-${isOtherLane(lane) ? 'other' : lane.name}`"
+                  @click="toggleLane(zone, lane)"
+                />
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex min-w-0 flex-col">
                     <span class="flex items-center gap-1 truncate text-sm font-medium text-white" :title="laneLabel(lane)">
@@ -108,7 +117,14 @@
                     </span>
                     <span class="text-[11px] text-white/70">{{ laneSubtitle(zone.key, lane) }}</span>
                   </div>
-                  <span class="shrink-0 rounded-full bg-white/25 px-2 py-0.5 text-xs font-medium text-white tabular-nums">{{ numberFormat(lane.count) }}</span>
+                  <span class="flex shrink-0 items-center gap-1">
+                    <span class="rounded-full bg-white/25 px-2 py-0.5 text-xs font-medium text-white tabular-nums">{{ numberFormat(lane.count) }}</span>
+                    <UIcon
+                      :name="isLaneOpen(zone, lane) ? 'material-symbols:expand-less' : 'material-symbols:expand-more'"
+                      class="size-4 text-white md:hidden"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </div>
                 <template v-if="zone.key === 'deal'">
                   <span class="text-xs font-medium text-white tabular-nums">{{ currencyCompact(lane.value) }}</span>
@@ -123,7 +139,8 @@
               </div>
 
               <div
-                class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl"
+                class="scrollbar-thin min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 backdrop-blur-xl md:flex"
+                :class="isLaneOpen(zone, lane) ? 'flex' : 'hidden'"
                 :style="{ backgroundColor: laneBody(zone.key, lane) }"
               >
                 <CrmOverviewPipelineCard
@@ -220,6 +237,16 @@ const mobileZone = ref<string>('deal')
 const zoneTabOptions = computed(() => props.zones.map(z => ({ label: zoneLabel(z.key), value: z.key })))
 
 const isCollapsed = (key: PipelineOverviewZoneKey) => !!props.collapsed[key]
+
+// Phones: lanes are an expandable list. Until the reader taps one, each
+// zone's first lane with cards is open.
+const toggledLanes = ref<Record<string, boolean>>({})
+const laneKey = (zone: PipelineOverviewZone, lane: PipelineOverviewLane) => `${zone.key}:${lane.kind}:${lane.name}`
+const isLaneOpen = (zone: PipelineOverviewZone, lane: PipelineOverviewLane) =>
+  toggledLanes.value[laneKey(zone, lane)] ?? lane === zone.lanes.find(l => l.count > 0)
+const toggleLane = (zone: PipelineOverviewZone, lane: PipelineOverviewLane) => {
+  toggledLanes.value[laneKey(zone, lane)] = !isLaneOpen(zone, lane)
+}
 
 const lanePct = (zone: PipelineOverviewZone, lane: PipelineOverviewLane) => {
   const total = zoneOpenTotals(zone).value
