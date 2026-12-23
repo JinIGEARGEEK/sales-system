@@ -17,7 +17,7 @@ This is the **I GEAR GEEK Sales System**: a Nuxt 4 SPA (a CRM covering leads, co
 - **Form Validation**: Vee-Validate with `<Field v-slot>` pattern
 - **HTTP Client**: Axios (`plugins/axios.ts`, via `composables/utils/useAPI.ts`)
 - **Error Tracking**: Sentry (`plugins/sentry.ts`, configured via `SENTRY_DSN`/`APP_ENV` runtime config)
-- **Auth**: `middleware/auth.global.ts` route guard + `plugins/hydrate-auth.client.ts`
+- **Auth**: `middleware/auth.global.ts` route guard + `plugins/hydrate-auth.client.ts` (`useSessionUser`: only a 401 drops the token, which all tabs share; any other `/auth/me` failure keeps it, retries, then `app.vue` shows `<ServerUnreachable>`)
 - **i18n**: `@nuxtjs/i18n` with Thai (default) and English locales
 - **Icons**: Google Material Symbols via Iconify (`material-symbols:icon-name`)
 - **Package Manager**: pnpm

@@ -21,6 +21,13 @@ export default {
     errorTitle: 'เกิดข้อผิดพลาด',
     errorMessage: 'เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณากลับไปหน้าหลักแล้วลองอีกครั้ง',
   },
+  // ServerUnreachable.vue; the app started but the API didn't answer.
+  serverUnreachable: {
+    title: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
+    message: 'คุณยังเข้าสู่ระบบอยู่ กรุณาตรวจสอบอินเทอร์เน็ต หรือรอสักครู่แล้วลองอีกครั้ง',
+    tryAgain: 'ลองอีกครั้ง',
+    signInAgain: 'เข้าสู่ระบบใหม่',
+  },
   backToList: 'กลับไปยังรายการ',
   back: 'ย้อนกลับ',
   infoAbout: 'เกี่ยวกับ{name}',

@@ -15,6 +15,12 @@ export default defineNuxtRouteMiddleware((to) => {
     return navigateTo('/login')
   }
 
+  // The app started but the API couldn't say who this is: app.vue shows
+  // <ServerUnreachable>, and its retry runs this guard again with the user.
+  if (authenticated && !userStore.id && useSessionUser().unreachable.value) {
+    return
+  }
+
   if (authenticated && isPublicPage) {
     return navigateTo('/')
   }

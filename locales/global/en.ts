@@ -21,6 +21,13 @@ const lang = {
     errorTitle: 'Something went wrong',
     errorMessage: 'An unexpected error occurred. Please go back to the home page and try again.',
   },
+  // ServerUnreachable.vue; the app started but the API didn't answer.
+  serverUnreachable: {
+    title: 'Can\'t reach the server',
+    message: 'You are still signed in. Check your internet connection, or wait a moment and try again.',
+    tryAgain: 'Try again',
+    signInAgain: 'Sign in again',
+  },
   backToList: 'Back to list',
   back: 'Back',
   retry: 'Retry',
