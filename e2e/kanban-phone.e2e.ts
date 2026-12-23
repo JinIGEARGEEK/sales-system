@@ -53,14 +53,19 @@ const openDeals = async (page: Page, { extra = 0, delay = 0, fail = false } = {}
 const lane = (page: Page, stage: string) => page.getByTestId(`pipeline-mobile-column-${stage}`)
 const card = (page: Page, id = 31) => page.getByTestId(`pipeline-mobile-card-deal-${id}`)
 
+// Sends raw touch events, once the lanes can be dragged: SortableJS loads after
+// the board shows and tags each lane when it's bound.
+const touchscreen = async (page: Page) => {
+  await expect.poll(() => page.locator('[data-drag-lane]').evaluateAll(lanes => lanes.length > 0 && lanes.every(el => Object.keys(el).some(key => key.startsWith('Sortable'))))).toBe(true)
+  const cdp = await page.context().newCDPSession(page)
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd', point?: { x: number, y: number }) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ x: point.x, y: point.y }] : [] })
+}
+
 // Holds a finger on the first point until the card lifts, then visits the
 // others, resting `rest` ms at each.
 const holdAndDrag = async (page: Page, points: Array<{ x: number, y: number, rest?: number }>) => {
-  // SortableJS loads after the board shows; it tags each lane once it's bound.
-  await expect.poll(() => page.locator('[data-drag-lane]').evaluateAll(lanes => lanes.length > 0 && lanes.every(el => Object.keys(el).some(key => key.startsWith('Sortable'))))).toBe(true)
-  const cdp = await page.context().newCDPSession(page)
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', point?: { x: number, y: number }) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ x: point.x, y: point.y }] : [] })
+  const touch = await touchscreen(page)
   let at = points[0]!
   await touch('touchStart', at)
   await page.waitForTimeout(450)
@@ -112,8 +117,15 @@ test('a card held and dragged to the next lane moves, without opening it', async
 test('a quick swipe on a card scrolls instead of dragging it', async ({ page }) => {
   const moves = await openDeals(page)
   const box = (await card(page).boundingBox())!
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Input.synthesizeScrollGesture', { x: box.x + 200, y: box.y + 30, xDistance: -250, gestureSourceType: 'touch' })
+  const touch = await touchscreen(page)
+  const x = box.x + 200
+  const y = box.y + 30
+  // Not Input.synthesizeScrollGesture: it never moved the board on CI's Linux
+  // Chromium. The first move goes out with the touch, so a slow machine can't
+  // turn the swipe into a hold.
+  await Promise.all([touch('touchStart', { x, y }), touch('touchMove', { x: x - 20, y })])
+  for (let i = 2; i <= 10; i++) await touch('touchMove', { x: x - 20 * i, y })
+  await touch('touchEnd')
   await expect(page.getByTestId('pipeline-chip-Proposal')).toHaveAttribute('aria-current', 'true')
   expect(moves).toEqual([])
 })
