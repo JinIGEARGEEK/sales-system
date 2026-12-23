@@ -36,7 +36,9 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'viewport',
-          content: 'width=device-width, initial-scale=1, maximum-scale=1',
+          // No maximum-scale: it would block pinch zoom. global.css keeps
+          // iOS from zooming into a focused field instead.
+          content: 'width=device-width, initial-scale=1',
         },
       ],
       link: [

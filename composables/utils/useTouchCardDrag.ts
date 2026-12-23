@@ -14,12 +14,12 @@ export interface TouchCardDrop {
 }
 
 /**
- * Long-press drag for the phone Kanban board (native HTML5 drag doesn't work
+ * Long-press drag for the Kanban boards on touch screens (native HTML5 drag doesn't work
  * well on touch): makes every `[data-drag-lane]` under `root` a SortableJS list
  * of `[data-drag-card]` elements. SortableJS moves DOM nodes itself, which Vue
  * doesn't know about, so each drop first puts the card back and then reports
  * it: the data change is what moves the card. SortableJS is loaded only once
- * `root` exists, i.e. on the phone board. `watchSource` changing (lanes added, first load done) rebinds.
+ * `root` exists, i.e. on the phone board or a tablet. `watchSource` changing (lanes added, first load done) rebinds.
  */
 export const useTouchCardDrag = (
   root: MaybeRefOrGetter<HTMLElement | null | undefined>,
@@ -59,7 +59,10 @@ export const useTouchCardDrag = (
         delay: TOUCH_DRAG_DELAY,
         delayOnTouchOnly: true,
         touchStartThreshold: 5,
-        animation: 150,
+        animation: prefersReducedMotion() ? 0 : 150,
+        // Look of a held and a carried card: global.css "Kanban touch drag".
+        chosenClass: 'kanban-card-held',
+        fallbackClass: 'kanban-card-carried',
         forceFallback: true,
         fallbackOnBody: true,
         fallbackTolerance: 3,
@@ -67,7 +70,7 @@ export const useTouchCardDrag = (
         bubbleScroll: true,
         scrollSensitivity: 60,
         scrollSpeed: 12,
-        ghostClass: 'opacity-40',
+        ghostClass: 'kanban-card-slot',
         onStart: (event) => {
           next = event.item.nextSibling
           dragging.value = true

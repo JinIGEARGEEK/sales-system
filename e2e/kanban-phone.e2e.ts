@@ -46,7 +46,7 @@ const openDeals = async (page: Page, { extra = 0, delay = 0, fail = false } = {}
     },
   })
   await page.goto('/crm/deals')
-  await expect(page.getByTestId('pipeline-mobile-card-deal-31')).toBeVisible()
+  await expect(page.locator('[data-cy="pipeline-mobile-card-deal-31"], [data-cy="pipeline-card-deal-31"]')).toBeVisible()
   return moves
 }
 
@@ -220,6 +220,79 @@ test('a locked lane neither gives nor takes cards', async ({ page }) => {
   await page.waitForTimeout(500)
   expect(moves).toEqual([])
   await expect(lane(page, 'New').getByTestId('pipeline-mobile-card-prospect-1')).toHaveCount(1)
+})
+
+test('the controls are big enough for a finger', async ({ page }) => {
+  await openDeals(page)
+  const expectBig = async (dataCy: string) => {
+    const box = (await page.getByTestId(dataCy).boundingBox())!
+    expect(Math.min(box.width, box.height), dataCy).toBeGreaterThanOrEqual(44)
+  }
+  for (const dataCy of ['pipeline-chip-Qualified', 'pipeline-mobile-move-deal-31', 'pipeline-mobile-add-Qualified', 'filter-toggle-phone']) await expectBig(dataCy)
+  await page.getByTestId('pipeline-mobile-move-deal-31').click()
+  await expect(page.getByTestId('pipeline-move-to-Proposal')).toBeVisible()
+  await expectBig('pipeline-move-to-Proposal')
+})
+
+test('the Move to sheet closes with a swipe down, and with Cancel', async ({ page }) => {
+  const moves = await openDeals(page)
+  const sheet = page.getByRole('dialog')
+  await page.getByTestId('pipeline-mobile-move-deal-31').click()
+  await expect(sheet).toBeVisible()
+  await page.waitForTimeout(700) // the slide-in
+  const box = (await sheet.boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 150, y: box.y + 25 }] })
+  for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 150, y: box.y + 25 + i * 22 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(sheet).toBeHidden()
+
+  await page.getByTestId('pipeline-mobile-move-deal-31').click()
+  await page.getByTestId('pipeline-move-cancel').click()
+  await expect(sheet).toBeHidden()
+  expect(moves).toEqual([])
+})
+
+test('a Move to list too long for the screen scrolls, and a swipe never leaves the sheet stuck', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 240 })
+  await openDeals(page)
+  await page.getByTestId('pipeline-mobile-move-deal-31').click()
+  const last = page.getByTestId('pipeline-move-cancel')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.waitForTimeout(700)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.synthesizeScrollGesture', { x: 400, y: 200, yDistance: -400, gestureSourceType: 'touch' })
+  await expect(last).toBeInViewport()
+  await expect(page.locator('.vaul-dragging')).toHaveCount(0)
+})
+
+test('a held card lifts before the finger moves', async ({ page }) => {
+  await openDeals(page)
+  await expect.poll(() => page.locator('[data-drag-lane]').first().evaluate(el => Object.keys(el).some(key => key.startsWith('Sortable')))).toBe(true)
+  const box = (await card(page).boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 40, y: box.y + 30 }] })
+  await expect(card(page)).toHaveClass(/kanban-card-held/)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(card(page)).not.toHaveClass(/kanban-card-held/)
+})
+
+test.describe('touch tablet', () => {
+  test.use({ viewport: { width: 820, height: 1180 } })
+
+  test('the side-by-side board drags with a hold too, and its controls fit a finger', async ({ page }) => {
+    const moves = await openDeals(page)
+    const deal = page.getByTestId('pipeline-card-deal-31')
+    // Not the browser's own drag, which a mouse gets.
+    expect(await deal.evaluate(el => (el as HTMLElement).draggable)).toBe(false)
+    expect((await page.getByTestId('pipeline-move-deal-31').boundingBox())!.width).toBeGreaterThanOrEqual(44)
+    const from = (await deal.boundingBox())!
+    const to = (await page.getByTestId('pipeline-column-Proposal').boundingBox())!
+    await holdAndDrag(page, [{ x: from.x + 40, y: from.y + 30 }, { x: to.x + 100, y: from.y + 60 }])
+    await expect.poll(() => moves.map(m => m.stage)).toEqual(['Proposal'])
+    await expect(page.getByTestId('pipeline-column-Proposal').getByTestId('pipeline-card-deal-31')).toBeVisible()
+    await expect(page).toHaveURL(/\/crm\/deals$/)
+  })
 })
 
 test('Overview Pipeline lanes expand and collapse', async ({ page }) => {

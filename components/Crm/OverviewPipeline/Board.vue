@@ -3,7 +3,7 @@
     <!-- Below md (same breakpoint as the Kanban boards): one zone at a time,
     picked here; the three-zone board only fits side by side from md up. -->
     <div class="mb-3 md:hidden">
-      <CrmStatusPill v-model="mobileZone" :options="zoneTabOptions" class="flex-wrap" />
+      <CrmStatusPill v-model="mobileZone" :options="zoneTabOptions" class="flex-wrap [&>button]:h-11" />
     </div>
 
     <div class="flex items-stretch gap-2">

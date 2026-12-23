@@ -5,6 +5,7 @@ export default {
     // Screen-reader hint on every desktop card (aria-describedby).
     keyboardHint: 'Arrow keys go to the next card or stage. Shift + arrow keys move this card.',
     moveMenu: 'Move to another stage',
+    moveCancel: 'Cancel',
     moveTo: 'Move to {stage}',
     stageDescriptions: {
       lead: 'New potential customer',

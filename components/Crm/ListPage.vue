@@ -36,7 +36,7 @@
         only in the header's ⋮ menu. -->
         <CrmFilterToggle
           v-if="collapseFilters"
-          class="mb-3 md:hidden"
+          class="mb-3 min-h-11 md:hidden"
           data-cy="filter-toggle-phone"
           :open="filtersOpen"
           :count="filterCount"

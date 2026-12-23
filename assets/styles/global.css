@@ -645,3 +645,46 @@ summary {
 .nav-glow-tab[data-state='inactive']:focus-visible {
   background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(96, 165, 250, 0.28));
 }
+
+/*
+ * Kanban touch drag (useTouchCardDrag): a card held long enough lifts at once,
+ * before the finger moves (iPhones have no web vibration to say so); while it's
+ * carried, the slot it would drop into stays behind, faded.
+ */
+.kanban-card-held {
+  z-index: 1;
+  scale: 1.03;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  outline: 2px solid var(--color-primary);
+}
+
+.kanban-card-slot {
+  scale: none;
+  box-shadow: none;
+  opacity: 0.4;
+}
+
+.kanban-card-carried {
+  rotate: 2deg;
+  opacity: 0.95 !important; /* over SortableJS's inline 0.8 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kanban-card-held { scale: none; }
+  .kanban-card-carried { rotate: none; }
+}
+
+/*
+ * iOS zooms the page into a focused field whose text is under 16px (the
+ * viewport no longer forbids zooming), so fields are 16px there. Only iOS
+ * supports -webkit-touch-callout.
+ */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select,
+  [contenteditable='true'] {
+    font-size: 16px !important;
+  }
+}
