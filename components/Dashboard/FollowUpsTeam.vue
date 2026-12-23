@@ -67,7 +67,7 @@
               :tooltip="`${row.industry}: ${row.winRate}% · ${t('crm.dashboard.dealsWon', { count: row.wonCount })}`"
             >
               <span class="min-w-14 shrink-0 whitespace-nowrap text-right text-sm text-(--color-gray)">{{ row.winRate }}%</span>
-              <span class="min-w-16 shrink-0 whitespace-nowrap text-right text-xs text-(--color-gray)">{{ t('crm.dashboard.dealsWon', { count: row.wonCount }) }}</span>
+              <span class="w-24 shrink-0 whitespace-nowrap text-right text-xs text-(--color-gray)">{{ t('crm.dashboard.dealsWon', { count: row.wonCount }) }}</span>
             </CrmMetricBar>
           </div>
         </UCard>
