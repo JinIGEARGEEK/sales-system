@@ -111,7 +111,8 @@ test.describe('Team Board', () => {
     await page.getByRole('menuitem', { name: 'Move to Done' }).click()
 
     await expect(page.getByTestId('pipeline-column-done').getByText('Order name cards')).toBeVisible()
-    expect(moved).toEqual([{ status: 'done' }])
+    // The card moves on screen before the request goes out, so wait for it.
+    await expect.poll(() => moved).toEqual([{ status: 'done' }])
   })
 
   test('done lanes are trimmed to 14 days until Show older done cards is clicked', async ({ page }) => {
