@@ -15,9 +15,14 @@
       </li>
     </ol>
     <p class="mt-4 flex items-start gap-2 text-sm text-(--color-dark-gray)"><UIcon name="material-symbols:autorenew" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />{{ t('marketing.map.loop') }}</p>
-    <MarketingPanel class="mt-4" :title="t('marketing.map.byHandTitle')">
-      <ul class="flex list-disc flex-col gap-1 pl-5 text-sm"><li v-for="key in ['results', 'posting', 'research']" :key="key">{{ t(`marketing.map.byHand.${key}`) }}</li></ul>
-    </MarketingPanel>
+    <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <MarketingPanel :title="t('marketing.map.bySelfTitle')">
+        <ul class="flex list-disc flex-col gap-1 pl-5 text-sm"><li v-for="key in ['alerts', 'captions', 'repeats', 'sales']" :key="key">{{ t(`marketing.map.bySelf.${key}`) }}</li></ul>
+      </MarketingPanel>
+      <MarketingPanel :title="t('marketing.map.byHandTitle')">
+        <ul class="flex list-disc flex-col gap-1 pl-5 text-sm"><li v-for="key in ['posting', 'results', 'research']" :key="key">{{ t(`marketing.map.byHand.${key}`) }}</li></ul>
+      </MarketingPanel>
+    </div>
   </CrmListPage>
 </template>
 
@@ -41,6 +46,7 @@ const STAGES = [
   ] },
   { key: 'publish', links: [
     { nav: 'marketingScheduler', path: '/marketing/scheduler', icon: 'material-symbols:schedule-send-outline' },
+    { nav: 'marketingToPost', path: '/marketing/to-post', icon: 'material-symbols:send-outline' },
     { nav: 'marketingCalendar', path: '/marketing/calendar', icon: 'material-symbols:calendar-month-outline' },
     { nav: 'marketingAds', path: '/marketing/ads', icon: 'material-symbols:campaign' },
   ] },

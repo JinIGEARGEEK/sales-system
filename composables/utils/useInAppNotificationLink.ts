@@ -9,17 +9,23 @@
 // content card assigned to you opens the content board the same way. An idea
 // you sent in that went live opens on the content to share, a Lead handed to
 // you (or still waiting for a first call, for its manager) on its page.
+// Marketing's reminders open the page that does the work: To post, the
+// scheduler, Analytics.
 export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id'>): string => {
   const id = notification.related_id
   if (notification.kind === 'team_card_assigned' || notification.kind === 'team_card_mention') {
     return id ? `/crm/team-board?card=${id}` : '/crm/team-board'
   }
-  if (notification.kind === 'content_card_assigned') {
+  if (notification.kind === 'content_card_assigned' || notification.kind === 'content_idea_received' || notification.kind === 'content_card_overdue') {
     return id ? `/marketing/content?card=${id}` : '/marketing/content'
   }
   if (notification.kind === 'content_request_posted') {
     return id ? `/crm/shared-content?card=${id}` : '/crm/shared-content?tab=ideas'
   }
+  if (notification.kind === 'content_request_dropped') return '/crm/shared-content?tab=ideas'
+  if (notification.kind === 'content_card_ready') return id ? `/marketing/scheduler?card=${id}` : '/marketing/scheduler'
+  if (notification.kind === 'content_post_due') return '/marketing/to-post'
+  if (notification.kind === 'content_results_due') return '/marketing/analytics'
   if (notification.kind === 'lead_assigned' || notification.kind === 'lead_uncontacted') {
     return id ? `/crm/leads/${id}` : '/crm/leads'
   }
@@ -53,7 +59,17 @@ export const inAppNotificationIcon = (kind: InAppNotificationKind): string => {
     case 'content_card_assigned':
       return 'material-symbols:assignment-ind-outline'
     case 'content_request_posted':
+    case 'content_request_dropped':
+    case 'content_idea_received':
       return 'material-symbols:lightbulb-outline'
+    case 'content_card_ready':
+      return 'material-symbols:task-alt'
+    case 'content_post_due':
+      return 'material-symbols:send-outline'
+    case 'content_card_overdue':
+      return 'material-symbols:assignment-late-outline'
+    case 'content_results_due':
+      return 'material-symbols:query-stats'
     case 'lead_assigned':
       return 'material-symbols:person-search-outline'
     case 'lead_uncontacted':

@@ -59,20 +59,21 @@ const stepMatchesQuery = (step: GuidelineStep) =>
 // project delivery milestones; every PROSPECT_ROLES role (Sales Rep/Sales
 // Manager/Admin, and Marketing since its 2026-09-23 Lead/Deal access) sees
 // both the full sales workflow and Prospect intake. Marketing's tab lists
-// Prospect intake first since that's still its main job.
+// its content work and Prospect intake first since those are its main job.
+// Operation makes the content files, so it reads the content topic too.
 const ALL_TOPIC_KEYS = ['leadToDeal', 'subscriptionFollowup', 'projectMilestones', 'loyaltyUpsell']
 const topicKeysByTab: Record<string, string[]> = {
-  salesRep: [...ALL_TOPIC_KEYS, 'prospectIntake'],
-  salesManager: [...ALL_TOPIC_KEYS, 'prospectIntake'],
-  admin: [...ALL_TOPIC_KEYS, 'prospectIntake'],
-  marketing: ['prospectIntake', ...ALL_TOPIC_KEYS],
-  operation: ['projectMilestones'],
+  salesRep: [...ALL_TOPIC_KEYS, 'prospectIntake', 'contentForSales'],
+  salesManager: [...ALL_TOPIC_KEYS, 'prospectIntake', 'contentForSales', 'contentWork'],
+  admin: [...ALL_TOPIC_KEYS, 'prospectIntake', 'contentForSales', 'contentWork'],
+  marketing: ['contentWork', 'prospectIntake', ...ALL_TOPIC_KEYS, 'contentForSales'],
+  operation: ['projectMilestones', 'contentWork'],
 }
 // Superset of every topic key that exists anywhere, regardless of tab;
 // search results should surface a match even if it lives on a tab the
 // reader isn't currently viewing (goToSearchResult below already handles
 // jumping to the right tab for a result outside the current one).
-const EVERY_TOPIC_KEY = [...ALL_TOPIC_KEYS, 'prospectIntake']
+const EVERY_TOPIC_KEY = [...ALL_TOPIC_KEYS, 'prospectIntake', 'contentForSales', 'contentWork']
 
 // One icon per flow step, keyed by topic: independent of locale text.
 const flowIconsByTopic: Record<string, string[]> = {
@@ -81,6 +82,8 @@ const flowIconsByTopic: Record<string, string[]> = {
   projectMilestones: ['material-symbols:engineering-outline', 'material-symbols:flag-outline', 'material-symbols:payments-outline'],
   loyaltyUpsell: ['material-symbols:apartment-outline', 'material-symbols:favorite-outline', 'material-symbols:trending-up'],
   prospectIntake: ['material-symbols:campaign-outline', 'material-symbols:person-search-outline', 'material-symbols:handshake-outline'],
+  contentForSales: ['material-symbols:lightbulb-outline', 'material-symbols:share-outline', 'material-symbols:person-search-outline'],
+  contentWork: ['material-symbols:lightbulb-outline', 'material-symbols:edit-note-outline', 'material-symbols:send-outline', 'material-symbols:query-stats'],
 }
 
 const buildTopic = (key: string): GuidelineTopic => {
@@ -113,6 +116,12 @@ const NAV_META: Record<string, { path: string, icon: string }> = {
   contacts: { path: '/crm/contacts', icon: 'material-symbols:contacts-outline' },
   tags: { path: '/crm/tags', icon: 'material-symbols:sell-outline' },
   prospects: { path: '/crm/prospects', icon: 'material-symbols:contact-mail-outline' },
+  sharedContent: { path: '/crm/shared-content', icon: 'material-symbols:share-outline' },
+  marketingContent: { path: '/marketing/content', icon: 'material-symbols:view-kanban-outline' },
+  marketingIdeas: { path: '/marketing/ideas', icon: 'material-symbols:lightbulb-outline' },
+  marketingScheduler: { path: '/marketing/scheduler', icon: 'material-symbols:schedule-send-outline' },
+  marketingToPost: { path: '/marketing/to-post', icon: 'material-symbols:send-outline' },
+  marketingAnalytics: { path: '/marketing/analytics', icon: 'material-symbols:query-stats' },
 }
 
 // The default/unrestricted phrasing used across the locale files whenever a

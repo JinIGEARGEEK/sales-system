@@ -1,5 +1,5 @@
 <template>
-  <CrmListPage page-key="marketing-scheduler" :title="t('marketing.scheduler.heading')" :description="t('marketing.scheduler.subheading')" :can-access="canAccess">
+  <CrmListPage page-key="marketing-scheduler" :title="t('marketing.scheduler.heading')" :description="t('marketing.scheduler.subheading')" :actions="headerActions" :can-access="canAccess">
     <template #tabs><MarketingSectionTabs /></template>
     <USkeleton v-if="loading" class="h-80 w-full rounded-lg" />
     <TableEmpty
@@ -36,6 +36,7 @@
                 <p v-if="errors[row.channel]" class="text-xs text-(--color-danger-text)" role="alert" :data-cy="`scheduler-error-${row.channel}`">{{ errors[row.channel] }}</p>
                 <p v-else-if="isSuggested(row)" class="text-xs text-(--color-gray)">{{ t('marketing.scheduler.suggested') }}</p>
                 <UButton v-if="!isSuggested(row)" class="self-start p-0" size="xs" variant="link" :label="t('marketing.scheduler.useSuggested', { time: slotText(suggestionOf(row.channel)) })" @click="resetSlot(row)" />
+                <p v-if="row.started && row.caption === row.started" class="-mb-2 text-xs text-(--color-gray)">{{ t('marketing.scheduler.captionStarted') }}</p>
                 <InputTextarea v-model="row.caption" :label="t('marketing.scheduler.caption')" :name="`${row.channel}-caption`" rows="3" autoresize maxrows="12" :rules="`max:${CONTENT_LIMITS.max_caption_length}`" :data-cy="`scheduler-caption-${row.channel}`" />
                 <UButton v-if="row.caption.trim() && openRows.length > 1" class="self-start" size="xs" color="neutral" variant="outline" icon="material-symbols:content-copy-outline" :label="t('marketing.scheduler.copyCaption')" @click="copyCaption(row)" />
               </div>
@@ -54,6 +55,9 @@
         <MarketingTrackedLinkModal v-model:open="linkOpen" :card="card" />
       </MarketingPanel>
     </div>
+    <template #modals>
+      <MarketingScheduleAllModal v-model:open="allOpen" :cards="ready" :taken="takenDays(cards)" @saved="onAllSaved" />
+    </template>
   </CrmListPage>
 </template>
 
@@ -68,6 +72,8 @@ interface PlanRow extends ContentScheduleSlot {
   on: boolean
   posted: boolean
   caption: string
+  // What the caption was filled in with, if anything.
+  started: string
 }
 
 const { t, te } = useI18n()
@@ -94,14 +100,18 @@ const cardOptions = computed<Select[]>(() => cards.value.map(item => ({
 
 const plan = ref<PlanRow[]>([])
 const settingOf = (channel: SocialChannel) => settingsStore.settings.channels.find(row => row.channel === channel) ?? DEFAULT_CONTENT_CHANNELS.find(row => row.channel === channel)!
-const suggestionOf = (channel: SocialChannel) => suggestedSlot(settingOf(channel))
+// The usual time, on the first day that channel has nothing else.
+const taken = computed(() => takenDays(cards.value, Number(cardId.value) || undefined))
+const suggestionOf = (channel: SocialChannel) => suggestedSlot(settingOf(channel), new Date(), taken.value)
 const planOf = (target: ContentCard): PlanRow[] => {
   const live = livePosts(target)
   return SOCIAL_CHANNELS.map((channel) => {
     const post = live.find(item => item.channel === channel)
     // A planned time that has passed (a failed post) starts from a new one.
     const slot = post && !isSlotInPast(post) ? { channel, post_date: post.post_date, post_time: post.post_time } : suggestionOf(channel)
-    return { ...slot, posted: post?.status === 'posted', on: live.length ? !!post : settingOf(channel).enabled, caption: target.captions[channel] ?? '' }
+    const saved = target.captions[channel]
+    const started = saved === undefined && !post ? captionStart(target, settingOf(channel), settingsStore.settings.website_url) : ''
+    return { ...slot, posted: post?.status === 'posted', on: live.length ? !!post : settingOf(channel).enabled, caption: saved ?? started, started }
   })
 }
 const openRows = computed(() => plan.value.filter(row => row.on && !row.posted))
@@ -165,6 +175,25 @@ const load = async () => {
 }
 guardMounted(load)
 
+// ── Every ready piece at once ──────────────────────────────────────────
+
+const allOpen = ref(false)
+const onAllSaved = async (firstDay: string, complete: boolean) => {
+  if (complete) await navigateTo({ path: '/marketing/calendar', query: { month: firstDay.slice(0, 7) } })
+  else await load()
+}
+const headerActions = computed<CrmHeaderAction[]>(() => (ready.value.length > 1
+  ? [{
+      key: 'all',
+      label: t('marketing.scheduleAll.button', { count: ready.value.length }),
+      icon: 'material-symbols:event-upcoming-outline',
+      primary: true,
+      dataCy: 'schedule-all',
+      // What was typed for the open card would be left behind.
+      onSelect: () => { if (isDirty()) info(t('marketing.scheduler.unsaved')); else allOpen.value = true },
+    }]
+  : []))
+
 const linkOpen = ref(false)
 const saving = ref(false)
 const save = async () => {
@@ -173,8 +202,9 @@ const save = async () => {
   saving.value = true
   try {
     const slots = openRows.value.map(({ channel, post_date, post_time }) => ({ channel, post_date, post_time }))
-    // Captions of channels switched off stay as they were typed.
-    const captions = Object.fromEntries(plan.value.filter(row => row.caption.trim()).map(row => [row.channel, row.caption.trim()])) as ContentCaptions
+    // Captions of channels switched off stay as they were typed; one that was
+    // only filled in for them isn't kept.
+    const captions = Object.fromEntries(plan.value.filter(row => row.caption.trim() && (row.on || row.caption !== row.started)).map(row => [row.channel, row.caption.trim()])) as ContentCaptions
     await contentStore.schedule(target.id, slots, captions)
     success(t('marketing.scheduler.saved'))
     markClean()

@@ -16,9 +16,14 @@
           :action-label="tab === 'new' ? t('marketing.content.addIdea') : undefined"
           @action="dialogs?.openAdd()"
         />
-        <ul v-else class="flex flex-col gap-3" data-cy="ideas-list">
-          <li v-for="card in shown" :key="card.id" class="flex flex-col gap-2 rounded-lg border border-(--color-card-border) bg-white p-4" :data-cy="`idea-${card.id}`">
-            <button type="button" class="cursor-pointer self-start rounded text-left text-sm font-medium break-words hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)" @click="dialogs?.openCard(card)">{{ card.title }}</button>
+        <UCheckbox v-if="!loading && canPick && shown.length > 1" class="mb-2 ml-4" :model-value="allPicked ? true : picks.length ? 'indeterminate' : false" :label="t('marketing.ideas.pickAll')" data-cy="ideas-pick-all" @update:model-value="pickAll" />
+        <ul v-if="!loading && shown.length" class="flex flex-col gap-3" data-cy="ideas-list">
+          <li v-for="card in shown" :key="card.id" class="flex flex-col gap-2 rounded-lg border bg-white p-4" :class="isPicked(card) ? 'border-(--color-primary)' : 'border-(--color-card-border)'" :data-cy="`idea-${card.id}`">
+            <div class="flex items-start gap-3">
+              <UCheckbox v-if="canPick" :model-value="isPicked(card)" :aria-label="t('marketing.ideas.pick', { title: card.title })" :data-cy="`idea-pick-${card.id}`" @update:model-value="togglePick(card)" />
+              <button type="button" class="cursor-pointer rounded text-left text-sm font-medium break-words hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)" @click="dialogs?.openCard(card)">{{ card.title }}</button>
+            </div>
+            <p v-if="card.stage === 'dropped' && card.drop_reason" class="text-sm text-(--color-dark-gray)">{{ t('marketing.drop.because', { reason: card.drop_reason }) }}</p>
             <p v-if="card.hot_reason || card.note" class="line-clamp-2 text-sm text-(--color-dark-gray)">{{ card.hot_reason || card.note }}</p>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <MarketingContentChips :card="card" />
@@ -55,6 +60,14 @@
       </div>
     </div>
 
+    <template #bulk-bar>
+      <div v-if="picks.length" class="sticky bottom-4 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-(--color-light-gray-2) bg-white p-3 shadow-xl" data-cy="ideas-bulk-bar">
+        <span class="text-sm font-medium" aria-live="polite">{{ t('marketing.ideas.picked', { count: picks.length }, picks.length) }}</span>
+        <ButtonPrimary small fit-content :label="t('marketing.content.next.approve')" :loading="busy === 'approve-picked'" :disabled="!!busy" data-cy="ideas-bulk-approve" @click="approvePicked" />
+        <ButtonPrimary small fit-content outline :label="t('marketing.card.drop')" :disabled="!!busy" data-cy="ideas-bulk-drop" @click="dialogs?.drop(picks)" />
+        <ButtonPrimary cancel small fit-content :label="t('marketing.common.cancel')" @click="() => { pickedIds = [] }" />
+      </div>
+    </template>
     <template #modals>
       <MarketingContentDialogs ref="dialogs" />
     </template>
@@ -66,7 +79,8 @@ import { useI18n } from 'vue-i18n'
 import { MARKETING_ROLES } from '~/constants/roles'
 
 // Every idea, not only the first few the board shows: approve it (it moves to
-// Script with a template to fill in), think it over, or drop it.
+// Script with a template to fill in), think it over, or drop it, one at a
+// time or several ticked together.
 const { t } = useI18n()
 useHead({ title: t('marketing.ideas.pageTitle') })
 
@@ -75,7 +89,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const contentStore = useMarketingContentStore()
 const teamMembersStore = useTeamMembersStore()
 const { sourceLabel } = useMarketingLabels()
-const { approveIdea, moveTo, setIdeaStatus } = useContentActions()
+const { approveIdea, approveIdeas, moveTo, setIdeaStatus } = useContentActions()
 const dialogs = useTemplateRef('dialogs')
 
 const TABS = ['new', 'considering', 'dropped'] as const
@@ -116,10 +130,31 @@ const run = async (card: ContentCard, action: 'approve' | 'status' | 'drop' | 'r
   try {
     if (action === 'approve') await approveIdea(card)
     else if (action === 'status') await setIdeaStatus(card, card.idea_status === 'new' ? 'considering' : 'new')
-    else await moveTo(card, action === 'drop' ? 'dropped' : 'idea')
+    else if (action === 'drop') await dialogs.value?.drop([card])
+    else await moveTo(card, 'idea')
   } finally {
     busy.value = ''
   }
+}
+
+// ── Several at once ────────────────────────────────────────────────────
+
+const pickedIds = ref<number[]>([])
+const canPick = computed(() => picked.value !== 'dropped')
+// Only cards still listed: an approved or dropped one leaves by itself.
+const picks = computed(() => (canPick.value ? shown.value.filter(card => pickedIds.value.includes(card.id)) : []))
+const isPicked = (card: ContentCard) => pickedIds.value.includes(card.id)
+const allPicked = computed(() => picks.value.length === shown.value.length)
+const togglePick = (card: ContentCard) => {
+  pickedIds.value = isPicked(card) ? pickedIds.value.filter(id => id !== card.id) : [...pickedIds.value, card.id]
+}
+const pickAll = () => { pickedIds.value = allPicked.value ? [] : shown.value.map(card => card.id) }
+watch(picked, () => { pickedIds.value = [] })
+const approvePicked = async () => {
+  if (busy.value) return
+  busy.value = 'approve-picked'
+  await approveIdeas(picks.value)
+  busy.value = ''
 }
 
 const headerActions = computed<CrmHeaderAction[]>(() => [

@@ -77,6 +77,7 @@
 
     <template #modals>
       <MarketingContentDialogs ref="dialogs" />
+      <MarketingCompetitorCountsModal v-model:open="countsOpen" :competitors="researchStore.competitors" />
       <MarketingCompetitorModal v-model:open="modalOpen" :competitor="editing" @submit="onSave" />
       <CrmConfirmDeleteModal v-model:open="deleteOpen" :name="deleteTarget?.name" @confirm="onDelete" />
     </template>
@@ -144,6 +145,7 @@ const saveHook = async (competitor: MarketingCompetitor) => {
   }
 }
 
+const countsOpen = ref(false)
 const modalOpen = ref(false)
 const editing = ref<MarketingCompetitor | null>(null)
 const openEdit = (competitor: MarketingCompetitor | null) => {
@@ -173,6 +175,9 @@ const onDelete = async () => {
 }
 
 const headerActions = computed<CrmHeaderAction[]>(() => [
+  ...(competitors.value.length
+    ? [{ key: 'counts', label: t('marketing.competitors.updateCounts'), icon: 'material-symbols:group-outline', dataCy: 'competitor-counts', onSelect: () => { countsOpen.value = true } }]
+    : []),
   { key: 'add', label: t('marketing.competitors.add'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, dataCy: 'competitor-add', onSelect: () => openEdit(null) },
 ])
 </script>

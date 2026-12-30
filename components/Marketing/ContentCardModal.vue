@@ -25,6 +25,11 @@
             <InputDatePicker v-model="form.due_date" :label="t('marketing.card.dueDate')" name="due_date" :disable="!can('due_date')" />
             <p class="text-xs text-(--color-gray)">{{ t('marketing.card.dueDateHint') }}</p>
           </div>
+          <!-- Nothing left to repeat once it is out: the next card has it. -->
+          <div v-if="!card || (card.stage !== 'posted' && card.stage !== 'dropped')">
+            <InputSelect v-model="form.repeat" :options="repeatOptions" :label="t('marketing.repeat.label')" name="repeat" :disable="!can('repeat')" data-cy="content-repeat" />
+            <p v-if="form.repeat !== 'none'" class="mt-1 text-xs text-(--color-gray)">{{ t('marketing.repeat.hint') }}</p>
+          </div>
           <InputText v-model="form.hot_reason" :class="{ 'sm:col-span-2': !card }" :label="t('marketing.card.hotReason')" :placeholder="t('marketing.card.hotReasonPlaceholder')" name="hot_reason" :rules="`max:${CONTENT_LIMITS.max_hot_reason_length}`" :disable="!can('hot_reason')" />
           <InputTextarea v-model="form.note" class="sm:col-span-2" :label="t('marketing.card.note')" name="note" rows="3" autoresize maxrows="10" :rules="`max:${CONTENT_LIMITS.max_note_length}`" :disable="!can('note')" data-cy="content-note" />
           <CrmTeamMemberMultiSelect
@@ -136,6 +141,10 @@ const emit = defineEmits<{
   // Saved, now pick the times.
   schedule: [card: ContentCard]
   delete: [card: ContentCard]
+  // Saved, now say why (an idea Sales sent in).
+  drop: [card: ContentCard]
+  // A new card starting from this one.
+  again: [card: ContentCard]
 }>()
 
 const { t } = useI18n()
@@ -147,6 +156,8 @@ const { formatOptions, sourceOptions, stageLabel } = useMarketingLabels()
 const access = computed<ContentAccess>(() => (props.card ? contentCardAccess(props.card, userStore.id, userStore.effectiveRole) : 'full'))
 const can = (field: keyof ContentCardPatch) =>
   access.value === 'full' || (access.value === 'limited' && (CONTENT_LIMITED_FIELDS as readonly string[]).includes(field))
+
+const repeatOptions = computed<Select[]>(() => CONTENT_REPEATS.map(value => ({ value, label: t(`marketing.repeats.${value}`) })))
 
 const stageLine = computed(() => {
   if (!props.card) return ''
@@ -180,6 +191,7 @@ const emptyForm = () => {
     title: from.title ?? '',
     format: (from.format ?? 'reel') as string,
     source: (from.source ?? 'manual') as string,
+    repeat: (from.repeat ?? 'none') as string,
     hot_reason: from.hot_reason ?? '',
     note: from.note ?? '',
     due_date: from.due_date ?? '',
@@ -229,6 +241,7 @@ const formPayload = (): ContentCardPatch => ({
   title: form.title.trim(),
   format: form.format as ContentFormat,
   source: form.source as ContentSource,
+  repeat: form.repeat as ContentRepeat,
   hot_reason: form.hot_reason.trim(),
   note: form.note.trim(),
   due_date: form.due_date || null,
@@ -296,16 +309,19 @@ const onNextStep = async () => {
   const step = footerStep.value
   if (!card || !step) return
   if (step !== 'schedule') return submit(STEP_STAGES[step])
-  if (isDirty()) {
-    await submit()
-    if (props.open) return
-  } else {
-    emit('update:open', false)
-  }
-  emit('schedule', card)
+  if (await saveAndClose()) emit('schedule', card)
+}
+// For a step that goes on elsewhere: what was typed is saved first; false =
+// it couldn't be, and the dialog is still open.
+const saveAndClose = async () => {
+  if (isDirty()) await submit()
+  else emit('update:open', false)
+  await nextTick()
+  return !props.open
 }
 
-// The less common moves (a step back, dropping it) and deleting.
+// Making another, the less common moves (a step back, dropping it) and
+// deleting.
 const moreItems = computed<DropdownMenuItem[]>(() => {
   const card = props.card
   if (!card || access.value !== 'full') return []
@@ -313,9 +329,17 @@ const moreItems = computed<DropdownMenuItem[]>(() => {
   const moves = CONTENT_STAGE_MOVES[card.stage].filter(stage => stage !== next).map(stage => ({
     label: stage === 'dropped' ? t('marketing.card.drop') : t('marketing.card.moveBack', { stage: stageLabel(stage) }),
     icon: stage === 'dropped' ? 'material-symbols:archive-outline' : 'material-symbols:undo',
-    onSelect: () => { submit(stage) },
+    onSelect: async () => {
+      if (stage !== 'dropped' || !card.requested_by) return submit(stage)
+      if (await saveAndClose()) emit('drop', card)
+    },
   }))
   const canDelete = card.created_by === userStore.id || hasRole(...MANAGER_ROLES)
-  return [...moves, ...(canDelete ? [{ label: t('marketing.common.delete'), icon: 'material-symbols:delete-outline', color: 'error' as const, onSelect: () => emit('delete', card) }] : [])]
+  const again = {
+    label: t('marketing.card.again'),
+    icon: 'material-symbols:content-copy-outline',
+    onSelect: async () => { if (await saveAndClose()) emit('again', card) },
+  }
+  return [again, ...moves, ...(canDelete ? [{ label: t('marketing.common.delete'), icon: 'material-symbols:delete-outline', color: 'error' as const, onSelect: () => emit('delete', card) }] : [])]
 })
 </script>

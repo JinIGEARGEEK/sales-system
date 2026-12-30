@@ -110,18 +110,19 @@ export const useNavMenu = () => {
   // Sales). Pages that belong together share one entry and a tab strip.
   const marketingItems = (): NavMenuEntry[] => [
     { section: 'marketingHome', icon: 'material-symbols:monitoring', label: t('layout.nav.marketingOverview'), path: '/marketing', roles: MARKETING_ROLES },
-    { section: 'marketingHome', icon: 'material-symbols:query-stats', label: t('layout.nav.marketingAnalytics'), path: '/marketing/analytics', roles: MARKETING_ROLES },
+    { section: 'marketingHome', icon: 'material-symbols:query-stats', label: t('layout.nav.marketingAnalytics'), path: '/marketing/analytics', roles: MARKETING_ROLES, ...waiting({ results: work.value?.results_due }) },
     ...grouped({ section: 'marketingHome', icon: 'material-symbols:travel-explore', label: t('layout.nav.marketingResearch') }, [
       { label: t('layout.nav.marketingCompetitors'), path: '/marketing/competitors', roles: MARKETING_ROLES },
       { label: t('layout.nav.marketingTrends'), path: '/marketing/trends', roles: MARKETING_ROLES },
       { label: t('layout.nav.marketingHooks'), path: '/marketing/hooks', roles: MARKETING_ROLES },
     ]),
     ...grouped({ section: 'content', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.marketingContent') }, [
-      { label: t('layout.nav.marketingBoard'), path: '/marketing/content', roles: MARKETING_CONTENT_ROLES, ...waiting({ scripts: work.value?.scripts_to_approve, failed: work.value?.failed_posts }) },
+      { label: t('layout.nav.marketingBoard'), path: '/marketing/content', roles: MARKETING_CONTENT_ROLES, ...waiting({ scripts: work.value?.scripts_to_approve }) },
       { label: t('layout.nav.marketingIdeas'), path: '/marketing/ideas', roles: MARKETING_ROLES, ...waiting({ ideas: work.value?.new_ideas }) },
     ]),
     ...grouped({ section: 'content', icon: 'material-symbols:calendar-month-outline', label: t('layout.nav.marketingCalendar') }, [
       { label: t('layout.nav.marketingCalendar'), path: '/marketing/calendar', roles: MARKETING_CONTENT_ROLES },
+      { label: t('layout.nav.marketingToPost'), path: '/marketing/to-post', roles: MARKETING_ROLES, ...waiting({ toPost: work.value?.posts_due, failed: work.value?.failed_posts }) },
       { label: t('layout.nav.marketingScheduler'), path: '/marketing/scheduler', roles: MARKETING_ROLES, ...waiting({ scheduler: work.value?.ready_to_schedule }) },
     ]),
     ...grouped({ section: 'marketing', icon: 'material-symbols:ads-click', label: t('layout.nav.marketingAdsGroup') }, [

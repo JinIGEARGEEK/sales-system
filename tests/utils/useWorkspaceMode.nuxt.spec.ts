@@ -67,13 +67,16 @@ describe('workspace mode', () => {
 
   it('adds up the badges of the pages behind one entry, in words', () => {
     useWorkspaceMode().setMode('marketing')
-    useMarketingResultsStore().work = { scripts_to_approve: 2, failed_posts: 1, new_ideas: 3, ready_to_schedule: 0 } as MarketingWork
-    const board = () => useNavMenu().menuList.value.find(item => 'path' in item && item.path === '/marketing/content') as NavMenuItem
-    expect(board().badge).toBe(6)
-    expect(board().tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/content', 3], ['/marketing/ideas', 3]])
+    useMarketingResultsStore().work = { scripts_to_approve: 2, failed_posts: 1, new_ideas: 3, ready_to_schedule: 4, posts_due: 2 } as MarketingWork
+    const entry = (path: string) => useNavMenu().menuList.value.find(item => 'path' in item && item.path === path) as NavMenuItem
+    const board = () => entry('/marketing/content')
+    expect(board().badge).toBe(5)
+    expect(board().tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/content', 2], ['/marketing/ideas', 3]])
+    // A failed post waits on To post, with the ones to go out now.
+    expect(entry('/marketing/calendar').tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/calendar', undefined], ['/marketing/to-post', 3], ['/marketing/scheduler', 4]])
     // Operation has no Ideas page, so its ideas don't count there either.
     useUserStore().$patch({ role: 'Operation' })
-    expect(board().badge).toBe(3)
+    expect(board().badge).toBe(2)
     expect(board().tabs).toHaveLength(1)
     useMarketingResultsStore().work = null
   })

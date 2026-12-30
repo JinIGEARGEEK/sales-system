@@ -72,6 +72,70 @@ export function parseSocialSheet(rows: unknown[][], kind: SocialImportKind): Imp
 }
 
 export type DateOrder = 'dmy' | 'mdy'
+
+// ── Less to pick each time ─────────────────────────────────────────────
+
+const CHANNEL_NAMES: Record<SocialChannel, RegExp> = {
+  instagram: /instagram|(^|[^a-z])ig([^a-z]|$)/i,
+  tiktok: /tik\s?tok/i,
+  youtube: /you\s?tube|youtu\.be/i,
+  facebook: /facebook|fb\.watch|(^|[^a-z])fb([^a-z]|$)/i,
+}
+// Whose export this is: the links in it say so, else the file's name; null
+// when neither names one platform.
+export function detectImportChannel(fileName: string, rows: unknown[][]): SocialChannel | null {
+  const links = rows.slice(0, 30).flat().map(cell => String(cell ?? '')).filter(cell => /^https?:\/\//i.test(cell))
+  for (const texts of [links, [fileName]]) {
+    const named = SOCIAL_CHANNELS.filter(channel => texts.some(text => CHANNEL_NAMES[channel].test(text)))
+    if (named.length === 1) return named[0]!
+  }
+  return null
+}
+// A file with a title and a date lists posts; one with only dates, days.
+export function detectImportKind(rows: unknown[][]): SocialImportKind | null {
+  for (const kind of ['posts', 'stats'] as const) {
+    const parsed = parseSocialSheet(rows, kind)
+    if (!parsed.ok) continue
+    const mapping = guessSocialColumns(parsed.headers, kind)
+    if (SOCIAL_IMPORT_REQUIRED[kind].every(field => mapping[field] !== undefined)) return kind
+  }
+  return null
+}
+
+// The columns picked last time for this channel and kind of file, by header
+// name, kept in this browser: the same export next week needs no picking.
+const IMPORT_MEMORY_KEY = 'social-import-columns'
+type ImportMemory = Record<string, { columns: Partial<Record<SocialImportField, string>>, order: DateOrder | null }>
+const readImportMemory = (): ImportMemory => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(IMPORT_MEMORY_KEY) ?? '{}')
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+export function rememberImportColumns(kind: SocialImportKind, channel: SocialChannel, headers: string[], mapping: SocialImportMapping, order: DateOrder | null) {
+  const columns = Object.fromEntries(Object.entries(mapping).map(([field, index]) => [field, headers[index]]))
+  try {
+    localStorage.setItem(IMPORT_MEMORY_KEY, JSON.stringify({ ...readImportMemory(), [`${kind}-${channel}`]: { columns, order } }))
+  } catch {
+    // Storage off or full: the columns are guessed again next time.
+  }
+}
+// null when nothing is remembered, or the file no longer has those headers.
+export function recallImportColumns(kind: SocialImportKind, channel: SocialChannel, headers: string[]): { mapping: SocialImportMapping, order: DateOrder | null } | null {
+  const memory = readImportMemory()[`${kind}-${channel}`]
+  if (!memory?.columns) return null
+  const mapping: SocialImportMapping = {}
+  for (const field of SOCIAL_IMPORT_FIELDS[kind]) {
+    const header = memory.columns[field]
+    if (header === undefined) continue
+    const index = headers.indexOf(header)
+    if (index === -1) return null
+    mapping[field] = index
+  }
+  return { mapping, order: memory.order ?? null }
+}
 const NUMERIC_DATE = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/
 // Whether a column of 1/2/2026-style dates has the month first (Meta's
 // exports do). Decided over the whole column: one "12/25/2026" settles it for
@@ -123,6 +187,17 @@ export function parseSocialCount(text: string): number | null | undefined {
   if (!match) return null
   const scale = match[2] ? (match[2].toLowerCase() === 'k' ? 1_000 : 1_000_000) : 1
   return Math.round(Number(match[1]) * scale)
+}
+
+// Cells copied from a spreadsheet (tabs go right, lines go down) or a line of
+// numbers with spaces between, for a grid of counts (MarketingCountGrid). A
+// cell that isn't a count is undefined, so the box keeps what it has. null =
+// one plain number or no numbers at all: an ordinary paste.
+export function pastedCounts(text: string): (number | undefined)[][] | null {
+  const lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n')
+  const cells = lines.map(line => (line.includes('\t') ? line.split('\t') : line.trim().split(/\s+/)).map(cell => parseSocialCount(cell) ?? undefined))
+  if (cells.length === 1 && cells[0]!.length === 1 && /^[\d,\s]*$/.test(text)) return null
+  return cells.flat().some(cell => cell !== undefined) ? cells : null
 }
 
 // "IG reel" → reel, "Photos" → photo; '' when the word says nothing we know.

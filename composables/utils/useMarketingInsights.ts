@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 export const useMarketingInsights = () => {
   const { t } = useI18n()
   const { notifyApiError } = useApiErrorNotifier()
-  const { channelLabel, channelOptions, count } = useMarketingLabels()
+  const { channelLabel, channelOptions, count, timesNormalText } = useMarketingLabels()
   const resultsStore = useMarketingResultsStore()
 
   const channel = useQuerySyncedRef<SocialChannel>('channel', 'instagram', 0, SOCIAL_CHANNELS)
@@ -55,7 +55,8 @@ export const useMarketingInsights = () => {
       case 'repeat_winner':
         return {
           ...text({ title: data.post?.title ?? '', times: (Math.round((data.post?.times_normal ?? 0) * 10) / 10), views: count(data.post?.views), channel: channelLabel(data.post?.channel ?? '') }),
-          to: '/marketing/ideas',
+          // The page's button opens a new idea with that first line.
+          to: undefined,
         }
       case 'post_regularly':
         return { ...text({ count: data.posts_this_week, goal: MARKETING_RESULT_RULES.weekly_post_goal }), to: '/marketing/calendar' }
@@ -65,5 +66,18 @@ export const useMarketingInsights = () => {
     }
   })
 
-  return { channel, channelOptions, insights, loading, load, selected, posts, isEmpty, delta, action }
+  // The best post as the start of a new idea.
+  const winnerDraft = computed<Partial<ContentCardCreate> | null>(() => {
+    const post = insights.value?.action.code === 'repeat_winner' ? insights.value.action.post : null
+    if (!post) return null
+    return {
+      title: post.title.slice(0, CONTENT_LIMITS.max_title_length),
+      format: post.format || 'reel',
+      source: 'own_results',
+      hot_reason: `${channelLabel(post.channel)}: ${timesNormalText(post.times_normal)}`,
+      hook_options: [post.title.slice(0, CONTENT_LIMITS.max_hook_length)],
+    }
+  })
+
+  return { channel, channelOptions, insights, loading, load, selected, posts, isEmpty, delta, action, winnerDraft }
 }

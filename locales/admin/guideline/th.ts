@@ -149,12 +149,76 @@ export default {
         },
       ],
     },
+    contentForSales: {
+      title: 'ทำคอนเทนต์ร่วมกับการตลาด',
+      description: 'เปลี่ยนคำถามของลูกค้าให้เป็นโพสต์ แล้วใช้โพสต์นั้นติดตามลูกค้าต่อ',
+      flow: ['Idea', 'Post', 'Lead'],
+      steps: [
+        {
+          nav: 'leads',
+          text: 'เมื่อลูกค้าถามเรื่องที่คนอื่นน่าจะถามเหมือนกัน กด "ส่งไอเดีย" ในหน้า Lead, Deal หรือ Company (หรือปุ่ม + จากหน้าไหนก็ได้) การตลาดจะได้รับแจ้งเตือนพร้อมลิงก์ไปที่รายการนั้น',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'sharedContent',
+          text: 'ดูได้ที่ "ไอเดียที่ฉันส่ง" ว่าแต่ละไอเดียไปถึงไหนแล้ว ระบบจะแจ้งเตือนเมื่อโพสต์ออก หรือแจ้งเหตุผลถ้ายังไม่ทำ',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'sharedContent',
+          text: 'ค้นหาโพสต์ที่ออกแล้ว คัดลอกลิงก์ แล้วส่งให้ลูกค้าทาง LINE หรืออีเมล',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'leads',
+          text: 'ถ้าลูกค้าบอกว่ามาจากโพสต์ไหน ให้เลือกโพสต์นั้นใน Lead การตลาดจะเห็นว่าคอนเทนต์ไหนพาลูกค้ามา',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+      ],
+    },
+    contentWork: {
+      title: 'คอนเทนต์ตั้งแต่ไอเดียจนถึงผลลัพธ์',
+      description: 'หนึ่งการ์ดต่อคอนเทนต์หนึ่งชิ้น ปุ่มบนการ์ดคือขั้นตอนถัดไปเสมอ และระบบจะเตือนเมื่อมีงานรออยู่',
+      flow: ['Idea', 'Script', 'To post', 'Results'],
+      steps: [
+        {
+          nav: 'marketingIdeas',
+          text: 'เลือกไอเดียที่ควรทำแล้วอนุมัติพร้อมกันได้ แต่ละชิ้นจะย้ายไปสคริปต์พร้อมโครงให้เขียนต่อ ถ้าไม่ทำไอเดียจากฝ่ายขาย ระบบจะถามเหตุผลและแจ้งผู้ส่งให้',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingContent',
+          text: 'เขียน Hook และสคริปต์แล้วอนุมัติ การ์ดจะไปที่คนถ่ายหรือคนออกแบบ เมื่อเสร็จให้ใส่ลิงก์ไฟล์แล้วส่งงาน',
+          restriction: 'Marketing, Sales Manager, Admin และ Operation (Operation ส่งไฟล์ได้เฉพาะการ์ดที่ได้รับมอบหมาย)',
+        },
+        {
+          nav: 'marketingContent',
+          text: 'คอนเทนต์ที่ทำประจำให้ตั้ง "ทำซ้ำ" ในการ์ด เมื่อโพสต์แล้วระบบจะเพิ่มชิ้นถัดไปที่สคริปต์ให้เอง',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingScheduler',
+          text: 'ตั้งเวลาทีละชิ้น หรือตั้งทุกชิ้นที่พร้อมในครั้งเดียว ระบบเลือกวันที่ว่างให้ และเริ่มแคปชันจาก Hook กับข้อความปิดท้ายในตั้งค่าบอร์ด',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingToPost',
+          text: 'เมื่อถึงเวลาจะมีแจ้งเตือน คัดลอกแคปชัน ไปโพสต์ในแพลตฟอร์ม แล้วทำเครื่องหมายว่าโพสต์แล้ว ระบบไม่ได้โพสต์ให้เอง',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingAnalytics',
+          text: 'หลังโพสต์หนึ่งสัปดาห์ ใส่ผลลัพธ์ของทุกโพสต์ที่รออยู่ในตารางเดียว หรือนำเข้าไฟล์จากแพลตฟอร์ม ระบบจะเตือนสัปดาห์ละครั้ง',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+      ],
+    },
   },
   roleFocus: {
     salesRep: 'ดูแล Lead, Deal, Subscription และ Project ที่ได้รับมอบหมาย นี่คือขั้นตอนการทำงานประจำวันของคุณ',
     salesManager: 'ทำได้ทุกอย่างเหมือน Sales Rep เพิ่มเติมด้วยมุมมอง Pipeline ของทั้งทีม การมอบหมาย Deal ใหม่ และตรวจสอบการต่ออายุ/Upsell',
     admin: 'มองเห็นทุกขั้นตอนการทำงานทั้งหมด พร้อมตั้งค่า Pipeline Stage ฟิลด์ข้อมูล และ Product Catalog ที่ขั้นตอนด้านล่างต้องใช้',
-    marketing: 'ดูแลช่องทาง Potential Customer ก่อนเข้าสู่ขั้นตอน Lead ทำงานกับ Potential Customer จนพร้อมขาย แล้วแปลงเป็น Lead ไม่มีสิทธิ์เข้าถึง Lead/Deal/Quote/Contract/Payment',
-    operation: 'ขั้นตอนการส่งมอบงานด้านล่าง อัปเดตสถานะและข้อมูลอ้างอิงของ Project ที่ได้รับมอบหมาย และปิดงานเมื่อเสร็จ งานที่ได้รับมอบหมายอยู่ในหน้า Tasks',
+    marketing: 'วางแผน ผลิต และโพสต์คอนเทนต์ และดูแล Potential Customer ก่อนเข้าสู่ขั้นตอน Lead จนพร้อมขาย แล้วแปลงเป็น Lead',
+    operation: 'ขั้นตอนการส่งมอบงานด้านล่าง อัปเดตสถานะและข้อมูลอ้างอิงของ Project ที่ได้รับมอบหมาย และปิดงานเมื่อเสร็จ การ์ดคอนเทนต์ที่ได้รับมอบหมายอยู่ในบอร์ดคอนเทนต์ ส่วนงานอื่นอยู่ในหน้า Tasks',
   },
 }

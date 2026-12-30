@@ -67,12 +67,12 @@
                 @click="onOpenItem(item)"
               >
                 <div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-(--color-primary-bg)">
-                  <UIcon :name="inAppNotificationIcon(item.kind)" class="size-4" :class="item.kind === 'task_overdue' ? 'text-(--color-danger-text)' : 'text-(--color-primary)'" />
+                  <UIcon :name="inAppNotificationIcon(item.kind)" class="size-4" :class="item.kind === 'task_overdue' || item.kind === 'content_card_overdue' ? 'text-(--color-danger-text)' : 'text-(--color-primary)'" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <p class="text-sm" :class="{ 'font-medium': !item.read_at }">{{ headline(item) }}</p>
-                  <p v-if="item.related_name" class="truncate text-xs text-(--color-gray)">{{ item.related_name }}</p>
-                  <p v-if="(item.kind === 'mention' || item.kind === 'team_card_mention') && item.body" class="line-clamp-2 text-xs text-(--color-gray)">{{ plainText(item.body) }}</p>
+                  <p v-if="item.related_name && item.kind !== 'content_results_due'" class="truncate text-xs text-(--color-gray)">{{ item.related_name }}</p>
+                  <p v-if="BODY_KINDS.includes(item.kind) && item.body" class="line-clamp-2 text-xs text-(--color-gray)">{{ plainText(item.body) }}</p>
                   <p class="mt-0.5 flex items-center gap-2 text-xs text-(--color-gray)">
                     <span>{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
                     <UBadge v-if="item.task_status === 'done'" size="sm" variant="subtle" color="success">{{ t('layout.notifications.done') }}</UBadge>
@@ -113,6 +113,9 @@ const markingAll = ref(false)
 
 const badgeText = computed(() => (unreadCount.value > 99 ? '99+' : String(unreadCount.value)))
 
+// Whose `body` says more than the headline: the note, the reason, the times.
+const BODY_KINDS: InAppNotificationKind[] = ['mention', 'team_card_mention', 'content_request_dropped', 'content_post_due', 'content_results_due']
+
 const headline = (item: InAppNotification) => {
   switch (item.kind) {
     case 'task_due':
@@ -144,6 +147,18 @@ const headline = (item: InAppNotification) => {
     // The post's title / the Lead's name is the row's second line.
     case 'content_request_posted':
       return t('layout.notifications.contentRequestPosted')
+    case 'content_request_dropped':
+      return t('layout.notifications.contentRequestDropped')
+    case 'content_idea_received':
+      return t('layout.notifications.contentIdeaReceived', { actor: item.actor_name || t('layout.notifications.someone') })
+    case 'content_card_ready':
+      return t('layout.notifications.contentCardReady', { actor: item.actor_name || t('layout.notifications.someone') })
+    case 'content_post_due':
+      return t('layout.notifications.contentPostDue')
+    case 'content_card_overdue':
+      return t('layout.notifications.contentCardOverdue')
+    case 'content_results_due':
+      return t('layout.notifications.contentResultsDue')
     case 'lead_assigned':
       return t('layout.notifications.leadAssigned', { actor: item.actor_name || t('layout.notifications.someone') })
     case 'lead_uncontacted':

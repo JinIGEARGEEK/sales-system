@@ -348,6 +348,11 @@ All of `/marketing/*` is built on `<CrmListPage>`, `CrmStatCard`, `TableData` an
 - **Charts.** One channel at a time in one blue (`--color-info-toast`), this week solid against last week dashed. Four channel colours together fail the colour-blind check, so channels are told apart by icon and name (`MarketingChannelLabel`), never by colour. Comparison bars are `MarketingBarRow`, whose tick marks the normal or average.
 - **"Normal".** A post's result is shown with `MarketingTimesNormal`: green from 2x its channel's normal, amber below normal, plain in between.
 - **Results on the card.** A posted post shows its numbers in one line with Update results; when they are due its form is open and the card's next step is Add results. After a save the next post that is due opens.
+- **Many numbers at once** go in `<MarketingCountGrid :rows :fields :rows-label>`: a row per post, channel or account, a box per count, one Save for the sheet (it counts the filled rows). It takes cells pasted from a spreadsheet from the box they land in, and on phones each row stacks with its boxes labelled. Don't open a dialog per row for this. What is typed stays when a save stops halfway, and only the rows that went in leave.
+- **Several at once.** Ideas have tick boxes and a sticky bulk bar like the list pages. Writes of one action run in order through `marketingResultsStore.saveEach`, which stops at the first failure, says how many went in, and refreshes the counts once.
+- **Suggestions stay editable.** A suggested time or a started caption says it is one, and is never put over something typed.
+- **Reasons are asked only when someone reads them:** dropping an idea asks why only when Sales sent it, with common reasons to tap.
+- **To post** is used on the phone that posts: full-width 44px buttons below `sm`, and "Copy caption, open Instagram" is one button.
 - **Copy buttons.** `copyText()` (`useCopyText`) with a toast; a link's button names the channel only when there is more than one. A tracked link shows the address and what the website form must do, always, not only on an error.
 - **Not recorded is not zero.** A total nobody has entered shows "-" and "Not recorded", never 0.
 - **Money tiles on phones** take a full row (`col-span-2 sm:col-span-1`): in a half-width tile the icon covers a six-figure amount.

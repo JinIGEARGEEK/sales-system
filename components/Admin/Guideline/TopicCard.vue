@@ -104,6 +104,12 @@ const NAV_META: Record<string, { path: string, icon: string }> = {
   contacts: { path: '/crm/contacts', icon: 'material-symbols:contacts-outline' },
   tags: { path: '/crm/tags', icon: 'material-symbols:sell-outline' },
   prospects: { path: '/crm/prospects', icon: 'material-symbols:contact-mail-outline' },
+  sharedContent: { path: '/crm/shared-content', icon: 'material-symbols:share-outline' },
+  marketingContent: { path: '/marketing/content', icon: 'material-symbols:view-kanban-outline' },
+  marketingIdeas: { path: '/marketing/ideas', icon: 'material-symbols:lightbulb-outline' },
+  marketingScheduler: { path: '/marketing/scheduler', icon: 'material-symbols:schedule-send-outline' },
+  marketingToPost: { path: '/marketing/to-post', icon: 'material-symbols:send-outline' },
+  marketingAnalytics: { path: '/marketing/analytics', icon: 'material-symbols:query-stats' },
 }
 
 // The default/unrestricted phrasing used across the locale files whenever a

@@ -18,3 +18,10 @@ export const POST_STATUS_COLORS: Record<ContentPostStatus, 'info' | 'success' | 
   failed: 'error',
   cancelled: 'neutral',
 }
+// Where a post is made by hand on each platform.
+export const POSTING_URLS: Record<SocialChannel, string> = {
+  instagram: 'https://www.instagram.com/',
+  tiktok: 'https://www.tiktok.com/upload',
+  youtube: 'https://www.youtube.com/upload',
+  facebook: 'https://www.facebook.com/',
+}

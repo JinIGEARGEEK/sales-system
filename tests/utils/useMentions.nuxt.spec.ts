@@ -108,6 +108,16 @@ describe('inAppNotificationPath', () => {
     expect(inAppNotificationPath({ kind: 'content_request_posted', related_type: 'content_card', related_id: 12 })).toBe('/crm/shared-content?card=12')
   })
 
+  it('opens Marketing\'s reminders on the page that does the work', () => {
+    const path = (kind: InAppNotificationKind) => inAppNotificationPath({ kind, related_type: 'content_card', related_id: 12 })
+    expect(path('content_idea_received')).toBe('/marketing/content?card=12')
+    expect(path('content_card_overdue')).toBe('/marketing/content?card=12')
+    expect(path('content_card_ready')).toBe('/marketing/scheduler?card=12')
+    expect(path('content_post_due')).toBe('/marketing/to-post')
+    expect(path('content_results_due')).toBe('/marketing/analytics')
+    expect(path('content_request_dropped')).toBe('/crm/shared-content?tab=ideas')
+  })
+
   it('falls back to the lists when the source has no record', () => {
     expect(inAppNotificationPath({ kind: 'task_due', related_type: '', related_id: 0 })).toBe('/crm/tasks')
     expect(inAppNotificationPath({ kind: 'team_card_assigned', related_type: 'team_card', related_id: 12 })).toBe('/crm/team-board?card=12')

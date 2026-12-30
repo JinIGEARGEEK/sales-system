@@ -1,5 +1,5 @@
 <template>
-  <!-- The card dialog with its saving, moving and deleting, shared by the
+  <!-- The card dialog with its saving, moving, dropping and deleting, shared by the
   board, the ideas, the calendar and the research pages. A page opens it
   through a ref; cards it changes land in the content store. -->
   <div>
@@ -12,7 +12,10 @@
       @update="onUpdate"
       @schedule="goSchedule"
       @delete="requestDelete"
+      @drop="card => drop([card])"
+      @again="card => openAdd(anotherLike(card))"
     />
+    <MarketingDropIdeaModal v-model:open="dropOpen" :cards="dropping" @submit="onDrop" />
     <CrmConfirmDeleteModal
       v-model:open="deleteOpen"
       :title="t('marketing.card.deleteTitle')"
@@ -31,7 +34,7 @@ const { t } = useI18n()
 const { success, info } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const contentStore = useMarketingContentStore()
-const { approveIdea, moveTo } = useContentActions()
+const { approveIdea, dropCards, moveTo } = useContentActions()
 
 const modalOpen = ref(false)
 const draft = ref<Partial<ContentCardCreate> | null>(null)
@@ -115,6 +118,27 @@ const onUpdate = async (payload: ContentCardPatch) => {
   }
 }
 
+// Someone in Sales is waiting to hear about an idea they sent in, so those
+// ask for a reason; the team's own ideas just go.
+const dropOpen = ref(false)
+const dropping = shallowRef<ContentCard[]>([])
+const drop = async (cards: ContentCard[]) => {
+  if (cards.some(item => item.requested_by)) {
+    dropping.value = cards
+    dropOpen.value = true
+    return
+  }
+  await dropCards(cards)
+  emit('changed')
+}
+const onDrop = async (reason: string) => {
+  const done = await dropCards(dropping.value, reason)
+  // Stopped halfway: trying again is about the ones still there.
+  if (!done) dropping.value = dropping.value.filter(item => contentStore.items.find(row => row.id === item.id)?.stage !== 'dropped')
+  emit('changed')
+  return done
+}
+
 const { open: deleteOpen, target: deleteTarget, requestDelete, closeDelete } = useDeleteConfirm<ContentCard>()
 const onDelete = async () => {
   if (!deleteTarget.value) return
@@ -129,5 +153,5 @@ const onDelete = async () => {
   closeDelete()
 }
 
-defineExpose({ openCard, openAdd, openById, next, busyId, requestDelete })
+defineExpose({ openCard, openAdd, openById, next, drop, busyId, requestDelete })
 </script>

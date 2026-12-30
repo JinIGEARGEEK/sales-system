@@ -167,6 +167,11 @@ Added 2026-09-01. Marketing ~~has no access to Leads/Deals/Quotes/Contracts/Paym
 | M-11 | As someone in Marketing, I want to see what became of the leads I passed on and why some were turned down, so that I send better ones. | FR-CRM-135 | ✅ |
 | M-12 | As someone in Marketing, I want to know which post brought in a lead, so that I make more of what sells and not only of what gets views. | FR-CRM-136 | ✅ |
 | M-13 | As someone in Marketing, I want to enter a post's numbers once, so that I don't add the same post again in another page. | FR-CRM-137 | ✅ |
+| M-14 | As someone in Marketing, I want to be told when it is time to post and find the caption ready to copy, so that nothing scheduled is forgotten. | FR-CRM-138, FR-CRM-139 | ✅ |
+| M-15 | As a Sales Rep, I want to hear why my idea wasn't used, so that I know it was read and send better ones. | FR-CRM-138 | ✅ |
+| M-16 | As someone in Marketing, I want to put a week of finished pieces on the calendar in one go, so that I don't pick the same times and type the same caption ending for each. | FR-CRM-140 | ✅ |
+| M-17 | As someone in Marketing, I want to enter a round of numbers in one sheet, so that Monday's results take minutes. | FR-CRM-141 | ✅ |
+| M-18 | As someone in Marketing, I want regular content to come back by itself, so that I only write what is new in it. | FR-CRM-142 | ✅ |
 
 ---
 

@@ -1,39 +1,42 @@
 <template>
-  <!-- One channel's totals for one day. A day already recorded starts from
-  its numbers; a box left empty keeps what is stored. -->
+  <!-- Every channel's totals for one day, in one sheet. What is already
+  recorded is filled in; a box left empty keeps what is stored. -->
   <UModal
     :open="open"
     :title="t('marketing.statModal.title')"
     :description="t('marketing.statModal.description')"
-    :ui="{ content: 'max-w-2xl' }"
+    :ui="{ content: 'max-w-4xl' }"
     @update:open="onUpdateOpen"
   >
     <template #body>
       <Form ref="formRef" @submit="onSubmit">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <InputSelect v-model="form.channel" :options="channelOptions" :label="t('marketing.fields.channel')" name="channel" rules="required" data-cy="social-stat-channel" />
-          <InputDatePicker v-model="form.day" :label="t('marketing.fields.day')" name="day" rules="required|not_future_date" data-cy="social-stat-day" />
-          <InputText
-            v-for="field in COUNTS"
-            :key="field"
-            v-model="form[field]"
-            thousands
-            :label="t(`marketing.fields.${field}`)"
-            :name="field"
-            :data-cy="`social-stat-${field}`"
-          />
-        </div>
+        <InputDatePicker v-model="form.day" class="mb-3 sm:w-56" :label="t('marketing.fields.day')" name="day" rules="required|not_future_date" data-cy="social-stat-day" />
+        <div v-if="loadingStats" class="flex flex-col gap-3"><USkeleton v-for="n in 4" :key="n" class="h-10 w-full" /></div>
+        <MarketingCountGrid v-else v-model="form.counts" :rows="rows" :fields="COUNTS" :rows-label="t('marketing.fields.channel')">
+          <template #row="{ row }">
+            <span class="flex min-h-8 items-center justify-between gap-2 text-sm">
+              <MarketingChannelLabel :channel="row.channel" />
+              <UButton
+                v-if="recorded(row.channel)"
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                icon="material-symbols:delete-outline"
+                :aria-label="t('marketing.statModal.delete', { channel: row.label })"
+                :title="t('marketing.statModal.delete', { channel: row.label })"
+                :data-cy="`social-stat-delete-${row.channel}`"
+                @click="onDelete(row.channel)"
+              />
+            </span>
+          </template>
+        </MarketingCountGrid>
       </Form>
-      <p v-if="recorded" class="mt-3 text-xs text-(--color-gray)" data-cy="social-stat-recorded">{{ t('marketing.statModal.recorded') }}</p>
+      <p class="mt-3 text-xs text-(--color-gray)">{{ t(anyRecorded ? 'marketing.statModal.recorded' : 'marketing.postResults.pasteHint') }}</p>
     </template>
     <template #footer>
-      <div class="flex items-center justify-between gap-3">
-        <ButtonPrimary v-if="recorded" :label="t('marketing.statModal.delete')" color="error" outline data-cy="social-stat-delete" @click="onDelete" />
-        <span v-else />
-        <div class="flex gap-3">
-          <ButtonPrimary :label="t('marketing.common.cancel')" cancel @click="onUpdateOpen(false)" />
-          <ButtonPrimary :label="t('marketing.common.save')" :loading="loading" data-cy="social-stat-save" @click="validateThenSubmit(onSubmit)" />
-        </div>
+      <div class="flex justify-end gap-3">
+        <ButtonPrimary :label="t('marketing.common.cancel')" cancel @click="onUpdateOpen(false)" />
+        <ButtonPrimary :label="t('marketing.common.save')" :loading="loading" :disabled="changed.length === 0" data-cy="social-stat-save" @click="validateThenSubmit(onSubmit)" />
       </div>
     </template>
   </UModal>
@@ -46,57 +49,92 @@ const props = defineProps<{ open: boolean, channel?: SocialChannel }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const COUNTS = ['views', 'reach', 'engagements', 'shares', 'new_followers', 'followers'] as const
-type CountField = typeof COUNTS[number]
+type Counts = Partial<Record<typeof COUNTS[number], number | undefined>>
 
 const { t } = useI18n()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const { toDateInputValue } = useFormatter()
-const { channelOptions } = useMarketingLabels()
+const { channelLabel } = useMarketingLabels()
 const resultsStore = useMarketingResultsStore()
 
+// The page's own channel first.
+const rows = computed(() => [...SOCIAL_CHANNELS]
+  .sort((a, b) => Number(b === props.channel) - Number(a === props.channel))
+  .map(channel => ({ key: channel as string, channel, label: channelLabel(channel) })))
+
 // Yesterday: the last full day, which is what a platform shows in full.
-const emptyForm = () => ({
-  channel: (props.channel ?? 'instagram') as string,
+const { form, formRef, validateThenSubmit, loading, guard, guardDismiss, markClean } = useModalForm(() => props.open, () => ({
   day: toDateInputValue(addDays(new Date(), -1)),
-  ...Object.fromEntries(COUNTS.map(field => [field, undefined])) as Record<CountField, number | undefined>,
-})
-const { form, formRef, validateThenSubmit, showApiFieldErrors, loading, guard, guardDismiss, markClean } = useModalForm(() => props.open, emptyForm)
+  counts: {} as Record<string, Counts>,
+}))
 const onUpdateOpen = guardDismiss((value: boolean) => emit('update:open', value))
 
 const stats = ref<SocialDailyStat[]>([])
-const recorded = computed(() => stats.value.find(stat => stat.channel === form.channel && stat.day === form.day))
-const prefill = () => {
-  for (const field of COUNTS) form[field] = recorded.value?.[field] ?? undefined
+const recorded = (channel: SocialChannel) => stats.value.find(stat => stat.channel === channel && stat.day === form.day)
+const anyRecorded = computed(() => SOCIAL_CHANNELS.some(channel => recorded(channel)))
+const storedOf = (channel: SocialChannel): Counts => Object.fromEntries(COUNTS.map(field => [field, recorded(channel)?.[field] ?? undefined]))
+const typedOf = (channel: SocialChannel) => Object.fromEntries(COUNTS.filter(field => typeof form.counts[channel]?.[field] === 'number').map(field => [field, form.counts[channel]![field]]))
+const differs = (a: Counts, b: Counts) => COUNTS.some(field => a[field] !== b[field])
+
+// What the boxes were filled with, so a change of day keeps typed numbers and
+// swaps only the untouched ones.
+let filledWith: Record<string, Counts> = {}
+const fill = (channels: readonly SocialChannel[] = SOCIAL_CHANNELS) => {
+  const next = { ...form.counts }
+  for (const channel of channels) {
+    if (differs(form.counts[channel] ?? {}, filledWith[channel] ?? {})) continue
+    next[channel] = storedOf(channel)
+    filledWith[channel] = storedOf(channel)
+  }
+  form.counts = next
 }
-watch(() => [props.open, form.channel] as const, async ([open, channel]) => {
+const loadingStats = ref(false)
+const loadStats = async () => {
+  stats.value = (await Promise.all(SOCIAL_CHANNELS.map(channel => resultsStore.fetchStats(channel).catch(() => [])))).flat()
+}
+watch(() => props.open, async (open) => {
   if (!open) return
-  stats.value = await resultsStore.fetchStats(channel as SocialChannel).catch(() => [])
-  prefill()
+  filledWith = {}
+  loadingStats.value = true
+  await loadStats()
+  loadingStats.value = false
+  fill()
   markClean()
 })
-watch(() => form.day, prefill)
-
-const onSubmit = guard(async () => {
-  const counts = Object.fromEntries(COUNTS.filter(field => typeof form[field] === 'number').map(field => [field, form[field]]))
-  try {
-    await resultsStore.saveStat({ channel: form.channel as SocialChannel, day: form.day, ...counts })
-    success(t('marketing.statModal.saved'))
-    markClean()
-    emit('update:open', false)
-  } catch (err) {
-    notifyApiError(err)
-    showApiFieldErrors(err)
-  }
+watch(() => form.day, () => {
+  if (loadingStats.value) return
+  fill()
 })
 
-const onDelete = async () => {
-  if (!recorded.value) return
+const changed = computed(() => SOCIAL_CHANNELS.filter((channel) => {
+  const typed = typedOf(channel) as Counts
+  return Object.keys(typed).length > 0 && differs({ ...storedOf(channel), ...typed }, storedOf(channel))
+}))
+
+const onSubmit = guard(async () => {
+  if (changed.value.length === 0) return
+  const { done, error } = await resultsStore.saveEach([...changed.value], channel => resultsStore.saveStat({ channel, day: form.day, ...typedOf(channel) }))
+  if (error) {
+    notifyApiError(error)
+    // What did go in now counts as stored.
+    if (done) await loadStats()
+    return
+  }
+  success(t('marketing.statModal.saved'))
+  markClean()
+  emit('update:open', false)
+})
+
+const onDelete = async (channel: SocialChannel) => {
+  const stat = recorded(channel)
+  if (!stat) return
   try {
-    await resultsStore.removeStat(recorded.value.id)
+    await resultsStore.removeStat(stat.id)
+    stats.value = stats.value.filter(row => row.id !== stat.id)
+    form.counts = { ...form.counts, [channel]: {} }
+    filledWith[channel] = {}
     success(t('marketing.statModal.deleted'))
-    markClean()
-    emit('update:open', false)
   } catch (err) {
     notifyApiError(err)
   }

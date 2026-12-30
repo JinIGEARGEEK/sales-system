@@ -9,6 +9,9 @@ type ContentStage = 'idea' | 'script' | 'production' | 'ready' | 'scheduled' | '
 type ContentIdeaStatus = 'new' | 'considering'
 type ContentPostStatus = 'scheduled' | 'posted' | 'failed' | 'cancelled'
 type ContentCaptions = Partial<Record<SocialChannel, string>>
+// Once a repeating card is posted, the API adds the next one at Script and
+// the repeat moves on to it.
+type ContentRepeat = 'none' | 'weekly' | 'biweekly' | 'monthly'
 
 interface ContentPost {
   id: number
@@ -42,6 +45,9 @@ interface ContentCard {
   stage: ContentStage
   // Only meaningful while the card is an idea.
   idea_status: ContentIdeaStatus
+  // Why it was dropped, '' when nobody said. Sales sees it on an idea of theirs.
+  drop_reason: string
+  repeat: ContentRepeat
   // Why it is worth doing; fills the "Worth doing" chip.
   hot_reason: string
   note: string
@@ -72,7 +78,9 @@ interface ContentCard {
 
 type ContentCardPatch = Partial<Pick<ContentCard,
   'title' | 'format' | 'source' | 'stage' | 'idea_status' | 'hot_reason' | 'note' | 'hook_options' | 'selected_hook'
-  | 'script' | 'file_url' | 'file_public' | 'length' | 'captions' | 'due_date' | 'assignee_ids'>>
+  | 'script' | 'file_url' | 'file_public' | 'length' | 'captions' | 'due_date' | 'assignee_ids' | 'repeat'
+  // Only with stage 'dropped'.
+  | 'drop_reason'>>
 // POST /marketing/contents. assignee_ids left out = the person adding it.
 type ContentCardCreate = ContentCardPatch & { title: string, stage?: 'idea' | 'script', trend_id?: number }
 
@@ -103,6 +111,8 @@ interface ContentHistoryEntry {
     removed?: number[]
     channel?: SocialChannel
     views?: number
+    // Why it was dropped.
+    reason?: string
     posts?: ContentScheduleSlot[]
     [key: string]: unknown
   } | null
@@ -117,6 +127,9 @@ interface ContentChannelSetting {
   // The suggested time: this many days from today, at `time` ('HH:MM').
   days_ahead: number
   time: string
+  // Added under the first line of a new caption; `{link}` becomes the post's
+  // tracked link. Left out of a PUT = kept.
+  caption_ending?: string
 }
 interface MarketingSettings {
   // Who gets a card entering production; null = nobody.
@@ -212,6 +225,8 @@ interface MarketingWork {
   scheduled: number
   overdue: number
   failed_posts: number
+  // Posts whose planned time has come and nobody has marked.
+  posts_due: number
   // Posts out for a week with no numbers yet.
   results_due: number
   approved_this_week: number
@@ -312,6 +327,8 @@ interface IdeaRequest {
   id: number
   title: string
   stage: ContentStage
+  // Why Marketing isn't making it, '' when they didn't say.
+  drop_reason: string
   created_at: string
   // Where it is live.
   links: ContentLink[]

@@ -62,6 +62,7 @@ test('a rep copies a post\'s link, and follows an idea they sent', async ({ page
     'GET /marketing/idea-requests': route => json(route, [
       { id: 12, title: 'How long does a website take?', stage: 'posted', created_at: '2026-12-01T03:00:00Z', links: POSTS[0]!.links },
       { id: 13, title: 'Do you do logos?', stage: 'idea', created_at: '2026-12-29T03:00:00Z', links: [] },
+      { id: 14, title: 'Our office cat', stage: 'dropped', drop_reason: 'We already have a post about this', created_at: '2026-12-28T03:00:00Z', links: [] },
     ]),
   })
   await page.goto('/')
@@ -75,6 +76,7 @@ test('a rep copies a post\'s link, and follows an idea they sent', async ({ page
   await page.getByRole('tab', { name: 'Ideas I sent' }).click()
   await expect(page.getByTestId('shared-idea-12')).toContainText('Live')
   await expect(page.getByTestId('shared-idea-13')).toContainText('Waiting for Marketing')
+  await expect(page.getByTestId('shared-idea-14')).toContainText('Reason: We already have a post about this')
 })
 
 test('the bell opens the rep\'s live idea, and a Lead handed over', async ({ page }) => {
@@ -84,6 +86,7 @@ test('the bell opens the rep\'s live idea, and a Lead handed over', async ({ pag
     'GET /notifications': route => json(route, [
       live,
       { ...row, id: 2, kind: 'lead_assigned', title: 'Pim', related_type: 'lead', related_id: 7, related_name: 'Pim' },
+      { ...row, id: 3, kind: 'content_request_dropped', title: 'Our office cat', body: 'Already covered', related_type: 'content_card', related_id: 14, related_name: 'Our office cat' },
     ]),
     'PATCH /notifications/1/read': route => json(route, { ...live, read_at: '2026-12-30T04:00:00Z' }),
   })
@@ -92,6 +95,8 @@ test('the bell opens the rep\'s live idea, and a Lead handed over', async ({ pag
   const items = page.getByTestId('notification-item')
   await expect(items.nth(1)).toContainText('Mai gave you a Lead')
   await expect(items.nth(1)).toHaveAttribute('href', '/crm/leads/7')
+  await expect(items.nth(2)).toContainText('Already covered')
+  await expect(items.nth(2)).toHaveAttribute('href', '/crm/shared-content?tab=ideas')
   await items.nth(0).click()
   await expect(page.getByTestId('shared-one-post')).toBeVisible()
   await expect(page.getByTestId('shared-content-list').getByRole('listitem')).toHaveCount(1)

@@ -48,4 +48,35 @@ describe('social results import', () => {
     const rows = [['', '2026-12-01', '1'], ['a', 'soon', '1'], ['a', '2026-12-01', 'x']].map((cells, index) => ({ sheetRow: index + 2, cells }))
     expect(prepareSocialRows(rows, { title: 0, date: 1, views: 2 }, 'posts', 'dmy').map(row => row.problem)).toEqual(['missing_title', 'invalid_date', 'invalid_number'])
   })
+
+  it('reads copied cells, and leaves one plain number to the box itself', () => {
+    expect(pastedCounts('1,200\t45\tn/a\n300\t\n')).toEqual([[1200, 45, undefined], [300, undefined]])
+    expect(pastedCounts('1200 45 3')).toEqual([[1200, 45, 3]])
+    expect(pastedCounts('1.2K')).toEqual([[1200]])
+    expect(pastedCounts('1,200')).toBeNull()
+    expect(pastedCounts('hello')).toBeNull()
+  })
+
+  it('tells the platform by the links, then by the file\'s name', () => {
+    expect(detectImportChannel('export.csv', [['Title', 'Link'], ['Talks about YouTube', 'https://www.tiktok.com/@a/video/1']])).toBe('tiktok')
+    expect(detectImportChannel('igeargeek_instagram_dec.csv', [['Title']])).toBe('instagram')
+    expect(detectImportChannel('igeargeek.csv', [['Title']])).toBeNull()
+    expect(detectImportChannel('facebook-and-instagram.csv', [])).toBeNull()
+  })
+
+  it('tells a list of posts from a list of days', () => {
+    expect(detectImportKind([['Description', 'Publish time', 'Views'], ['a', '2026-12-01', '5']])).toBe('posts')
+    expect(detectImportKind([['Date', 'Views'], ['2026-12-01', '5']])).toBe('stats')
+    expect(detectImportKind([['Foo'], ['bar']])).toBeNull()
+  })
+
+  it('remembers the columns picked for a channel by their names', () => {
+    localStorage.clear()
+    rememberImportColumns('posts', 'tiktok', ['Name', 'When', 'Seen'], { title: 0, date: 1, views: 2 }, 'mdy')
+    expect(recallImportColumns('posts', 'tiktok', ['When', 'Extra', 'Seen', 'Name'])).toEqual({ mapping: { title: 3, date: 0, views: 2 }, order: 'mdy' })
+    expect(recallImportColumns('posts', 'tiktok', ['When', 'Name'])).toBeNull()
+    expect(recallImportColumns('stats', 'tiktok', ['When', 'Seen', 'Name'])).toBeNull()
+    localStorage.setItem('social-import-columns', '[1]')
+    expect(recallImportColumns('posts', 'tiktok', ['When'])).toBeNull()
+  })
 })
