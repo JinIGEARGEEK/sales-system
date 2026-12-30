@@ -117,6 +117,12 @@ export const isCompetitorReason = (result: OutcomeResult, reason: string | null 
 export const lostReasonForOutcome = (primaryReason: string): LostReason =>
   OUTCOME_LOST_REASON_MAP[primaryReason] ?? 'other'
 
+// Lost for a reason that passes with time (timing, no budget now): the
+// pop-up offers a reminder to check back.
+export const CHECK_BACK_MONTHS = 3
+export const isCheckBackLoss = (result: OutcomeResult, reason: string | null | undefined): boolean =>
+  result === 'lost' && !!reason && ['timing', 'no_budget'].includes(lostReasonForOutcome(reason))
+
 // The result a Deal's current status stands for (null while open).
 export const dealOutcomeResult = (status: DealStatus | null | undefined): OutcomeResult | null =>
   status === 'won' || status === 'lost' ? status : null

@@ -195,6 +195,7 @@ export default {
     renewsInDays: 'ต่ออายุในอีก {days} วัน',
     renewsToday: 'ต่ออายุวันนี้',
     renewalOverdue: 'เลยกำหนดต่ออายุ {days} วัน',
+    createRenewalDeal: 'สร้างดีลต่ออายุ',
     noProducts: 'ยังไม่มีสินค้าที่เชื่อมโยงกับบริษัทนี้',
     projectsHeading: 'Projects',
     addProject: 'เพิ่ม Project',

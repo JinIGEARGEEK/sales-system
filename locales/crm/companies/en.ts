@@ -195,6 +195,7 @@ export default {
     renewsInDays: 'Renews in {days} days',
     renewsToday: 'Renews today',
     renewalOverdue: 'Renewal overdue {days} days',
+    createRenewalDeal: 'Create renewal deal',
     noProducts: 'No products linked to this company yet.',
     projectsHeading: 'Projects',
     addProject: 'Add Project',

@@ -66,6 +66,15 @@
             </div>
             <div class="flex min-w-0 flex-wrap items-center gap-3">
               <span class="text-xs text-(--color-gray)">{{ t('crm.deals.detail.validUntil', { date: quote.validity_date ? dateFormat(quote.validity_date.toISOString()) : '-' }) }}</span>
+              <ButtonPrimary
+                v-if="quote.status === 'draft'"
+                :label="t('crm.quotes.send.button')"
+                icon="material-symbols:send-outline"
+                outline
+                small
+                :data-cy="`quote-send-${quote.id}`"
+                @click="openSend(quote)"
+              />
               <template v-if="!quote.file_name">
                 <UButton
                   icon="material-symbols:edit-outline"
@@ -165,6 +174,8 @@
 
     <CrmSupersedeAcceptedQuotesModal :supersede="supersede" />
 
+    <CrmSendQuoteModal :open="sendOpen" :quote="sendTarget" :deal="deal" :contact="contact" :save="onSend" @update:open="onSendOpenChange" />
+
     <CrmConfirmDeleteModal
       v-model:open="open"
       :body="target ? t('crm.deals.detail.removeQuotationConfirmBody', { name: target.file_name || target.number || `#${target.id}` }) : ''"
@@ -176,6 +187,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { MAX_QUOTATION_FILE_SIZE, useDownloadPdfBlob } from '~/composables/utils/usePdfExport'
+import type { QuoteSendSubmit } from '~/composables/utils/useQuoteSend'
 
 const { t } = useI18n()
 const { openUpload, opening: openingUpload } = useOpenUpload()
@@ -188,7 +200,7 @@ const downloadPdfBlob = useDownloadPdfBlob()
 const { quoteStatusBadgeColor, quoteStatusLabel, quoteStatusOptionsFor } = useQuoteStatusColor()
 const notifyQuoteError = useQuoteErrorNotifier()
 
-const { dealId } = useCurrentDeal()
+const { dealId, deal } = useCurrentDeal()
 const dealQuotes = computed(() => quotesStore.forDeal(dealId))
 
 // Skeletons (not the empty state) until the first fetch settles.
@@ -278,6 +290,8 @@ const supersede = useSupersedeAcceptedQuotes()
 const onQuoteStatusPick = async (quote: Quote, status: QuoteStatus) => {
   // The select shows an expired quote's stored 'sent'; re-picking that is no change.
   if (status === storedQuoteStatus(quote.status)) return
+  // Draft to Sent is the send step, whichever way it's picked.
+  if (status === 'sent' && quote.status === 'draft') return openSend(quote)
   const others = status === 'accepted' && quote.status !== 'accepted' ? supersede.otherAccepted(dealId, quote.id) : []
   if (others.length === 0) return requestQuoteStatusChange(quote, status)
   try {
@@ -285,6 +299,36 @@ const onQuoteStatusPick = async (quote: Quote, status: QuoteStatus) => {
   } catch (err) {
     notifyQuoteError(err, refetchQuotes)
     statusSelectResetKey.value++
+  }
+}
+
+// Send a Draft (CrmSendQuoteModal): its Send button, or picking Sent on an
+// uploaded one. Closing it re-renders that select on the saved status.
+const contactsStore = useContactsStore()
+const pipelineStagesStore = usePipelineStagesStore()
+const contact = computed(() => contactsStore.items.find(c => c.id === deal.value?.contact_id) ?? null)
+const sendOpen = ref(false)
+const sendTarget = ref<Quote | null>(null)
+const openSend = (quote: Quote) => {
+  sendTarget.value = quote
+  sendOpen.value = true
+  // The message greets the contact and offers their LINE and email.
+  if (deal.value && !contact.value) contactsStore.fetchOne(deal.value.contact_id).catch(notifyApiError)
+  if (pipelineStagesStore.items.length === 0) pipelineStagesStore.fetchAll().catch(notifyApiError)
+}
+const onSendOpenChange = (value: boolean) => {
+  sendOpen.value = value
+  if (!value) statusSelectResetKey.value++
+}
+const onSend = async ({ validity_date }: QuoteSendSubmit): Promise<Quote | null> => {
+  if (!sendTarget.value) return null
+  try {
+    const updated = await quotesStore.updateStatus(sendTarget.value.id, 'sent', { validity_date: new Date(validity_date) })
+    success(t('crm.quotes.detail.sendSuccess'))
+    return updated
+  } catch (err) {
+    notifyQuoteError(err, refetchQuotes)
+    return null
   }
 }
 

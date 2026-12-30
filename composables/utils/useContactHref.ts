@@ -3,6 +3,13 @@
 // (line.me/R/ti/p/@id); a personal ID uses the ~ form (line.me/ti/p/~id).
 export type ContactKind = 'phone' | 'email' | 'line'
 
+// What using each one is logged as (LINE has no activity type of its own).
+export const CONTACT_ACTIVITY: Record<ContactKind, ActivityType> = {
+  phone: 'call',
+  email: 'email',
+  line: 'note',
+}
+
 export const contactHref = (kind: ContactKind, raw: string | null | undefined): string | null => {
   const value = (raw ?? '').trim()
   if (!value) return null

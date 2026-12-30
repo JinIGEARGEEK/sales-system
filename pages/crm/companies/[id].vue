@@ -239,32 +239,46 @@
           @add="openAddCustomerProduct"
         >
           <template #row="{ item: { record, renewal }, rowClass }">
-            <button type="button" :class="rowClass" @click="openEditCustomerProduct(record)">
-              <div class="min-w-0">
-                <p class="text-sm font-medium">{{ record.product.name }}</p>
-                <p class="text-xs text-(--color-gray)">
-                  {{ record.product.category || '-' }}
-                  <template v-if="record.price !== null || record.billing_cycle">
-                    · {{ customerProductPriceLabel(record) }}
-                  </template>
-                </p>
-                <p v-if="record.renewal_date" class="text-xs text-(--color-gray)" :data-cy="`customer-product-renewal-${record.id}`">
-                  {{ t('crm.companies.detail.renewsOn', { date: dateFormat(record.renewal_date) }) }}
-                </p>
-              </div>
-              <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                <UBadge
-                  v-if="renewal"
-                  :color="renewal.color"
-                  variant="subtle"
-                  icon="material-symbols:event-repeat-outline"
-                  :data-cy="`customer-product-renewal-badge-${record.id}`"
-                >
-                  {{ renewal.label }}
-                </UBadge>
-                <UBadge :color="customerProductStatusBadgeColor(record.status)" variant="subtle">{{ customerProductStatusLabel(record.status) }}</UBadge>
-              </div>
-            </button>
+            <!-- The row is a button (edit), so the renewal action sits beside it. -->
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <button type="button" :class="rowClass" @click="openEditCustomerProduct(record)">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium">{{ record.product.name }}</p>
+                  <p class="text-xs text-(--color-gray)">
+                    {{ record.product.category || '-' }}
+                    <template v-if="record.price !== null || record.billing_cycle">
+                      · {{ customerProductPriceLabel(record) }}
+                    </template>
+                  </p>
+                  <p v-if="record.renewal_date" class="text-xs text-(--color-gray)" :data-cy="`customer-product-renewal-${record.id}`">
+                    {{ t('crm.companies.detail.renewsOn', { date: dateFormat(record.renewal_date) }) }}
+                  </p>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                  <UBadge
+                    v-if="renewal"
+                    :color="renewal.color"
+                    variant="subtle"
+                    icon="material-symbols:event-repeat-outline"
+                    :data-cy="`customer-product-renewal-badge-${record.id}`"
+                  >
+                    {{ renewal.label }}
+                  </UBadge>
+                  <UBadge :color="customerProductStatusBadgeColor(record.status)" variant="subtle">{{ customerProductStatusLabel(record.status) }}</UBadge>
+                </div>
+              </button>
+              <UButton
+                v-if="canCreateRenewal && record.status === 'Active'"
+                icon="material-symbols:autorenew"
+                variant="ghost"
+                color="primary"
+                size="sm"
+                class="shrink-0 self-end sm:self-auto"
+                :label="t('crm.companies.detail.createRenewalDeal')"
+                :to="renewalDealLink(record)"
+                :data-cy="`customer-product-renew-${record.id}`"
+              />
+            </div>
           </template>
         </CrmRelatedList>
 
@@ -607,6 +621,10 @@ const companyProductRows = computed(() => companyProducts.value.map(record => ({
   record,
   renewal: record.status === 'Active' ? countdownBadge(record.renewal_date, RENEWAL_LABEL_KEYS, t) : null,
 })))
+// "Create renewal deal": the create page fills in the rest from the record
+// (?renew_product=, useRenewalDealPrefill).
+const canCreateRenewal = computed(() => hasRole(...SALES_PIPELINE_ROLES))
+const renewalDealLink = (record: CustomerProduct) => ({ path: '/crm/deals/create', query: { company_id: String(companyId), renew_product: String(record.id) } })
 const customerProductPriceLabel = (record: CustomerProduct) => {
   const price = record.price !== null ? currency(record.price) : ''
   const cycle = record.billing_cycle ? t(`crm.components.addCustomerProductModal.billingCycleOptions.${record.billing_cycle}`) : ''

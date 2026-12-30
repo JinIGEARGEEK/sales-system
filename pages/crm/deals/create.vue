@@ -255,10 +255,10 @@ const onContactAdded = (contact: Contact) => {
 // together; that watcher exists to clear a stale item when the *rep*
 // changes business_unit/company by hand, not when this effect sets them
 // together atomically from the Lead.
-let hydratingFromLead = false
+let hydrating = false
 watch(originatingLead, async (lead) => {
   if (!lead) return
-  hydratingFromLead = true
+  hydrating = true
   if (lead.company_id && !companiesStore.items.some(c => c.id === lead.company_id)) {
     await companiesStore.fetchOne(lead.company_id).catch(notifyApiError)
   }
@@ -286,16 +286,41 @@ watch(originatingLead, async (lead) => {
   // it can be corrected), unless some was already typed or restored.
   if (JSON.stringify(form.attribution) === JSON.stringify(emptyAdAttribution())) form.attribution = adAttributionOf(lead)
   nextTick(() => {
-    hydratingFromLead = false
+    hydrating = false
     markClean()
   })
 }, { immediate: true })
+
+// From a Company's "Create renewal deal" (?company_id=&renew_product=): the
+// product, price, renewal date, and the original deal's owner and contact.
+// Only fills what's still empty, like the Lead pre-fill above.
+const renewProductId = Number(route.query.renew_product) || null
+const { load: loadRenewal } = useRenewalDealPrefill()
+if (renewProductId && form.company_id) {
+  loadRenewal(form.company_id, renewProductId).then((prefill) => {
+    if (!prefill) return
+    hydrating = true
+    form.title ||= prefill.title
+    form.value ||= prefill.value
+    if (!form.business_unit) {
+      form.business_unit = prefill.business_unit
+      form.business_unit_item = prefill.business_unit_item
+    }
+    form.expected_close_date ||= prefill.expected_close_date
+    form.assigned_to ||= prefill.assigned_to
+    form.contact_id ||= prefill.contact_id
+    nextTick(() => {
+      hydrating = false
+      markClean()
+    })
+  }).catch(notifyApiError)
+}
 
 const businessUnitItemOptions = useBusinessUnitItemOptions(
   toRef(form, 'business_unit'),
   computed(() => form.company_id),
   toRef(form, 'business_unit_item'),
-  () => hydratingFromLead,
+  () => hydrating,
 )
 
 const duplicateDeals = computed(() => findDuplicateDeals(companyDeals.value, form.company_id, form.contact_id))
@@ -315,12 +340,15 @@ watch(() => form.stage, (newStage) => {
   if (!pipelineStagesStore.isLostStage(newStage)) form.lost_reason = ''
 })
 
-// Keyed by the originating Lead (or 'new' for a plain create): a Deal
+// Keyed by the originating Lead, renewed product or Contact (or 'new' for a
+// plain create): a Deal
 // created from a Lead is pre-filled with that Lead's own company/business
 // unit/owner, so a stale draft left over from a *different* Lead (or a
 // standalone create) must never be offered here; restoring it would
 // silently overwrite the correct pre-filled data with unrelated one.
-const { discardDraft, offerRestoreIfFound } = useDraftAutosave(`crm-deal-create:${leadOriginId.value ?? (queryContactId ? `contact-${queryContactId}` : 'new')}`, () => form, saved => Object.assign(form, saved))
+const draftScope = leadOriginId.value
+  ?? (renewProductId ? `renew-${renewProductId}` : queryContactId ? `contact-${queryContactId}` : 'new')
+const { discardDraft, offerRestoreIfFound } = useDraftAutosave(`crm-deal-create:${draftScope}`, () => form, saved => Object.assign(form, saved))
 onMounted(offerRestoreIfFound)
 
 // A Deal created straight into Won (e.g. a Lead dropped on the board's Won
@@ -410,7 +438,7 @@ const onSubmit = guard(async (_values?: unknown, actions?: SubmissionContext) =>
     // Created straight into Won/Lost (e.g. a Lead dropped on the Won lane):
     // the Deal Outcome Factors review, once it exists.
     const closedAs = dealOutcomeResult(created.status)
-    if (closedAs) await outcomePrompt.askAndRecord('deal', created.id, closedAs, { name: created.title, stage: created.stage })
+    if (closedAs) await outcomePrompt.askAndRecord('deal', created.id, closedAs, { name: created.title, stage: created.stage, assignedTo: created.assigned_to })
     // Keyed off the status the API resolved, so a renamed Won stage counts.
     if (created.status === 'won') {
       await onDealWon(created, { promptProject: false })

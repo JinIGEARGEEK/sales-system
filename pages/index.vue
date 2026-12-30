@@ -187,14 +187,15 @@ onMounted(() => {
 })
 
 // Deal-linked firings (deal/quote/contract/payment_installment/
-// contract_expiry) and Company-linked ones (company/customer_product_renewal)
+// contract_expiry/deal_close_date), Company-linked ones
+// (company/customer_product_renewal) and Leads nobody has contacted yet (lead)
 //: the Sales-pipeline alerts this widget exists for. Prospect firings
 // (FR-CRM-107) stay out: they're Marketing's, with nothing here to act on.
 // Each row links to the Deal tab / Company tab the alert is about
 // (notificationAlertPath).
 const recentAlerts = computed(() => notificationLogStore.items.filter(
-  (item): item is typeof item & ({ deal_id: number, deal_title: string } | { company_id: number, company_name: string }) =>
-    item.deal_id !== undefined || item.company_id !== undefined,
+  (item): item is typeof item & ({ deal_id: number, deal_title: string } | { company_id: number, company_name: string } | { lead_id: number, lead_name: string }) =>
+    item.deal_id !== undefined || item.company_id !== undefined || item.lead_id !== undefined,
 ))
 
 const PERIOD_PRESET_VALUES = ['all', 'month', 'quarter', 'year', 'last6', 'last12']

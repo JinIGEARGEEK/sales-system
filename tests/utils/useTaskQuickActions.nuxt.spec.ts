@@ -51,13 +51,14 @@ describe('useTaskQuickActions', () => {
     const { toggleDone } = useTaskQuickActions(onChanged)
     expect(await toggleDone(task)).toBe(true)
 
-    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle')
+    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle', { status: 'done' })
     expect(onChanged).toHaveBeenCalledWith(5)
     expect(successMock).toHaveBeenCalledWith('crm.components.taskList.markDoneSuccess', expect.objectContaining({ label: 'crm.components.taskList.undo' }))
 
     const action = successMock.mock.calls[0]![1] as { onClick: () => Promise<void> }
     await action.onClick()
     expect(patchSpy).toHaveBeenCalledTimes(2)
+    expect(patchSpy).toHaveBeenLastCalledWith('/tasks/5/toggle', { status: 'pending' })
     expect(onChanged).toHaveBeenCalledTimes(2)
     expect(successMock).toHaveBeenLastCalledWith('crm.components.taskList.reopenSuccess')
   })
@@ -70,7 +71,7 @@ describe('useTaskQuickActions', () => {
     const { toggleDone } = useTaskQuickActions()
     expect(await toggleDone(task, 'interested')).toBe(true)
 
-    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle', { outcome: 'interested' })
+    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle', { status: 'done', outcome: 'interested' })
   })
 
   it('never sends an outcome when reopening', async () => {
@@ -81,7 +82,7 @@ describe('useTaskQuickActions', () => {
     const { toggleDone } = useTaskQuickActions()
     await toggleDone(task, 'interested')
 
-    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle')
+    expect(patchSpy).toHaveBeenCalledWith('/tasks/5/toggle', { status: 'pending' })
   })
 
   it('reopens a done task without a toast', async () => {

@@ -114,6 +114,7 @@ export default {
     contentCardOverdue: 'A content card is late',
     contentResultsDue: 'Posts are waiting for their results',
     leadAssigned: '{actor} gave you a Lead',
+    leadUncontacted: 'Nobody has contacted this new Lead yet',
     someone: 'Someone',
     done: 'Done',
   },

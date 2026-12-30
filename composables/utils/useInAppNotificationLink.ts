@@ -8,8 +8,9 @@
 // with that card's dialog (`?card=<id>`, which the page removes again), and a
 // content card assigned to you opens the content board the same way. An idea
 // you sent in that went live opens on the content to share, a Lead handed to
-// you on its page. Marketing's reminders open the page that does the work:
-// To post, the scheduler, Analytics.
+// you (or still waiting for a first call, for its manager) on its page.
+// Marketing's reminders open the page that does the work: To post, the
+// scheduler, Analytics.
 export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id'>): string => {
   const id = notification.related_id
   if (notification.kind === 'team_card_assigned' || notification.kind === 'team_card_mention') {
@@ -25,7 +26,7 @@ export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kin
   if (notification.kind === 'content_card_ready') return id ? `/marketing/scheduler?card=${id}` : '/marketing/scheduler'
   if (notification.kind === 'content_post_due') return '/marketing/to-post'
   if (notification.kind === 'content_results_due') return '/marketing/analytics'
-  if (notification.kind === 'lead_assigned') {
+  if (notification.kind === 'lead_assigned' || notification.kind === 'lead_uncontacted') {
     return id ? `/crm/leads/${id}` : '/crm/leads'
   }
   const isTask = notification.kind !== 'mention'
@@ -71,5 +72,7 @@ export const inAppNotificationIcon = (kind: InAppNotificationKind): string => {
       return 'material-symbols:query-stats'
     case 'lead_assigned':
       return 'material-symbols:person-search-outline'
+    case 'lead_uncontacted':
+      return 'material-symbols:hourglass-empty'
   }
 }

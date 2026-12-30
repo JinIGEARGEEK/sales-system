@@ -15,6 +15,7 @@
     <CrmAddActivityModal
       v-model:open="activityOpen"
       show-related-picker
+      :default-type="activityType"
       :default-related-type="prefill?.type"
       :default-related-id="prefill?.id"
       @submit="onSubmitActivity"
@@ -63,7 +64,9 @@ const ideaOpen = ref(false)
 // when it resets on open.
 const route = useRoute()
 const prefill = ref<QuickAddTarget | null>(null)
-const openActivity = (target?: QuickAddTarget | null) => {
+const activityType = ref<ActivityType | null>(null)
+const openActivity = (target?: QuickAddTarget | null, type?: ActivityType | null) => {
+  activityType.value = type ?? null
   prefill.value = target ?? relatedTargetFromPath(route.path)
   taskOpen.value = false
   ideaOpen.value = false
@@ -101,7 +104,7 @@ watch([pendingAsk, contentDialogs, resultsDialogs], () => {
 const { request } = useQuickAdd()
 watch(request, (value) => {
   if (!value) return
-  if (value.kind === 'activity' && canLogActivity.value) openActivity(value.target)
+  if (value.kind === 'activity' && canLogActivity.value) openActivity(value.target, value.activityType)
   if (value.kind === 'task' && canAddTask.value) openTask(value.target)
   if (value.kind === 'idea' && canSendIdea.value) openIdea(value.target)
   if ((value.kind === 'content' || value.kind === 'results') && canAddContent.value) askMarketing(value.kind)

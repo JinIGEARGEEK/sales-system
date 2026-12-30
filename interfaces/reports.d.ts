@@ -205,6 +205,9 @@ interface NotificationFiring {
   prospect_name?: string
   company_id?: number
   company_name?: string
+  // 'lead' firings (added 2026-12-30).
+  lead_id?: number
+  lead_name?: string
   notified_at: Date
   // Added 2026-09-27: the raw id of the rule's entity and its dedupe context
   // (a stage, a tier, or a 'YYYY-MM-DD' date for the renewal / contract-

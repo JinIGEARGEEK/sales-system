@@ -42,7 +42,9 @@ type LeadEventType =
 // validation).
 // 'customer_product_renewal' and 'contract_expiry' added 2026-09-27 (date-based:
 // an Active CustomerProduct's renewal_date / a signed Contract's end_date).
-type NotificationEntityType = 'deal' | 'quote' | 'contract' | 'prospect' | 'company' | 'payment_installment' | 'customer_product_renewal' | 'contract_expiry'
+// 'lead' (nobody has contacted a new Lead yet) and 'deal_close_date' (an open
+// Deal whose expected close date has passed) added 2026-12-30.
+type NotificationEntityType = 'deal' | 'quote' | 'contract' | 'prospect' | 'company' | 'payment_installment' | 'customer_product_renewal' | 'contract_expiry' | 'lead' | 'deal_close_date'
 type NotificationRecipientRole = 'owner' | 'owner_and_managers'
 // Shared by Lead.source and Deal.channel; both describe the same acquisition channel.
 type LeadSource = 'Referral' | 'Website' | 'Event' | 'Ads' | 'Other'
@@ -1034,6 +1036,9 @@ interface Activity {
   created_by_id?: number
   // When the author last edited it; null if never.
   edited_at?: Date | null
+  // POST /activities only: the Lead's new status, when logging its first
+  // call, email or meeting moved it on. Absent when nothing moved.
+  lead_status?: LeadStatus
 }
 
 // PUT /activities/:id; what the author can change. `type` omitted keeps
@@ -1073,6 +1078,8 @@ type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_car
   // the channels and times), a card is late, results are waiting (`body` = the
   // titles).
   | 'content_idea_received' | 'content_request_dropped' | 'content_card_ready' | 'content_post_due' | 'content_card_overdue' | 'content_results_due'
+  // A manager's nudge: a new Lead its owner hasn't contacted in time.
+  | 'lead_uncontacted'
 
 interface InAppNotification {
   id: number
@@ -1401,6 +1408,10 @@ interface Task {
   // How the follow-up went, picked when it's marked done (a campaign task's
   // Done menu). Only ever set while status is 'done'; reopening clears it.
   outcome?: TaskOutcome | null
+  // Set when the API closed an alert's Task by itself, because what it warned
+  // about is settled (the Lead was contacted, the Deal moved); reopening
+  // clears it.
+  auto_closed_at?: string | null
 }
 
 // PATCH /tasks/:id/toggle's optional outcome. interested, not_now and

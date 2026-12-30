@@ -137,7 +137,7 @@
     confirm-color="primary"
     @confirm="onConfirmConvertProspect"
   />
-  <CrmWonHandoffProjectModal :handoff="wonHandoff" />
+  <CrmWonHandoffModals :handoff="wonHandoff" />
 </template>
 
 <script setup lang="ts">
@@ -298,6 +298,7 @@ const performMove = async (stage: string, close: MoveClose & Pick<LeadStatusMove
   try {
     const moved = await moveTo(zone, card.id, stage, close)
     if (moved === false) return
+    if (moved) await outcomePrompt.addCheckBackTask(moved)
     if (close.revisit) await leadStatusMove.addRevisitTask(card, close.revisit)
     emit('changed')
     const wonHandoff = moved?.status === 'won' && current.lane.kind !== 'won'
@@ -327,9 +328,13 @@ const performMove = async (stage: string, close: MoveClose & Pick<LeadStatusMove
 }
 
 const activityOpen = ref(false)
-const onSubmitActivity = (payload: ActivityFormSubmit) => {
+const onSubmitActivity = async (payload: ActivityFormSubmit) => {
   if (!props.selection) return false
-  return logActivity(props.selection.zone, props.selection.card.id, payload, t('crm.overviewPipeline.panel.activityLogged'))
+  const { zone, card } = props.selection
+  const saved = await logActivity(zone, card.id, payload, t('crm.overviewPipeline.panel.activityLogged'))
+  // The first call, email or meeting on a new Lead moves it to another lane.
+  if (saved === true && zone === 'lead') emit('changed')
+  return saved
 }
 
 const taskOpen = ref(false)

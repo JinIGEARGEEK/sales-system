@@ -91,6 +91,7 @@ useHead({ title: t('crm.quotes.create.pageTitle') })
 
 const route = useRoute()
 const { success, error } = useNotify()
+const { toDateInputValue } = useFormatter()
 const { notifyApiError } = useApiErrorNotifier()
 const dealsStore = useDealsStore()
 const quotesStore = useQuotesStore()
@@ -176,7 +177,9 @@ const onDeleteTemplate = async () => {
 }
 
 const form = reactive({
-  validity_date: '',
+  // Pre-filled: a quote with no validity date never gets the "expiring"
+  // alert. The rep can change or clear it.
+  validity_date: toDateInputValue(addDays(new Date(), DEFAULT_QUOTE_VALIDITY_DAYS)),
   status: 'draft' as QuoteStatus,
   scope_of_work: '',
 })

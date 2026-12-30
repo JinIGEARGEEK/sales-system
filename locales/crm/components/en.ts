@@ -398,6 +398,8 @@ export default {
     },
   },
   taskList: {
+    autoClosed: 'Closed automatically',
+    autoClosedHint: 'What this alert was about is settled, so it closed by itself',
     noTasks: 'No follow-ups yet.',
     selectAll: 'Select all',
     selectTask: 'Select task',
@@ -491,6 +493,7 @@ export default {
     followUpDueDate: 'Follow-up due date',
     followUpTitleDefault: 'Follow up: {subject}',
     loggedWithFollowUp: 'Activity logged and follow-up task added',
+    leadMoved: 'The lead moved to {status}',
     followUpFailed: "Activity logged, but the follow-up task couldn't be added",
   },
   // components/Crm/ActivityComposer.vue; the inline note box above a

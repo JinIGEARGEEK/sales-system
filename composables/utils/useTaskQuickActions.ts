@@ -35,7 +35,8 @@ export const useTaskQuickActions = (onChanged?: (id: number) => Promise<void> | 
   const toggleDone = async (task: Task, outcome?: TaskOutcome): Promise<boolean> => {
     const wasDone = task.status === 'done'
     try {
-      await tasksStore.toggleDone(task.id, wasDone ? undefined : outcome)
+      if (wasDone) await tasksStore.toggleDone(task.id, 'pending')
+      else await tasksStore.toggleDone(task.id, 'done', outcome)
     } catch (err) {
       notifyApiError(err)
       return false
@@ -48,7 +49,7 @@ export const useTaskQuickActions = (onChanged?: (id: number) => Promise<void> | 
         label: t('crm.components.taskList.undo'),
         onClick: async () => {
           try {
-            await tasksStore.toggleDone(task.id)
+            await tasksStore.toggleDone(task.id, 'pending')
           } catch (err) {
             notifyApiError(err)
             return

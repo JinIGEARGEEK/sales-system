@@ -62,6 +62,8 @@ const props = defineProps<{
   // the record the user is looking at or acting on (useQuickAdd).
   defaultRelatedType?: ActivityRelatedType | null
   defaultRelatedId?: number | null
+  // The type to start on, e.g. a call after the Deal header's call button.
+  defaultType?: ActivityType | null
 }>()
 
 const emit = defineEmits<{
@@ -71,7 +73,7 @@ const emit = defineEmits<{
 
 const emptyForm = () => ({
   // Optional: a plain note unless the user picks call/email/meeting.
-  type: 'note' as ActivityType,
+  type: props.defaultType ?? 'note' as ActivityType,
   notes: '',
   // Defaults to today; logging with today's date is the common case,
   // backdating is just picking an earlier date here.

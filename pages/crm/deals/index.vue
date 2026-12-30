@@ -184,7 +184,7 @@
       @cancel="pendingReopen = null"
       @confirm="onConfirmReopen"
     />
-    <CrmWonHandoffProjectModal :handoff="wonHandoff" />
+    <CrmWonHandoffModals :handoff="wonHandoff" />
     <CrmDealFollowUpModal
       :open="!!pendingFollowUp"
       :deal="pendingFollowUp?.item"
@@ -627,10 +627,11 @@ const notifyStageChangeError = useStageChangeErrorNotifier()
 const askOutcomeAndMove = async (item: Deal & { _type: 'deal' }, newStage: string, result: 'won' | 'lost', position?: number) => {
   const review = await outcomePrompt.ask(result, { name: item.title, stage: newStage })
   if (!review) return
-  await moveDeal(item, newStage, position, {
+  const updated = await moveDeal(item, newStage, position, {
     outcomeReview: review,
     lostReason: result === 'lost' ? lostReasonForOutcome(review.primary_reason) : undefined,
   })
+  if (updated) await outcomePrompt.addCheckBackTask(updated)
 }
 
 // Dropping a Won/Lost deal on an open stage reopens it (the API sets status
