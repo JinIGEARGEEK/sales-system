@@ -29,7 +29,6 @@ export interface KpiAvailabilityInput {
   won_value: number
   avg_deal_size: number
   avg_sales_cycle_days: number
-  quarterly_sales_target: number
   annual_revenue_goal: number
 }
 
@@ -37,7 +36,6 @@ export interface DashboardKpiAvailability {
   winRate: KpiAvailability
   avgDealSize: KpiAvailability
   avgSalesCycle: KpiAvailability
-  coverage: KpiAvailability
   annualGoal: KpiAvailability
 }
 
@@ -53,7 +51,6 @@ export const dashboardKpiAvailability = (summary: KpiAvailabilityInput, counts: 
     avgDealSize: hasWon || summary.avg_deal_size > 0 ? 'ok' : 'noData',
     // The cycle averages closed (Won or Lost) deals, like the Sales Cycle report.
     avgSalesCycle: hasClosed || summary.avg_sales_cycle_days > 0 ? 'ok' : 'noData',
-    coverage: summary.quarterly_sales_target > 0 ? 'ok' : 'noTarget',
     annualGoal: summary.annual_revenue_goal > 0 ? 'ok' : 'noTarget',
   }
 }

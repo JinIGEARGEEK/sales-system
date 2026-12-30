@@ -72,6 +72,7 @@
                 <div class="min-w-0 flex-1">
                   <p class="text-sm" :class="{ 'font-medium': !item.read_at }">{{ headline(item) }}</p>
                   <p v-if="item.related_name && item.kind !== 'content_results_due'" class="truncate text-xs text-(--color-gray)">{{ item.related_name }}</p>
+                  <p v-if="item.data" class="text-xs text-(--color-gray)" data-cy="notification-digest">{{ digestFigures(item.data) }}</p>
                   <p v-if="BODY_KINDS.includes(item.kind) && item.body" class="line-clamp-2 text-xs text-(--color-gray)">{{ plainText(item.body) }}</p>
                   <p class="mt-0.5 flex items-center gap-2 text-xs text-(--color-gray)">
                     <span>{{ dateTimeFormat(item.created_at.toISOString()) }}</span>
@@ -100,7 +101,7 @@
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
-const { dateTimeFormat } = useFormatter()
+const { dateFormat, dateTimeFormat, currencyCompact } = useFormatter()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const notificationsStore = useNotificationsStore()
@@ -115,6 +116,15 @@ const badgeText = computed(() => (unreadCount.value > 99 ? '99+' : String(unread
 
 // Whose `body` says more than the headline: the note, the reason, the times.
 const BODY_KINDS: InAppNotificationKind[] = ['mention', 'team_card_mention', 'content_request_dropped', 'content_post_due', 'content_results_due']
+
+// The week's figures on one line; nothing lost or stale isn't mentioned.
+const digestFigures = (data: WeeklyDigestFigures) => [
+  t('layout.notifications.digest.won', { count: data.won, value: currencyCompact(data.won_value) }),
+  t('layout.notifications.digest.newLeads', { count: data.new_leads }, data.new_leads),
+  t('layout.notifications.digest.newDeals', { count: data.new_deals }, data.new_deals),
+  data.lost > 0 ? t('layout.notifications.digest.lost', { count: data.lost }) : '',
+  data.stale_deals > 0 ? t('layout.notifications.digest.stale', { count: data.stale_deals, value: currencyCompact(data.stale_value) }, data.stale_deals) : '',
+].filter(Boolean).join(' · ')
 
 const headline = (item: InAppNotification) => {
   switch (item.kind) {
@@ -163,6 +173,10 @@ const headline = (item: InAppNotification) => {
       return t('layout.notifications.leadAssigned', { actor: item.actor_name || t('layout.notifications.someone') })
     case 'lead_uncontacted':
       return t('layout.notifications.leadUncontacted')
+    case 'weekly_digest':
+      return item.data
+        ? t(item.data.test ? 'layout.notifications.weeklyDigestTest' : 'layout.notifications.weeklyDigest', { from: dateFormat(item.data.week_from), to: dateFormat(item.data.week_to) })
+        : item.title
   }
 }
 

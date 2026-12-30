@@ -60,6 +60,7 @@ export const LEAD_SCORING_FIELDS: Record<LeadScoringCriterionField, LeadScoringF
   activity_call: { categories: ['behavior'], match: 'none', threshold: 'occurrences', defaultTrack: 'sales' },
   activity_email: { categories: ['behavior'], match: 'none', threshold: 'occurrences', defaultTrack: 'sales' },
   activity_meeting: { categories: ['behavior'], match: 'none', threshold: 'occurrences', defaultTrack: 'sales' },
+  activity_line: { categories: ['behavior'], match: 'none', threshold: 'occurrences', defaultTrack: 'sales' },
   event: { categories: ['behavior', 'intent'], match: 'event', threshold: 'occurrences' },
   no_activity_days: { categories: ['behavior'], match: 'none', threshold: 'days', minThreshold: 1 },
   status: { categories: ['intent'], match: 'status', threshold: 'none', defaultTrack: 'sales' },

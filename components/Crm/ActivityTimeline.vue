@@ -86,16 +86,5 @@ const sortedItems = computed(() =>
   [...props.items].sort((a, b) => b.created_at.getTime() - a.created_at.getTime()),
 )
 
-const iconFor = (type: ActivityType) => {
-  switch (type) {
-    case 'call':
-      return 'material-symbols:call-outline'
-    case 'email':
-      return 'material-symbols:mail-outline'
-    case 'meeting':
-      return 'material-symbols:groups-outline'
-    case 'note':
-      return 'material-symbols:sticky-note-2-outline'
-  }
-}
+const iconFor = (type: ActivityType) => ACTIVITY_TYPE_ICONS[type]
 </script>

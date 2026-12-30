@@ -71,4 +71,28 @@ describe('NotificationBell', () => {
     expect(item!.textContent).not.toContain('"title":""')
     wrapper.unmount()
   })
+
+  it('shows the weekly summary with its figures, leaving out what is zero', async () => {
+    const digest = {
+      week_from: '2026-11-23', week_to: '2026-11-29', new_leads: 4, new_deals: 2, won: 1, won_value: 500000,
+      lost: 0, stale_deals: 3, stale_value: 900000, open_pipeline_value: 4000000, test: false,
+    }
+    vi.spyOn(useNuxtApp().$api, 'get').mockImplementation(async (url: string) => (url === '/notifications/unread-count'
+      ? { data: { data: { count: 1 } } }
+      : { data: { data: [row(3, { kind: 'weekly_digest', activity_id: null, actor_id: null, actor_name: '', related_type: '', related_id: 0, related_name: '', title: 'Weekly pipeline review', body: '', data: digest })], page: 1, per_page: 20, total: 1, total_page: 1 } }))
+    const wrapper = await mountSuspended(NotificationBell, { attachTo: document.body })
+    await flushPromises()
+
+    await wrapper.find('[data-cy="notification-bell"]').trigger('click')
+    await flushPromises()
+
+    const item = document.querySelector<HTMLAnchorElement>('[data-cy="notification-item"]')
+    expect(item!.getAttribute('href')).toBe('/crm/overview-pipeline')
+    expect(item!.textContent).toContain('layout.notifications.weeklyDigest ')
+    const figures = item!.querySelector('[data-cy="notification-digest"]')!.textContent
+    expect(figures).toContain('digest.won {"count":1')
+    expect(figures).toContain('digest.stale')
+    expect(figures).not.toContain('digest.lost')
+    wrapper.unmount()
+  })
 })

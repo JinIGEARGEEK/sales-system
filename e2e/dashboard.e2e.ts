@@ -11,6 +11,10 @@ const SUMMARY = {
   avg_deal_size: 275_000, avg_sales_cycle_days: 42, pipeline_coverage_ratio: 1.6,
   quarter_pipeline_value: 9_600_000, overdue_pipeline_value: 1_500_000, overdue_pipeline_count: 6,
   undated_pipeline_value: 0, undated_pipeline_count: 0, quarterly_sales_target: 6_000_000,
+  pipeline_coverage: {
+    status: 'below', ratio: 1.6, needed: 2.94, win_rate: 34 as number | null,
+    quarter_pipeline_value: 9_600_000, quarter_won_value: 0, remaining_target: 6_000_000,
+  },
   annual_revenue_goal: 24_000_000, annual_revenue_actual: 17_500_000, annual_revenue_progress_ratio: 0.73,
   annual_revenue_trend: [
     { label: 'Oct', actual: 15_000_000, goal_pace: 20_000_000 },
@@ -27,6 +31,7 @@ const PREVIOUS = { ...SUMMARY, won_value: 3_456_000, win_rate: 40 }
 const NO_DATA = {
   ...SUMMARY, won_value: 0, win_rate: 0, avg_deal_size: 0, avg_sales_cycle_days: 0,
   pipeline_coverage_ratio: 0, quarterly_sales_target: 0, annual_revenue_goal: 0,
+  pipeline_coverage: { ...SUMMARY.pipeline_coverage, status: 'no_target', ratio: 0, needed: 3, win_rate: null, remaining_target: 0 },
   annual_revenue_actual: 0, annual_revenue_progress_ratio: 0, annual_revenue_trend: [],
 }
 const TAGS = [
@@ -124,11 +129,62 @@ test.describe('Dashboard', () => {
     const coverage = page.getByTestId('dashboard-kpi-coverage')
     await expect(coverage).toContainText('No target set')
     await expect(coverage).not.toContainText('0.0x')
-    await expect(coverage).not.toContainText('Below target')
+    await expect(coverage).not.toContainText('needs')
     const goal = page.getByTestId('dashboard-kpi-annual-goal')
     await expect(goal).toContainText('No target set')
     // An Admin can go and set it.
     await expect(goal.getByTestId('dashboard-set-target-link')).toHaveAttribute('href', '/admin/pipeline-config?tab=revenue')
+  })
+
+  test('coverage is judged by the win rate, and overdue deals sit under Open Deals', async ({ page }) => {
+    await page.goto('/')
+    const coverage = page.getByTestId('dashboard-kpi-coverage')
+    await expect(coverage).toContainText('1.6x')
+    await expect(coverage).toContainText('Not enough, needs 2.9x')
+    await expect(coverage).not.toContainText('overdue')
+    await expect(page.getByTestId('dashboard-kpi-open-deals')).toContainText('฿1.5M overdue (6 deals)')
+    // Nothing is filtered, so there is nothing to warn about.
+    await expect(coverage.getByTestId('dashboard-scope-tag')).toHaveCount(0)
+
+    summary = { ...SUMMARY, pipeline_coverage: { ...SUMMARY.pipeline_coverage, status: 'on_track', ratio: 3.2 } }
+    await page.goto('/?business_unit=Software')
+    await expect(coverage).toContainText('On track, needs 2.9x')
+    await expect(coverage.getByTestId('dashboard-scope-tag')).toHaveText('Whole company')
+    await expect(page.getByTestId('dashboard-kpi-annual-goal').getByTestId('dashboard-scope-tag')).toHaveText('Whole company')
+
+    summary = { ...SUMMARY, pipeline_coverage: { ...SUMMARY.pipeline_coverage, status: 'target_met', ratio: 0, quarter_won_value: 6_500_000, remaining_target: 0 } }
+    await page.goto('/')
+    await expect(coverage).toContainText('Target met')
+    await expect(coverage).toContainText('฿6.5M won this quarter')
+  })
+
+  test('a Sales Rep starts on My day and their own numbers', async ({ page }) => {
+    const top = async (id: string) => (await page.getByTestId(id).boundingBox())!.y
+    await page.goto('/')
+    await expect(page.getByTestId('dashboard-my-day')).toBeVisible()
+    await expect(page.getByTestId('dashboard-kpis')).toBeVisible()
+    expect(await top('dashboard-kpis')).toBeLessThan(await top('dashboard-my-day'))
+    expect(summaryParams.every(p => !p.get('assigned_to'))).toBe(true)
+
+    role = 'Sales Rep'
+    summaryParams = []
+    await page.reload()
+    await expect.poll(() => summaryParams.at(-1)?.get('assigned_to')).toBe('1')
+    await expect(page.getByTestId('dashboard-my-day')).toHaveCount(1)
+    expect(await top('dashboard-my-day')).toBeLessThan(await top('dashboard-kpis'))
+    // Named even though no team list has loaded, not a bare id.
+    await expect(page.getByTestId('dashboard-kpis')).toBeVisible()
+    await expect(page.locator('[role="combobox"][data-cy="dashboard-team-filter"]')).toHaveText('Test Admin')
+    // Their own numbers are the starting point, not a filter to clear.
+    expect(new URL(page.url()).search).toBe('')
+    await expect(page.getByTestId('dashboard-clear-filters')).toHaveCount(0)
+
+    // The whole team is a choice, and stays one after a refresh.
+    await page.goto('/?assigned_to=all')
+    await expect.poll(() => summaryParams.at(-1)?.get('assigned_to')).toBeNull()
+    await page.getByTestId('dashboard-clear-filters').click()
+    await expect.poll(() => summaryParams.at(-1)?.get('assigned_to')).toBe('1')
+    await expect.poll(() => new URL(page.url()).search).toBe('')
   })
 
   test('the annual goal shows where the team should be by today', async ({ page }) => {

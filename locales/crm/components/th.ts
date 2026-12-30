@@ -483,6 +483,7 @@ export default {
     typeCall: 'โทร',
     typeEmail: 'อีเมล',
     typeMeeting: 'ประชุม',
+    typeLine: 'LINE',
     typeNote: 'บันทึกช่วยจำ',
     notes: 'ข้อความ',
     date: 'วันที่',

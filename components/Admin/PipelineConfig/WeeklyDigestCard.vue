@@ -3,11 +3,12 @@
     <template #header>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="flex items-center gap-2 text-base font-medium">
-          <UIcon name="material-symbols:mark-email-read-outline" class="size-5 text-(--color-gray)" />
+          <UIcon name="material-symbols:notifications-active-outline" class="size-5 text-(--color-gray)" />
           {{ t('admin.pipelineConfig.weeklyDigest.heading') }}
         </h3>
         <div class="flex gap-2">
           <ButtonPrimary
+            v-if="smtpConfigured"
             outline
             small
             fit-content
@@ -24,7 +25,6 @@
             icon="material-symbols:send-outline"
             :label="t('admin.pipelineConfig.weeklyDigest.sendTest')"
             :loading="testLoading"
-            :disabled="!smtpConfigured"
             data-cy="weekly-digest-send-test"
             @click="sendTest"
           />
@@ -40,9 +40,8 @@
       @update:model-value="onToggle(Boolean($event))"
     />
     <p class="mt-1 text-xs text-(--color-gray)">{{ t('admin.pipelineConfig.weeklyDigest.help') }}</p>
-    <p v-if="!smtpConfigured" class="mt-2 flex items-center gap-1 text-xs text-(--color-warning-hover)">
-      <UIcon name="material-symbols:warning-outline" class="size-4 shrink-0" />
-      {{ t('admin.pipelineConfig.weeklyDigest.smtpMissing') }}
+    <p class="mt-1 text-xs text-(--color-gray)" data-cy="weekly-digest-channel">
+      {{ t(smtpConfigured ? 'admin.pipelineConfig.weeklyDigest.bellAndEmail' : 'admin.pipelineConfig.weeklyDigest.bellOnly') }}
     </p>
     <p class="mt-2 text-xs text-(--color-gray)">
       {{ appSettings?.last_weekly_digest_at
@@ -74,13 +73,15 @@
 import { useI18n } from 'vue-i18n'
 import { GLASS_PANEL_UI } from '~/constants/ui'
 
-// The weekly Overview Pipeline email (FR-CRM-123): on/off switch, when it
-// last went out, and a preview / test send so an Admin can see exactly what
-// Admins and Sales Managers receive each Monday.
+// The weekly Overview Pipeline summary (FR-CRM-124): on/off switch, when it
+// last went out, and a test send so an Admin can see what Admins and Sales
+// Managers receive each Monday. It arrives in the bell; the email, with its
+// preview, is an extra for a server with SMTP.
 const { t } = useI18n()
 const { success, error } = useNotify()
 const { dateFormat, dateTimeFormat } = useFormatter()
 const appSettingsStore = useAppSettingsStore()
+const notificationsStore = useNotificationsStore()
 const { settings: appSettings } = storeToRefs(appSettingsStore)
 const smtpConfigured = computed(() => appSettings.value?.smtp_configured ?? false)
 
@@ -125,7 +126,9 @@ const sendTest = async () => {
   testLoading.value = true
   try {
     const email = await appSettingsStore.sendWeeklyDigestTest()
-    success(t('admin.pipelineConfig.weeklyDigest.testSent', { email }))
+    success(email ? t('admin.pipelineConfig.weeklyDigest.testSentWithEmail', { email }) : t('admin.pipelineConfig.weeklyDigest.testSent'))
+    // Show it on the bell now, not at its next poll.
+    notificationsStore.fetchUnreadCount().catch(() => {})
   } catch (err) {
     error(getApiErrorMessage(err, t('global.genericError')))
   } finally {

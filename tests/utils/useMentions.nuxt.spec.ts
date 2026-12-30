@@ -108,6 +108,12 @@ describe('inAppNotificationPath', () => {
     expect(inAppNotificationPath({ kind: 'content_request_posted', related_type: 'content_card', related_id: 12 })).toBe('/crm/shared-content?card=12')
   })
 
+  it('opens the weekly summary on its week only while that is still last week', () => {
+    const digest = { kind: 'weekly_digest' as const, related_type: '' as const, related_id: 0, data: { week_from: '2026-11-23' } as WeeklyDigestFigures }
+    expect(inAppNotificationPath(digest, new Date(2026, 11, 2))).toBe('/crm/overview-pipeline?period=lastWeek')
+    expect(inAppNotificationPath(digest, new Date(2026, 11, 9))).toBe('/crm/overview-pipeline')
+  })
+
   it('opens Marketing\'s reminders on the page that does the work', () => {
     const path = (kind: InAppNotificationKind) => inAppNotificationPath({ kind, related_type: 'content_card', related_id: 12 })
     expect(path('content_idea_received')).toBe('/marketing/content?card=12')

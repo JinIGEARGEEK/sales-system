@@ -2,7 +2,7 @@ export default {
   index: {
     pageTitle: 'Activities',
     heading: 'Activities',
-    subheading: 'Calls, emails, and meetings logged across all companies, contacts, and deals.',
+    subheading: 'Calls, LINE chats, emails, and meetings logged across all companies, contacts, and deals.',
     searchPlaceholder: 'Search by note or record name...',
     addActivity: 'Log Activity',
     addActivitySuccess: 'Activity logged',
@@ -12,7 +12,7 @@ export default {
     stageChangeSubjectUnknown: 'Stage changed',
     clearFilters: 'Clear filters',
     emptyTitle: 'No activities yet',
-    emptyDescription: 'Log a call, email or meeting to start the timeline.',
+    emptyDescription: 'Log a call, LINE chat, email or meeting to start the timeline.',
     filterType: 'Type',
     allTypes: 'All Types',
     filterRelatedType: 'Record Type',

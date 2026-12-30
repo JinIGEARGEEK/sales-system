@@ -60,11 +60,5 @@ const { activityTypeLabel } = useActivityTypeMeta()
 
 const shown = computed(() => props.items.slice(0, props.limit))
 
-const ICONS: Record<ActivityType, string> = {
-  call: 'material-symbols:call-outline',
-  email: 'material-symbols:mail-outline',
-  meeting: 'material-symbols:groups-outline',
-  note: 'material-symbols:sticky-note-2-outline',
-}
-const iconFor = (type: ActivityType) => ICONS[type] ?? 'material-symbols:history'
+const iconFor = (type: ActivityType) => ACTIVITY_TYPE_ICONS[type] ?? 'material-symbols:history'
 </script>

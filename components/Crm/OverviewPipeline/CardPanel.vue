@@ -98,7 +98,7 @@
           <ul v-if="recentActivities.length" class="flex flex-col gap-2.5">
             <li v-for="activity in recentActivities" :key="activity.id" class="grid grid-cols-[1.75rem_1fr] gap-2 text-sm">
               <span class="grid size-7 place-items-center rounded-full bg-(--color-light-gray-1) text-(--color-dark-gray)">
-                <UIcon :name="ACTIVITY_ICONS[activity.type]" class="size-4" />
+                <UIcon :name="ACTIVITY_TYPE_ICONS[activity.type]" class="size-4" />
               </span>
               <div class="min-w-0">
                 <p class="truncate" :title="activityHeadline(activity)">{{ activityHeadline(activity) }}</p>
@@ -177,13 +177,6 @@ const prospectsStore = useProspectsStore()
 // visible header shows the same facts in its own layout).
 const dialogTitle = computed(() => (props.selection ? recordName(props.selection.card.name) : t('crm.overviewPipeline.panel.dialogTitle')))
 const dialogDescription = computed(() => (props.selection ? `${t(`crm.overviewPipeline.panel.kind.${props.selection.zone}`)} · #${props.selection.card.id}` : undefined))
-
-const ACTIVITY_ICONS: Record<ActivityType, string> = {
-  call: 'material-symbols:call-outline',
-  email: 'material-symbols:mail-outline',
-  meeting: 'material-symbols:groups-outline',
-  note: 'material-symbols:sticky-note-2-outline',
-}
 
 const days = computed(() => (props.selection ? daysInStage(props.selection.card) : 0))
 const stale = computed(() => !!props.selection && !props.selection.lane.terminal && isStaleCard(props.selection.card, props.selection.lane.stale_days))
@@ -332,7 +325,7 @@ const onSubmitActivity = async (payload: ActivityFormSubmit) => {
   if (!props.selection) return false
   const { zone, card } = props.selection
   const saved = await logActivity(zone, card.id, payload, t('crm.overviewPipeline.panel.activityLogged'))
-  // The first call, email or meeting on a new Lead moves it to another lane.
+  // The first call, email, meeting or LINE chat on a new Lead moves it to another lane.
   if (saved === true && zone === 'lead') emit('changed')
   return saved
 }
