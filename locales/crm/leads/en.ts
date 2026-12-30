@@ -151,9 +151,9 @@ export default {
     removeAttachmentSuccess: 'Attachment deleted',
     delete: 'Delete lead',
     readOnly: 'You can view this lead. Only the sales team can change it.',
-    logHeading: 'Log a call, email or note',
+    logHeading: 'Log a call, LINE chat, email or note',
     background: 'Background',
-    backgroundHint: 'Context that stays at the top of this lead. Log calls, emails and meetings as activities instead.',
+    backgroundHint: 'Context that stays at the top of this lead. Log calls, LINE chats, emails and meetings as activities instead.',
     fitNudge: 'Add the missing fit fact to improve the score | Add {count} missing fit facts to improve the score',
     fitNudgeShort: '{count} missing | {count} missing',
     tabs: {

@@ -80,6 +80,7 @@
             · {{ t('crm.dashboard.goalExpectedByToday', { expected: goalPace.expectedPercent }) }}
           </template>
           <DashboardSetTargetLink v-else />
+          <span v-if="filtered" class="mt-1 block"><DashboardScopeTag :label="t('crm.dashboard.scopeWholeCompany')" /></span>
         </template>
       </CrmStatCard>
     </div>
@@ -110,24 +111,34 @@
             <span class="text-(--color-gray)">{{ t('crm.dashboard.noClosedDealsInPeriod') }}</span>
           </template>
         </DashboardKpiChip>
-        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.openDeals')" :tooltip="t('crm.dashboard.openDealsTooltip')">
+        <DashboardKpiChip :loading="loading" :label="t('crm.dashboard.openDeals')" :tooltip="openDealsTooltip" data-cy="dashboard-kpi-open-deals">
           {{ openDealsCount }} <span class="text-xs font-normal text-(--color-gray)">{{ t('crm.dashboard.dealsUnit') }}</span>
+          <template v-if="overduePipelineCount > 0" #hint>
+            <span class="text-(--color-danger-text)">
+              {{ t('crm.dashboard.overduePipeline', { value: currencyCompact(overduePipelineValue), count: overduePipelineCount }) }}
+            </span>
+          </template>
         </DashboardKpiChip>
+        <!-- Company-wide (the target is), so none of its figures follow the
+        filters; the overdue deals, which do, sit under Open Deals. -->
         <DashboardKpiChip
           :loading="loading"
           :label="t('crm.dashboard.pipelineCoverage')"
           :tooltip="coverageTooltip"
-          :value-class="availability.coverage !== 'ok' || isPipelineHealthy ? 'text-(--color-black)' : 'text-(--color-danger-text)'"
           data-cy="dashboard-kpi-coverage"
         >
-          <template v-if="availability.coverage === 'ok'">{{ pipelineCoverageRatio.toFixed(1) }}x</template>
-          <DashboardKpiMissing v-else reason="noTarget" />
+          <DashboardKpiMissing v-if="!coverage || coverage.status === 'no_target'" reason="noTarget" />
+          <template v-else-if="coverage.status === 'target_met'">{{ t('crm.dashboard.coverageTargetMet') }}</template>
+          <template v-else>{{ coverageTimes(coverage.ratio) }}</template>
           <template #hint>
-            <span v-if="availability.coverage === 'ok'" :class="isPipelineHealthy ? 'text-(--color-success-text)' : 'text-(--color-danger-text)'">{{ t(isPipelineHealthy ? 'crm.dashboard.onTrack' : 'crm.dashboard.belowTarget') }}</span>
-            <DashboardSetTargetLink v-else />
-            <span v-if="overduePipelineCount > 0" class="block text-(--color-danger-text)">
-              {{ t('crm.dashboard.overduePipeline', { value: currencyCompact(overduePipelineValue), count: overduePipelineCount }) }}
+            <DashboardSetTargetLink v-if="!coverage || coverage.status === 'no_target'" />
+            <span v-else-if="coverage.status === 'target_met'" class="text-(--color-success-text)">
+              {{ t('crm.dashboard.coverageWonThisQuarter', { value: currencyCompact(coverage.quarter_won_value) }) }}
             </span>
+            <span v-else :class="coverage.status === 'on_track' ? 'text-(--color-success-text)' : 'text-amber-700'">
+              {{ t(coverage.status === 'on_track' ? 'crm.dashboard.coverageOnTrack' : 'crm.dashboard.coverageBelow', { needed: coverageTimes(coverage.needed) }) }}
+            </span>
+            <span v-if="filtered" class="mt-1 block"><DashboardScopeTag :label="t('crm.dashboard.scopeWholeCompany')" /></span>
           </template>
         </DashboardKpiChip>
       </div>
@@ -155,14 +166,15 @@ const props = defineProps<{
   wonValue: number
   avgDealSize: number
   avgSalesCycleDays: number
-  pipelineCoverageRatio: number
-  quarterPipelineValue: number
+  // null until the summary has loaded.
+  coverage: PipelineCoverage | null
   overduePipelineValue: number
   overduePipelineCount: number
   undatedPipelineValue: number
   undatedPipelineCount: number
-  isPipelineHealthy: boolean
-  quarterlySalesTarget: number
+  // A team member, business unit, channel or tag is picked: the company-wide
+  // tiles then say they don't follow it.
+  filtered: boolean
   // null when no annual goal is set (useDashboardKpis.annualGoalPace).
   goalPace: GoalPace | null
   // Which figures have nothing to measure yet (useDashboardKpis).
@@ -200,11 +212,28 @@ const annualGoalTooltip = computed(() => [
   props.goalPace ? t('crm.dashboard.annualGoalHintShort', { actual: currencyCompact(props.annualRevenueActual), goal: currencyCompact(props.annualRevenueGoal) }) : '',
 ].filter(Boolean).join(' · '))
 
-// The quarter detail and the undated deals moved here from three colored
-// lines under the old Coverage card.
-const coverageTooltip = computed(() => [
-  t('crm.dashboard.pipelineCoverageTooltip'),
-  props.availability.coverage === 'ok' ? t('crm.dashboard.coverageQuarterDetail', { value: currencyCompact(props.quarterPipelineValue), target: currencyCompact(props.quarterlySalesTarget) }) : '',
+// "1.6x"; two decimals when short by so little that one would read "2.9x,
+// needs 2.9x".
+const coverageTimes = (value: number) => {
+  const { ratio, needed, status } = props.coverage ?? { ratio: 0, needed: 0, status: 'no_target' }
+  return `${value.toFixed(status === 'below' && ratio.toFixed(1) === needed.toFixed(1) ? 2 : 1)}x`
+}
+
+const coverageTooltip = computed(() => {
+  const coverage = props.coverage
+  const base = t('crm.dashboard.pipelineCoverageTooltip')
+  if (!coverage || coverage.status === 'no_target' || coverage.status === 'target_met') return base
+  return [
+    base,
+    t('crm.dashboard.coverageQuarterDetail', { value: currencyCompact(coverage.quarter_pipeline_value), remaining: currencyCompact(coverage.remaining_target) }),
+    coverage.win_rate === null
+      ? t('crm.dashboard.coverageNeededDefault', { needed: coverageTimes(coverage.needed) })
+      : t('crm.dashboard.coverageNeededDetail', { rate: Math.round(coverage.win_rate), needed: coverageTimes(coverage.needed) }),
+  ].join(' ')
+})
+
+const openDealsTooltip = computed(() => [
+  t('crm.dashboard.openDealsTooltip'),
   props.undatedPipelineCount > 0 ? t('crm.dashboard.undatedPipeline', { value: currencyCompact(props.undatedPipelineValue), count: props.undatedPipelineCount }) : '',
 ].filter(Boolean).join(' · '))
 </script>

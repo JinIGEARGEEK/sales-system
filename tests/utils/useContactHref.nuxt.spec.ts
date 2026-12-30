@@ -19,4 +19,8 @@ describe('contactHref', () => {
     expect(contactHref('line', 'yossapat')).toBe('https://line.me/ti/p/~yossapat')
     expect(contactHref('line', 'two words')).toBeNull()
   })
+
+  it('logs each button as its own activity type', () => {
+    expect(CONTACT_ACTIVITY).toEqual({ phone: 'call', email: 'email', line: 'line' })
+  })
 })

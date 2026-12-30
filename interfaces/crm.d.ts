@@ -16,7 +16,7 @@ type LeadScoringCriterionField =
   | 'source' | 'has_company_name' | 'has_phone' | 'has_email' | 'personal_email'
   | 'company_industry' | 'company_size' | 'company_revenue' | 'business_unit'
   | 'job_title' | 'decision_maker' | 'location' | 'budget_identified'
-  | 'activity_call' | 'activity_email' | 'activity_meeting' | 'event' | 'no_activity_days'
+  | 'activity_call' | 'activity_email' | 'activity_meeting' | 'activity_line' | 'event' | 'no_activity_days'
   | 'status' | 'has_interest_item' | 'company_lead_count' | 'has_tag'
 // The four parts of a Lead's score (sales-system-api internal/scoring), each
 // 0–100 and weighted into the total. Criteria belong to the first three.
@@ -53,7 +53,7 @@ type DealStatus = 'open' | 'won' | 'lost'
 // 'note' covers both a manually-logged freeform note and a system-generated
 // entry (e.g. a Prospect/Lead/Deal stage change bumping the linked Company's
 // last-contacted date).
-type ActivityType = 'call' | 'email' | 'meeting' | 'note'
+type ActivityType = 'call' | 'email' | 'meeting' | 'line' | 'note'
 // 'prospect' added 2026-09-01 for Marketing's pre-Lead funnel (§3.1a): Task
 // shares this same union (TaskRelatedType below), so Prospects get a Tasks
 // tab for free via the existing polymorphic infra.
@@ -1080,6 +1080,25 @@ type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_car
   | 'content_idea_received' | 'content_request_dropped' | 'content_card_ready' | 'content_post_due' | 'content_card_overdue' | 'content_results_due'
   // A manager's nudge: a new Lead its owner hasn't contacted in time.
   | 'lead_uncontacted'
+  // Last week's pipeline in figures (`data`), Monday morning, to Admins and
+  // Sales Managers.
+  | 'weekly_digest'
+
+// `data` of a weekly_digest notification: last week, Monday to Sunday.
+interface WeeklyDigestFigures {
+  week_from: string
+  week_to: string
+  new_leads: number
+  new_deals: number
+  won: number
+  won_value: number
+  lost: number
+  stale_deals: number
+  stale_value: number
+  open_pipeline_value: number
+  // Sent to themselves by an Admin from CRM Settings.
+  test: boolean
+}
 
 interface InAppNotification {
   id: number
@@ -1099,6 +1118,8 @@ interface InAppNotification {
   actor_name: string
   task_status?: TaskStatus
   due_date?: Date
+  // weekly_digest only.
+  data?: WeeklyDigestFigures
 }
 
 // Frontend-only shape composables/utils/useDealStageHistory.ts maps a raw
@@ -1484,6 +1505,20 @@ type AttachmentFormSubmit = ({ files: File[] } | { fileName: string, externalUrl
   caption: string | null
 }
 
+// GET /dashboard/summary's pipeline_coverage (FR-CRM-058). ratio is this
+// quarter's open deals ÷ what is left of the target; needed is the ratio that
+// makes the target at the last 12 months' win rate (1 ÷ win rate; 3 while
+// win_rate is null, too few closed deals to tell). on_track: ratio >= needed.
+interface PipelineCoverage {
+  status: 'no_target' | 'target_met' | 'on_track' | 'below'
+  ratio: number
+  needed: number
+  win_rate: number | null
+  quarter_pipeline_value: number
+  quarter_won_value: number
+  remaining_target: number
+}
+
 // GET /dashboard/summary: api-system-spec.md §9.
 interface DashboardSummary {
   open_pipeline_value: number
@@ -1501,8 +1536,11 @@ interface DashboardSummary {
   forecast_by_category: { commit: number, best_case: number, pipeline: number }
   avg_deal_size: number
   avg_sales_cycle_days: number
+  // Is this quarter's pipeline enough? Company-wide: it ignores every filter.
+  pipeline_coverage: PipelineCoverage
   // quarter_pipeline_value ÷ quarterly_sales_target: only open deals expected
   // to close this quarter (server-local), not the whole open pipeline.
+  // Filtered, against the company's whole target: judge by pipeline_coverage.
   pipeline_coverage_ratio: number
   quarter_pipeline_value: number
   // Open deals whose expected_close_date is before today (any quarter).

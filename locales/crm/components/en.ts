@@ -483,6 +483,7 @@ export default {
     typeCall: 'Call',
     typeEmail: 'Email',
     typeMeeting: 'Meeting',
+    typeLine: 'LINE',
     typeNote: 'Note',
     notes: 'Note',
     date: 'Date',

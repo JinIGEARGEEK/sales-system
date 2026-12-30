@@ -11,7 +11,7 @@ const isLost = (stage: string) => stage === 'Lost'
 
 const EMPTY = {
   win_rate: 0, won_value: 0, avg_deal_size: 0, avg_sales_cycle_days: 0,
-  quarterly_sales_target: 0, annual_revenue_goal: 0,
+  annual_revenue_goal: 0,
 }
 
 describe('closedDealCounts', () => {
@@ -25,7 +25,7 @@ describe('closedDealCounts', () => {
 describe('dashboardKpiAvailability', () => {
   it('says no data / no target when nothing stands behind a zero', () => {
     expect(dashboardKpiAvailability(EMPTY, { won: 0, lost: 0 })).toEqual({
-      winRate: 'noData', avgDealSize: 'noData', avgSalesCycle: 'noData', coverage: 'noTarget', annualGoal: 'noTarget',
+      winRate: 'noData', avgDealSize: 'noData', avgSalesCycle: 'noData', annualGoal: 'noTarget',
     })
   })
 
@@ -39,7 +39,7 @@ describe('dashboardKpiAvailability', () => {
 
   it('trusts any non-zero figure even before the stage list has loaded', () => {
     const result = dashboardKpiAvailability(
-      { ...EMPTY, win_rate: 34, avg_deal_size: 275_000, avg_sales_cycle_days: 42, quarterly_sales_target: 6_000_000, annual_revenue_goal: 24_000_000 },
+      { ...EMPTY, win_rate: 34, avg_deal_size: 275_000, avg_sales_cycle_days: 42, annual_revenue_goal: 24_000_000 },
       { won: 0, lost: 0 },
     )
     expect(Object.values(result).every(value => value === 'ok')).toBe(true)

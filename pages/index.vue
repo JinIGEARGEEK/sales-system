@@ -5,6 +5,10 @@
       <p class="text-sm text-(--color-gray)">{{ t('crm.dashboard.subheading') }}</p>
     </div>
 
+    <!-- A Sales Rep opens the app to see what to do today, so that comes
+    before the figures; managers get the figures first (below). -->
+    <DashboardMyDay v-if="canViewMyDay && isSalesRep" v-bind="myDay" :team-tasks="teamTasks" />
+
     <DashboardFilterBar
       :date-range="dateRange"
       :active-preset="activePreset"
@@ -14,6 +18,7 @@
       :channel-filter="channelFilter"
       :channel-options="channelFilterOptions"
       :sales-rep-filter="salesRepFilter"
+      :default-sales-rep="defaultSalesRep"
       :sales-rep-options="salesRepOptions"
       :company-tag-filter="companyTagFilter"
       :tag-options="tagOptions"
@@ -29,7 +34,8 @@
     />
 
     <!-- 2026-12-05 order: what needs action first (attention checks), then
-    the headline KPIs, then the signed-in user's own day, then the rest. -->
+    the headline KPIs, then the signed-in user's own day (a Sales Rep's is at
+    the top), then the rest. -->
     <DashboardRiskAlerts v-if="canViewRiskAlerts" :counts="riskAlertCounts" :amounts="attentionCountsStore.amounts" />
 
     <!-- Open pipeline value/forecast/win rate/quota, revenue trends, stage
@@ -48,14 +54,12 @@
         :won-value="wonValue"
         :avg-deal-size="avgDealSize"
         :avg-sales-cycle-days="avgSalesCycleDays"
-        :pipeline-coverage-ratio="pipelineCoverageRatio"
-        :quarter-pipeline-value="summary?.quarter_pipeline_value ?? 0"
+        :coverage="summary?.pipeline_coverage ?? null"
         :overdue-pipeline-value="summary?.overdue_pipeline_value ?? 0"
         :overdue-pipeline-count="summary?.overdue_pipeline_count ?? 0"
         :undated-pipeline-value="summary?.undated_pipeline_value ?? 0"
         :undated-pipeline-count="summary?.undated_pipeline_count ?? 0"
-        :is-pipeline-healthy="isPipelineHealthy"
-        :quarterly-sales-target="quarterlySalesTarget"
+        :filtered="hasDealFilter"
         :goal-pace="goalPace"
         :availability="kpiAvailability"
         :annual-revenue-actual="annualRevenueActual"
@@ -65,7 +69,7 @@
       />
     </template>
 
-    <DashboardMyDay v-if="canViewMyDay" v-bind="myDay" :team-tasks="teamTasks" />
+    <DashboardMyDay v-if="canViewMyDay && !isSalesRep" v-bind="myDay" :team-tasks="teamTasks" />
 
     <template v-if="canViewSalesPipelineWidgets">
       <DashboardOverviewPipelineLink />
@@ -168,6 +172,7 @@ const channelFilterOptions = computed(() => [
 const { $api } = useNuxtApp()
 const { currencyCompact } = useFormatter()
 const { lastContactInfo } = useLastContact()
+const userStore = useUserStore()
 const companiesStore = useCompaniesStore()
 const dealsStore = useDealsStore()
 const tasksStore = useTasksStore()
@@ -227,7 +232,16 @@ const PERIOD_PRESETS = computed(() => [
 
 const businessUnitFilter = useQuerySyncedRef('business_unit')
 const channelFilter = useQuerySyncedRef('channel')
-const salesRepFilter = useQuerySyncedRef('assigned_to')
+// A Sales Rep starts on their own deals, everyone else on the whole team.
+// The URL holds only a choice that differs ('' = none made), so a rep's
+// "All Team Members" is an explicit ?assigned_to=all.
+const isSalesRep = computed(() => hasRole('Sales Rep'))
+const defaultSalesRep = computed(() => (isSalesRep.value && userStore.id > 0 ? String(userStore.id) : 'all'))
+const pickedSalesRep = useQuerySyncedRef('assigned_to', '')
+const salesRepFilter = computed({
+  get: () => pickedSalesRep.value || defaultSalesRep.value,
+  set: (value: string) => { pickedSalesRep.value = value === defaultSalesRep.value ? '' : value },
+})
 const companyTagFilter = useQuerySyncedRef('company_tag', '')
 // Upsell Opportunities widget's own filter (added 2026-09-09): independent
 // of the Deal-side filters above (date range/business unit/channel/rep/tag),
@@ -243,7 +257,14 @@ const upsellMinStaleDays = computed({
 // Members" catch-all: reuse it instead of reimplementing it here (the
 // previous local version mistakenly used the field's own label,
 // "พนักงานขาย"/"Sales Rep", as the catch-all's label).
-const salesRepOptions = useTeamMemberFilterOptions()
+const teamMemberOptions = useTeamMemberFilterOptions()
+// The rep's own row is there from the start: they are the default, and the
+// select would show a bare id until the team list has loaded.
+const salesRepOptions = computed<Select[]>(() => {
+  const own = defaultSalesRep.value
+  if (own === 'all' || teamMemberOptions.value.some(option => option.value === own)) return teamMemberOptions.value
+  return [...teamMemberOptions.value, { label: `${userStore.first_name} ${userStore.last_name}`.trim(), value: own }]
+})
 const businessUnitFilterOptions = useBusinessUnitFilterOptions()
 
 // Company tag: a dropdown of the active tags (was free text, which matched
@@ -259,9 +280,13 @@ const clearFilters = () => {
   dateRange.value = null
   businessUnitFilter.value = 'all'
   channelFilter.value = 'all'
-  salesRepFilter.value = 'all'
+  salesRepFilter.value = defaultSalesRep.value
   companyTagFilter.value = ''
 }
+
+// Whether the figures are narrowed to some deals (the date range aside).
+const hasDealFilter = computed(() => salesRepFilter.value !== 'all' || businessUnitFilter.value !== 'all'
+  || channelFilter.value !== 'all' || Boolean(companyTagFilter.value))
 
 // The toolbar's "Showing X of Y deals" comes from the summary too
 // (deals_count/total_deals_count), so it applies exactly the filters every
@@ -348,9 +373,6 @@ const winRateDelta = computed(() => (previousSummary.value ? periodDelta(summary
 const forecastByCategory = computed(() => summary.value?.forecast_by_category ?? { commit: 0, best_case: 0, pipeline: 0 })
 const avgDealSize = computed(() => summary.value?.avg_deal_size ?? 0)
 const avgSalesCycleDays = computed(() => summary.value?.avg_sales_cycle_days ?? 0)
-const pipelineCoverageRatio = computed(() => summary.value?.pipeline_coverage_ratio ?? 0)
-const quarterlySalesTarget = computed(() => summary.value?.quarterly_sales_target ?? 0)
-const isPipelineHealthy = computed(() => pipelineCoverageRatio.value >= 1)
 const annualRevenueGoal = computed(() => summary.value?.annual_revenue_goal ?? 0)
 const annualRevenueActual = computed(() => summary.value?.annual_revenue_actual ?? 0)
 // Annual goal pace (2026-12-12): Won so far vs where a straight line to the
@@ -368,7 +390,6 @@ const kpiAvailability = computed(() => dashboardKpiAvailability(
     won_value: wonValue.value,
     avg_deal_size: avgDealSize.value,
     avg_sales_cycle_days: avgSalesCycleDays.value,
-    quarterly_sales_target: quarterlySalesTarget.value,
     annual_revenue_goal: annualRevenueGoal.value,
   },
   closedDealCounts(summary.value?.stage_breakdown ?? [], pipelineStagesStore.isWonStage, pipelineStagesStore.isLostStage),
@@ -495,7 +516,7 @@ const lostValue = computed(() => stageBreakdown.value
 const outcomeTotal = computed(() => wonValue.value + lostValue.value + openPipelineValue.value)
 
 // Won/Lost/Open are states, not identity: colored with the app's existing
-// status tokens (success/danger/gray, already used for e.g. isPipelineHealthy)
+// status tokens (success/danger/gray, already used for e.g. the goal pace)
 // rather than the categorical chart palette, and each carries an icon +
 // label in the legend so the state never reads from color alone.
 const outcomeDonutSegments = computed(() => [

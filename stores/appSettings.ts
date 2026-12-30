@@ -22,8 +22,9 @@ export const useAppSettingsStore = defineStore('appSettings', {
       const response = await $api.get<ApiResponse<WeeklyDigestPreview>>('/admin/weekly-digest/preview')
       return response.data.data
     },
-    // POST /admin/weekly-digest/test; emails the current digest to the
-    // signed-in Admin only; returns the address it went to.
+    // POST /admin/weekly-digest/test; puts the current digest in the
+    // signed-in Admin's own bell, and emails it to them when the server has
+    // SMTP; returns the address it was emailed to, '' when it wasn't.
     async sendWeeklyDigestTest (): Promise<string> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<{ sent_to: string }>>('/admin/weekly-digest/test')

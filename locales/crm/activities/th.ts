@@ -2,7 +2,7 @@ export default {
   index: {
     pageTitle: 'กิจกรรม',
     heading: 'กิจกรรม',
-    subheading: 'การโทร อีเมล และการประชุมที่บันทึกไว้กับบริษัท ผู้ติดต่อ และดีลทั้งหมด',
+    subheading: 'การโทร แชท LINE อีเมล และการประชุมที่บันทึกไว้กับบริษัท ผู้ติดต่อ และดีลทั้งหมด',
     searchPlaceholder: 'ค้นหาจากข้อความหรือชื่อรายการ...',
     addActivity: 'เพิ่มกิจกรรม',
     addActivitySuccess: 'บันทึกกิจกรรมสำเร็จ',
@@ -12,7 +12,7 @@ export default {
     stageChangeSubjectUnknown: 'เปลี่ยนสถานะ',
     clearFilters: 'ล้างตัวกรอง',
     emptyTitle: 'ยังไม่มีกิจกรรม',
-    emptyDescription: 'บันทึกการโทร อีเมล หรือการประชุม เพื่อเริ่มต้นไทม์ไลน์',
+    emptyDescription: 'บันทึกการโทร แชท LINE อีเมล หรือการประชุม เพื่อเริ่มต้นไทม์ไลน์',
     filterType: 'ประเภท',
     allTypes: 'ทุกประเภท',
     filterRelatedType: 'ประเภทรายการ',

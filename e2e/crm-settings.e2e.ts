@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { ADMIN, json, mockApi, signIn } from './support'
 
-// CRM Settings → weekly Overview Pipeline email: preview shows exactly what
-// goes out, and the on/off switch saves without the revenue figures changing.
+// CRM Settings → weekly Overview Pipeline summary: preview shows the email
+// that goes out, and the on/off switch saves without the revenue figures changing.
 const SETTINGS = {
   id: 1, quarterly_sales_target: 3000000, annual_revenue_goal: 12000000, lead_scoring_mql_threshold: 50,
   require_signed_contract_before_won: false, weekly_digest_enabled: true, last_weekly_digest_at: null,
   updated_at: new Date().toISOString(), smtp_configured: true,
 }
 
-test('weekly email: preview and switch', async ({ page }) => {
+test('weekly summary: preview and switch', async ({ page }) => {
   const patches: Array<Record<string, unknown>> = []
   await signIn(page)
   await mockApi(page, {
@@ -42,7 +42,7 @@ test('weekly email: preview and switch', async ({ page }) => {
   expect(patches[0]).toEqual({ quarterly_sales_target: 3000000, annual_revenue_goal: 12000000, weekly_digest_enabled: false })
 })
 
-test('weekly email: send a test to yourself, only when SMTP is set up', async ({ page }) => {
+test('weekly summary: a test reaches your bell, and your email when SMTP is set up', async ({ page }) => {
   let testSends = 0
   let smtp = true
   await signIn(page)
@@ -51,7 +51,7 @@ test('weekly email: send a test to yourself, only when SMTP is set up', async ({
     'GET /admin/settings': route => json(route, { ...SETTINGS, smtp_configured: smtp }),
     'POST /admin/weekly-digest/test': async (route) => {
       testSends++
-      await json(route, { sent_to: 'admin@example.com' })
+      await json(route, { sent_to: smtp ? 'admin@example.com' : '' })
     },
   })
   await page.goto('/admin/pipeline-config')
@@ -59,14 +59,17 @@ test('weekly email: send a test to yourself, only when SMTP is set up', async ({
 
   const card = page.getByTestId('weekly-digest-card')
   await card.getByTestId('weekly-digest-send-test').click()
-  await expect(page.getByText('Test email sent to admin@example.com').first()).toBeVisible()
+  await expect(page.getByText('Test sent to your notifications and admin@example.com').first()).toBeVisible()
   expect(testSends).toBe(1)
 
   smtp = false
   await page.reload()
   await page.getByRole('tab', { name: /Sales Quota/ }).click()
-  await expect(card.getByTestId('weekly-digest-send-test')).toBeDisabled()
-  await expect(card).toContainText('Email isn\'t configured on the server (SMTP)')
+  await expect(card.getByTestId('weekly-digest-channel')).toHaveText('It arrives in the notification bell.')
+  await expect(card.getByTestId('weekly-digest-preview')).toHaveCount(0)
+  await card.getByTestId('weekly-digest-send-test').click()
+  await expect(page.getByText('Test sent to your notifications', { exact: true }).first()).toBeVisible()
+  expect(testSends).toBe(2)
 })
 
 // CRM Settings → Quote Document: the Quote PDF letterhead saves through the

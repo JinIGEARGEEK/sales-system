@@ -1,3 +1,5 @@
+import { overviewPeriodRange } from './usePipelineOverview'
+
 // Where an in-app notification (the top-bar bell) takes you, and its icon.
 //
 // Task reminders open the record's Tasks, mentions its Activity: the Deal
@@ -10,9 +12,14 @@
 // you sent in that went live opens on the content to share, a Lead handed to
 // you (or still waiting for a first call, for its manager) on its page.
 // Marketing's reminders open the page that does the work: To post, the
-// scheduler, Analytics.
-export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id'>): string => {
+// scheduler, Analytics. The weekly summary opens the Overview Pipeline on that
+// week while it is still last week; the board has no older weeks.
+export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id' | 'data'>, now = new Date()): string => {
   const id = notification.related_id
+  if (notification.kind === 'weekly_digest') {
+    const isLastWeek = notification.data?.week_from === overviewPeriodRange('lastWeek', now).date_from
+    return isLastWeek ? '/crm/overview-pipeline?period=lastWeek' : '/crm/overview-pipeline'
+  }
   if (notification.kind === 'team_card_assigned' || notification.kind === 'team_card_mention') {
     return id ? `/crm/team-board?card=${id}` : '/crm/team-board'
   }
@@ -74,5 +81,7 @@ export const inAppNotificationIcon = (kind: InAppNotificationKind): string => {
       return 'material-symbols:person-search-outline'
     case 'lead_uncontacted':
       return 'material-symbols:hourglass-empty'
+    case 'weekly_digest':
+      return 'material-symbols:monitoring'
   }
 }

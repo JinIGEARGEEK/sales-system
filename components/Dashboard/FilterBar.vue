@@ -32,6 +32,7 @@
             :options="salesRepOptions"
             :aria-label="t('crm.dashboard.filterSalesRep')"
             name="salesRepFilter"
+            data-cy="dashboard-team-filter"
             @update:model-value="emit('update:salesRepFilter', $event as string)"
           />
         </div>
@@ -112,6 +113,8 @@ const props = defineProps<{
   channelFilter: string
   channelOptions: Select[]
   salesRepFilter: string
+  // Who the page starts on (a Sales Rep: themselves); not a filter to clear.
+  defaultSalesRep: string
   salesRepOptions: Select[]
   // A company tag name; '' = every tag.
   companyTagFilter: string
@@ -166,6 +169,6 @@ const secondaryFilterCount = computed(() => [
 ].filter(Boolean).length)
 
 const hasActiveFilters = computed(() => Boolean(props.dateRange)
-  || props.salesRepFilter !== ALL
+  || props.salesRepFilter !== props.defaultSalesRep
   || secondaryFilterCount.value > 0)
 </script>
