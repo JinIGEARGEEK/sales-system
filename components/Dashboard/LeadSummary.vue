@@ -121,7 +121,7 @@ const props = defineProps<{
 const isEmpty = computed(() => props.summary !== null && (props.summary.total_leads ?? 0) === 0)
 
 // Bars scale against the largest status bucket, same convention as the
-// Prospect Funnel widget (components/Dashboard/MarketingSummary.vue).
+// Prospect Funnel widget (components/Dashboard/ProspectSummary.vue).
 const statusRows = computed(() => {
   const rows = props.summary?.status_breakdown ?? []
   const maxCount = Math.max(...rows.map(r => r.count), 1)

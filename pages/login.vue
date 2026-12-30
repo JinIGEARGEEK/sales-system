@@ -88,13 +88,13 @@ const { post } = useMutateApi<LoginResponse, { email: string, password: string }
 const { post: postGoogle } = useMutateApi<LoginResponse, { credential: string }>('/auth/google')
 
 // Session-expiry redirects (plugins/axios.ts) land here with `?redirect=` so
-// the user goes back to what they were doing instead of always to '/'. Only
+// the user goes back to what they were doing instead of their start page. Only
 // accept a same-origin relative path (starts with a single '/') to rule out
 // an open-redirect via a crafted `?redirect=` query value.
 const route = useRoute()
 const redirectTarget = computed(() => {
   const target = route.query.redirect
-  return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : '/'
+  return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : startPathFor(userStore.effectiveRole)
 })
 
 // Password sign-in is off in production: Google only.

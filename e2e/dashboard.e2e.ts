@@ -38,20 +38,23 @@ test.describe('Dashboard', () => {
   let summaryParams: URLSearchParams[]
   let stalled: unknown[]
   let summary: typeof SUMMARY
+  let role: string
 
   test.beforeEach(async ({ page }) => {
     summaryParams = []
     stalled = []
     summary = SUMMARY
+    role = 'Admin'
     await signIn(page)
     await mockApi(page, {
-      'GET /auth/me': route => json(route, ADMIN),
+      'GET /auth/me': route => json(route, { ...ADMIN, role }),
       'GET /tags': route => json(route, TAGS),
       'GET /dashboard/summary': (route, url) => {
         summaryParams.push(url.searchParams)
         return json(route, url.searchParams.get('date_from') === '2026-10-02' ? PREVIOUS : summary)
       },
       'GET /dashboard/lead-summary': route => json(route, { total_leads: 0, new_leads: 0, qualified_leads: 0, disqualified_leads: 0, status_breakdown: [], source_breakdown: [] }),
+      'GET /dashboard/prospect-summary': route => json(route, { total_prospects: 12, open_prospects: 9, converted_count: 3, conversion_rate: 25, status_breakdown: [{ status: 'New', count: 9 }], source_breakdown: [] }),
       'GET /reports/stalled-deals': route => json(route, stalled),
     })
   })
@@ -138,16 +141,15 @@ test.describe('Dashboard', () => {
     await expect(goal.getByTestId('dashboard-goal-pace-bar')).toHaveAttribute('aria-label', /73% of the goal won, \d+% expected by today/)
   })
 
-  test('the Sales / Marketing switch sits on the title row, sized to its labels', async ({ page }) => {
+  test('is Sales only: Potential Customers are on the Marketing overview, except for a Sales Rep', async ({ page }) => {
     await page.goto('/')
-    const tabs = page.getByTestId('dashboard-tabs')
-    await expect(tabs.getByRole('tab', { name: 'Sales' })).toBeVisible()
-    const heading = await page.getByRole('heading', { name: 'Sales Pipeline Dashboard' }).boundingBox()
-    const box = await tabs.boundingBox()
-    const viewport = page.viewportSize()!
-    expect(box!.width).toBeLessThan(viewport.width / 2)
-    // Same row as the title on desktop.
-    expect(Math.abs(box!.y - heading!.y)).toBeLessThan(40)
+    await expect(page.getByTestId('dashboard-leads-empty')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('tab', { name: 'Marketing' })).toHaveCount(0)
+    await expect(page.getByTestId('dashboard-prospects')).toHaveCount(0)
+
+    role = 'Sales Rep'
+    await page.reload()
+    await expect(page.getByTestId('dashboard-prospects')).toContainText('25.0%')
   })
 
   test('fades the edge of the upsell list that has more rows', async ({ page }) => {

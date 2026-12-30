@@ -27,6 +27,7 @@ import crmQuotes from './crm/quotes/th'
 import crmActivities from './crm/activities/th'
 import crmOutcome from './crm/outcome/th'
 import leadScoring from './leadScoring/th'
+import marketing from './marketing/th'
 
 const components = {
 
@@ -37,6 +38,7 @@ export default {
   components,
   layout,
   leadScoring,
+  marketing,
   admin: {
     activityLog: adminActivityLog,
     users: adminUsers,

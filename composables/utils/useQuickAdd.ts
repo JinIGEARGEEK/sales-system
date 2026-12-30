@@ -1,15 +1,16 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useI18n } from 'vue-i18n'
-import { SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
+import { MARKETING_ROLES, SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
 
-// The topbar Quick Add's Log activity / Add task modals (components/Crm/QuickAdd.vue,
-// rendered once in the default layout), opened from anywhere: a list row's
+// The topbar Quick Add's modals (Log activity, Add task, Send idea to
+// Marketing, and in Marketing mode Add content idea / Add post results;
+// components/Crm/QuickAdd.vue, rendered once in the default layout), opened from anywhere: a list row's
 // menu, the Deal header's buttons, or the topbar "+" itself. A `target`
 // prefills the modal's Relates-to picker (still changeable); without one,
 // QuickAdd prefills from the detail page the user is on (relatedTargetFromPath).
 // The lists showing the record's activities/tasks read from the activities/
 // tasks stores, which `add()` already updates, so nothing needs a refetch.
-export type QuickAddKind = 'activity' | 'task'
+export type QuickAddKind = 'activity' | 'task' | 'idea' | 'content' | 'results'
 
 export interface QuickAddTarget {
   type: ActivityRelatedType
@@ -47,34 +48,57 @@ export const useQuickAdd = () => {
     request.value = { kind, target: target ?? null, seq: (request.value?.seq ?? 0) + 1 }
   }
 
+  // Counts the ideas sent, so an open list of them refetches.
+  const sentIdeas = useState('quickAddSentIdeas', () => 0)
+
   return {
     request,
+    sentIdeas,
     openActivity: (target?: QuickAddTarget | null) => open('activity', target),
     openTask: (target?: QuickAddTarget | null) => open('task', target),
+    openIdea: (target?: QuickAddTarget | null) => open('idea', target),
+    openContent: () => open('content'),
+    openResults: () => open('results'),
   }
 }
 
 // The Quick Add menu's entries, gated like the pages they add to (Activities:
-// SALES_PIPELINE_ROLES, Tasks: TASK_ROLES). Shared by the topbar "+"
-// (CrmQuickAdd, which also binds the Shift+A / Shift+T shortcuts from `kbds`)
+// SALES_PIPELINE_ROLES, Tasks: TASK_ROLES). Marketing mode puts its own work
+// first (a content idea, a post's results); everywhere else an idea is sent
+// to Marketing. Shared by the topbar "+" (CrmQuickAdd, which also binds the
+// Shift+A / Shift+T / Shift+I shortcuts from `kbds`)
 // and the phone bottom bar's centre "+" (MobileBottomNav); both just send a
 // request that CrmQuickAdd answers by opening the modal.
 export const useQuickAddMenu = () => {
   const { t } = useI18n()
   const { hasRole } = useRole()
-  const { openActivity, openTask } = useQuickAdd()
+  const { mode } = useWorkspaceMode()
+  const { openActivity, openTask, openIdea, openContent, openResults } = useQuickAdd()
 
   const canLogActivity = computed(() => hasRole(...SALES_PIPELINE_ROLES))
   const canAddTask = computed(() => hasRole(...TASK_ROLES))
+  // The API takes ideas from the same roles as activities.
+  const canSendIdea = canLogActivity
+  const canAddContent = computed(() => hasRole(...MARKETING_ROLES))
+  const inMarketing = computed(() => mode.value === 'marketing' && canAddContent.value)
 
   const items = computed<DropdownMenuItem[]>(() => [
+    ...(inMarketing.value
+      ? [
+          { label: t('layout.quickAdd.addIdea'), icon: 'material-symbols:lightbulb-outline', kbds: ['shift', 'i'], onSelect: () => openContent() },
+          { label: t('layout.quickAdd.addResults'), icon: 'material-symbols:query-stats', onSelect: () => openResults() },
+        ]
+      : []),
     ...(canLogActivity.value
       ? [{ label: t('layout.quickAdd.logActivity'), icon: 'material-symbols:edit-note-outline', kbds: ['shift', 'a'], onSelect: () => openActivity() }]
       : []),
     ...(canAddTask.value
       ? [{ label: t('layout.quickAdd.addTask'), icon: 'material-symbols:task-alt', kbds: ['shift', 't'], onSelect: () => openTask() }]
       : []),
+    ...(canSendIdea.value && !inMarketing.value
+      ? [{ label: t('layout.quickAdd.sendIdea'), icon: 'material-symbols:lightbulb-outline', kbds: ['shift', 'i'], onSelect: () => openIdea() }]
+      : []),
   ])
 
-  return { items, canLogActivity, canAddTask }
+  return { items, canLogActivity, canAddTask, canSendIdea, canAddContent }
 }

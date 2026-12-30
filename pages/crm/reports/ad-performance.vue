@@ -54,7 +54,7 @@
           {{ moneyOrDash(report.totals.cost_per_lead) }}
           <template #hint>{{ t('crm.reports.context.leads', { count: numberFormat(report.totals.leads) }) }}</template>
         </CrmStatCard>
-        <CrmStatCard :label="t('crm.reports.adPerformance.summary.wonValue')" icon="material-symbols:emoji-events-outline">
+        <CrmStatCard :label="t('crm.reports.adPerformance.summary.wonValue')" icon="material-symbols:trophy-outline">
           {{ currency(report.totals.won_value) }}
         </CrmStatCard>
         <CrmStatCard
@@ -136,6 +136,7 @@ const { hasActive: hasActiveFilters, clear: clearFilters } = useListFilters({
 
 const emptyTotals = (): AdPerformanceTotals => ({
   spend: 0, leads: 0, qualified_leads: 0, deals: 0, won_deals: 0, won_value: 0, cost_per_lead: null, cost_per_won_deal: null, roas: null,
+  impressions: null, reach: null, clicks: null, ctr: null, cpc: null, cpm: null, frequency: null,
 })
 const report = ref<AdPerformanceReport>({ rows: [], totals: emptyTotals() })
 const loading = ref(false)

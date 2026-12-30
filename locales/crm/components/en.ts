@@ -836,10 +836,10 @@ export default {
     },
     moreDetails: {
       title: 'More details',
-      dealHint: 'Business unit, ad campaign, UTM tracking',
-      leadHint: 'Business unit, job title, location, decision maker, budget, ad campaign',
+      dealHint: 'Business unit, ad campaign or post, UTM tracking',
+      leadHint: 'Business unit, job title, location, decision maker, budget, ad campaign or post',
       companyHint: 'Tax ID, branch, legal name, business category, size, revenue',
-      prospectHint: 'Business unit, ad campaign, UTM tracking',
+      prospectHint: 'Business unit, ad campaign or post, UTM tracking',
     },
   },
 }

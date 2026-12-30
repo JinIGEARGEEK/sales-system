@@ -24,6 +24,16 @@
                 data-cy="deal-add-task"
                 @click="openTask({ type: 'deal', id: deal.id })"
               />
+              <!-- Phones have it in the bottom bar's "+", linked to this Deal. -->
+              <ButtonPrimary
+                v-if="canLogActivity"
+                class="max-md:hidden"
+                :label="t('marketing.sendIdea.button')"
+                icon="material-symbols:lightbulb-outline"
+                outline
+                data-cy="deal-send-idea"
+                @click="openIdea({ type: 'deal', id: deal.id })"
+              />
             </div>
           </template>
         </PageHeader>
@@ -271,7 +281,7 @@ const canAddTask = computed(() => hasRole(...TASK_ROLES))
 // Owner History: Admin/Sales Manager only (FR-CRM-025/M-8): GET /audit-log
 // returns only stage_changed entries to everyone else.
 const canViewOwnerHistory = computed(() => hasRole('Admin', 'Sales Manager'))
-const { openActivity, openTask } = useQuickAdd()
+const { openActivity, openTask, openIdea } = useQuickAdd()
 
 // Stage stepper: every active stage in configured order, Won and Lost
 // included; the one place to close a Deal from this page (the header's

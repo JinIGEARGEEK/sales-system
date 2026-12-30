@@ -67,6 +67,21 @@
                 @update:model-value="setColumn(column, $event)"
               />
             </div>
+            <h3 class="mt-2 text-sm font-medium">{{ t('crm.adCampaigns.import.deliveryHeading') }}</h3>
+            <p class="text-xs text-(--color-gray)">{{ t('crm.adCampaigns.import.deliveryHint') }}</p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <InputSelect
+                v-for="column in AD_DELIVERY_COLUMNS"
+                :key="column"
+                :model-value="String(deliveryColumns[column])"
+                :options="deliveryOptions"
+                :label="t(`crm.adCampaigns.delivery.${column}`)"
+                :name="`ad-spend-column-${column}`"
+                :disable="importing"
+                :data-cy="`ad-spend-import-column-${column}`"
+                @update:model-value="setDeliveryColumn(column, $event)"
+              />
+            </div>
             <UAlert
               v-if="!allColumnsPicked"
               color="warning"
@@ -179,6 +194,7 @@ const fileError = ref('')
 const headers = ref<string[]>([])
 const sheetRows = ref<AdSpendSheetRow[]>([])
 const columns = ref<AdSpendColumnMap>({ campaign: -1, date: -1, amount: -1 })
+const deliveryColumns = ref<AdDeliveryColumnMap>({ impressions: -1, reach: -1, clicks: -1 })
 const importing = ref(false)
 const result = ref<AdSpendImportResult | null>(null)
 const skippedRows = ref<{ sheetRow: number, reason: AdSpendRowProblem }[]>([])
@@ -190,6 +206,7 @@ const reset = () => {
   headers.value = []
   sheetRows.value = []
   columns.value = { campaign: -1, date: -1, amount: -1 }
+  deliveryColumns.value = { impressions: -1, reach: -1, clicks: -1 }
   result.value = null
   skippedRows.value = []
 }
@@ -208,9 +225,14 @@ const columnValue = (column: AdSpendColumn) => (columns.value[column] === -1 ? n
 const setColumn = (column: AdSpendColumn, value: string | number | null) => {
   columns.value = { ...columns.value, [column]: value === null || value === '' ? -1 : Number(value) }
 }
+// Optional counts: "Not in this file" is a real choice, so it's an option.
+const deliveryOptions = computed<Select[]>(() => [{ label: t('crm.adCampaigns.import.notInFile'), value: '-1' }, ...headerOptions.value])
+const setDeliveryColumn = (column: AdDeliveryKey, value: string | number | null) => {
+  deliveryColumns.value = { ...deliveryColumns.value, [column]: value === null || value === '' ? -1 : Number(value) }
+}
 const allColumnsPicked = computed(() => AD_SPEND_COLUMNS.every(column => columns.value[column] !== -1))
 
-const prepared = computed(() => (allColumnsPicked.value ? prepareAdSpendRows(sheetRows.value, columns.value) : []))
+const prepared = computed(() => (allColumnsPicked.value ? prepareAdSpendRows(sheetRows.value, columns.value, deliveryColumns.value) : []))
 const previewRows = computed(() => prepared.value.slice(0, PREVIEW_ROWS))
 const payload = computed(() => adSpendPayload(prepared.value))
 const monthTotals = computed(() => summarizeAdSpend(prepared.value))
@@ -242,6 +264,7 @@ const onFileChange = async (event: Event) => {
     headers.value = parsed.headers
     sheetRows.value = parsed.rows
     columns.value = guessAdSpendColumns(parsed.headers)
+    deliveryColumns.value = guessAdDeliveryColumns(parsed.headers, columns.value)
     step.value = 'map'
   } catch {
     fileError.value = t('crm.adCampaigns.import.errors.parseFailed')

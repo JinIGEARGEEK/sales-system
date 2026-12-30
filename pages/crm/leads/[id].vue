@@ -445,6 +445,7 @@ const goBack = useBackNavigation('/crm/leads')
 const canManageLead = computed(() => hasRole(...SALES_PIPELINE_ROLES))
 
 const leadId = Number(route.params.id)
+const { openIdea } = useQuickAdd()
 const lead = computed(() => leadsStore.items.find(l => l.id === leadId))
 
 // The linked Contact's name for its summary tile: from the cache, else
@@ -554,6 +555,7 @@ const headerActions = computed<CrmHeaderAction[]>(() => {
     actions.push({ key: 'convert', label: t('crm.leads.detail.convertToDeal'), icon: 'material-symbols:swap-horiz', onSelect: () => { convertCheckOpen.value = true }, primary: true, dataCy: 'lead-convert' })
   }
   if (canManageLead.value) {
+    actions.push({ key: 'idea', label: t('marketing.sendIdea.button'), icon: 'material-symbols:lightbulb-outline', onSelect: () => openIdea({ type: 'lead', id: leadId }), dataCy: 'lead-send-idea' })
     actions.push({ key: 'campaign', label: t('crm.components.campaignBulkActionBar.addToCampaign'), icon: 'material-symbols:campaign-outline', onSelect: openCampaignModal, overflow: true, dataCy: 'lead-add-to-campaign' })
     actions.push({ key: 'delete', label: t('crm.leads.detail.delete'), icon: 'material-symbols:delete-outline', onSelect: () => { confirmDeleteOpen.value = true }, overflow: true, color: 'error', dataCy: 'lead-delete' })
   }

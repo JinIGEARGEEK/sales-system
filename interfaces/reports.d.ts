@@ -43,7 +43,7 @@ interface ProspectDashboardSummary {
   source_breakdown: ProspectSourceConversionRow[]
 }
 
-// GET /dashboard/lead-summary: Sales tab's own Lead stats widget.
+// GET /dashboard/lead-summary: the Sales dashboard's Lead stats widget.
 // source_breakdown reuses LeadSourceConversionRow exactly (backend computes
 // both from the same fetchLeadSourceConversion used by
 // GET /reports/lead-source-conversion), so any Lead Source configured in
@@ -350,6 +350,27 @@ interface AdPerformanceRow {
   cost_per_won_deal: number | null
   // won_value / spend
   roas: number | null
+  // The platform's own numbers (2026-12-30), null where no month recorded
+  // them. reach adds each month's reach up, so one person can count twice.
+  impressions: number | null
+  reach: number | null
+  clicks: number | null
+  // Clicks per 100 impressions.
+  ctr: number | null
+  cpc: number | null
+  // Cost per 1,000 impressions.
+  cpm: number | null
+  // impressions / reach
+  frequency: number | null
+}
+// GET /reports/ad-performance/monthly: oldest first, this month included.
+interface AdPerformanceMonth {
+  // 'YYYY-MM'
+  month: string
+  spend: number
+  leads: number
+  won_deals: number
+  won_value: number
 }
 type AdPerformanceTotals = Omit<AdPerformanceRow, 'ad_campaign_id' | 'name' | 'platform' | 'status'>
 interface AdPerformanceReport {

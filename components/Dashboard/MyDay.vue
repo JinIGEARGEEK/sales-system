@@ -15,7 +15,7 @@
     >
       <span class="flex items-center gap-1.5 text-(--color-gray)">
         <UIcon name="material-symbols:check-circle-outline" class="size-4 text-(--color-success-toast)" aria-hidden="true" />
-        {{ t('crm.dashboard.myDayAllClear') }}
+        {{ t(showStaleDeals ? 'crm.dashboard.myDayAllClear' : 'crm.dashboard.myDayNoTasks') }}
       </span>
       <template v-if="upNext.length">
         <span class="text-xs text-(--color-gray)">· {{ t('crm.dashboard.myDayUpNext') }}:</span>

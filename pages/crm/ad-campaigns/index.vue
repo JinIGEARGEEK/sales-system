@@ -8,6 +8,7 @@
     :can-access="canAccess"
     @clear-filters="clearFilters"
   >
+    <template #tabs><MarketingSectionTabs /></template>
     <template #filters>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div class="flex-1">
@@ -48,11 +49,13 @@
         @change-per-page="onChangePerPage"
         @edit="openEdit"
         @spend="openSpend"
+        @link="openLink"
         @delete="requestDelete"
       />
 
       <CrmAdCampaignModal v-model:open="editOpen" :campaign="editing" @submit="onSave" />
       <CrmAdSpendModal v-model:open="spendOpen" :campaign="spendCampaign" @update:open="onSpendClosed" />
+      <MarketingTrackedLinkModal v-model:open="linkOpen" :campaign="linkCampaign" />
       <CrmAdSpendImportModal v-model:open="importOpen" @imported="fetchList" />
       <CrmConfirmDeleteModal
         v-model:open="deleteOpen"
@@ -170,6 +173,7 @@ const columns = computed<TableDataColumn[]>(() => [
     actions: [
       { label: t('crm.adCampaigns.index.actions.edit'), emitName: 'edit', isBorderBottom: true },
       { label: t('crm.adCampaigns.index.actions.spend'), emitName: 'spend', isBorderBottom: true },
+      { label: t('marketing.trackedLink.button'), emitName: 'link', isBorderBottom: true },
       { label: t('crm.adCampaigns.index.actions.delete'), emitName: 'delete', isBorderBottom: false },
     ],
   },
@@ -224,6 +228,14 @@ const openSpend = (row: AdCampaign) => {
 }
 const onSpendClosed = (open: boolean) => {
   if (!open) spendCampaign.value = null
+}
+
+// Tracked link
+const linkOpen = ref(false)
+const linkCampaign = ref<AdCampaign | null>(null)
+const openLink = (row: AdCampaign) => {
+  linkCampaign.value = adCampaignsStore.items.find(c => c.id === row.id) ?? null
+  linkOpen.value = linkCampaign.value !== null
 }
 
 // Delete

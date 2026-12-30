@@ -58,5 +58,6 @@ const { t } = useI18n()
 useHead({ title: t('global.auth.changePasswordTitle') })
 
 const { logout } = useAuth()
-const { state, loading, submit } = useChangePasswordForm(() => navigateTo('/'))
+const userStore = useUserStore()
+const { state, loading, submit } = useChangePasswordForm(() => navigateTo(startPathFor(userStore.effectiveRole)))
 </script>

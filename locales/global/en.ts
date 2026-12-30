@@ -33,6 +33,8 @@ const lang = {
   retry: 'Retry',
   // Accessible name of an info-icon button that opens an explanatory tooltip.
   infoAbout: 'About {name}',
+  copied: 'Copied',
+  copyFailed: 'Couldn\'t copy. Select the text and copy it by hand.',
   scrollTabsLeft: 'Show earlier tabs',
   scrollTabsRight: 'Show more tabs',
   scrollLeftLanes: 'Scroll left to see more lanes',
@@ -104,6 +106,10 @@ const lang = {
     noResults: 'No matches found',
   },
   apiFieldError: {
+    in_past: 'This time has already passed.',
+    in_future: 'This day hasn\'t come yet.',
+    already_posted: 'This channel is already posted.',
+    out_of_range: 'This number is out of range.',
     invalid: 'This value is not valid.',
     required: 'This field is required.',
     duplicate: 'A record with this value already exists.',

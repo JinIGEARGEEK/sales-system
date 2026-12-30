@@ -103,6 +103,11 @@ describe('inAppNotificationPath', () => {
     expect(inAppNotificationPath({ kind: 'task_due', related_type: 'contact', related_id: 5 })).toBe('/crm/contacts/5')
   })
 
+  it('opens a Lead handed to you, and an idea of yours that went live', () => {
+    expect(inAppNotificationPath({ kind: 'lead_assigned', related_type: 'lead', related_id: 5 })).toBe('/crm/leads/5')
+    expect(inAppNotificationPath({ kind: 'content_request_posted', related_type: 'content_card', related_id: 12 })).toBe('/crm/shared-content?card=12')
+  })
+
   it('falls back to the lists when the source has no record', () => {
     expect(inAppNotificationPath({ kind: 'task_due', related_type: '', related_id: 0 })).toBe('/crm/tasks')
     expect(inAppNotificationPath({ kind: 'team_card_assigned', related_type: 'team_card', related_id: 12 })).toBe('/crm/team-board?card=12')

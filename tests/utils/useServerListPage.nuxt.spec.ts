@@ -92,6 +92,20 @@ describe('useServerListPage with syncQuery', () => {
     expect(sort().sortDir.value).toBe('asc')
   })
 
+  it('ignores a slow earlier answer that arrives after a newer one', async () => {
+    const { fetchPage, list } = await mountList('/login', false)
+    let answerSlow!: (value: unknown) => void
+    fetchPage.mockReturnValueOnce(new Promise((resolve) => { answerSlow = resolve }) as never)
+    fetchPage.mockResolvedValueOnce({ items: [{ id: 2 }], total: 1, totalPage: 1 } as never)
+    list().onChangePage(2)
+    list().onChangePage(3)
+    await settle()
+    answerSlow({ items: [{ id: 1 }], total: 1, totalPage: 1 })
+    await settle()
+    expect(list().rows.value).toEqual([{ id: 2 }])
+    expect(list().loading.value).toBe(false)
+  })
+
   it('keeps page state local without syncQuery', async () => {
     const router = useRouter()
     const { list } = await mountList('/login', false)

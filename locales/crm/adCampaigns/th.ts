@@ -84,6 +84,13 @@ export default {
     removeSuccess: 'ลบค่าโฆษณาสำเร็จ',
     close: 'ปิด',
   },
+  // The platform's own counts for a month (spend dialog and import).
+  delivery: {
+    impressions: 'การแสดงผล',
+    reach: 'การเข้าถึง',
+    clicks: 'คลิก',
+    optional: 'ไม่บังคับ',
+  },
   import: {
     title: 'นำเข้าค่าโฆษณา',
     description: 'จากไฟล์ CSV ที่ export จาก Facebook Ads หรือ Google Ads: ค่าโฆษณาต่อแคมเปญ รายวันหรือรายเดือน',
@@ -98,6 +105,9 @@ export default {
       date: 'วันที่หรือเดือน',
       amount: 'ค่าโฆษณา',
     },
+    deliveryHeading: 'มีในไฟล์ด้วยหรือไม่ (ไม่บังคับ)',
+    deliveryHint: 'ใช้คำนวณอัตราคลิก การเข้าถึง และความถี่ในหน้าผลโฆษณาของโหมดการตลาด ช่องที่ว่างจะคงตัวเลขเดิมไว้',
+    notInFile: 'ไม่มีในไฟล์นี้',
     pickColumn: 'เลือกคอลัมน์',
     pickAllColumns: 'เลือกคอลัมน์แคมเปญ วันที่ และค่าโฆษณาให้ครบ',
     previewHeading: '{count} แถวแรก',
@@ -109,6 +119,7 @@ export default {
       missing_campaign: 'ไม่มีชื่อแคมเปญ',
       invalid_date: 'อ่านวันที่ไม่ได้',
       invalid_amount: 'ค่าโฆษณาไม่ใช่ตัวเลข',
+      invalid_number: 'จำนวนไม่ใช่เลขจำนวนเต็ม',
       unknown_campaign: 'ไม่พบแคมเปญโฆษณาที่ชื่อหรือ utm_campaign ตรงกัน',
     },
     summary: '{rows} แถว จะบันทึกค่าโฆษณา {months} แคมเปญต่อเดือน',
@@ -137,6 +148,10 @@ export default {
     deleted: 'แคมเปญโฆษณาที่ถูกลบ',
     hint: 'โฆษณาที่ข้อมูลนี้มาจาก ถ้าเว้นว่างไว้และ utm_campaign ตรงกับแคมเปญโฆษณา ระบบจะผูกให้เมื่อบันทึก',
     autoLinkNote: 'มี utm_campaign อยู่: เมื่อบันทึก ระบบจะผูกกับแคมเปญโฆษณาที่มีแท็กนี้ (ถ้ามี) ถ้าไม่ต้องการให้ผูก ให้ลบ utm_campaign ออก',
+    post: 'โพสต์',
+    noPost: 'ไม่ได้มาจากโพสต์',
+    postHint: 'โพสต์ที่พาลูกค้ามา ถ้ามาทาง LINE หรือโทรศัพท์ ให้ถามแล้วเลือกที่นี่',
+    postAutoLinkNote: 'utm_campaign เป็นลิงก์ติดตามผลของโพสต์: เมื่อบันทึก ระบบจะผูกกับโพสต์นั้น ถ้าไม่ต้องการให้ผูก ให้ลบ utm_campaign ออก',
     tracking: 'การติดตามโฆษณา (UTM)',
     trackingHint: 'แท็กจากลิงก์โฆษณาที่ลูกค้ากด ปกติฟอร์มบนเว็บไซต์จะกรอกให้',
     fields: {

@@ -86,6 +86,13 @@ export default {
     removeSuccess: 'Spend removed',
     close: 'Close',
   },
+  // The platform's own counts for a month (spend dialog and import).
+  delivery: {
+    impressions: 'Impressions',
+    reach: 'Reach',
+    clicks: 'Clicks',
+    optional: 'Optional',
+  },
   import: {
     title: 'Import ad spend',
     description: 'From a Facebook Ads or Google Ads CSV export: spend per campaign, by day or by month.',
@@ -100,6 +107,9 @@ export default {
       date: 'Date or month',
       amount: 'Amount spent',
     },
+    deliveryHeading: 'Also in the file (optional)',
+    deliveryHint: 'For click rate, reach and frequency on the Marketing ads page. An empty cell keeps the number already saved.',
+    notInFile: 'Not in this file',
     pickColumn: 'Pick a column',
     pickAllColumns: 'Pick the campaign, date and amount columns.',
     previewHeading: 'First {count} rows',
@@ -111,6 +121,7 @@ export default {
       missing_campaign: 'No campaign',
       invalid_date: 'Date not readable',
       invalid_amount: 'Amount not a number',
+      invalid_number: 'A count isn\'t a whole number',
       unknown_campaign: 'No ad campaign with this name or utm_campaign',
     },
     summary: '{rows} rows will set {months} campaign months',
@@ -139,6 +150,10 @@ export default {
     deleted: 'Deleted ad campaign',
     hint: 'The ad this record came from. Left empty, a utm_campaign matching an ad campaign links it on save.',
     autoLinkNote: 'A utm_campaign is set: saving links this record to the ad campaign with that tag, if there is one. Clear utm_campaign to keep it unlinked.',
+    post: 'Post',
+    noPost: 'Not from a post',
+    postHint: 'The post that brought them in. For LINE or phone, ask and pick it here.',
+    postAutoLinkNote: 'The utm_campaign is a post\'s tracked link: saving links this record to that post. Clear utm_campaign to keep it unlinked.',
     tracking: 'Ad tracking (UTM)',
     trackingHint: 'Tags from the ad link the person clicked, usually filled in by the website form.',
     fields: {

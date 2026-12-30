@@ -32,6 +32,8 @@ export const useTeamMembersStore = defineStore('teamMembers', {
       { label: 'Unassigned', value: 'unassigned' },
       ...state.items.filter(canOwnTasks).map(toOption),
     ],
+    // Members with one of these roles (the content board's people).
+    optionsForRoles: state => (roles: Role[]): Select[] => state.items.filter(m => !m.role || roles.includes(m.role)).map(toOption),
     filterOptions: (state): Select[] => [
       { label: 'All Team Members', value: 'all' },
       { label: 'Unassigned', value: 'unassigned' },

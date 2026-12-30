@@ -99,10 +99,11 @@ test.describe('Deal detail layout', () => {
     await page.goto('/crm/deals/31')
     const toggle = page.getByTestId('more-details-toggle')
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await expect(toggle).toContainText('Business unit, ad campaign, UTM tracking')
+    await expect(toggle).toContainText('Business unit, ad campaign or post, UTM tracking')
     await expect(page.getByTestId('ad-attribution-fields')).toBeHidden()
     await toggle.click()
     await expect(page.getByTestId('ad-attribution-fields')).toBeVisible()
+    await expect(page.getByTestId('ad-attribution-fields')).toContainText('Not from a post')
   })
 
   test('Expected Close Date is required past the qualifying stages', async ({ page }) => {

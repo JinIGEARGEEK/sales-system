@@ -1,6 +1,6 @@
 <template>
   <template v-if="menuItems.length > 0">
-    <UDropdownMenu :items="menuItems" :content="{ align: 'start' }" :ui="{ content: 'w-56' }">
+    <UDropdownMenu :items="menuItems" :content="{ align: 'start' }" :ui="{ content: 'w-64' }">
       <UButton
         icon="material-symbols:add"
         variant="ghost"
@@ -26,6 +26,11 @@
       :default-related-id="prefill?.id"
       @submit="onSubmitTask"
     />
+    <MarketingSendIdeaModal v-model:open="ideaOpen" :target="prefill" />
+    <template v-if="marketingAsked">
+      <LazyMarketingContentDialogs ref="contentDialogs" />
+      <LazyMarketingResultsDialogs ref="resultsDialogs" />
+    </template>
   </template>
 </template>
 
@@ -35,8 +40,9 @@ import { useI18n } from 'vue-i18n'
 // Topbar "+" next to Global Search: log an activity or add a task from any
 // page, picking the record in the modal's own Relates-to picker (the same
 // mode /crm/activities and /crm/tasks use). Gated like those two pages:
-// Activities to SALES_PIPELINE_ROLES, Tasks to TASK_ROLES. Shift+A / Shift+T
-// open them directly (prefilled with the detail page's record, see useQuickAdd); Nuxt UI's defineShortcuts ignores them while typing in
+// Activities to SALES_PIPELINE_ROLES, Tasks to TASK_ROLES. It also sends an
+// idea to Marketing, and in Marketing mode adds a content idea or a post's
+// results. Shift+A / Shift+T / Shift+I open them directly (prefilled with the detail page's record, see useQuickAdd); Nuxt UI's defineShortcuts ignores them while typing in
 // an input, so a capital letter in a form never triggers one.
 const { t } = useI18n()
 const { success } = useNotify()
@@ -46,10 +52,11 @@ const tasksStore = useTasksStore()
 
 // Menu entries and their role gates: useQuickAddMenu (shared with the phone
 // bottom bar's "+").
-const { items: menuItems, canLogActivity, canAddTask } = useQuickAddMenu()
+const { items: menuItems, canLogActivity, canAddTask, canSendIdea, canAddContent } = useQuickAddMenu()
 
 const activityOpen = ref(false)
 const taskOpen = ref(false)
+const ideaOpen = ref(false)
 // The Relates-to prefill: the record a row menu / Deal header asked for
 // (useQuickAdd), else the detail page the user is on (deal/company/contact/
 // lead/prospect). Set before `open` flips, since the modal's form reads it
@@ -59,19 +66,45 @@ const prefill = ref<QuickAddTarget | null>(null)
 const openActivity = (target?: QuickAddTarget | null) => {
   prefill.value = target ?? relatedTargetFromPath(route.path)
   taskOpen.value = false
+  ideaOpen.value = false
   activityOpen.value = true
 }
 const openTask = (target?: QuickAddTarget | null) => {
   prefill.value = target ?? relatedTargetFromPath(route.path)
   activityOpen.value = false
+  ideaOpen.value = false
   taskOpen.value = true
 }
+const openIdea = (target?: QuickAddTarget | null) => {
+  prefill.value = target ?? relatedTargetFromPath(route.path)
+  activityOpen.value = false
+  taskOpen.value = false
+  ideaOpen.value = true
+}
+
+// Marketing's own dialogs load the first time one is asked for, then open.
+const marketingAsked = ref(false)
+const pendingAsk = ref<'content' | 'results' | null>(null)
+const contentDialogs = useTemplateRef<{ openAdd: () => void }>('contentDialogs')
+const resultsDialogs = useTemplateRef<{ openPost: () => void }>('resultsDialogs')
+const askMarketing = (kind: 'content' | 'results') => {
+  marketingAsked.value = true
+  pendingAsk.value = kind
+}
+watch([pendingAsk, contentDialogs, resultsDialogs], () => {
+  if (pendingAsk.value === 'content' && contentDialogs.value) contentDialogs.value.openAdd()
+  else if (pendingAsk.value === 'results' && resultsDialogs.value) resultsDialogs.value.openPost()
+  else return
+  pendingAsk.value = null
+}, { flush: 'post' })
 
 const { request } = useQuickAdd()
 watch(request, (value) => {
   if (!value) return
   if (value.kind === 'activity' && canLogActivity.value) openActivity(value.target)
   if (value.kind === 'task' && canAddTask.value) openTask(value.target)
+  if (value.kind === 'idea' && canSendIdea.value) openIdea(value.target)
+  if ((value.kind === 'content' || value.kind === 'results') && canAddContent.value) askMarketing(value.kind)
 })
 
 defineShortcuts(computed(() => extractShortcuts(menuItems.value)))

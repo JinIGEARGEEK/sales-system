@@ -366,7 +366,7 @@ interface CustomFieldsUpdate {
 type CustomFieldFormValues = Record<string, string | boolean>
 
 // Ad attribution (2026-12-05): which ad a Potential Customer / Lead / Deal
-// came from. Same 7 keys on all three records and in their API responses.
+// came from. Same 8 keys on all three records and in their API responses.
 // Optional on the record types only because older API builds didn't send
 // them. On the full-record PUTs they are optional too (omitted = the API
 // keeps the stored value, like custom_fields), so a patch() leaves them
@@ -378,6 +378,9 @@ interface AdAttributionFields {
   // FK to AdCampaign (a soft-deleted campaign stays referenced). The API
   // fills it when utm_campaign matches exactly one campaign's utm_campaign.
   ad_campaign_id: number | null
+  // FK to the content card (a post) it came from. The API fills it when
+  // utm_campaign is that card's tracked link ("post-12").
+  content_card_id: number | null
   utm_source: string
   utm_medium: string
   utm_campaign: string
@@ -416,7 +419,14 @@ interface AdSpend {
   // 'YYYY-MM'
   month: string
   amount: number
+  // What the platform reports for the month; null = not recorded.
+  impressions?: number | null
+  reach?: number | null
+  clicks?: number | null
 }
+type AdDeliveryKey = 'impressions' | 'reach' | 'clicks'
+// Sent with a month's amount: left out = kept, null = cleared.
+type AdDelivery = Partial<Record<AdDeliveryKey, number | null>>
 // POST /ad-campaigns/spend/import: rows summed per (campaign, month), each
 // sum replacing that month's amount.
 interface AdSpendImportRow {
@@ -425,8 +435,12 @@ interface AdSpendImportRow {
   // 'YYYY-MM', 'YYYY-MM-DD' or an ISO datetime: only its month counts.
   date: string
   amount: number
+  // Summed per month like the amount; left out = the stored number is kept.
+  impressions?: number
+  reach?: number
+  clicks?: number
 }
-type AdSpendImportSkipReason = 'unknown_campaign' | 'invalid_date' | 'invalid_amount'
+type AdSpendImportSkipReason = 'unknown_campaign' | 'invalid_date' | 'invalid_amount' | 'invalid_number'
 interface AdSpendImportResult {
   months_updated: number
   rows_used: number
@@ -1051,7 +1065,9 @@ interface ActivityFormSubmit {
 // One in-app notification (GET /notifications, api-system-spec.md §7.8):
 // the top-bar bell. Named InAppNotification so it doesn't shadow the DOM's
 // own Notification type.
-type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_card_assigned' | 'team_card_mention'
+type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_card_assigned' | 'team_card_mention' | 'content_card_assigned'
+  // Sales and Marketing: the idea you sent in is live, a Lead is now yours.
+  | 'content_request_posted' | 'lead_assigned'
 
 interface InAppNotification {
   id: number
@@ -1065,7 +1081,7 @@ interface InAppNotification {
   created_at: Date
   // The CRM record to open, resolved server-side from the Task/Activity;
   // related_id 0 when the source has none.
-  related_type: ActivityRelatedType | 'team_card' | ''
+  related_type: ActivityRelatedType | 'team_card' | 'content_card' | ''
   related_id: number
   related_name: string
   actor_name: string

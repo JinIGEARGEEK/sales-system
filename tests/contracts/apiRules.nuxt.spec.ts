@@ -26,6 +26,8 @@ import thOutcome from '~/locales/crm/outcome/th'
 import { QUOTE_STATUS_TRANSITIONS, allowedQuoteStatuses, isQuoteLocked } from '~/composables/utils/useQuoteLifecycle'
 import {
   AD_CAMPAIGN_ROLES,
+  MARKETING_CONTENT_ROLES,
+  MARKETING_ROLES,
   PRODUCT_CATALOG_ROLES,
   PROJECT_CLOSE_ROLES,
   PROJECT_FIELD_LIMITED_ROLES,
@@ -33,6 +35,20 @@ import {
   TASK_ASSIGNEE_ROLES,
   USER_ROLES,
 } from '~/constants/roles'
+import {
+  CONTENT_FORMATS,
+  CONTENT_LIMITS,
+  CONTENT_SOURCES,
+  CONTENT_STAGES,
+  CONTENT_STAGE_MOVES,
+  DEFAULT_CONTENT_CHANNELS,
+  DEFAULT_CONTENT_STAGE_DAYS,
+  SOCIAL_CHANNELS,
+} from '~/composables/utils/useContentWorkflow'
+import { MARKETING_RESULT_RULES, TREND_DECISIONS } from '~/composables/utils/useMarketingResults'
+import { CONTENT_LINK } from '~/composables/utils/useTrackedLink'
+import enMarketing from '~/locales/marketing/en'
+import thMarketing from '~/locales/marketing/th'
 import {
   DEFAULT_LEAD_SCORING_MODEL,
   LEAD_EVENT_TYPES,
@@ -242,6 +258,42 @@ describe('API rules contract', () => {
         for (const rating of outcomes.ratings) expect((locale.ratings as Record<string, string>)[rating], rating).toBeTruthy()
         for (const criterion of outcomes.decision_criteria) expect((locale.criteria as Record<string, string>)[criterion], criterion).toBeTruthy()
         for (const type of outcomes.note_types) expect((locale.noteTypes as Record<string, string>)[type], type).toBeTruthy()
+      }
+    })
+  })
+
+  describe('marketing mode', () => {
+    const { marketing } = rules
+
+    it('has the API\'s lists, moves and limits', () => {
+      expect(SOCIAL_CHANNELS).toEqual(marketing.channels)
+      expect(CONTENT_FORMATS).toEqual(marketing.formats)
+      expect(CONTENT_SOURCES).toEqual(marketing.sources)
+      expect(CONTENT_STAGES).toEqual(marketing.stages)
+      expect(CONTENT_STAGE_MOVES).toEqual(marketing.stage_moves)
+      expect(CONTENT_LIMITS).toEqual(marketing.limits)
+      expect(TREND_DECISIONS).toEqual(marketing.trend_decisions)
+    })
+
+    it('has the API\'s result rules and default settings', () => {
+      expect(MARKETING_RESULT_RULES).toEqual(marketing.results)
+      expect(DEFAULT_CONTENT_STAGE_DAYS).toEqual(marketing.default_stage_days)
+      expect(DEFAULT_CONTENT_CHANNELS).toEqual(marketing.default_channels)
+      expect(CONTENT_LINK).toEqual(marketing.links)
+    })
+
+    it('has the API\'s roles', () => {
+      expect(sorted(MARKETING_ROLES)).toEqual(sorted(rules.roles.marketing))
+      expect(sorted(MARKETING_CONTENT_ROLES)).toEqual(sorted(rules.roles.marketing_content))
+    })
+
+    it('labels every code in both languages', () => {
+      for (const locale of [enMarketing, thMarketing]) {
+        const labels = locale as unknown as Record<string, Record<string, string>>
+        for (const [group, codes] of [['channels', marketing.channels], ['formats', marketing.formats], ['sources', marketing.sources], ['stages', marketing.stages], ['postStatus', marketing.post_statuses]] as const) {
+          for (const code of codes) expect(labels[group]![code], `${group}.${code}`).toBeTruthy()
+        }
+        for (const decision of marketing.trend_decisions) expect((locale.trends.decisions as Record<string, string>)[decision], decision).toBeTruthy()
       }
     })
   })

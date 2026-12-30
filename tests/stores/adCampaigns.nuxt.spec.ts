@@ -117,7 +117,7 @@ describe('adCampaigns store', () => {
   it('fetchPerformance reads the report with its filters', async () => {
     const report: AdPerformanceReport = {
       rows: [],
-      totals: { spend: 0, leads: 0, qualified_leads: 0, deals: 0, won_deals: 0, won_value: 0, cost_per_lead: null, cost_per_won_deal: null, roas: null },
+      totals: { spend: 0, leads: 0, qualified_leads: 0, deals: 0, won_deals: 0, won_value: 0, cost_per_lead: null, cost_per_won_deal: null, roas: null, impressions: null, reach: null, clicks: null, ctr: null, cpc: null, cpm: null, frequency: null },
     }
     const get = vi.spyOn(useNuxtApp().$api, 'get').mockResolvedValue(ok(report))
 

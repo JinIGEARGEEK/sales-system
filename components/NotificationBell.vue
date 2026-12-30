@@ -135,6 +135,17 @@ const headline = (item: InAppNotification) => {
         ? t(`layout.notifications.${key}`, { actor, title: item.title })
         : t(`layout.notifications.${key}NoTitle`, { actor })
     }
+    case 'content_card_assigned': {
+      const actor = item.actor_name || t('layout.notifications.someone')
+      return item.title?.trim()
+        ? t('layout.notifications.contentCardAssigned', { actor, title: item.title })
+        : t('layout.notifications.contentCardAssignedNoTitle', { actor })
+    }
+    // The post's title / the Lead's name is the row's second line.
+    case 'content_request_posted':
+      return t('layout.notifications.contentRequestPosted')
+    case 'lead_assigned':
+      return t('layout.notifications.leadAssigned', { actor: item.actor_name || t('layout.notifications.someone') })
   }
 }
 

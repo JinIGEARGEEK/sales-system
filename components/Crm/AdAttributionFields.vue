@@ -1,9 +1,9 @@
 <template>
   <!-- Ad attribution (2026-12-05) on the Potential Customer / Lead / Deal
-  forms: which ad campaign the record came from, plus the raw UTM tags and
-  click id in a collapsible group. Spans the form grid's two columns. -->
+  forms: which ad campaign or post the record came from, plus the raw UTM
+  tags and click id in a collapsible group. Spans the form grid's two columns. -->
   <div class="grid grid-cols-1 gap-3 rounded-lg border border-(--color-light-gray-2) p-3 md:col-span-2 md:grid-cols-2" data-cy="ad-attribution-fields">
-    <div class="md:col-span-2">
+    <div>
       <InputSelect
         :model-value="selectValue"
         :options="campaignOptions"
@@ -16,9 +16,21 @@
       <p class="mt-1 text-xs text-(--color-gray)">{{ t('crm.adCampaigns.attribution.hint') }}</p>
       <!-- The API re-links on every save while utm_campaign matches a
       campaign, so "not from an ad" alone doesn't stick. -->
-      <p v-if="modelValue.ad_campaign_id === null && modelValue.utm_campaign.trim()" class="mt-1 text-xs text-(--color-gray)" data-cy="ad-attribution-autolink-note">
+      <p v-if="modelValue.ad_campaign_id === null && modelValue.utm_campaign.trim() && !fromPostLink" class="mt-1 text-xs text-(--color-gray)" data-cy="ad-attribution-autolink-note">
         {{ t('crm.adCampaigns.attribution.autoLinkNote') }}
       </p>
+    </div>
+    <div>
+      <InputAsyncSelect
+        :model-value="modelValue.content_card_id ?? NO_POST"
+        :search="searchPosts"
+        :resolve-selected="resolvePost"
+        :label="t('crm.adCampaigns.attribution.post')"
+        name="content_card_id"
+        data-cy="ad-attribution-post"
+        @update:model-value="value => update('content_card_id', Number(value) || null)"
+      />
+      <p class="mt-1 text-xs text-(--color-gray)">{{ t(modelValue.content_card_id === null && fromPostLink ? 'crm.adCampaigns.attribution.postAutoLinkNote' : 'crm.adCampaigns.attribution.postHint') }}</p>
     </div>
 
     <div class="md:col-span-2">
@@ -105,6 +117,25 @@ const campaignOptions = computed<Select[]>(() => {
   }
   return options
 })
+
+// The post picker searches the API (a year of posts is a long list); its
+// first row clears the pick.
+const NO_POST = 0
+const salesStore = useMarketingSalesStore()
+const noPost = computed<Select>(() => ({ label: t('crm.adCampaigns.attribution.noPost'), value: NO_POST }))
+const fetchPosts = async (params: { q?: string, include?: number }): Promise<Select[]> => {
+  try {
+    return (await salesStore.fetchPostOptions(params)).map(post => ({ label: post.title, value: post.id }))
+  } catch (err) {
+    // As above: no read access just means nothing to pick.
+    if (getApiErrorStatus(err) === 403) return []
+    throw err
+  }
+}
+const searchPosts = async (term: string) => [...(term ? [] : [noPost.value]), ...await fetchPosts({ q: term || undefined })]
+const resolvePost = async (id: number) =>
+  (id === NO_POST ? noPost.value : (await fetchPosts({ include: id })).find(option => option.value === id) ?? { label: `#${id}`, value: id })
+const fromPostLink = computed(() => isContentLinkTag(props.modelValue.utm_campaign))
 
 const selectValue = computed(() => (props.modelValue.ad_campaign_id === null ? NONE : String(props.modelValue.ad_campaign_id)))
 

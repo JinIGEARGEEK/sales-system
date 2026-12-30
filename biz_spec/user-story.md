@@ -147,6 +147,24 @@ Added 2026-09-01. Marketing ~~has no access to Leads/Deals/Quotes/Contracts/Paym
 | P-3 | As someone in Marketing, I want to log follow-up tasks against a Prospect the same way Sales does for a Deal/Contact/Company, so that nurture touchpoints don't get lost. | FR-CRM-032 | ✅ reuses the existing Task model: `'prospect'` added to `TaskRelatedType` |
 | P-4 | As someone in Marketing, when a Prospect is sales-ready, I want to convert it into a Lead in one action (reusing or creating its Company/Contact), so that Sales picks up exactly where I left off instead of the record being re-entered from scratch. | FR-CRM-106 | ✅ `POST /prospects/:id/convert`, mirrors `POST /leads/:id/convert`'s Company/Contact resolution and Attachment carry-over one funnel stage earlier. "Convert to Lead" on Prospect Detail now confirms via modal first, since it's irreversible |
 
+### 3a.1 Marketing mode (added 2026-12-30)
+
+| # | User Story | Refs | Status |
+|---|---|---|---|
+| M-1 | As someone in Marketing, I want my own menu for content and ads work, so that the sales pages don't get in the way. | FR-CRM-127 | ✅ |
+| M-2 | As someone in Marketing, I want one button on each card for its next step, so that anyone can move work on without learning the process first. | FR-CRM-128 | ✅ |
+| M-3 | As someone in Operation who films or designs, I want approved scripts to reach me with a due date, so that I know what to make next and can hand in the file myself. | FR-CRM-128 | ✅ |
+| M-4 | As someone in Marketing, I want to plan every channel's post for a finished piece in one place, so that nothing finished is forgotten. | FR-CRM-129 | ✅ |
+| M-5 | As someone in Marketing, I want to see which posts beat what is normal for their channel, so that I repeat what works. | FR-CRM-130 | ✅ |
+| M-6 | As someone in Marketing, I want to keep competitors, trends and good first lines in one place and turn them into ideas, so that we don't start from an empty page. | FR-CRM-131 | ✅ |
+| M-7 | As a Sales Manager, I want ad spend next to the won deals it led to, so that budget goes to the campaigns that sell. | FR-CRM-132 | ✅ |
+| M-8 | As a Sales Rep, I want to send Marketing a question customers keep asking without leaving the Lead, so that there is a post I can point them to next time. | FR-CRM-133 | ✅ |
+| M-9 | As a Sales Rep, I want to find a live post and copy its link, so that I can send it to a customer while we are talking. | FR-CRM-134 | ✅ |
+| M-10 | As a Sales Rep, I want an alert when a new Lead is mine, so that I can call before it goes cold. | FR-CRM-135 | ✅ |
+| M-11 | As someone in Marketing, I want to see what became of the leads I passed on and why some were turned down, so that I send better ones. | FR-CRM-135 | ✅ |
+| M-12 | As someone in Marketing, I want to know which post brought in a lead, so that I make more of what sells and not only of what gets views. | FR-CRM-136 | ✅ |
+| M-13 | As someone in Marketing, I want to enter a post's numbers once, so that I don't add the same post again in another page. | FR-CRM-137 | ✅ |
+
 ---
 
 ## 4. Cross-Team Touchpoint: Production Team (Limited)

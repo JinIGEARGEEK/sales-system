@@ -26,7 +26,7 @@
         </NuxtLink>
       </li>
       <li v-if="quickAddItems.length > 0" class="flex flex-1 items-center justify-center">
-        <UDropdownMenu :items="quickAddItems" :content="{ side: 'top', align: 'center', sideOffset: 8 }" :ui="{ content: 'w-56' }">
+        <UDropdownMenu :items="quickAddItems" :content="{ side: 'top', align: 'center', sideOffset: 8 }" :ui="{ content: 'w-64' }">
           <UButton
             icon="material-symbols:add"
             color="primary"
@@ -78,13 +78,22 @@ const { menuList, isActive } = useNavMenu()
 // The sidebar entries the bar offers, in this order, when the viewer's role
 // has them (the same gating as the sidebar: an entry the sidebar hides is
 // never offered here).
-const BOTTOM_NAV_PATHS = [
-  { key: 'leads', path: '/crm/leads' },
-  { key: 'deals', path: '/crm/deals' },
-  { key: 'tasks', path: '/crm/tasks' },
-] as const
+// One set per workspace (useWorkspaceMode).
+const BOTTOM_NAV_PATHS = {
+  sales: [
+    { key: 'leads', path: '/crm/leads' },
+    { key: 'deals', path: '/crm/deals' },
+    { key: 'tasks', path: '/crm/tasks' },
+  ],
+  marketing: [
+    { key: 'marketing', path: '/marketing' },
+    { key: 'marketing-content', path: '/marketing/content' },
+    { key: 'marketing-calendar', path: '/marketing/calendar' },
+  ],
+} as const
 
-const items = computed(() => BOTTOM_NAV_PATHS.flatMap(({ key, path }) => {
+const { mode } = useWorkspaceMode()
+const items = computed(() => BOTTOM_NAV_PATHS[mode.value].flatMap(({ key, path }) => {
   const entry = menuList.value.find(e => !isNavMenuGroup(e) && e.path === path)
   return entry && !isNavMenuGroup(entry) ? [{ key, path, icon: entry.icon, label: entry.label }] : []
 }))
