@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-trends" :title="t('marketing.trends.heading')" :description="t('marketing.trends.subheading')" :actions="headerActions" :can-access="canAccess">
+    <template #tabs><MarketingSectionTabs /></template>
     <CrmStatusPill v-model="decision" class="mb-4" :options="decisionOptions" :aria-label="t('marketing.trends.filter')" data-cy="trend-filter" />
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">

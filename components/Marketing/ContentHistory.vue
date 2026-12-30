@@ -24,7 +24,7 @@ const props = defineProps<{ cardId: number }>()
 
 const { t, te } = useI18n()
 const { dateTimeFormat } = useFormatter()
-const { channelLabel, stageLabel } = useMarketingLabels()
+const { channelLabel, stageLabel, count } = useMarketingLabels()
 const contentStore = useMarketingContentStore()
 const teamMembersStore = useTeamMembersStore()
 
@@ -65,6 +65,8 @@ const describe = (entry: ContentHistoryEntry) => {
     case 'post_failed':
     case 'post_rescheduled':
       return t(`marketing.history.${entry.action}`, { user, channel: channelLabel(details.channel ?? '') })
+    case 'results_saved':
+      return t('marketing.history.results_saved', { user, channel: channelLabel(details.channel ?? ''), views: count(details.views) })
     default:
       return te(`marketing.history.${entry.action}`) ? t(`marketing.history.${entry.action}`, { user }) : `${user}: ${entry.action}`
   }

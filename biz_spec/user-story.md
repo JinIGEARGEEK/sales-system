@@ -158,6 +158,12 @@ Added 2026-09-01. Marketing ~~has no access to Leads/Deals/Quotes/Contracts/Paym
 | M-5 | As someone in Marketing, I want to see which posts beat what is normal for their channel, so that I repeat what works. | FR-CRM-130 | ✅ |
 | M-6 | As someone in Marketing, I want to keep competitors, trends and good first lines in one place and turn them into ideas, so that we don't start from an empty page. | FR-CRM-131 | ✅ |
 | M-7 | As a Sales Manager, I want ad spend next to the won deals it led to, so that budget goes to the campaigns that sell. | FR-CRM-132 | ✅ |
+| M-8 | As a Sales Rep, I want to send Marketing a question customers keep asking without leaving the Lead, so that there is a post I can point them to next time. | FR-CRM-133 | ✅ |
+| M-9 | As a Sales Rep, I want to find a live post and copy its link, so that I can send it to a customer while we are talking. | FR-CRM-134 | ✅ |
+| M-10 | As a Sales Rep, I want an alert when a new Lead is mine, so that I can call before it goes cold. | FR-CRM-135 | ✅ |
+| M-11 | As someone in Marketing, I want to see what became of the leads I passed on and why some were turned down, so that I send better ones. | FR-CRM-135 | ✅ |
+| M-12 | As someone in Marketing, I want to know which post brought in a lead, so that I make more of what sells and not only of what gets views. | FR-CRM-136 | ✅ |
+| M-13 | As someone in Marketing, I want to enter a post's numbers once, so that I don't add the same post again in another page. | FR-CRM-137 | ✅ |
 
 ---
 

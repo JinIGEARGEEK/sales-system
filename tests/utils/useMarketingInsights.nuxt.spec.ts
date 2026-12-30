@@ -16,5 +16,10 @@ describe('useMarketingInsights', () => {
     expect(page.posts.value.map(row => row.id)).toEqual([3, 1])
     page.channel.value = 'facebook'
     await vi.waitFor(() => expect(page.posts.value.map(row => row.id)).toEqual([2]))
+
+    // A result saved from any dialog reloads the open page.
+    const fetches = vi.mocked(useMarketingResultsStore().fetchInsights).mock.calls.length
+    useMarketingResultsStore().changes++
+    await vi.waitFor(() => expect(useMarketingResultsStore().fetchInsights).toHaveBeenCalledTimes(fetches + 1))
   })
 })

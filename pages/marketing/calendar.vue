@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-calendar" :title="t('marketing.calendar.heading')" :description="t('marketing.calendar.subheading')" :actions="headerActions" :can-access="canAccess">
+    <template #tabs><MarketingSectionTabs /></template>
     <div class="mb-3 flex flex-wrap items-center gap-2">
       <UButton color="neutral" variant="outline" size="sm" icon="material-symbols:chevron-left" :aria-label="t('marketing.calendar.previous')" data-cy="calendar-previous" @click="() => { month = shiftMonth(month, -1) }" />
       <h3 class="min-w-40 text-center text-base font-medium" aria-live="polite" data-cy="calendar-month">{{ monthName(month) }}</h3>

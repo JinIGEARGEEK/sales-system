@@ -88,7 +88,7 @@ export const hasFailedPost = (card: Pick<ContentCard, 'posts'>) => card.posts.so
 
 // ── The one next step on each card ─────────────────────────────────────
 
-export type ContentNextStepKey = 'approve' | 'approve_script' | 'add_file' | 'schedule' | 'mark_posted' | 'retry' | 'restore'
+export type ContentNextStepKey = 'approve' | 'approve_script' | 'add_file' | 'schedule' | 'mark_posted' | 'retry' | 'add_results' | 'restore'
 
 // The time a post is due to go out, as this browser's local time.
 export const postMoment = (post: Pick<ContentPost, 'post_date' | 'post_time'>): Date => {
@@ -109,7 +109,8 @@ export const contentNextStep = (card: Pick<ContentCard, 'stage' | 'posts'>, now:
     case 'dropped': return 'restore'
     default:
       if (hasFailedPost(card)) return 'retry'
-      return duePosts(card, now).length ? 'mark_posted' : null
+      if (duePosts(card, now).length) return 'mark_posted'
+      return card.posts.some(post => post.results_due) ? 'add_results' : null
   }
 }
 

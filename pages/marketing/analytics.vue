@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-analytics" :title="t('marketing.analytics.heading')" :description="t('marketing.analytics.subheading')" :actions="headerActions" :can-access="canAccess">
+    <MarketingResultsDue class="mb-4" :count="insights?.work?.results_due ?? 0" />
     <CrmStatusPill v-model="channel" class="mb-4" :options="channelOptions" :aria-label="t('marketing.fields.channel')" data-cy="marketing-channel-pill" />
 
     <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4" data-cy="marketing-analytics-tiles">
@@ -72,11 +73,12 @@
           <p v-if="!insights || insights.best_weekday === null" class="text-sm text-(--color-gray)">{{ t('marketing.common.notEnough') }}</p>
           <MarketingWeekdayBars v-else :weekdays="insights.weekdays" :best="insights.best_weekday" />
         </MarketingPanel>
+        <MarketingContentLeads v-if="canAccess" />
       </div>
     </div>
 
     <template #modals>
-      <MarketingResultsDialogs ref="dialogs" :channel="channel" @changed="load" />
+      <MarketingResultsDialogs ref="dialogs" :channel="channel" />
     </template>
   </CrmListPage>
 </template>
@@ -86,8 +88,8 @@ import { useI18n } from 'vue-i18n'
 import TABLE_CARD_TYPE from '~/constants/tableCardType'
 import { MARKETING_ROLES } from '~/constants/roles'
 
-// Which posts beat the channel's normal, which fell short, and what to fix
-// first. Normal is the median views of its posts of the last 30 days.
+// The numbers still to be added, which posts beat the channel's normal, which
+// fell short and what to fix first, and which posts brought in Leads. Normal is the median views of its posts of the last 30 days.
 const { t } = useI18n()
 useHead({ title: t('marketing.analytics.pageTitle') })
 

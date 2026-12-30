@@ -150,6 +150,10 @@ export default {
     deleted: 'Deleted ad campaign',
     hint: 'The ad this record came from. Left empty, a utm_campaign matching an ad campaign links it on save.',
     autoLinkNote: 'A utm_campaign is set: saving links this record to the ad campaign with that tag, if there is one. Clear utm_campaign to keep it unlinked.',
+    post: 'Post',
+    noPost: 'Not from a post',
+    postHint: 'The post that brought them in. For LINE or phone, ask and pick it here.',
+    postAutoLinkNote: 'The utm_campaign is a post\'s tracked link: saving links this record to that post. Clear utm_campaign to keep it unlinked.',
     tracking: 'Ad tracking (UTM)',
     trackingHint: 'Tags from the ad link the person clicked, usually filled in by the website form.',
     fields: {

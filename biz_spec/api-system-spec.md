@@ -994,7 +994,7 @@ Frontend: `pages/crm/campaigns/index.vue` (`TASK_ROLES`-gated, nav entry alongsi
 
 Marketing records which ad each Potential Customer / Lead / Deal came from and what each ad cost per month; a report sets spend against leads, won deals and revenue. The CRM never runs ads and never calls Facebook/Google: spend is typed in or imported from the platform's CSV export.
 
-**Attribution on Prospect, Lead, Deal** (same keys in requests and responses): `ad_campaign_id` (number | null, FK to AdCampaign, soft-deleted campaigns stay referenced), `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `click_id` (strings, trimmed, max 255 → 422 `too_long`). Optional on create (`POST /prospects`, `/leads`, `/deals` and the `/open` equivalents) and **optional on the full-record PUT: an omitted key keeps the stored value**, `""`/`null` clears. A non-null `ad_campaign_id` must name a live campaign (422 `invalid`). Auto-link on every create/update: when the result has no `ad_campaign_id` and `utm_campaign` matches exactly one live campaign's `utm_campaign` (case-insensitive, trimmed), it's linked. Conversions copy all 7 (Prospect → Lead, Lead → Deal) unless the convert body's `lead`/`deal` object sets a key. List filter `ad_campaign_id=<id>` on `GET /prospects`, `/leads`, `/deals`.
+**Attribution on Prospect, Lead, Deal** (same keys in requests and responses): `ad_campaign_id` (number | null, FK to AdCampaign, soft-deleted campaigns stay referenced), `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `click_id` (strings, trimmed, max 255 → 422 `too_long`). Optional on create (`POST /prospects`, `/leads`, `/deals` and the `/open` equivalents) and **optional on the full-record PUT: an omitted key keeps the stored value**, `""`/`null` clears. A non-null `ad_campaign_id` must name a live campaign (422 `invalid`). Auto-link on every create/update: when the result has no `ad_campaign_id` and `utm_campaign` matches exactly one live campaign's `utm_campaign` (case-insensitive, trimmed), it's linked. `content_card_id` (number | null, added 2026-12-30: the marketing post it came from, §7.10) follows the same rules and is linked by a `utm_campaign` of `post-<card id>`. Conversions copy all 8 (Prospect → Lead, Lead → Deal) unless the convert body's `lead`/`deal` object sets a key. List filter `ad_campaign_id=<id>` on `GET /prospects`, `/leads`, `/deals`.
 
 ```ts
 interface AdCampaign {
@@ -1027,9 +1027,9 @@ interface AdSpend { id: number; ad_campaign_id: number; month: string /* 'YYYY-M
 
 Production and Operation: 403 on all of the above. Frontend: `stores/adCampaigns.ts`, `pages/crm/ad-campaigns/index.vue` (`CrmAdCampaignModal`, `CrmAdSpendModal`, `CrmAdSpendImportModal` + `useAdSpendImport.ts`), `pages/crm/reports/ad-performance.vue`, and `CrmAdAttributionFields` on the Potential Customer / Lead / Deal create and detail forms (`useAdAttribution.ts`); `AD_CAMPAIGN_ROLES` in `constants/roles.ts`.
 
-### 7.10 Marketing mode (`FR-CRM-127` to `132`, added 2026-12-30)
+### 7.10 Marketing mode (`FR-CRM-127` to `137`, added 2026-12-30)
 
-The content board, post schedule, social results and research behind `/marketing/*`. Same text as `sales-system-api`'s §7.10, which is the source: change both together. **The CRM never calls a social platform and never publishes:** results are typed in or imported, and a person posts by hand and marks each post. Frontend: `interfaces/marketing.d.ts`, `stores/marketing{Content,Settings,Results,Research}.ts`, `composables/utils/use{ContentWorkflow,ContentActions,MarketingResults,MarketingInsights,SocialImport}.ts`.
+The content board, post schedule, social results and research behind `/marketing/*`. Same text as `sales-system-api`'s §7.10, which is the source: change both together. **The CRM never calls a social platform and never publishes:** results are typed in or imported, and a person posts by hand and marks each post. Frontend: `interfaces/marketing.d.ts`, `stores/marketing{Content,Settings,Results,Research,Sales}.ts`, `composables/utils/use{ContentWorkflow,ContentActions,MarketingResults,MarketingInsights,SocialImport,TrackedLink}.ts`.
 
 Roles: `models.MarketingRoles` (Admin, Sales Manager, Marketing) for everything. `models.MarketingContentRoles` adds **Operation** on the content board: it reads every card, and may `PATCH` only cards assigned to it, only `note`, `file_url`, `file_public`, `length`, and only the move production → ready. Sales Rep: `403`.
 
@@ -1051,12 +1051,17 @@ interface ContentCard {
   due_date: string | null; stage_entered_at: string; approved_at: string | null
   assignee_ids: number[]                   // ≤ 10, never null, order added
   posts: ContentPost[]                     // one per channel, never null
+  requested_by: number | null              // who sent the idea in from Sales
+  related_type: '' | 'deal' | 'lead' | 'prospect' | 'company' | 'contact'
+  related_id: number | null; related_name: string  // the record it came up on; read-only
 }
 interface ContentPost {
   id: number; card_id: number; channel: SocialChannel
   post_date: string; post_time: string     // 'YYYY-MM-DD', 'HH:MM', server-local
   status: 'scheduled' | 'posted' | 'failed' | 'cancelled'
   failure_reason: string; post_url: string; posted_at: string | null
+  results: { social_post_id, views, reach, likes, comments, saves, shares, updated_at } | null
+  results_due: boolean                     // out 7 to 60 days with no results yet
 }
 ```
 
@@ -1068,16 +1073,17 @@ interface ContentPost {
 
 | Method | Path | Notes |
 |---|---|---|
-| `GET` | `/marketing/contents` | Paginated (`per_page` ≤ 500), due first. `stage` (comma-separated), `assigned_to`, `q`, `posted_within_days`, `post_from`/`post_to` (cards with a non-cancelled post in the range). |
+| `GET` | `/marketing/contents` | Paginated (`per_page` ≤ 500), due first. `stage` (comma-separated), `assigned_to`, `q`, `posted_within_days`, `post_from`/`post_to` (cards with a non-cancelled post in the range), `results_due=true` (cards with a post whose results are due). |
 | `POST` | `/marketing/contents` | `title` required; `stage` idea (default) or script. `assignee_ids` defaults to the caller. `trend_id` marks that trend as used and links it. |
 | `GET` / `PATCH` / `DELETE` | `/marketing/contents/:id` | `PATCH`: only the keys sent. `DELETE`: soft, the creator or a manager. |
-| `GET` | `/marketing/contents/:id/history` | Newest first: `created`, `updated {fields}`, `moved {from, to}`, `reassigned {added, removed}`, `scheduled {posts}`, `schedule_cancelled`, `post_posted`/`post_failed`/`post_rescheduled {channel, ...}`. |
+| `GET` | `/marketing/contents/:id/history` | Newest first: `created`, `updated {fields}`, `moved {from, to}`, `reassigned {added, removed}`, `scheduled {posts}`, `schedule_cancelled`, `post_posted`/`post_failed`/`post_rescheduled {channel, ...}`, `results_saved {channel, views}`. |
 | `PUT` | `/marketing/contents/:id/schedule` | `{posts: [{channel, post_date, post_time}], captions?}`: the whole plan. From ready, scheduled or posted (`409` otherwise). A channel left out is cancelled unless posted. `422`: `posts` required/duplicate, `posts.<channel>` invalid/in_past/already_posted. |
 | `DELETE` | `/marketing/contents/:id/schedule` | Cancels what is still to go out. |
 | `PATCH` | `/marketing/posts/:id` | `{status?: posted\|failed\|scheduled, post_url?, failure_reason?, post_date?, post_time?}`; returns the card. Retrying a failed post needs a time that hasn't passed; `posted` → `scheduled` undoes a wrong click. |
-| `GET` / `PUT` | `/marketing/settings` | `{video_maker_id, graphics_maker_id, stage_days: {idea, script, reel, video, carousel, photo, ready} (1 to 60), channels: [{channel, enabled, days_ahead (0 to 60), time}]}`. The defaults until someone saves. |
+| `PUT` | `/marketing/posts/:id/results` | A posted post's numbers: `{views, reach, likes, comments, saves, shares, post_url?}` (one left out is kept; `views` is required the first time); returns the card. `409` when it isn't posted, or its address is already recorded for another card. |
+| `GET` / `PUT` | `/marketing/settings` | `{video_maker_id, graphics_maker_id, stage_days: {idea, script, reel, video, carousel, photo, ready} (1 to 60), channels: [{channel, enabled, days_ahead (0 to 60), time}], website_url}`. The defaults until someone saves. `website_url`: the page tracked links open; omitted = kept. |
 
-**Results.** `SocialPost {id, channel, title (first line), format | '', posted_on, url, views, reach, likes, comments, saves, shares}` and `SocialDailyStat {id, channel, day, views, reach, engagements, shares, new_followers, followers | null}` (one per channel and day).
+**Results.** `SocialPost {id, channel, title (first line), format | '', posted_on, url, views, reach, likes, comments, saves, shares}` and `SocialDailyStat {id, channel, day, views, reach, engagements, shares, new_followers, followers | null}` (one per channel and day). A `SocialPost` with a `content_post_id` holds that board post's results: there is one row per post, whether the numbers were typed on the card or imported. An import, or a result typed in on its own, finds the card by the post's address (`www`, a trailing slash and sharing tags don't matter).
 
 | Method | Path | Notes |
 |---|---|---|
@@ -1087,7 +1093,7 @@ interface ContentPost {
 | `POST` | `/marketing/social-stats/import` | The same import for daily rows. |
 | `GET` | `/marketing/insights?channel=` | Everything the Marketing overview and Analytics show. |
 
-Insights rules: the period is the 7 full days before today, against the 7 before. **Normal** is the median views of a channel's own posts of the last 30 days; `times_normal` = views / normal. A winner is at least 2 times normal. Best weekday = highest average daily reach over 4 weeks. A total with no recorded day is `null`, never 0. **Action**, first match wins: `add_numbers` (no results at all), `channel_silent` (a channel in use with no post for more than 30 days; the longest one), `repeat_winner` (the best recent post is a winner), `post_regularly`.
+Insights rules: the period is the 7 full days before today, against the 7 before. **Normal** is the median views of a channel's own posts of the last 30 days; `times_normal` = views / normal. A winner is at least 2 times normal. `work.results_due` counts posts, not cards. Best weekday = highest average daily reach over 4 weeks. A total with no recorded day is `null`, never 0. **Action**, first match wins: `add_numbers` (no results at all), `channel_silent` (a channel in use with no post for more than 30 days; the longest one), `repeat_winner` (the best recent post is a winner), `post_regularly`.
 
 **Research.**
 
@@ -1096,6 +1102,20 @@ Insights rules: the period is the 7 full days before today, against the 7 before
 | `GET` / `POST` / `PATCH` / `DELETE` | `/marketing/competitors[/:id]` | Every follower count is kept per day; `followers_change` compares with the newest count at least 7 days older than `checked_on` (`null` without one). |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/marketing/trends[/:id]` | `decision`: undecided, use, skip. |
 | `GET` / `POST` / `DELETE` | `/marketing/hooks[/:id]` | `GET`: `own` (first lines of the team's posts of the last 365 days by views, against their channel's median in that window) and `saved` lines. Saving the same line twice is `409`. |
+
+**With Sales** (`stores/marketingSales.ts`; API `internal/handlers/marketing_sales.go`). The first three are open to `SalesPipelineRoles` (Admin, Sales Manager, Sales Rep, Marketing); they never return a script or a marketing note. The rest are `MarketingRoles`.
+
+| Method | Path | Notes |
+|---|---|---|
+| `POST` / `GET` | `/marketing/idea-requests` | `POST {title (≤ 200), note?, related_type? + related_id?}` puts an idea on the board (`source: customer_question`, `requested_by` the caller, nobody assigned). `GET`: the caller's own, paginated. Both as `{id, title, stage, created_at, links: [{channel, url}]}`. |
+| `GET` | `/marketing/shared-content?q=&card_id=` | Everything live with an address, newest first, paginated: posted cards, and recorded social posts made outside the board. `{key, card_id \| null, title, text (a caption), format, posted_on, links}`. |
+| `GET` | `/marketing/post-options?q=&include=` | `{id, title}` of up to 50 cards that are scheduled or posted, for `content_card_id`. `include` always returns that card, even a deleted one. |
+| `GET` | `/marketing/handover?days=90` | Leads converted from a Potential Customer in the last `days`: `{days, handed_over, open, won, turned_down, won_value, unassigned, reasons: [{source: lead \| deal, reason, count}], recent (20)}`. Won or turned down by its Deal's status; without a Deal, a disqualified Lead is turned down. `reason: ""` = none given. |
+| `GET` | `/marketing/content-leads?days=90` | `{card_id, title, format, leads, deals, won_deals, won_value}` per post, most won value first. Leads are counted as in `/reports/ad-performance` (Potential Customers plus Leads that didn't come from one). |
+
+**Tracked links.** The frontend builds them: the page's address plus `utm_source=<channel>&utm_medium=social&utm_campaign=post-<card id>` (`marketing.links` in the rules contract). A website form that sends the tags on with the Potential Customer or Lead gets the record linked to the post; for a chat or a phone call someone picks the post.
+
+Bell kinds (`GET /notifications`): `content_card_assigned` and `content_request_posted` carry `related_type: "content_card"`, `lead_assigned` carries `"lead"` (`useInAppNotificationLink.ts` maps each to its page).
 
 ---
 

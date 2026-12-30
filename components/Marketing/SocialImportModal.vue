@@ -131,7 +131,7 @@ import type { ImportSheetRow } from '~/composables/utils/genericImport'
 import type { DateOrder, SocialImportField, SocialImportKind, SocialImportMapping } from '~/composables/utils/useSocialImport'
 
 const props = defineProps<{ open: boolean, defaultChannel?: SocialChannel }>()
-const emit = defineEmits<{ 'update:open': [value: boolean], imported: [] }>()
+const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const NOT_IN_FILE = 'none'
 const PREVIEW_ROWS = 5
@@ -255,7 +255,6 @@ const onImport = async () => {
     result.value = response
     step.value = 'result'
     success(t('marketing.import.imported'))
-    emit('imported')
   } catch (err) {
     // Nothing was written (one transaction): the columns stay for a retry.
     notifyApiError(err)

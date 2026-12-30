@@ -33,6 +33,8 @@ const lang = {
   retry: 'Retry',
   // Accessible name of an info-icon button that opens an explanatory tooltip.
   infoAbout: 'About {name}',
+  copied: 'Copied',
+  copyFailed: 'Couldn\'t copy. Select the text and copy it by hand.',
   scrollTabsLeft: 'Show earlier tabs',
   scrollTabsRight: 'Show more tabs',
   scrollLeftLanes: 'Scroll left to see more lanes',

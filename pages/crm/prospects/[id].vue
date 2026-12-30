@@ -11,6 +11,13 @@
           <template #actions>
             <div class="flex flex-wrap gap-2">
               <ButtonPrimary
+                :label="t('marketing.sendIdea.button')"
+                icon="material-symbols:lightbulb-outline"
+                outline
+                data-cy="prospect-send-idea"
+                @click="openIdea({ type: 'prospect', id: prospectId })"
+              />
+              <ButtonPrimary
                 v-if="prospect.converted_lead_id"
                 :label="t('crm.prospects.detail.viewLead')"
                 icon="material-symbols:open-in-new"
@@ -287,6 +294,7 @@ const goBack = useBackNavigation('/crm/prospects')
 const { parseTags } = useFormatter()
 
 const prospectId = Number(route.params.id)
+const { openIdea } = useQuickAdd()
 // Before guardMounted below: its callback runs during setup and calls loadAttachments.
 const { attachments: prospectAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, canManage: canManageAttachments, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('prospect', prospectId, { addSuccess: 'crm.leads.detail.addAttachmentSuccess', removeSuccess: 'crm.leads.detail.removeAttachmentSuccess' })
 const prospect = computed(() => prospectsStore.items.find(p => p.id === prospectId))

@@ -24,6 +24,8 @@ export interface ContentListParams {
   posted_within_days?: number
   post_from?: string
   post_to?: string
+  // Posted cards with a post that still needs its numbers.
+  results_due?: boolean
 }
 
 export const useMarketingContentStore = defineStore('marketingContent', {
@@ -80,6 +82,13 @@ export const useMarketingContentStore = defineStore('marketingContent', {
       const { $api } = useNuxtApp()
       const response = await $api.patch<ApiResponse<ContentCard>>(`/marketing/posts/${postId}`, changes)
       return this.saved(response.data.data)
+    },
+    // A posted post's numbers, kept once for every page that shows them.
+    async saveResults (postId: number, results: ContentResultsPayload): Promise<ContentCard> {
+      const { $api } = useNuxtApp()
+      const response = await $api.put<ApiResponse<ContentCard>>(`/marketing/posts/${postId}/results`, results)
+      useMarketingResultsStore().changes++
+      return this.replace(parseCard(response.data.data))
     },
     // Newest first.
     async fetchHistory (id: number): Promise<ContentHistoryEntry[]> {

@@ -21,7 +21,18 @@ interface ContentPost {
   failure_reason: string
   post_url: string
   posted_at: string | null
+  // The post's numbers (kept as its SocialPost, so Analytics reads the same
+  // ones); null until someone adds them.
+  results: ContentPostResults | null
+  // Out for a week and still without numbers.
+  results_due: boolean
 }
+
+type SocialPostCount = 'views' | 'reach' | 'likes' | 'comments' | 'saves' | 'shares'
+type ContentPostResults = Record<SocialPostCount, number> & { social_post_id: number, updated_at: string }
+// PUT /marketing/posts/:id/results: views is required the first time, a
+// count left out keeps what is stored.
+type ContentResultsPayload = Partial<Record<SocialPostCount, number>> & { post_url?: string }
 
 interface ContentCard {
   id: number
@@ -49,6 +60,12 @@ interface ContentCard {
   assignee_ids: number[]
   posts: ContentPost[]
   created_by: number | null
+  // Who sent it in from Sales, and the record it came up on ('' = none).
+  // Read-only.
+  requested_by: number | null
+  related_type: ActivityRelatedType | ''
+  related_id: number | null
+  related_name: string
   created_at: string
   updated_at: string
 }
@@ -85,6 +102,7 @@ interface ContentHistoryEntry {
     added?: number[]
     removed?: number[]
     channel?: SocialChannel
+    views?: number
     posts?: ContentScheduleSlot[]
     [key: string]: unknown
   } | null
@@ -106,6 +124,9 @@ interface MarketingSettings {
   graphics_maker_id: number | null
   stage_days: Record<ContentStageDaysKey, number>
   channels: ContentChannelSetting[]
+  // The page tracked links open unless another is typed; '' = not set. Left
+  // out of a PUT = kept.
+  website_url?: string
 }
 
 interface SocialPost {
@@ -122,8 +143,10 @@ interface SocialPost {
   comments: number
   saves: number
   shares: number
+  // The board's post these numbers belong to. Read-only.
+  content_post_id?: number | null
 }
-type SocialPostPayload = Omit<SocialPost, 'id'>
+type SocialPostPayload = Omit<SocialPost, 'id' | 'content_post_id'>
 
 interface SocialDailyStat {
   id: number
@@ -189,6 +212,8 @@ interface MarketingWork {
   scheduled: number
   overdue: number
   failed_posts: number
+  // Posts out for a week with no numbers yet.
+  results_due: number
   approved_this_week: number
 }
 // GET /marketing/insights
@@ -267,3 +292,81 @@ interface MarketingHookLibrary {
   winners: number
 }
 type MarketingHookPayload = { text: string, channel?: SocialChannel | '', views?: number, competitor_id?: number | null }
+
+// ── With Sales ─────────────────────────────────────────────────────────
+
+interface ContentLink {
+  channel: SocialChannel
+  url: string
+}
+// POST /marketing/idea-requests: a customer's question or an idea, from
+// anyone who works the sales pipeline.
+interface IdeaRequestPayload {
+  title: string
+  note?: string
+  related_type?: ActivityRelatedType
+  related_id?: number
+}
+// What the sender sees of it: never the script.
+interface IdeaRequest {
+  id: number
+  title: string
+  stage: ContentStage
+  created_at: string
+  // Where it is live.
+  links: ContentLink[]
+}
+// GET /marketing/shared-content: a live post to pass on to a customer.
+interface SharedContent {
+  // 'card-12' or 'post-7' (a post made outside the board).
+  key: string
+  card_id: number | null
+  title: string
+  // Its caption, '' when none was written.
+  text: string
+  format: ContentFormat | ''
+  posted_on: string
+  links: ContentLink[]
+}
+
+type HandoverResult = 'open' | 'won' | 'turned_down'
+interface HandoverLead {
+  lead_id: number
+  deal_id: number | null
+  prospect_id: number
+  name: string
+  company_name: string
+  assigned_to: number | null
+  handed_over_at: string
+  result: HandoverResult
+  // The Deal's stage once there is one, else the Lead's status.
+  stage: string
+  reason: string
+  value: number | null
+}
+// GET /marketing/handover: what became of the Leads that came from a
+// Potential Customer.
+interface MarketingHandover {
+  days: number
+  handed_over: number
+  open: number
+  won: number
+  turned_down: number
+  won_value: number
+  // Open with no owner.
+  unassigned: number
+  // `source` says which reason list; '' = none given. Most frequent first.
+  reasons: { source: 'lead' | 'deal', reason: string, count: number }[]
+  // The 20 newest.
+  recent: HandoverLead[]
+}
+// GET /marketing/content-leads
+interface ContentLeadsRow {
+  card_id: number
+  title: string
+  format: ContentFormat
+  leads: number
+  deals: number
+  won_deals: number
+  won_value: number
+}

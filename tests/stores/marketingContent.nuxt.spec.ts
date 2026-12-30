@@ -41,4 +41,15 @@ describe('stores/marketingContent', () => {
     expect(mockApi.patch).toHaveBeenCalledWith('/marketing/posts/1', { status: 'posted' })
     expect(store.items[0]!.stage).toBe('posted')
   })
+
+  it('results saved on a card update it and tell the open overview to reload', async () => {
+    const store = useMarketingContentStore()
+    const before = useMarketingResultsStore().changes
+    store.items = [makeContentCard({ stage: 'posted', posts: [makeContentPost({ status: 'posted', results_due: true })] })]
+    mockApi.put.mockResolvedValueOnce(apiResponse(makeContentCard({ stage: 'posted', posts: [makeContentPost({ status: 'posted' })] })))
+    await store.saveResults(1, { views: 900 })
+    expect(mockApi.put).toHaveBeenCalledWith('/marketing/posts/1/results', { views: 900 })
+    expect(store.items[0]!.posts[0]!.results_due).toBe(false)
+    expect(useMarketingResultsStore().changes).toBe(before + 1)
+  })
 })

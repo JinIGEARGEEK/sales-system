@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { NavMenuItem } from '~/composables/utils/useNavMenu'
 
 vi.mock('vue-i18n', async importOriginal => ({
   ...await importOriginal<typeof import('vue-i18n')>(),
@@ -57,11 +58,32 @@ describe('workspace mode', () => {
   it('gives each role its own marketing menu and start page', () => {
     useWorkspaceMode().setMode('marketing')
     const paths = () => useNavMenu().menuList.value.flatMap(item => ('path' in item ? [item.path] : []))
-    expect(paths()).toContain('/marketing/ads')
-    expect(paths()).toContain('/crm/ad-campaigns')
+    expect(paths()).toEqual(['/marketing', '/marketing/analytics', '/marketing/competitors', '/marketing/content', '/marketing/calendar', '/marketing/ads', '/crm/prospects', '/crm/campaigns'])
     expect(useNavMenu().homePath.value).toBe('/marketing')
     useUserStore().$patch({ role: 'Operation' })
     expect(paths().filter(path => String(path).startsWith('/marketing'))).toEqual(['/marketing/content', '/marketing/calendar'])
     expect(useNavMenu().homePath.value).toBe('/marketing/content')
+  })
+
+  it('adds up the badges of the pages behind one entry, in words', () => {
+    useWorkspaceMode().setMode('marketing')
+    useMarketingResultsStore().work = { scripts_to_approve: 2, failed_posts: 1, new_ideas: 3, ready_to_schedule: 0 } as MarketingWork
+    const board = () => useNavMenu().menuList.value.find(item => 'path' in item && item.path === '/marketing/content') as NavMenuItem
+    expect(board().badge).toBe(6)
+    expect(board().tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/content', 3], ['/marketing/ideas', 3]])
+    // Operation has no Ideas page, so its ideas don't count there either.
+    useUserStore().$patch({ role: 'Operation' })
+    expect(board().badge).toBe(3)
+    expect(board().tabs).toHaveLength(1)
+    useMarketingResultsStore().work = null
+  })
+
+  it('the "+" adds content in Marketing, and sends an idea to it from Sales', () => {
+    const labels = () => useQuickAddMenu().items.value.map(item => item.label)
+    expect(labels()).toEqual(['layout.quickAdd.logActivity', 'layout.quickAdd.addTask', 'layout.quickAdd.sendIdea'])
+    useWorkspaceMode().setMode('marketing')
+    expect(labels()).toEqual(['layout.quickAdd.addIdea', 'layout.quickAdd.addResults', 'layout.quickAdd.logActivity', 'layout.quickAdd.addTask'])
+    useUserStore().$patch({ role: 'Operation' })
+    expect(labels()).toEqual([])
   })
 })

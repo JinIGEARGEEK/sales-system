@@ -28,8 +28,9 @@
         <MarketingActionCard v-else :title="action.title" :body="action.body" :action-label="action.actionLabel" :to="action.to" @action="onAction" />
       </div>
 
-      <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-3">
-        <MarketingPanel :title="t('marketing.overview.dailyViews')" :hint="t('marketing.overview.dailyViewsHint')">
+      <!-- `contents` on phones, so Posts in 30 days can go last there. -->
+      <div class="min-w-0 gap-4 max-lg:contents lg:col-start-1 lg:row-span-2 lg:row-start-3 lg:flex lg:flex-col">
+        <MarketingPanel class="min-w-0" :title="t('marketing.overview.dailyViews')" :hint="t('marketing.overview.dailyViewsHint')">
           <template #actions>
             <CrmStatusPill v-model="channel" :options="channelOptions" :aria-label="t('marketing.fields.channel')" data-cy="marketing-channel-pill" />
           </template>
@@ -45,7 +46,7 @@
           <MarketingDailyViewsChart v-else :daily="insights.daily" :channel="channel" />
         </MarketingPanel>
 
-        <MarketingPanel :title="t('marketing.overview.topPosts')" :hint="t('marketing.overview.topPostsHint', { channel: channelLabel(channel) })">
+        <MarketingPanel class="min-w-0" :title="t('marketing.overview.topPosts')" :hint="t('marketing.overview.topPostsHint', { channel: channelLabel(channel) })">
           <template #actions>
             <UButton variant="link" size="sm" class="p-0" trailing-icon="material-symbols:arrow-forward-rounded" :label="t('marketing.overview.allPosts')" :to="{ path: '/marketing/analytics', query: { channel } }" />
           </template>
@@ -63,6 +64,19 @@
               </span>
             </li>
           </ol>
+        </MarketingPanel>
+
+        <MarketingPanel class="min-w-0 max-lg:order-last" :title="t('marketing.overview.posts30')" :hint="t('marketing.overview.posts30Hint')">
+          <USkeleton v-if="!insights" class="h-24 w-full" />
+          <ul v-else class="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2" data-cy="marketing-posts-30d">
+            <li v-for="row in insights.channels" :key="row.channel" class="flex items-center justify-between gap-2">
+              <span class="min-w-0">
+                <MarketingChannelLabel :channel="row.channel" />
+                <span class="block pl-5.5 text-xs text-(--color-gray)">{{ t('marketing.overview.followers', { count: count(row.followers) }) }}</span>
+              </span>
+              <span class="tabular-nums" :title="row.last_post_on ? t('marketing.overview.lastPost', { date: shortDay(row.last_post_on) }) : undefined">{{ t('marketing.common.posts', { count: row.posts_30d }, row.posts_30d) }}</span>
+            </li>
+          </ul>
         </MarketingPanel>
       </div>
 
@@ -88,26 +102,14 @@
             <MarketingWeekdayBars :weekdays="insights.weekdays" :best="insights.best_weekday" />
           </template>
         </MarketingPanel>
-
-        <MarketingPanel :title="t('marketing.overview.posts30')" :hint="t('marketing.overview.posts30Hint')">
-          <USkeleton v-if="!insights" class="h-24 w-full" />
-          <ul v-else class="flex flex-col gap-2 text-sm" data-cy="marketing-posts-30d">
-            <li v-for="row in insights.channels" :key="row.channel" class="flex items-center justify-between gap-2">
-              <span class="min-w-0">
-                <MarketingChannelLabel :channel="row.channel" />
-                <span class="block pl-5.5 text-xs text-(--color-gray)">{{ t('marketing.overview.followers', { count: count(row.followers) }) }}</span>
-              </span>
-              <span class="tabular-nums" :title="row.last_post_on ? t('marketing.overview.lastPost', { date: shortDay(row.last_post_on) }) : undefined">{{ t('marketing.common.posts', { count: row.posts_30d }, row.posts_30d) }}</span>
-            </li>
-          </ul>
-        </MarketingPanel>
       </div>
     </div>
 
-    <DashboardProspectSummary class="mt-6 mb-0!" :summary="prospectSummary" :loading="prospectSummaryLoading" />
+    <DashboardProspectSummary class="mt-6" :summary="prospectSummary" :loading="prospectSummaryLoading" />
+    <MarketingHandover v-if="canAccess" />
 
     <template #modals>
-      <MarketingResultsDialogs ref="dialogs" :channel="channel" @changed="load" />
+      <MarketingResultsDialogs ref="dialogs" :channel="channel" />
     </template>
   </CrmListPage>
 </template>
@@ -118,7 +120,8 @@ import { MARKETING_ROLES } from '~/constants/roles'
 
 // Marketing's overview: what the last 7 full days brought, the viewer's own
 // tasks, the one thing to do next (the API's rules), the content work waiting
-// for someone, and the Potential Customers it all leads to.
+// for someone, the Potential Customers it all leads to, and what became of
+// the ones handed to Sales.
 const { t } = useI18n()
 useHead({ title: t('marketing.overview.pageTitle') })
 
@@ -151,6 +154,7 @@ const workRows = computed(() => {
     { key: 'scripts', value: work.scripts_to_approve, to: '/marketing/content', bad: false },
     { key: 'ideas', value: work.new_ideas, to: '/marketing/ideas', bad: false },
     { key: 'ready', value: work.ready_to_schedule, to: '/marketing/scheduler', bad: false },
+    { key: 'results', value: work.results_due, to: '/marketing/analytics', bad: false },
   ].filter(row => row.value > 0).map(row => ({ ...row, label: t(`marketing.overview.workRows.${row.key}`) }))
 })
 
@@ -162,5 +166,6 @@ const headerActions = computed<CrmHeaderAction[]>(() => [
   { key: 'import', label: t('marketing.results.import'), icon: 'material-symbols:upload-file-outline', dataCy: 'marketing-import', onSelect: () => dialogs.value?.openImport() },
   { key: 'stat', label: t('marketing.results.addStat'), icon: 'material-symbols:edit-calendar-outline', dataCy: 'marketing-add-stat', onSelect: () => dialogs.value?.openStat() },
   { key: 'post', label: t('marketing.results.addPost'), mobileLabel: t('layout.headerActions.add'), icon: 'material-symbols:add', primary: true, dataCy: 'marketing-add-post', onSelect: () => dialogs.value?.openPost() },
+  { key: 'how', label: t('marketing.overview.howItWorks'), icon: 'material-symbols:account-tree-outline', to: '/marketing/how-it-works', overflow: true, dataCy: 'marketing-how-it-works' },
 ])
 </script>

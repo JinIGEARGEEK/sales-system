@@ -16,6 +16,7 @@
       </p>
 
       <Form ref="formRef">
+        <MarketingRequestedBy v-if="card?.requested_by" v-show="shows('details')" class="mb-3" :card="card" />
         <div v-show="shows('details')" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InputText v-model="form.title" class="sm:col-span-2" :label="t('marketing.card.title')" name="title" :rules="`required|max:${CONTENT_LIMITS.max_title_length}`" :disable="!can('title')" data-cy="content-title" />
           <InputSelect v-model="form.format" :options="formatOptions" :label="t('marketing.fields.format')" name="format" rules="required" :disable="!can('format')" data-cy="content-format" />
@@ -281,10 +282,12 @@ const submit = async (to?: ContentStage) => {
 }
 
 const nextStep = computed(() => (props.card ? contentNextStep(props.card) : null))
-// Posting is marked per channel on the Posts tab, so it has no footer button.
+// Posting is marked, and results added, per channel on the Posts tab: no
+// footer button for those.
+const POSTS_TAB_STEPS: (ContentNextStepKey | null)[] = ['mark_posted', 'retry', 'add_results']
 const footerStep = computed(() => {
   const step = nextStep.value
-  if (!step || step === 'mark_posted' || step === 'retry' || !onForm.value) return null
+  if (!step || POSTS_TAB_STEPS.includes(step) || !onForm.value) return null
   return canTakeNextStep(access.value, step) ? step : null
 })
 const STEP_STAGES: Partial<Record<ContentNextStepKey, ContentStage>> = { approve: 'script', approve_script: 'production', add_file: 'ready', restore: 'idea' }

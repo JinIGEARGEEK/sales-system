@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-scheduler" :title="t('marketing.scheduler.heading')" :description="t('marketing.scheduler.subheading')" :can-access="canAccess">
+    <template #tabs><MarketingSectionTabs /></template>
     <USkeleton v-if="loading" class="h-80 w-full rounded-lg" />
     <TableEmpty
       v-else-if="!card && ready.length === 0"
@@ -49,6 +50,8 @@
           <li v-if="openRows.length === 0" class="text-(--color-gray)">{{ t('marketing.scheduler.noChannel') }}</li>
         </ul>
         <ButtonPrimary block :label="t(card.stage === 'ready' ? 'marketing.scheduler.confirm' : 'marketing.scheduler.confirmChange')" icon="material-symbols:schedule-send-outline" :disabled="openRows.length === 0 || hasErrors" :loading="saving" data-cy="scheduler-confirm" @click="save" />
+        <UButton block class="mt-2" size="sm" color="neutral" variant="ghost" icon="material-symbols:add-link" :label="t('marketing.trackedLink.button')" data-cy="scheduler-tracked-link" @click="() => { linkOpen = true }" />
+        <MarketingTrackedLinkModal v-model:open="linkOpen" :card="card" />
       </MarketingPanel>
     </div>
   </CrmListPage>
@@ -162,6 +165,7 @@ const load = async () => {
 }
 guardMounted(load)
 
+const linkOpen = ref(false)
 const saving = ref(false)
 const save = async () => {
   const target = card.value

@@ -9,6 +9,10 @@ export const MARKETING_RESULT_RULES = {
   winning_multiple: 2,
   silent_days: 30,
   weekly_post_goal: 2,
+  // A post's numbers are asked for from a week after it went out, for two
+  // months.
+  results_due_days: 7,
+  results_due_until_days: 60,
 } as const
 
 export const TREND_DECISIONS: TrendDecision[] = ['undecided', 'use', 'skip']

@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-hooks" :title="t('marketing.hooks.heading')" :description="t('marketing.hooks.subheading')" :actions="headerActions" :filter-count="activeCount" :can-access="canAccess" @clear-filters="clearFilters">
+    <template #tabs><MarketingSectionTabs /></template>
     <template #filters>
       <div class="flex flex-col gap-2 sm:flex-row">
         <InputText v-model="search" class="flex-1" icon="material-symbols:search" :placeholder="t('marketing.hooks.searchPlaceholder')" name="search" data-cy="hook-search" />

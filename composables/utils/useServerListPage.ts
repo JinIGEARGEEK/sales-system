@@ -34,12 +34,17 @@ export const useServerListPage = <T>(
   let fetchedPage: number | null = null
   let fetchedPerPage: number | null = null
 
+  // Only the latest request's answer counts: a slow earlier one (another tab,
+  // a shorter search) must not replace it.
+  let latest = 0
   const fetch = async () => {
+    const current = ++latest
     fetchedPage = page.value
     fetchedPerPage = perPage.value
     loading.value = true
     try {
       const result = await fetchPage({ page: page.value, per_page: perPage.value, ...buildParams() })
+      if (current !== latest) return
       rows.value = result.items
       total.value = result.total
       totalPage.value = result.totalPage
@@ -47,9 +52,9 @@ export const useServerListPage = <T>(
       // Every caller (onMounted, page/per-page change, debounced search) invokes
       // `fetch()` fire-and-forget with no `.catch()` of its own; handle it once
       // here instead of requiring every call site to remember to.
-      notifyApiError(err)
+      if (current === latest) notifyApiError(err)
     } finally {
-      loading.value = false
+      if (current === latest) loading.value = false
     }
   }
 

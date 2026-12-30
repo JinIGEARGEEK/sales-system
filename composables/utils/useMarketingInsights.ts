@@ -27,7 +27,8 @@ export const useMarketingInsights = () => {
       if (current === seq) loading.value = false
     }
   }
-  watch(channel, load)
+  // Also after any result is saved, whichever dialog did it.
+  watch([channel, () => resultsStore.changes], load)
 
   const selected = computed(() => insights.value?.channels.find(row => row.channel === channel.value) ?? null)
   // The API sends every channel's posts; a page shows the picked channel's,

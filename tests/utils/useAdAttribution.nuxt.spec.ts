@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest'
 
 describe('emptyAdAttribution', () => {
-  it('has all seven keys, strings empty and the campaign null', () => {
+  it('has all eight keys, strings empty and the campaign and post null', () => {
     const empty = emptyAdAttribution()
     expect(Object.keys(empty).sort()).toEqual([...AD_ATTRIBUTION_FIELD_NAMES].sort())
     expect(empty.ad_campaign_id).toBeNull()
+    expect(empty.content_card_id).toBeNull()
     for (const key of AD_TRACKING_KEYS) expect(empty[key]).toBe('')
   })
 
@@ -27,7 +28,7 @@ describe('adAttributionOf', () => {
 })
 
 describe('adAttributionPayload', () => {
-  it('sends all seven keys with strings trimmed', () => {
+  it('sends all eight keys with strings trimmed', () => {
     const payload = adAttributionPayload({ ...emptyAdAttribution(), ad_campaign_id: 2, utm_campaign: '  spring  ', utm_medium: 'cpc ' })
     expect(Object.keys(payload).sort()).toEqual([...AD_ATTRIBUTION_FIELD_NAMES].sort())
     expect(payload.utm_campaign).toBe('spring')
@@ -48,7 +49,8 @@ describe('hasAdAttribution / hasAdTracking', () => {
     expect(hasAdAttribution({ ...emptyAdAttribution(), utm_source: '  ' })).toBe(false)
   })
 
-  it('is true with a campaign or any tracking tag', () => {
+  it('is true with a campaign, a post or any tracking tag', () => {
+    expect(hasAdAttribution({ ...emptyAdAttribution(), content_card_id: 1 })).toBe(true)
     expect(hasAdAttribution({ ...emptyAdAttribution(), ad_campaign_id: 1 })).toBe(true)
     expect(hasAdAttribution({ ...emptyAdAttribution(), click_id: 'x' })).toBe(true)
   })

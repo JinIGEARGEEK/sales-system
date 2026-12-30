@@ -23,6 +23,7 @@ describe('content workflow', () => {
     expect(contentNextStep(card({ post_date: '2026-12-30', post_time: '10:00' }), NOW)).toBe('mark_posted')
     expect(contentNextStep(card({ status: 'failed' }), NOW)).toBe('retry')
     expect(contentNextStep(card({ status: 'posted', post_date: '2026-12-01' }), NOW)).toBeNull()
+    expect(contentNextStep(card({ status: 'posted', post_date: '2026-12-01', results_due: true }), NOW)).toBe('add_results')
   })
 
   it('names what a stage still needs, in the order it is asked for', () => {

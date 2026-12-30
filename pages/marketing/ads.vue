@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-ads" :title="t('marketing.ads.heading')" :description="t('marketing.ads.subheading')" :actions="headerActions" :can-access="canAccess">
+    <template #tabs><MarketingSectionTabs /></template>
     <div class="mb-4 flex flex-wrap gap-2">
       <CrmStatusPill v-model="period" :options="periodOptions" :aria-label="t('marketing.ads.period')" data-cy="ads-period" />
       <InputSelect v-model="platform" size="sm" class="w-full sm:w-44" :options="platformFilterOptions" :aria-label="t('marketing.ads.platform')" name="platform" />

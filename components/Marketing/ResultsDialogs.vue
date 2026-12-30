@@ -1,11 +1,11 @@
 <template>
   <!-- The three ways results get in (a post, a day's totals, a file), shared
-  by the Overview and Analytics. The page opens them through a ref and
-  reloads on `changed`. -->
+  by the Overview, Analytics and the "+" menu, which open them through a
+  ref. An open page reloads by itself (useMarketingInsights). -->
   <div>
     <MarketingSocialPostModal v-model:open="postOpen" :post="editingPost" :channel="channel" @submit="onPost" />
-    <MarketingSocialStatModal v-model:open="statOpen" :channel="channel" @saved="emit('changed')" />
-    <MarketingSocialImportModal v-model:open="importOpen" :default-channel="channel" @imported="emit('changed')" />
+    <MarketingSocialStatModal v-model:open="statOpen" :channel="channel" />
+    <MarketingSocialImportModal v-model:open="importOpen" :default-channel="channel" />
     <CrmConfirmDeleteModal
       v-model:open="deleteOpen"
       :title="t('marketing.postModal.deleteTitle')"
@@ -19,7 +19,6 @@
 import { useI18n } from 'vue-i18n'
 
 defineProps<{ channel?: SocialChannel }>()
-const emit = defineEmits<{ changed: [] }>()
 
 const { t } = useI18n()
 const { success } = useNotify()
@@ -36,7 +35,6 @@ const onPost = async (payload: SocialPostPayload) => {
     if (editingPost.value) await resultsStore.patchPost(editingPost.value.id, payload)
     else await resultsStore.addPost(payload)
     success(t(editingPost.value ? 'marketing.postModal.updated' : 'marketing.postModal.added'))
-    emit('changed')
   } catch (err) {
     notifyApiError(err)
     return submitFailure(err)
@@ -49,7 +47,6 @@ const onDelete = async () => {
   try {
     await resultsStore.removePost(deleteTarget.value.id)
     success(t('marketing.postModal.deleted'))
-    emit('changed')
   } catch (err) {
     notifyApiError(err)
   }

@@ -1,6 +1,7 @@
 <template>
   <!-- How the content board works for this team: who gets a card entering
-  production, how long each stage takes, and the suggested post times. -->
+  production, how long each stage takes, the suggested post times, and the
+  page tracked links open. -->
   <UModal
     :open="open"
     :title="t('marketing.settings.title')"
@@ -46,6 +47,10 @@
               </li>
             </ul>
           </section>
+          <section>
+            <InputText v-model="form.website_url" :label="t('marketing.settings.website')" name="website_url" inputmode="url" placeholder="https://" data-cy="marketing-website-url" />
+            <p class="mt-1 text-xs text-(--color-gray)">{{ t('marketing.settings.websiteHint') }}</p>
+          </section>
         </div>
       </Form>
     </template>
@@ -82,6 +87,7 @@ const emptyForm = () => {
     graphics_maker_id: settings.graphics_maker_id === null ? NOBODY : String(settings.graphics_maker_id),
     stage_days: { ...settings.stage_days },
     channels: settings.channels.map(channel => ({ ...channel })),
+    website_url: settings.website_url ?? '',
   }
 }
 const { form, formRef, validateThenSubmit, showApiFieldErrors, loading, guard, guardDismiss, markClean } = useModalForm(() => props.open, emptyForm)
@@ -126,6 +132,7 @@ const onSubmit = guard(async () => {
       graphics_maker_id: maker(form.graphics_maker_id),
       stage_days: Object.fromEntries(STAGE_DAY_KEYS.map(key => [key, Number(form.stage_days[key])])) as MarketingSettings['stage_days'],
       channels: form.channels.map(channel => ({ ...channel, days_ahead: Number(channel.days_ahead) })),
+      website_url: form.website_url.trim(),
     })
     success(t('marketing.settings.saved'))
     emit('update:open', false)

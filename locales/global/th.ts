@@ -31,6 +31,8 @@ export default {
   backToList: 'กลับไปยังรายการ',
   back: 'ย้อนกลับ',
   infoAbout: 'เกี่ยวกับ{name}',
+  copied: 'คัดลอกสำเร็จ',
+  copyFailed: 'คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง',
   retry: 'ลองอีกครั้ง',
   scrollTabsLeft: 'เลื่อนดูแท็บก่อนหน้า',
   scrollTabsRight: 'เลื่อนดูแท็บเพิ่มเติม',

@@ -75,7 +75,7 @@ const next = async (target: ContentCard) => {
   if (busyId.value !== null) return
   const step = contentNextStep(target)
   if (step === 'schedule') return goSchedule(target)
-  if (step === 'mark_posted' || step === 'retry') return openCard(target, 'posts')
+  if (step === 'mark_posted' || step === 'retry' || step === 'add_results') return openCard(target, 'posts')
   if (step === 'approve_script' && contentMoveNeeds(target, 'production')) return openCard(target, 'script')
   if (step === 'add_file' && contentMoveNeeds(target, 'ready')) return openCard(target, 'file')
   busyId.value = target.id

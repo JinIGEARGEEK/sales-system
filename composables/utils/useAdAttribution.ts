@@ -1,9 +1,10 @@
 import { useI18n } from 'vue-i18n'
 
 // Ad attribution on Potential Customers, Leads and Deals (2026-12-05): the ad
-// campaign a record came from plus the raw UTM tags/click id. The form side
+// campaign and the post (content card) a record came from, plus the raw UTM
+// tags/click id. The form side
 // is CrmAdAttributionFields (v-model of an AdAttributionFields); these
-// helpers hydrate it from a record and turn it back into the 7 keys a create
+// helpers hydrate it from a record and turn it back into the 8 keys a create
 // or the detail form's PUT sends. Other writes (Kanban drags, one-field
 // edits, full*UpdatePayload()) leave the keys out, which the API reads as
 // "keep" (interfaces/crm.d.ts' AdAttributionFields).
@@ -16,13 +17,14 @@ export const AD_TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'ut
 export type AdTrackingKey = typeof AD_TRACKING_KEYS[number]
 
 // Every attribution key: where a 422's `fields` can land on a form.
-export const AD_ATTRIBUTION_FIELD_NAMES: AdAttributionKey[] = ['ad_campaign_id', ...AD_TRACKING_KEYS]
+export const AD_ATTRIBUTION_FIELD_NAMES: AdAttributionKey[] = ['ad_campaign_id', 'content_card_id', ...AD_TRACKING_KEYS]
 
 // Mirrors the API's AdPlatform values.
 export const AD_PLATFORMS: AdPlatform[] = ['facebook', 'google', 'tiktok', 'line', 'linkedin', 'other']
 
 export const emptyAdAttribution = (): AdAttributionFields => ({
   ad_campaign_id: null,
+  content_card_id: null,
   utm_source: '',
   utm_medium: '',
   utm_campaign: '',
@@ -31,14 +33,16 @@ export const emptyAdAttribution = (): AdAttributionFields => ({
   click_id: '',
 })
 
-// Whether a record carries any ad attribution (a campaign or a tracking tag).
+// Whether a record carries any attribution (a campaign, a post or a
+// tracking tag).
 export const hasAdAttribution = (value: AdAttributionFields): boolean =>
-  value.ad_campaign_id !== null || AD_TRACKING_KEYS.some(key => Boolean(value[key]?.trim()))
+  value.ad_campaign_id !== null || value.content_card_id !== null || AD_TRACKING_KEYS.some(key => Boolean(value[key]?.trim()))
 
 // A record's attribution as form values (missing keys from an older API
 // build read as empty).
 export const adAttributionOf = (record: Partial<AdAttributionFields> | null | undefined): AdAttributionFields => ({
   ad_campaign_id: record?.ad_campaign_id ?? null,
+  content_card_id: record?.content_card_id ?? null,
   utm_source: record?.utm_source ?? '',
   utm_medium: record?.utm_medium ?? '',
   utm_campaign: record?.utm_campaign ?? '',
@@ -47,9 +51,10 @@ export const adAttributionOf = (record: Partial<AdAttributionFields> | null | un
   click_id: record?.click_id ?? '',
 })
 
-// What a create/PUT sends: all 7 keys, strings trimmed ('' / null clear).
+// What a create/PUT sends: all 8 keys, strings trimmed ('' / null clear).
 export const adAttributionPayload = (form: AdAttributionFields): AdAttributionFields => ({
   ad_campaign_id: form.ad_campaign_id ?? null,
+  content_card_id: form.content_card_id ?? null,
   utm_source: form.utm_source.trim(),
   utm_medium: form.utm_medium.trim(),
   utm_campaign: form.utm_campaign.trim(),

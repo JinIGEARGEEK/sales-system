@@ -366,7 +366,7 @@ interface CustomFieldsUpdate {
 type CustomFieldFormValues = Record<string, string | boolean>
 
 // Ad attribution (2026-12-05): which ad a Potential Customer / Lead / Deal
-// came from. Same 7 keys on all three records and in their API responses.
+// came from. Same 8 keys on all three records and in their API responses.
 // Optional on the record types only because older API builds didn't send
 // them. On the full-record PUTs they are optional too (omitted = the API
 // keeps the stored value, like custom_fields), so a patch() leaves them
@@ -378,6 +378,9 @@ interface AdAttributionFields {
   // FK to AdCampaign (a soft-deleted campaign stays referenced). The API
   // fills it when utm_campaign matches exactly one campaign's utm_campaign.
   ad_campaign_id: number | null
+  // FK to the content card (a post) it came from. The API fills it when
+  // utm_campaign is that card's tracked link ("post-12").
+  content_card_id: number | null
   utm_source: string
   utm_medium: string
   utm_campaign: string
@@ -1063,6 +1066,8 @@ interface ActivityFormSubmit {
 // the top-bar bell. Named InAppNotification so it doesn't shadow the DOM's
 // own Notification type.
 type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_card_assigned' | 'team_card_mention' | 'content_card_assigned'
+  // Sales and Marketing: the idea you sent in is live, a Lead is now yours.
+  | 'content_request_posted' | 'lead_assigned'
 
 interface InAppNotification {
   id: number

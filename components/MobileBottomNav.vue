@@ -26,7 +26,7 @@
         </NuxtLink>
       </li>
       <li v-if="quickAddItems.length > 0" class="flex flex-1 items-center justify-center">
-        <UDropdownMenu :items="quickAddItems" :content="{ side: 'top', align: 'center', sideOffset: 8 }" :ui="{ content: 'w-56' }">
+        <UDropdownMenu :items="quickAddItems" :content="{ side: 'top', align: 'center', sideOffset: 8 }" :ui="{ content: 'w-64' }">
           <UButton
             icon="material-symbols:add"
             color="primary"

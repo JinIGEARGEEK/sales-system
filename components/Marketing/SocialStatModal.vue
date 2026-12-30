@@ -43,7 +43,7 @@
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ open: boolean, channel?: SocialChannel }>()
-const emit = defineEmits<{ 'update:open': [value: boolean], saved: [] }>()
+const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
 const COUNTS = ['views', 'reach', 'engagements', 'shares', 'new_followers', 'followers'] as const
 type CountField = typeof COUNTS[number]
@@ -83,7 +83,6 @@ const onSubmit = guard(async () => {
     await resultsStore.saveStat({ channel: form.channel as SocialChannel, day: form.day, ...counts })
     success(t('marketing.statModal.saved'))
     markClean()
-    emit('saved')
     emit('update:open', false)
   } catch (err) {
     notifyApiError(err)
@@ -97,7 +96,6 @@ const onDelete = async () => {
     await resultsStore.removeStat(recorded.value.id)
     success(t('marketing.statModal.deleted'))
     markClean()
-    emit('saved')
     emit('update:open', false)
   } catch (err) {
     notifyApiError(err)

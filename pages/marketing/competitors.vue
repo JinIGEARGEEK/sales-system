@@ -1,5 +1,6 @@
 <template>
   <CrmListPage page-key="marketing-competitors" :title="t('marketing.competitors.heading')" :description="t('marketing.competitors.subheading')" :actions="headerActions" :can-access="canAccess">
+    <template #tabs><MarketingSectionTabs /></template>
     <div v-if="loading" class="grid grid-cols-2 gap-3 lg:grid-cols-4"><USkeleton v-for="n in 4" :key="n" class="h-24 w-full rounded-lg" /></div>
     <TableEmpty
       v-else-if="competitors.length === 0"

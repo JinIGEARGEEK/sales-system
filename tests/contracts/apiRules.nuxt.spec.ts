@@ -46,6 +46,7 @@ import {
   SOCIAL_CHANNELS,
 } from '~/composables/utils/useContentWorkflow'
 import { MARKETING_RESULT_RULES, TREND_DECISIONS } from '~/composables/utils/useMarketingResults'
+import { CONTENT_LINK } from '~/composables/utils/useTrackedLink'
 import enMarketing from '~/locales/marketing/en'
 import thMarketing from '~/locales/marketing/th'
 import {
@@ -278,6 +279,7 @@ describe('API rules contract', () => {
       expect(MARKETING_RESULT_RULES).toEqual(marketing.results)
       expect(DEFAULT_CONTENT_STAGE_DAYS).toEqual(marketing.default_stage_days)
       expect(DEFAULT_CONTENT_CHANNELS).toEqual(marketing.default_channels)
+      expect(CONTENT_LINK).toEqual(marketing.links)
     })
 
     it('has the API\'s roles', () => {

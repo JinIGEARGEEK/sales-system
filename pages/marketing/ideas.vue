@@ -1,7 +1,8 @@
 <template>
   <CrmListPage page-key="marketing-ideas" :title="t('marketing.ideas.heading')" :description="t('marketing.ideas.subheading')" :actions="headerActions" :can-access="canAccess">
     <template #tabs>
-      <TabStrip v-model="tab" class="mb-4" :items="tabItems" data-cy="ideas-tabs" />
+      <MarketingSectionTabs />
+      <CrmStatusPill v-model="tab" class="mb-4" :options="tabItems" :aria-label="t('marketing.ideas.show')" data-cy="ideas-tabs" />
     </template>
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -21,7 +22,8 @@
             <p v-if="card.hot_reason || card.note" class="line-clamp-2 text-sm text-(--color-dark-gray)">{{ card.hot_reason || card.note }}</p>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <MarketingContentChips :card="card" />
-              <span class="text-xs text-(--color-gray)">{{ t('marketing.ideas.from', { source: sourceLabel(card.source) }) }}</span>
+              <MarketingRequestedBy v-if="card.requested_by" :card="card" />
+              <span v-else class="text-xs text-(--color-gray)">{{ t('marketing.ideas.from', { source: sourceLabel(card.source) }) }}</span>
             </div>
             <div class="flex flex-wrap gap-2">
               <template v-if="card.stage === 'idea'">
@@ -79,10 +81,10 @@ const dialogs = useTemplateRef('dialogs')
 const TABS = ['new', 'considering', 'dropped'] as const
 type IdeaTab = typeof TABS[number]
 const picked = useQuerySyncedRef<IdeaTab>('tab', 'new', 0, TABS)
-const tab = computed<string | number>({ get: () => picked.value, set: (value) => { picked.value = value as IdeaTab } })
+const tab = computed<string>({ get: () => picked.value, set: (value) => { picked.value = value as IdeaTab } })
 
 const inTab = (card: ContentCard, value: IdeaTab) => (value === 'dropped' ? card.stage === 'dropped' : card.stage === 'idea' && card.idea_status === value)
-const tabItems = computed(() => TABS.map(value => ({ value, label: `${t(`marketing.ideas.tabs.${value}`)} (${contentStore.items.filter(card => inTab(card, value)).length})` })))
+const tabItems = computed<Select[]>(() => TABS.map(value => ({ value, label: `${t(`marketing.ideas.tabs.${value}`)} (${contentStore.items.filter(card => inTab(card, value)).length})` })))
 // Ideas with a reason to do them first, then the oldest due.
 const byWorth = (a: ContentCard, b: ContentCard) => Number(!!b.hot_reason) - Number(!!a.hot_reason)
 const shown = computed(() => sortContentCards(contentStore.items.filter(card => inTab(card, picked.value)), 'idea').sort(byWorth))

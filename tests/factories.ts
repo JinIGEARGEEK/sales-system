@@ -161,6 +161,8 @@ export const makeContentPost = (overrides: Partial<ContentPost> = {}): ContentPo
   failure_reason: '',
   post_url: '',
   posted_at: null,
+  results: null,
+  results_due: false,
   ...overrides,
 })
 
@@ -186,6 +188,10 @@ export const makeContentCard = (overrides: Partial<ContentCard> = {}): ContentCa
   assignee_ids: [],
   posts: [],
   created_by: 1,
+  requested_by: null,
+  related_type: '',
+  related_id: null,
+  related_name: '',
   created_at: '2026-12-01T03:00:00Z',
   updated_at: '2026-12-01T03:00:00Z',
   ...overrides,

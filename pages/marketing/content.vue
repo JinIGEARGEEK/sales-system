@@ -9,6 +9,7 @@
     :can-access="canAccess"
     @clear-filters="clearFilters"
   >
+    <template #tabs><MarketingSectionTabs /></template>
     <template #filters>
       <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <div class="flex-1 sm:min-w-56">

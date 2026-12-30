@@ -8,6 +8,9 @@ export const useMarketingResultsStore = defineStore('marketingResults', {
   state: () => ({
     insights: null as MarketingInsights | null,
     work: null as MarketingWork | null,
+    // Goes up with every number saved, from any dialog: an open Overview or
+    // Analytics reloads (useMarketingInsights).
+    changes: 0,
   }),
   actions: {
     async fetchInsights (channel?: SocialChannel): Promise<MarketingInsights> {
@@ -27,15 +30,20 @@ export const useMarketingResultsStore = defineStore('marketingResults', {
 
     async addPost (payload: SocialPostPayload): Promise<SocialPost> {
       const { $api } = useNuxtApp()
-      return (await $api.post<ApiResponse<SocialPost>>('/marketing/social-posts', payload)).data.data
+      const post = (await $api.post<ApiResponse<SocialPost>>('/marketing/social-posts', payload)).data.data
+      this.changes++
+      return post
     },
     async patchPost (id: number, changes: Partial<SocialPostPayload>): Promise<SocialPost> {
       const { $api } = useNuxtApp()
-      return (await $api.patch<ApiResponse<SocialPost>>(`/marketing/social-posts/${id}`, changes)).data.data
+      const post = (await $api.patch<ApiResponse<SocialPost>>(`/marketing/social-posts/${id}`, changes)).data.data
+      this.changes++
+      return post
     },
     async removePost (id: number): Promise<void> {
       const { $api } = useNuxtApp()
       await $api.delete(`/marketing/social-posts/${id}`)
+      this.changes++
     },
 
     // The newest recorded days of one channel.
@@ -47,17 +55,22 @@ export const useMarketingResultsStore = defineStore('marketingResults', {
     // Sets one channel's day; a number left out is kept.
     async saveStat (payload: Pick<SocialDailyStat, 'channel' | 'day'> & Partial<SocialDailyStatPayload>): Promise<SocialDailyStat> {
       const { $api } = useNuxtApp()
-      return (await $api.put<ApiResponse<SocialDailyStat>>('/marketing/social-stats', payload)).data.data
+      const stat = (await $api.put<ApiResponse<SocialDailyStat>>('/marketing/social-stats', payload)).data.data
+      this.changes++
+      return stat
     },
     async removeStat (id: number): Promise<void> {
       const { $api } = useNuxtApp()
       await $api.delete(`/marketing/social-stats/${id}`)
+      this.changes++
     },
 
     async importRows (kind: 'posts' | 'stats', channel: SocialChannel, rows: Record<string, string | number>[]): Promise<SocialImportResult> {
       const { $api } = useNuxtApp()
       const path = kind === 'posts' ? '/marketing/social-posts/import' : '/marketing/social-stats/import'
-      return (await $api.post<ApiResponse<SocialImportResult>>(path, { channel, rows })).data.data
+      const result = (await $api.post<ApiResponse<SocialImportResult>>(path, { channel, rows })).data.data
+      this.changes++
+      return result
     },
   },
 })
