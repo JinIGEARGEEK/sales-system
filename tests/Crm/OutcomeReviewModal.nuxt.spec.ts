@@ -39,6 +39,37 @@ describe('CrmOutcomeReviewModal', () => {
     expect(modal.emitted('close')).toEqual([[]])
     modal.unmount()
   })
+
+  it('offers a check-back reminder only for a loss over timing or budget', async () => {
+    const modal = await mountSuspended(OutcomeReviewModal, {
+      props: { result: 'lost', name: 'Acme deal', stage: 'Lost' },
+      attrs: { open: true },
+      attachTo: document.body,
+    })
+    const pick = async (reason: string) => {
+      ;(q(`outcome-reason-${reason}`) as HTMLElement).click()
+      await flushPromises()
+    }
+    await pick('price_too_high')
+    expect(q('outcome-check-back')).toBeNull()
+    await pick('budget_constraints')
+    expect(q('outcome-check-back')).not.toBeNull()
+    await pick('delivery_timeline')
+    expect(q('outcome-check-back')).not.toBeNull()
+
+    const summary = document.querySelector('textarea[data-cy="outcome-summary"]') as HTMLTextAreaElement
+    summary.value = 'Next year'
+    summary.dispatchEvent(new Event('input'))
+    await flushPromises()
+    ;(q('outcome-modal-confirm') as HTMLElement).click()
+    await flushPromises()
+    const { toDateInputValue } = useFormatter()
+    expect(modal.emitted('close')).toEqual([[{
+      review: expect.objectContaining({ primary_reason: 'delivery_timeline', summary: 'Next year' }),
+      checkBackDate: toDateInputValue(addMonths(new Date(), 3)),
+    }]])
+    modal.unmount()
+  })
 })
 
 describe('CrmOutcomeReviewFields', () => {

@@ -249,14 +249,7 @@
 
       <CrmSaveQuoteTemplateModal v-model:open="saveTemplateOpen" @submit="onSaveTemplate" />
 
-      <CrmConfirmDeleteModal
-        v-model:open="sendConfirmOpen"
-        :title="t('crm.quotes.detail.sendConfirmTitle')"
-        :body="t('crm.quotes.detail.sendConfirmBody')"
-        confirm-color="primary"
-        :confirm-label="t('crm.quotes.detail.sendToCustomer')"
-        @confirm="onConfirmSend"
-      />
+      <CrmSendQuoteModal v-model:open="sendOpen" :quote="sendPreview" :deal="deal" :contact="contact" :save="onSend" />
 
       <CrmSupersedeAcceptedQuotesModal :supersede="supersede" />
     </div>
@@ -268,6 +261,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { QuoteSendSubmit } from '~/composables/utils/useQuoteSend'
 import type { QuoteUpdatePayload } from '~/stores/quotes'
 
 const { t } = useI18n()
@@ -301,6 +295,7 @@ const companiesStore = useCompaniesStore()
 const contactsStore = useContactsStore()
 const teamMembersStore = useTeamMembersStore()
 const projectsStore = useProjectsStore()
+const pipelineStagesStore = usePipelineStagesStore()
 
 const quoteId = Number(route.params.id)
 const quote = computed(() => quotesStore.items.find(q => q.id === quoteId) ?? null)
@@ -348,6 +343,8 @@ onMounted(async () => {
     projectsStore.fetchForCompany(deal.value.company_id).catch(notifyApiError)
   }
   if (teamMembersStore.items.length === 0) teamMembersStore.fetchAll().catch(notifyApiError)
+  // The send dialog offers the Deal's next stages.
+  if (pipelineStagesStore.items.length === 0) pipelineStagesStore.fetchAll().catch(notifyApiError)
   loadAttachments()
 })
 
@@ -451,13 +448,15 @@ watch(() => quote.value?.revision_of_id, (rootId) => {
 const reloadQuote = () => quotesStore.fetchOne(quoteId).catch(notifyApiError)
 
 // A save failure: a 422's fields onto their inputs (item rows by key), a
-// 409 in words with Reload, anything else as the API's message.
-const reportSaveError = (err: unknown) => {
+// 409 in words with Reload, anything else as the API's message. Returns
+// whether the reason is shown on this form's inputs (no toast then).
+const reportSaveError = (err: unknown): boolean => {
   const setErrors = formRef.value?.setErrors
   if (setErrors && showFieldErrors(err, setErrors, quoteFormFieldNames(items.value), {
     fieldMap: quoteItemFieldMap(items.value),
-  })) return
+  })) return true
   notifyQuoteError(err, reloadQuote)
+  return false
 }
 
 const buildUpdatePayload = (statusOverride?: QuoteStatus): QuoteUpdatePayload => ({
@@ -534,31 +533,32 @@ const onSaveTemplate = async ({ name }: { name: string }) => {
   }
 }
 
-// "Send to Customer" is kept separate from the generic Save button:
-// transitioning a Quote to `sent` is a one-way, customer-facing action (once
-// sent, this Quote is presumably in the customer's inbox) and deserves its
-// own confirmation rather than being one more field a rep can silently flip
-// via the Status dropdown + Save.
+// "Send to Customer" is kept separate from the generic Save button: it's a
+// customer-facing step with its own dialog (CrmSendQuoteModal: Sent, PDF,
+// message, activity, follow-up task, stage), not one more field a rep can
+// silently flip via the Status dropdown + Save.
 const canSend = computed(() => quote.value?.status === 'draft')
-// Same useConfirmGate composable as Prospect/Lead detail's own Convert
-// confirmation: a single already-known record on a detail page, not a
-// list-row target to track (that's useDeleteConfirm's case instead).
-const { open: sendConfirmOpen, request: requestSend, close: closeSendConfirm } = useConfirmGate()
+const { open: sendOpen, request: requestSend, close: closeSend } = useConfirmGate()
 const onSendClick = () => validateThenSubmit(requestSend)
 
-const onConfirmSend = guard(async () => {
-  if (!quote.value) return
+// What the dialog sends: the saved quote with this form's unsaved edits,
+// which go out with it.
+const sendPreview = computed<Quote | null>(() => quote.value ? { ...quote.value, ...buildUpdatePayload() } : null)
+
+const onSend = async ({ validity_date }: QuoteSendSubmit): Promise<Quote | null> => {
+  if (!quote.value) return null
   try {
-    await quotesStore.update(quote.value.id, buildUpdatePayload('sent'))
+    const updated = await quotesStore.update(quote.value.id, { ...buildUpdatePayload('sent'), validity_date: new Date(validity_date) })
     form.status = 'sent'
     markClean()
     success(t('crm.quotes.detail.sendSuccess'))
+    return updated
   } catch (err) {
-    reportSaveError(err)
-  } finally {
-    closeSendConfirm()
+    // A field error is on this page's form: close so the rep can see it.
+    if (reportSaveError(err)) closeSend()
+    return null
   }
-})
+}
 
 const { attachments: quoteAttachments, loading: attachmentsLoading, addOpen: addAttachmentOpen, load: loadAttachments, onAdd: onAddAttachment, onRemove: onRemoveAttachment } = useRecordAttachments('quote', quoteId, { addSuccess: 'crm.quotes.detail.addAttachmentSuccess', removeSuccess: 'crm.quotes.detail.removeAttachmentSuccess' })
 </script>

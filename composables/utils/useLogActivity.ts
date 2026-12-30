@@ -25,8 +25,9 @@ export const useLogActivity = () => {
     payload: ActivityFormSubmit,
     successMessage: string,
   ): Promise<boolean | SubmitFailure> => {
+    let saved: Activity
     try {
-      await activitiesStore.add({
+      saved = await activitiesStore.add({
         type: payload.type,
         // Activities are logged as a note only (no subject) since
         // 2026-12-03; older ones keep theirs (activityHeadline).
@@ -43,8 +44,19 @@ export const useLogActivity = () => {
       return submitFailure(err)
     }
 
+    // Logging can settle an alert's Task on this record (the API closes it):
+    // re-read the open ones already on screen.
+    if (tasksStore.forRelated(relatedType, relatedId).some(task => task.status === 'pending')) {
+      tasksStore.fetchForRelated(relatedType, relatedId).catch(() => {})
+    }
+
+    // A new Lead's first call, email or meeting moved its status on.
+    const details = saved.lead_status
+      ? { description: t('crm.components.addActivityModal.leadMoved', { status: saved.lead_status }) }
+      : {}
+
     if (!payload.followUp) {
-      success(successMessage)
+      success(successMessage, undefined, details)
       return true
     }
 
@@ -58,7 +70,7 @@ export const useLogActivity = () => {
         priority: 'medium',
         assigned_to: userStore.id || null,
       })
-      success(t('crm.components.addActivityModal.loggedWithFollowUp'))
+      success(t('crm.components.addActivityModal.loggedWithFollowUp'), undefined, details)
     } catch {
       error(t('crm.components.addActivityModal.followUpFailed'))
     }

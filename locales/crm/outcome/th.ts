@@ -25,6 +25,15 @@ export default {
       disqualified: 'ไม่ผ่านคุณสมบัติ',
     },
   },
+  // Lost over timing or budget: a reminder to try again (OutcomeReviewModal).
+  checkBack: {
+    remind: 'เตือนผู้รับผิดชอบให้กลับมาติดตามภายหลัง',
+    hint: 'จังหวะเวลาและงบประมาณเปลี่ยนได้ งานจะถูกเพิ่มในดีลนี้',
+    dueDate: 'กลับมาติดตามวันที่',
+    taskTitle: 'กลับมาติดตาม {name}',
+    taskAdded: 'เพิ่มงานเตือนสำเร็จ',
+    taskFailed: 'บันทึกดีลเป็น Lost แล้ว แต่เพิ่มงานเตือนไม่สำเร็จ: {message}',
+  },
   fields: {
     summaryPlaceholders: {
       won: 'เช่น เดโมทำให้ฝ่าย IT มั่นใจ',

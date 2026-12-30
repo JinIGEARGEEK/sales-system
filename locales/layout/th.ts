@@ -105,6 +105,7 @@ export default {
     contentCardAssignedNoTitle: '{actor} มอบหมายการ์ดคอนเทนต์ให้คุณ',
     contentRequestPosted: 'ไอเดียของคุณโพสต์แล้ว',
     leadAssigned: '{actor} ส่งต่อ Lead ให้คุณ',
+    leadUncontacted: 'ยังไม่มีใครติดต่อ Lead ใหม่รายนี้',
     someone: 'มีผู้ใช้',
     done: 'เสร็จแล้ว',
   },

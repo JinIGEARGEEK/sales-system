@@ -162,7 +162,7 @@ test.describe('Campaign task outcome', () => {
     await page.goto('/crm/tasks')
     await page.getByTestId('task-toggle-done').first().click()
     await page.getByRole('menuitem', { name: 'Interested', exact: true }).click()
-    await expect.poll(() => toggles).toEqual([{ outcome: 'interested' }])
+    await expect.poll(() => toggles).toEqual([{ status: 'done', outcome: 'interested' }])
   })
 })
 

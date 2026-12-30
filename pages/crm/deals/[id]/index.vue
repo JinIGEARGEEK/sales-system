@@ -309,7 +309,7 @@ const onSave = guard(async (_values?: unknown, actions?: SubmissionContext) => {
     success(t('crm.deals.detail.updateSuccess'))
     const closedAs = dealOutcomeResult(updated.status)
     if (closedAs && closedAs !== previousStatus) {
-      await outcomePrompt.askAndRecord('deal', updated.id, closedAs, { name: updated.title, stage: updated.stage })
+      await outcomePrompt.askAndRecord('deal', updated.id, closedAs, { name: updated.title, stage: updated.stage, assignedTo: updated.assigned_to })
     }
     if (!wasWon && updated.status === 'won') await onDealWon(updated)
   } catch (err) {

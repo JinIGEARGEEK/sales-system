@@ -668,7 +668,6 @@ const goToFitFacts = async () => {
 
 const hasContactRoute = computed(() => Boolean(lead.value && (contactHref('phone', lead.value.phone) || contactHref('email', lead.value.email) || contactHref('line', lead.value.line_id))))
 const composerRef = ref<{ start: (type: ActivityType) => void } | null>(null)
-const CONTACT_ACTIVITY: Record<ContactKind, ActivityType> = { phone: 'call', email: 'email', line: 'note' }
 const startLogging = async (type: ActivityType) => {
   if (activeTab.value !== 'overview' && activeTab.value !== 'activity') activeTab.value = 'overview'
   await nextTick()

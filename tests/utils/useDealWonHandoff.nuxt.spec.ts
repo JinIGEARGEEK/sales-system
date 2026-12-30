@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { makeDeal, apiResponse } from '../factories'
+import { flushPromises } from '@vue/test-utils'
+import { makeDeal, makeQuote, apiResponse } from '../factories'
 
 // Same approach as tests/utils/useWonFollowUpTask.nuxt.spec.ts: echo i18n keys
 // back, and spy on the real $api instance (useNotify needs the real
@@ -111,5 +112,67 @@ describe('useDealWonHandoff', () => {
     expect(updated.status).toBe('won')
     expect(postSpy).toHaveBeenCalledWith('/tasks', expect.objectContaining({ related_id: 5 }))
     expect(projectModal.value).toBe(true)
+  })
+
+  // ---- payment schedule, after Create Project ----------------------------
+
+  const mockGets = (over: Record<string, unknown[]> = {}) =>
+    vi.spyOn(useNuxtApp().$api, 'get').mockImplementation(async url => apiResponse(over[String(url)] ?? []) as never)
+
+  it('offers the schedule once Create Project is closed, for the accepted quote\'s amount with VAT', async () => {
+    vi.spyOn(useNuxtApp().$api, 'post').mockResolvedValue(apiResponse({ id: 1 }) as never)
+    mockGets({ '/deals/42/quotes': [makeQuote({ deal_id: 42, status: 'accepted', vat_enabled: true, items: [{ description: 'x', qty: 1, price: 1000 }] })] })
+    const { onDealWon, projectModal, scheduleModal, scheduleAmount, scheduleFromQuote } = useDealWonHandoff()
+    await onDealWon(makeDeal({ id: 42, value: 1000, status: 'won' }))
+    expect(projectModal.value).toBe(true)
+    expect(scheduleModal.value).toBe(false)
+    projectModal.value = false
+    await flushPromises()
+    expect(scheduleModal.value).toBe(true)
+    expect(scheduleAmount.value).toBe(1070)
+    expect(scheduleFromQuote.value).toBe(true)
+  })
+
+  it('offers it straight away when the deal already has a project, from the deal value without a quote', async () => {
+    vi.spyOn(useNuxtApp().$api, 'post').mockResolvedValue(apiResponse({ id: 1 }) as never)
+    mockGets({ '/companies/1/projects': [makeProject({ company_id: 1, deal_id: 42 })] })
+    const { onDealWon, projectModal, scheduleModal, scheduleAmount, scheduleFromQuote } = useDealWonHandoff()
+    await onDealWon(makeDeal({ id: 42, value: 500, status: 'won' }))
+    expect(projectModal.value).toBe(false)
+    expect(scheduleModal.value).toBe(true)
+    expect(scheduleAmount.value).toBe(500)
+    expect(scheduleFromQuote.value).toBe(false)
+  })
+
+  it('doesn\'t offer it when there are installments already, nothing is owed, or it can\'t tell', async () => {
+    vi.spyOn(useNuxtApp().$api, 'post').mockResolvedValue(apiResponse({ id: 1 }) as never)
+    const project = { '/companies/1/projects': [makeProject({ company_id: 1, deal_id: 42 })] }
+    const installment = { installment: { id: 1, deal_id: 42, amount: 5, due_date: '2027-01-01', note: '' }, status: 'pending' }
+    const won = async (deal: Partial<Deal> = {}) => {
+      const handoff = useDealWonHandoff()
+      await handoff.onDealWon(makeDeal({ id: 42, value: 500, status: 'won', ...deal }))
+      return handoff.scheduleModal.value
+    }
+    mockGets({ ...project, '/deals/42/payment-installments': [installment] })
+    expect(await won()).toBe(false)
+    mockGets(project)
+    expect(await won({ value: 0 })).toBe(false)
+    vi.spyOn(useNuxtApp().$api, 'get').mockImplementation(async (url) => {
+      if (String(url).includes('/quotes')) throw new Error('offline')
+      return apiResponse(project[String(url) as keyof typeof project] ?? []) as never
+    })
+    expect(await won()).toBe(false)
+  })
+
+  it('saves the schedule on the Won deal, and stays open when that fails', async () => {
+    mockGets({ '/companies/1/projects': [makeProject({ company_id: 1, deal_id: 42 })] })
+    const post = vi.spyOn(useNuxtApp().$api, 'post').mockResolvedValue(apiResponse({ id: 1 }) as never)
+    const { onDealWon, onCreateSchedule } = useDealWonHandoff()
+    await onDealWon(makeDeal({ id: 42, value: 500, status: 'won' }), { wasWon: true })
+    const rows = [{ amount: 500, due_date: new Date(), note: '' }]
+    expect(await onCreateSchedule(rows)).not.toBe(false)
+    expect(post).toHaveBeenCalledWith('/deals/42/payment-installments/bulk', { installments: rows })
+    post.mockRejectedValue(new Error('boom'))
+    expect(await onCreateSchedule(rows)).toBe(false)
   })
 })

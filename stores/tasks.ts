@@ -85,13 +85,14 @@ export const useTasksStore = defineStore('tasks', {
       this.items = this.items.filter(task => task.id !== id)
     },
     // outcome only applies when this call marks the task done (a campaign
-    // follow-up's "How did it go?"); omitted = no body, as before.
-    async toggleDone (id: number, outcome?: TaskOutcome): Promise<Task> {
+    // follow-up's "How did it go?").
+    // `status` is where the Task should end up, not just "flip it": the API
+    // closes an alert's Task by itself, and Done on a screen that hasn't
+    // caught up must not reopen it.
+    async toggleDone (id: number, status: TaskStatus, outcome?: TaskOutcome): Promise<Task> {
       const { $api } = useNuxtApp()
       const url = `/tasks/${id}/toggle`
-      const response = outcome
-        ? await $api.patch<ApiResponse<Task>>(url, { outcome })
-        : await $api.patch<ApiResponse<Task>>(url)
+      const response = await $api.patch<ApiResponse<Task>>(url, outcome ? { status, outcome } : { status })
       const updated = parseDates(response.data.data)
       const index = this.items.findIndex(t => t.id === id)
       if (index !== -1) this.items[index] = updated

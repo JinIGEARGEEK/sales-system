@@ -102,6 +102,7 @@ export default {
     createDeal: 'บันทึก Deal',
     cancel: 'ยกเลิก',
     createSuccess: 'สร้าง Deal สำเร็จ',
+    renewalTitle: 'ต่ออายุ: {product}',
     duplicateWarningTitle: 'อาจมี Deal นี้อยู่แล้ว',
     duplicateWarningBody: 'บริษัทนี้มี Deal ที่เปิดอยู่แล้ว:',
     assigneeInvalid: 'กรุณาเลือกผู้ใช้ฝ่ายขายที่ยังใช้งานอยู่',
@@ -115,6 +116,13 @@ export default {
     markWon: 'ปิดสำเร็จ',
     markLost: 'ปิดไม่สำเร็จ',
     markLostSuccess: 'บันทึก Deal เป็น Lost สำเร็จ',
+    // "Log it" after calling/emailing/messaging the contact from the header.
+    logPrompt: {
+      phone: 'โทรหาแล้ว? บันทึกการโทรไว้เพื่อให้ข้อมูลดีลเป็นปัจจุบัน',
+      email: 'ส่งอีเมลแล้ว? บันทึกไว้เพื่อให้ข้อมูลดีลเป็นปัจจุบัน',
+      line: 'ทัก LINE แล้ว? บันทึกไว้เพื่อให้ข้อมูลดีลเป็นปัจจุบัน',
+      action: 'บันทึก',
+    },
     stageChangeSuccess: 'ย้าย Deal ไปขั้น {stage} สำเร็จ',
     stageStepper: {
       label: 'ขั้นของ Deal',
@@ -242,6 +250,9 @@ export default {
     dealNotFound: 'ไม่พบ Deal',
     createProjectModalTitle: 'สร้าง Project จาก Deal นี้หรือไม่?',
     createProjectModalBody: 'การดำเนินการนี้จะสร้าง Project ใหม่ให้บริษัทนี้ และ Link กลับไปยัง Deal นี้',
+    wonScheduleBody: 'ปิดการขาย "{title}" แล้ว แบ่งยอด {amount} เป็นงวดชำระได้เลย หรือข้ามไปทำภายหลังในแท็บการชำระเงิน',
+    wonScheduleBodyQuote: 'ปิดการขาย "{title}" แล้ว แบ่งยอด {amount} (รวม VAT) จากใบเสนอราคาที่ลูกค้ายอมรับเป็นงวดชำระได้เลย หรือข้ามไปทำภายหลังในแท็บการชำระเงิน',
+    wonScheduleSkip: 'ข้ามไปก่อน',
     createProjectSuccess: 'สร้าง Project สำเร็จ',
     close: 'ปิด',
     updateSuccess: 'แก้ไข Deal สำเร็จ',

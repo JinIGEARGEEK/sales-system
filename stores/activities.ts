@@ -72,11 +72,17 @@ export const useActivitiesStore = defineStore('activities', {
     // created_at lets a caller backdate a manually-logged Activity (e.g.
     // "mark as contacted on <past date>" from the Company page's Add
     // Activity modal). Omitted, the backend stamps the current time as usual.
+    // The first call, email or meeting on a new Lead also moves its status
+    // on (server-side, `lead_status`); the cached Lead follows.
     async add (activity: Omit<Activity, 'id' | 'created_by' | 'created_at'> & { created_at?: string }): Promise<Activity> {
       const { $api } = useNuxtApp()
       const response = await $api.post<ApiResponse<Activity>>('/activities', activity)
       const created = parseDates(response.data.data)
       this.items.push(created)
+      if (created.lead_status && created.related_type === 'lead') {
+        const lead = useLeadsStore().items.find(l => l.id === created.related_id)
+        if (lead) lead.status = created.lead_status
+      }
       return created
     },
     // Author only (the API 403s anyone else); replaces the cached copy so

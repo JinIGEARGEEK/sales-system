@@ -99,6 +99,12 @@
         >
           {{ t(`crm.components.taskList.outcome.${task.outcome}`) }}
         </UBadge>
+        <!-- An alert's task the API closed by itself (auto_closed_at). -->
+        <UTooltip v-if="task.status === 'done' && task.auto_closed_at" :text="t('crm.components.taskList.autoClosedHint')" class="shrink-0">
+          <UBadge color="neutral" variant="subtle" icon="material-symbols:auto-mode" data-cy="task-auto-closed">
+            {{ t('crm.components.taskList.autoClosed') }}
+          </UBadge>
+        </UTooltip>
         <UBadge v-if="task.campaignLabel" color="info" variant="subtle" icon="material-symbols:campaign-outline" class="shrink-0">
           {{ task.campaignLabel }}
         </UBadge>

@@ -146,6 +146,8 @@ const headline = (item: InAppNotification) => {
       return t('layout.notifications.contentRequestPosted')
     case 'lead_assigned':
       return t('layout.notifications.leadAssigned', { actor: item.actor_name || t('layout.notifications.someone') })
+    case 'lead_uncontacted':
+      return t('layout.notifications.leadUncontacted')
   }
 }
 

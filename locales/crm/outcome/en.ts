@@ -29,6 +29,15 @@ export default {
       disqualified: 'Disqualify',
     },
   },
+  // Lost over timing or budget: a reminder to try again (OutcomeReviewModal).
+  checkBack: {
+    remind: 'Remind the owner to check back later',
+    hint: 'Timing and budget change. The task goes on this deal.',
+    dueDate: 'Check back on',
+    taskTitle: 'Check back with {name}',
+    taskAdded: 'Reminder task added',
+    taskFailed: 'The deal was marked as Lost, but the reminder task wasn\'t added: {message}',
+  },
   fields: {
     summaryPlaceholders: {
       won: 'e.g. Our demo won over their IT lead',

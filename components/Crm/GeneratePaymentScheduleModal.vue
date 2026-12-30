@@ -1,5 +1,11 @@
 <template>
-  <UModal :open="open" :title="t('crm.components.generatePaymentScheduleModal.title')" @update:open="onUpdateOpen">
+  <UModal
+    :open="open"
+    :title="t('crm.components.generatePaymentScheduleModal.title')"
+    :description="description"
+    data-cy="payment-schedule-modal"
+    @update:open="onUpdateOpen"
+  >
     <template #body>
       <Form ref="formRef" @submit="onSubmit">
         <CrmStatusPill v-model="form.mode" :options="modeOptions" class="mb-3" data-cy="payment-schedule-mode" />
@@ -111,7 +117,7 @@
     </template>
     <template #footer>
       <div class="flex justify-end gap-3">
-        <ButtonPrimary :label="t('crm.components.generatePaymentScheduleModal.cancel')" cancel @click="onUpdateOpen(false)" />
+        <ButtonPrimary :label="cancelLabel || t('crm.components.generatePaymentScheduleModal.cancel')" cancel data-cy="payment-schedule-cancel" @click="onUpdateOpen(false)" />
         <ButtonPrimary :label="t('crm.components.generatePaymentScheduleModal.save')" :loading="loading" data-cy="payment-schedule-save" @click="onSave" />
       </div>
     </template>
@@ -132,6 +138,9 @@ const props = defineProps<{
   // The most this schedule may total (receivable − already scheduled);
   // null = no limit. The API rejects a batch over it, so Save is blocked.
   maxTotalAmount?: number | null
+  // The Won hand-off says why it's asking, and its way out reads "Skip".
+  description?: string
+  cancelLabel?: string
 }>()
 
 const emit = defineEmits<{

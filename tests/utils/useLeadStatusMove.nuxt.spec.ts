@@ -52,7 +52,7 @@ describe('useLeadStatusMove', () => {
   })
 
   it('asks the outcome review before Qualified and sends it with the move', async () => {
-    overlayAnswer = REVIEW('budget_confirmed')
+    overlayAnswer = { review: REVIEW('budget_confirmed'), checkBackDate: null }
     const patch = vi.spyOn(useNuxtApp().$api, 'patch').mockResolvedValue({ data: { data: { ...LEAD, status: 'Qualified', created_at: '2026-12-01' } } })
     await useLeadStatusMove().move(LEAD, 'Qualified')
     expect(overlayCreate).toHaveBeenCalledWith(OutcomeReviewModal, expect.objectContaining({ props: { result: 'qualified', name: 'Pim', stage: 'Qualified' } }))
@@ -60,7 +60,7 @@ describe('useLeadStatusMove', () => {
   })
 
   it('asks the review before Disqualified (by flag, not name); its main reason is the disqualified_reason', async () => {
-    overlayAnswer = REVIEW('no_budget')
+    overlayAnswer = { review: REVIEW('no_budget'), checkBackDate: null }
     const patch = vi.spyOn(useNuxtApp().$api, 'patch').mockResolvedValue({ data: { data: { ...LEAD, status: 'Dropped', created_at: '2026-12-01' } } })
     await useLeadStatusMove().move(LEAD, 'Dropped')
     expect(overlayCreate).toHaveBeenCalledWith(OutcomeReviewModal, expect.objectContaining({ props: { result: 'disqualified', name: 'Pim', stage: 'Dropped' } }))
