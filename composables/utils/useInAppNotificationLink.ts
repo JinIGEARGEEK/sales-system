@@ -8,7 +8,7 @@
 // with that card's dialog (`?card=<id>`, which the page removes again), and a
 // content card assigned to you opens the content board the same way. An idea
 // you sent in that went live opens on the content to share, a Lead handed to
-// you on its page.
+// you (or still waiting for a first call, for its manager) on its page.
 export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id'>): string => {
   const id = notification.related_id
   if (notification.kind === 'team_card_assigned' || notification.kind === 'team_card_mention') {
@@ -20,7 +20,7 @@ export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kin
   if (notification.kind === 'content_request_posted') {
     return id ? `/crm/shared-content?card=${id}` : '/crm/shared-content?tab=ideas'
   }
-  if (notification.kind === 'lead_assigned') {
+  if (notification.kind === 'lead_assigned' || notification.kind === 'lead_uncontacted') {
     return id ? `/crm/leads/${id}` : '/crm/leads'
   }
   const isTask = notification.kind !== 'mention'
@@ -56,5 +56,7 @@ export const inAppNotificationIcon = (kind: InAppNotificationKind): string => {
       return 'material-symbols:lightbulb-outline'
     case 'lead_assigned':
       return 'material-symbols:person-search-outline'
+    case 'lead_uncontacted':
+      return 'material-symbols:hourglass-empty'
   }
 }

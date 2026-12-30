@@ -20,6 +20,8 @@ export interface QuickAddTarget {
 interface QuickAddRequest {
   kind: QuickAddKind
   target: QuickAddTarget | null
+  // Log activity only: the type it starts on (a note otherwise).
+  activityType: ActivityType | null
   // Distinguishes two identical requests in a row, so the watcher still fires.
   seq: number
 }
@@ -44,8 +46,8 @@ export const relatedTargetFromPath = (path: string): QuickAddTarget | null => {
 export const useQuickAdd = () => {
   const request = useState<QuickAddRequest | null>('quickAddRequest', () => null)
 
-  const open = (kind: QuickAddKind, target?: QuickAddTarget | null) => {
-    request.value = { kind, target: target ?? null, seq: (request.value?.seq ?? 0) + 1 }
+  const open = (kind: QuickAddKind, target?: QuickAddTarget | null, activityType?: ActivityType) => {
+    request.value = { kind, target: target ?? null, activityType: activityType ?? null, seq: (request.value?.seq ?? 0) + 1 }
   }
 
   // Counts the ideas sent, so an open list of them refetches.
@@ -54,7 +56,7 @@ export const useQuickAdd = () => {
   return {
     request,
     sentIdeas,
-    openActivity: (target?: QuickAddTarget | null) => open('activity', target),
+    openActivity: (target?: QuickAddTarget | null, type?: ActivityType) => open('activity', target, type),
     openTask: (target?: QuickAddTarget | null) => open('task', target),
     openIdea: (target?: QuickAddTarget | null) => open('idea', target),
     openContent: () => open('content'),

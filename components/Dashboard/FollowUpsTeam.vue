@@ -115,12 +115,8 @@ const { dateFormat, dateTimeFormat, currencyCompact } = useFormatter()
 
 defineProps<{
   canViewSalesPipelineWidgets: boolean
-  // Deal firings keep their existing shape/link; Company firings (added
-  // 2026-09-04, FR-CRM-108) are the one other entity type this widget
-  // renders; link to the Company detail page instead. Icon stays the same
-  // generic one for both; kept as a minimal per-type branch (deal_id present
-  // vs. absent) rather than a generic N-entity-type framework since these
-  // are still the only two types this widget ever receives.
+  // Deal, Company or Lead firings: whichever id is set names the row and,
+  // through notificationAlertPath, where it links. Same icon for all three.
   recentAlerts: {
     id: number
     rule_name: string
@@ -130,14 +126,16 @@ defineProps<{
     deal_title?: string
     company_id?: number
     company_name?: string
+    lead_id?: number
+    lead_name?: string
     context?: string
   }[]
   industryBreakdown: { industry: string, wonCount: number, winRate: number, barClass: string }[]
   teamPerformance: { id: number, name: string, initials: string, wonCount: number, wonValue: number, winRate: number, activityCount: number }[]
 }>()
 
-const alertTitle = (alert: { deal_id?: number, deal_title?: string, company_name?: string }) =>
-  alert.deal_id !== undefined ? alert.deal_title : alert.company_name
+const alertTitle = (alert: { deal_title?: string, company_name?: string, lead_name?: string }) =>
+  alert.deal_title ?? alert.company_name ?? alert.lead_name
 
 // "Product Renewal · 15/01/2570 · <rule name>": the entity type says what
 // kind of alert it is (the rule name is Admin free text), and the date-based

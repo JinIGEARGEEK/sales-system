@@ -5,7 +5,15 @@
         <PageHeader :title="deal.title" @back="goBack()">
           <CrmAdCampaignBadge :campaign-id="deal.ad_campaign_id" />
           <template #actions>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- One click to call, email or LINE the deal's contact, then
+                   an offer to log it (same as the Lead page). -->
+              <div v-if="hasContactRoute" class="flex min-w-0 items-center" data-cy="deal-header-contact">
+                <span class="max-w-40 truncate text-xs text-(--color-gray) max-md:hidden" :title="contact?.name">{{ contact?.name }}</span>
+                <CrmContactAction kind="phone" :value="contact?.phone" placement="header" @used="onContactUsed" />
+                <CrmContactAction kind="email" :value="contact?.email" placement="header" @used="onContactUsed" />
+                <CrmContactAction kind="line" :value="contact?.line_id" placement="header" @used="onContactUsed" />
+              </div>
               <!-- Quick Add's modals, prefilled with this Deal (useQuickAdd).
                    Won/Lost live on the stage stepper below (one place). -->
               <ButtonPrimary
@@ -120,20 +128,21 @@
     <!-- The one Create Project prompt for this Deal: the Overview save and
          the Contracts tab's signed-contract flow reach it through the
          injected useDealWonHandoff instance, so it never opens twice. -->
-    <CrmWonHandoffProjectModal :handoff="wonHandoff" />
+    <CrmWonHandoffModals :handoff="wonHandoff" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { SALES_PIPELINE_ROLES, TASK_ROLES } from '~/constants/roles'
+import type { ContactKind } from '~/composables/utils/useContactHref'
 
 const { t } = useI18n()
 
 useHead({ title: t('crm.deals.detail.pageTitle') })
 
 const route = useRoute()
-const { success } = useNotify()
+const { success, info } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const dealsStore = useDealsStore()
 const pipelineStagesStore = usePipelineStagesStore()
@@ -267,7 +276,10 @@ const closeDeal = async (stage: string, result: 'won' | 'lost') => {
       lostReason: lostReasonForOutcome(review.primary_reason),
       outcomeReview: review,
     })
-    if (updated) success(t('crm.deals.detail.markLostSuccess'))
+    if (updated) {
+      success(t('crm.deals.detail.markLostSuccess'))
+      await outcomePrompt.addCheckBackTask(updated)
+    }
   } catch (err) {
     notifyStageChangeError(err)
   } finally {
@@ -282,6 +294,23 @@ const canAddTask = computed(() => hasRole(...TASK_ROLES))
 // returns only stage_changed entries to everyone else.
 const canViewOwnerHistory = computed(() => hasRole('Admin', 'Sales Manager'))
 const { openActivity, openTask, openIdea } = useQuickAdd()
+
+// The deal's contact, for the header's call/email/LINE buttons. Overview's
+// linked-records card already loads it, so only the other tabs ask here.
+const contactsStore = useContactsStore()
+const contact = computed(() => contactsStore.items.find(c => c.id === deal.value?.contact_id) ?? null)
+watch(() => deal.value?.contact_id, (id) => {
+  if (id && activeTab.value !== 'overview' && !contact.value) contactsStore.fetchOne(id).catch(() => {})
+}, { immediate: true })
+const hasContactRoute = computed(() => Boolean(contact.value
+  && (contactHref('phone', contact.value.phone) || contactHref('email', contact.value.email) || contactHref('line', contact.value.line_id))))
+const onContactUsed = (kind: ContactKind) => {
+  if (!canLogActivity.value) return
+  info(t(`crm.deals.detail.logPrompt.${kind}`), {
+    label: t('crm.deals.detail.logPrompt.action'),
+    onClick: () => openActivity({ type: 'deal', id: dealId }, CONTACT_ACTIVITY[kind]),
+  })
+}
 
 // Stage stepper: every active stage in configured order, Won and Lost
 // included; the one place to close a Deal from this page (the header's

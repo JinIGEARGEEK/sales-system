@@ -9,7 +9,10 @@ import { useI18n } from 'vue-i18n'
 // Each of them used to wire the follow-up task and the Create Project prompt
 // by hand (the board did neither); now they all call onDealWon()/markWon().
 //
-// The caller renders <CrmWonHandoffProjectModal :handoff="..."> with this
+// The hand-off: a kickoff task, Create Project, then (once that dialog is
+// closed, whichever way) the payment schedule from the accepted quote.
+//
+// The caller renders <CrmWonHandoffModals :handoff="..."> with this
 // instance. On the Deal detail page the layout owns that one modal and
 // provides this instance to its tabs (provideDealWonHandoff/injectDealWonHandoff),
 // so the Contracts tab and the Overview save never open a second copy.
@@ -20,12 +23,45 @@ export const useDealWonHandoff = () => {
   const dealsStore = useDealsStore()
   const projectsStore = useProjectsStore()
   const pipelineStagesStore = usePipelineStagesStore()
+  const quotesStore = useQuotesStore()
+  const paymentInstallmentsStore = usePaymentInstallmentsStore()
 
   // The Deal whose hand-off is in progress: the Create Project modal's
   // defaults (name, target end date) read from it.
   const handoffDeal = ref<Deal | null>(null)
   const projectModal = ref(false)
   const { createWonFollowUpTask } = useWonFollowUpTask()
+
+  // The payment schedule offer: what the customer owes (dealReceivable), and
+  // whether that comes from an accepted quote or the Deal's own value.
+  const scheduleModal = ref(false)
+  const scheduleAmount = ref(0)
+  const scheduleFromQuote = ref(false)
+
+  // Offered only when there's something to split and no installment exists
+  // yet. A failed read just skips the offer: nobody asked for it, and the
+  // Payments tab has the same button.
+  const promptPaymentSchedule = async (deal: Deal) => {
+    try {
+      const [, installments] = await Promise.all([
+        quotesStore.fetchForDeal(deal.id),
+        paymentInstallmentsStore.fetchForDeal(deal.id),
+      ])
+      if (installments.length > 0) return
+    } catch {
+      return
+    }
+    const { amount, fromQuote } = dealReceivable(quotesStore.forDeal(deal.id), deal.value)
+    if (amount <= 0) return
+    scheduleAmount.value = roundSatang(amount)
+    scheduleFromQuote.value = fromQuote
+    scheduleModal.value = true
+  }
+
+  // Create Project closed (created or skipped): the schedule is next.
+  watch(projectModal, (open, wasOpen) => {
+    if (wasOpen && !open && handoffDeal.value) promptPaymentSchedule(handoffDeal.value)
+  })
 
   // Opens Create Project unless the Deal already has one: Project supports
   // at most one per Deal (projectsStore.forDeal). Re-fetches the company's
@@ -39,7 +75,8 @@ export const useDealWonHandoff = () => {
       notifyApiError(err)
       return
     }
-    if (!projectsStore.forDeal(deal.id)) projectModal.value = true
+    if (projectsStore.forDeal(deal.id)) await promptPaymentSchedule(deal)
+    else projectModal.value = true
   }
 
   // Call once a Deal has actually moved into Won (pass the record the API
@@ -93,7 +130,23 @@ export const useDealWonHandoff = () => {
     }
   }
 
-  return { handoffDeal, projectModal, promptCreateProject, onDealWon, markWon, onCreateProject }
+  const onCreateSchedule = async (installments: { amount: number, due_date: Date, note: string }[]) => {
+    const deal = handoffDeal.value
+    if (!deal) return
+    try {
+      await paymentInstallmentsStore.bulkAdd(deal.id, installments)
+      success(t('crm.deals.detail.generateScheduleSuccess', { count: installments.length }))
+    } catch (err) {
+      if (apiErrorHasFieldCode(err, 'installments', 'exceeds_receivable')) error(t('crm.deals.detail.scheduleExceedsReceivable'))
+      else notifyApiError(err)
+      return false
+    }
+  }
+
+  return {
+    handoffDeal, projectModal, promptCreateProject, onDealWon, markWon, onCreateProject,
+    scheduleModal, scheduleAmount, scheduleFromQuote, onCreateSchedule,
+  }
 }
 
 export type DealWonHandoff = ReturnType<typeof useDealWonHandoff>

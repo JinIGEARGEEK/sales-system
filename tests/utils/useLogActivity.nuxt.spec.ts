@@ -47,6 +47,22 @@ describe('useLogActivity', () => {
     expect(post.mock.calls[1]![1]).not.toHaveProperty('mentioned_user_ids')
   })
 
+  it('moves the cached Lead on when the API says the first contact did', async () => {
+    useLeadsStore().items = [{ id: 7, status: 'New' } as Lead]
+    mockPost().mockResolvedValue({ data: { data: { ...activityRow, related_type: 'lead', lead_status: 'Contacted' } } })
+    await useLogActivity().logActivity('lead', 7, { type: 'call', notes: 'Intro call' }, 'Activity logged')
+    expect(useLeadsStore().items[0]?.status).toBe('Contacted')
+    useLeadsStore().$reset()
+  })
+
+  it('re-reads the record\'s open tasks, which logging may have settled', async () => {
+    useTasksStore().items = [{ ...taskRow, due_date: new Date(), created_at: new Date() } as unknown as Task]
+    mockPost().mockResolvedValue({ data: { data: activityRow } })
+    const get = vi.spyOn(useNuxtApp().$api, 'get').mockResolvedValue({ data: { data: [] } })
+    await useLogActivity().logActivity('deal', 7, { type: 'call', notes: 'Intro call' }, 'Activity logged')
+    expect(get).toHaveBeenCalledWith('/tasks', { params: expect.objectContaining({ related_type: 'deal', related_id: 7 }) })
+  })
+
   it('creates the follow-up task on the same record, assigned to the current user', async () => {
     const post = mockPost()
       .mockResolvedValueOnce({ data: { data: activityRow } })

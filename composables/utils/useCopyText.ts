@@ -16,5 +16,18 @@ export const useCopyText = () => {
       return false
     }
   }
-  return { copyText }
+
+  // The same copy without a toast, for a step that shows the result itself
+  // (CrmSendQuoteModal). Call it straight from the click: Safari refuses a
+  // copy that waited for a request first.
+  const copyQuietly = async (text: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  return { copyText, copyQuietly }
 }

@@ -102,6 +102,7 @@ export default {
     createDeal: 'Save Deal',
     cancel: 'Cancel',
     createSuccess: 'Deal created',
+    renewalTitle: 'Renewal: {product}',
     duplicateWarningTitle: 'Possible duplicate deal',
     duplicateWarningBody: 'This company already has an open deal:',
     assigneeInvalid: 'Pick an active member of the sales team.',
@@ -115,6 +116,13 @@ export default {
     markWon: 'Mark Won',
     markLost: 'Mark Lost',
     markLostSuccess: 'Deal marked as Lost',
+    // "Log it" after calling/emailing/messaging the contact from the header.
+    logPrompt: {
+      phone: 'Called them? Log the call so the deal stays up to date',
+      email: 'Emailed them? Log it so the deal stays up to date',
+      line: 'Messaged them on LINE? Log it so the deal stays up to date',
+      action: 'Log it',
+    },
     stageChangeSuccess: 'Deal moved to {stage}',
     stageStepper: {
       label: 'Deal stage',
@@ -242,6 +250,9 @@ export default {
     dealNotFound: 'Deal not found.',
     createProjectModalTitle: 'Create Project from this Deal?',
     createProjectModalBody: 'This will create a new Project for the Company, linked back to this Deal.',
+    wonScheduleBody: '"{title}" is won. Split its {amount} into installments now, or skip and do it later on the Payments tab.',
+    wonScheduleBodyQuote: '"{title}" is won. Split the accepted quote\'s {amount} (VAT included) into installments now, or skip and do it later on the Payments tab.',
+    wonScheduleSkip: 'Skip for now',
     createProjectSuccess: 'Project created',
     close: 'Close',
     updateSuccess: 'Deal updated',

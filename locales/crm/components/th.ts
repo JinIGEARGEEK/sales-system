@@ -398,6 +398,8 @@ export default {
     },
   },
   taskList: {
+    autoClosed: 'ปิดอัตโนมัติ',
+    autoClosedHint: 'เรื่องที่แจ้งเตือนเรียบร้อยแล้ว งานนี้จึงปิดเอง',
     noTasks: 'ยังไม่มีงานติดตาม',
     selectAll: 'เลือกทั้งหมด',
     selectTask: 'เลือกงานนี้',
@@ -491,6 +493,7 @@ export default {
     followUpDueDate: 'วันครบกำหนดงานติดตาม',
     followUpTitleDefault: 'ติดตาม: {subject}',
     loggedWithFollowUp: 'บันทึกกิจกรรมและเพิ่มงานติดตามสำเร็จ',
+    leadMoved: 'ย้าย Lead ไปที่ {status} แล้ว',
     followUpFailed: 'บันทึกกิจกรรมแล้ว แต่เพิ่มงานติดตามไม่สำเร็จ',
   },
   // components/Crm/ActivityComposer.vue; the inline note box above a

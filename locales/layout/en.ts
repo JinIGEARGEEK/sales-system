@@ -105,6 +105,7 @@ export default {
     contentCardAssignedNoTitle: '{actor} assigned you a content card',
     contentRequestPosted: 'Your idea is live',
     leadAssigned: '{actor} gave you a Lead',
+    leadUncontacted: 'Nobody has contacted this new Lead yet',
     someone: 'Someone',
     done: 'Done',
   },

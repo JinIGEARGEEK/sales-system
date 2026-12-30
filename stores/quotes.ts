@@ -92,7 +92,9 @@ export const useQuotesStore = defineStore('quotes', {
     // `{ status }` (the API's documented status-only body); resending the
     // rest could read as a change (e.g. a date re-serialized differently)
     // and be refused with a 409.
-    async updateStatus (id: number, status: QuoteStatus): Promise<Quote> {
+    //
+    // `changes`: what the send dialog fills in along the way (validity_date).
+    async updateStatus (id: number, status: QuoteStatus, changes: Partial<Pick<QuoteUpdatePayload, 'validity_date'>> = {}): Promise<Quote> {
       const quote = this.items.find(q => q.id === id)
       if (!quote) throw new Error(`Quote ${id} not loaded`)
       if (isQuoteLocked(quote.status)) {
@@ -117,6 +119,7 @@ export const useQuotesStore = defineStore('quotes', {
         discount_total: quote.discount_total,
         notes: quote.notes ?? null,
         internal_notes: quote.internal_notes ?? null,
+        ...changes,
       })
     },
     // POST /quotes/:id/duplicate; a new Draft on the same Deal with the
