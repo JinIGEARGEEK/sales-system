@@ -100,6 +100,10 @@ export default {
     noResults: 'ไม่พบข้อมูลที่ตรงกัน',
   },
   apiFieldError: {
+    in_past: 'เวลานี้ผ่านไปแล้ว',
+    in_future: 'วันนี้ยังมาไม่ถึง',
+    already_posted: 'ช่องทางนี้โพสต์ไปแล้ว',
+    out_of_range: 'ตัวเลขอยู่นอกช่วงที่กำหนด',
     invalid: 'ค่านี้ไม่ถูกต้อง',
     required: 'กรุณากรอกข้อมูลนี้',
     duplicate: 'มีข้อมูลนี้อยู่ในระบบแล้ว',

@@ -1007,7 +1007,8 @@ interface AdCampaign {
   created_at: string
   spend?: AdSpend[]                           // only on GET :id, POST/PUT and PUT :id/spend; newest month first
 }
-interface AdSpend { id: number; ad_campaign_id: number; month: string /* 'YYYY-MM' */; amount: number }
+interface AdSpend { id: number; ad_campaign_id: number; month: string /* 'YYYY-MM' */; amount: number
+  impressions: number | null; reach: number | null; clicks: number | null }   // added 2026-12-30; null = not recorded
 ```
 
 | Method | Path | Roles | Notes |
@@ -1017,13 +1018,84 @@ interface AdSpend { id: number; ad_campaign_id: number; month: string /* 'YYYY-M
 | GET | `/ad-campaigns/:id` | read roles | The campaign + `spend`. |
 | PUT | `/ad-campaigns/:id` | write roles | Full update (an empty `status` keeps the stored one). Audit `updated`. |
 | DELETE | `/ad-campaigns/:id` | write roles | Soft delete, 204; records keep their `ad_campaign_id`. Audit `deleted`. |
-| PUT | `/ad-campaigns/:id/spend` | write roles | `{ month: 'YYYY-MM', amount }` (>= 0, satang-rounded): sets that month. Returns the campaign + `spend`. |
+| PUT | `/ad-campaigns/:id/spend` | write roles | `{ month: 'YYYY-MM', amount, impressions?, reach?, clicks? }` (>= 0, amount satang-rounded): sets that month. An omitted count keeps the stored one, `null` clears it. Returns the campaign + `spend`. |
 | DELETE | `/ad-campaigns/:id/spend/:month` | write roles | 204. |
-| POST | `/ad-campaigns/spend/import` | write roles | `{ rows: [{ campaign, date, amount }] }` (1 to 5000 rows, else 422 `rows`). `campaign` matches by utm_campaign, then name (case-insensitive; a name shared by two campaigns is skipped); `date` 'YYYY-MM', 'YYYY-MM-DD' or ISO → its month. Rows are summed per (campaign, month) and each sum **replaces** that month (re-import is idempotent). One transaction. → `{ months_updated, rows_used, skipped: [{ row /* 1-based */, reason: 'unknown_campaign' \| 'invalid_date' \| 'invalid_amount' }] }`. |
-| GET | `/reports/ad-performance` | Admin, Sales Manager, Marketing (own route, not the managers-only `/reports` group) | `date_from`, `date_to` (YYYY-MM-DD; malformed/reversed → 422), `platform`. → `{ rows: AdPerformanceRow[], totals }`: per campaign (zeros included, spend desc then name) `spend` (whole months from date_from's month to date_to's month; all months without a range), `leads` (Prospects + Leads not from a Prospect, created in range), `qualified_leads`, `deals`, `won_deals`, `won_value` (pre-VAT), `cost_per_lead`, `cost_per_won_deal`, `roas` (null when the divisor is 0; 2 decimals). |
+| POST | `/ad-campaigns/spend/import` | write roles | `{ rows: [{ campaign, date, amount, impressions?, reach?, clicks? }] }` (1 to 5000 rows, else 422 `rows`). Counts are summed per month like the amount; a month with none keeps the stored ones (skip reason `invalid_number`). `campaign` matches by utm_campaign, then name (case-insensitive; a name shared by two campaigns is skipped); `date` 'YYYY-MM', 'YYYY-MM-DD' or ISO → its month. Rows are summed per (campaign, month) and each sum **replaces** that month (re-import is idempotent). One transaction. → `{ months_updated, rows_used, skipped: [{ row /* 1-based */, reason: 'unknown_campaign' \| 'invalid_date' \| 'invalid_amount' }] }`. |
+| GET | `/reports/ad-performance` | Admin, Sales Manager, Marketing (own route, not the managers-only `/reports` group) | `date_from`, `date_to` (YYYY-MM-DD; malformed/reversed → 422), `platform`. → `{ rows: AdPerformanceRow[], totals }`: per campaign (zeros included, spend desc then name) `spend` (whole months from date_from's month to date_to's month; all months without a range), `leads` (Prospects + Leads not from a Prospect, created in range), `qualified_leads`, `deals`, `won_deals`, `won_value` (pre-VAT), `cost_per_lead`, `cost_per_won_deal`, `roas` (null when the divisor is 0; 2 decimals). **Since 2026-12-30** also `impressions`, `reach`, `clicks`, `ctr`, `cpc`, `cpm`, `frequency` (null when not recorded). |
+| GET | `/reports/ad-performance/monthly` | same | `months`, `platform`. `{ month, spend, leads, won_deals, won_value }` per month, oldest first, this month included (the Ads results chart). |
 | GET | `/reports/ad-performance/export` | same | CSV: Campaign, Platform, Status, Spend, Leads, Qualified Leads, Deals, Won Deals, Won Value, Cost per Lead, Cost per Won Deal, ROAS, plus a Total line. |
 
 Production and Operation: 403 on all of the above. Frontend: `stores/adCampaigns.ts`, `pages/crm/ad-campaigns/index.vue` (`CrmAdCampaignModal`, `CrmAdSpendModal`, `CrmAdSpendImportModal` + `useAdSpendImport.ts`), `pages/crm/reports/ad-performance.vue`, and `CrmAdAttributionFields` on the Potential Customer / Lead / Deal create and detail forms (`useAdAttribution.ts`); `AD_CAMPAIGN_ROLES` in `constants/roles.ts`.
+
+### 7.10 Marketing mode (`FR-CRM-127` to `132`, added 2026-12-30)
+
+The content board, post schedule, social results and research behind `/marketing/*`. Same text as `sales-system-api`'s §7.10, which is the source: change both together. **The CRM never calls a social platform and never publishes:** results are typed in or imported, and a person posts by hand and marks each post. Frontend: `interfaces/marketing.d.ts`, `stores/marketing{Content,Settings,Results,Research}.ts`, `composables/utils/use{ContentWorkflow,ContentActions,MarketingResults,MarketingInsights,SocialImport}.ts`.
+
+Roles: `models.MarketingRoles` (Admin, Sales Manager, Marketing) for everything. `models.MarketingContentRoles` adds **Operation** on the content board: it reads every card, and may `PATCH` only cards assigned to it, only `note`, `file_url`, `file_public`, `length`, and only the move production → ready. Sales Rep: `403`.
+
+```ts
+type SocialChannel = 'instagram' | 'tiktok' | 'youtube' | 'facebook'
+interface ContentCard {
+  id: number; title: string                // ≤ 200
+  format: 'reel' | 'video' | 'carousel' | 'photo'
+  source: 'manual' | 'own_results' | 'competitor' | 'trend' | 'market_gap' | 'customer_question' | 'hook'
+  stage: 'idea' | 'script' | 'production' | 'ready' | 'scheduled' | 'posted' | 'dropped'
+  idea_status: 'new' | 'considering'       // only meaningful in stage idea
+  hot_reason: string; note: string         // plain text
+  hook_options: string[]                   // ≤ 3 opening lines
+  selected_hook: number                    // index into hook_options
+  script: string
+  file_url: string; file_public: boolean   // the tick is cleared with the link
+  length: string
+  captions: Partial<Record<SocialChannel, string>>
+  due_date: string | null; stage_entered_at: string; approved_at: string | null
+  assignee_ids: number[]                   // ≤ 10, never null, order added
+  posts: ContentPost[]                     // one per channel, never null
+}
+interface ContentPost {
+  id: number; card_id: number; channel: SocialChannel
+  post_date: string; post_time: string     // 'YYYY-MM-DD', 'HH:MM', server-local
+  status: 'scheduled' | 'posted' | 'failed' | 'cancelled'
+  failure_reason: string; post_url: string; posted_at: string | null
+}
+```
+
+**Stages.** `PATCH` with `stage` moves a card: idea → script; script → production (needs `script`); production → ready (needs `file_url` and `file_public`); one step back; any stage before scheduled → dropped; dropped → idea. A missing need is `422` on that field; any other move is `409` (someone moved it meanwhile). Scheduled and posted are never set by hand, they follow the posts: scheduled while one is still to go out (or all failed), posted once the rest is settled and at least one is out, ready when all are cancelled.
+
+**Due dates.** Every stage change sets `due_date` to today plus the stage's days (`stage_days`, production by format), or the first scheduled post date; `null` once posted or dropped. A `due_date` in the same request wins.
+
+**Hand-off.** A card entering production with nobody but its creator on it goes to `video_maker_id` (reel, video) or `graphics_maker_id` (carousel, photo), if set and still active, unless the request sends `assignee_ids`. New assignees (never the actor) get `content_card_assigned`.
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/marketing/contents` | Paginated (`per_page` ≤ 500), due first. `stage` (comma-separated), `assigned_to`, `q`, `posted_within_days`, `post_from`/`post_to` (cards with a non-cancelled post in the range). |
+| `POST` | `/marketing/contents` | `title` required; `stage` idea (default) or script. `assignee_ids` defaults to the caller. `trend_id` marks that trend as used and links it. |
+| `GET` / `PATCH` / `DELETE` | `/marketing/contents/:id` | `PATCH`: only the keys sent. `DELETE`: soft, the creator or a manager. |
+| `GET` | `/marketing/contents/:id/history` | Newest first: `created`, `updated {fields}`, `moved {from, to}`, `reassigned {added, removed}`, `scheduled {posts}`, `schedule_cancelled`, `post_posted`/`post_failed`/`post_rescheduled {channel, ...}`. |
+| `PUT` | `/marketing/contents/:id/schedule` | `{posts: [{channel, post_date, post_time}], captions?}`: the whole plan. From ready, scheduled or posted (`409` otherwise). A channel left out is cancelled unless posted. `422`: `posts` required/duplicate, `posts.<channel>` invalid/in_past/already_posted. |
+| `DELETE` | `/marketing/contents/:id/schedule` | Cancels what is still to go out. |
+| `PATCH` | `/marketing/posts/:id` | `{status?: posted\|failed\|scheduled, post_url?, failure_reason?, post_date?, post_time?}`; returns the card. Retrying a failed post needs a time that hasn't passed; `posted` → `scheduled` undoes a wrong click. |
+| `GET` / `PUT` | `/marketing/settings` | `{video_maker_id, graphics_maker_id, stage_days: {idea, script, reel, video, carousel, photo, ready} (1 to 60), channels: [{channel, enabled, days_ahead (0 to 60), time}]}`. The defaults until someone saves. |
+
+**Results.** `SocialPost {id, channel, title (first line), format | '', posted_on, url, views, reach, likes, comments, saves, shares}` and `SocialDailyStat {id, channel, day, views, reach, engagements, shares, new_followers, followers | null}` (one per channel and day).
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` / `POST` / `PATCH` / `DELETE` | `/marketing/social-posts[/:id]` | The same post twice (same URL, or same day and title without one) is `409`. |
+| `POST` | `/marketing/social-posts/import` | `{channel, rows: [{title, date, format, url, views, ...}]}`, ≤ 5000. Known posts are updated, an empty cell keeps the stored number. `{created, updated, skipped: [{row, reason: missing_title\|invalid_date\|invalid_number}]}`. |
+| `GET` / `PUT` / `DELETE` | `/marketing/social-stats[/:id]` | `PUT` sets one channel's day; numbers not sent are kept; a future day is `422 in_future`. |
+| `POST` | `/marketing/social-stats/import` | The same import for daily rows. |
+| `GET` | `/marketing/insights?channel=` | Everything the Marketing overview and Analytics show. |
+
+Insights rules: the period is the 7 full days before today, against the 7 before. **Normal** is the median views of a channel's own posts of the last 30 days; `times_normal` = views / normal. A winner is at least 2 times normal. Best weekday = highest average daily reach over 4 weeks. A total with no recorded day is `null`, never 0. **Action**, first match wins: `add_numbers` (no results at all), `channel_silent` (a channel in use with no post for more than 30 days; the longest one), `repeat_winner` (the best recent post is a winner), `post_regularly`.
+
+**Research.**
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` / `POST` / `PATCH` / `DELETE` | `/marketing/competitors[/:id]` | Every follower count is kept per day; `followers_change` compares with the newest count at least 7 days older than `checked_on` (`null` without one). |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/marketing/trends[/:id]` | `decision`: undecided, use, skip. |
+| `GET` / `POST` / `DELETE` | `/marketing/hooks[/:id]` | `GET`: `own` (first lines of the team's posts of the last 365 days by views, against their channel's median in that window) and `saved` lines. Saving the same line twice is `409`. |
 
 ---
 
@@ -1463,8 +1535,8 @@ Backend: `internal/handlers/export.go`'s `ExportHandler`, gated by the same `bul
 | Method | Path | Status | Description |
 |---|---|---|---|
 | `GET` | `/dashboard/summary` | 🟢 | Query params mirror the dashboard's filter bar exactly: `date_from`, `date_to` (or a `period` preset: `all\|month\|quarter\|year\|last6\|last12`), `business_unit`, `business_unit_item`, `channel`, `assigned_to` (Sales Rep user id, `FR-CRM-055`), `company_tag` (`FR-CRM-055`). Plus one param that's deliberately *not* part of that filter bar: `upsell_min_stale_days` (int, default 60); the Upsell Opportunities widget's own filter, independent of the rest since that widget is Company-centric, not Deal-scoped (same reasoning as `annual_revenue_trend`/`revenue_trend`/`forecast_trend` ignoring the Deal filters too). Returns every stat card + chart the page renders in one response (shape below). |
-| `GET` | `/dashboard/prospect-summary` | 🟢 | Marketing's own dashboard tab (`FR-CRM-107`). Params: `assigned_to`, `date_from`, `date_to`. Not role-gated at the route: any authenticated role, same as `/dashboard/summary`; the frontend decides which role sees which tab. Response: `{ total_prospects, open_prospects, converted_count, conversion_rate, status_breakdown: [{status, count}], source_breakdown: [{source, total, converted, conversion_rate}] }`; `source_breakdown` reuses `GET /reports/prospect-source-conversion`'s own computation (`ReportHandler.fetchProspectSourceConversion`), not a separate query. |
-| `GET` | `/dashboard/lead-summary` | 🟢 | Sales tab's Lead Funnel widget (`FR-CRM-115`), mirroring `/dashboard/prospect-summary` one funnel stage later. Params: `assigned_to`, `date_from`, `date_to`. Not role-gated at the route, same convention as the two rows above. Response: `{ total_leads, new_leads, qualified_leads, disqualified_leads, status_breakdown: [{status, count}], source_breakdown: [{source, total, qualified, conversion_rate}] }`; `source_breakdown` reuses `GET /reports/lead-source-conversion`'s own computation (`ReportHandler.fetchLeadSourceConversion`), not a separate query, so any admin-configured Lead Source (`/admin/lead-sources`) shows up here automatically once Leads use it. |
+| `GET` | `/dashboard/prospect-summary` | 🟢 | The Potential Customers section of the Marketing overview, and of a Sales Rep's dashboard (`FR-CRM-107`). Params: `assigned_to`, `date_from`, `date_to`. Not role-gated at the route: any authenticated role, same as `/dashboard/summary`; the frontend decides which role sees which tab. Response: `{ total_prospects, open_prospects, converted_count, conversion_rate, status_breakdown: [{status, count}], source_breakdown: [{source, total, converted, conversion_rate}] }`; `source_breakdown` reuses `GET /reports/prospect-source-conversion`'s own computation (`ReportHandler.fetchProspectSourceConversion`), not a separate query. |
+| `GET` | `/dashboard/lead-summary` | 🟢 | The dashboard's Lead Funnel widget (`FR-CRM-115`), mirroring `/dashboard/prospect-summary` one funnel stage later. Params: `assigned_to`, `date_from`, `date_to`. Not role-gated at the route, same convention as the two rows above. Response: `{ total_leads, new_leads, qualified_leads, disqualified_leads, status_breakdown: [{status, count}], source_breakdown: [{source, total, qualified, conversion_rate}] }`; `source_breakdown` reuses `GET /reports/lead-source-conversion`'s own computation (`ReportHandler.fetchLeadSourceConversion`), not a separate query, so any admin-configured Lead Source (`/admin/lead-sources`) shows up here automatically once Leads use it. |
 | `GET` | `/pipeline/overview` | 🟢 | **Added 2026-09-23, FR-CRM-123.** One-request payload for the Overview Pipeline page (`internal/handlers/pipeline_overview.go`). Gated to `salesPipelineRoles` (Admin/Sales Rep/Sales Manager/Marketing; Production 403s). Params: `date_from`/`date_to` (`YYYY-MM-DD`, both inclusive; default the last 7 days incl. today; malformed or reversed → `422`), `assigned_to` (user id or `unassigned`), `source` (Prospect/Lead `source`, Deal `channel`), `business_unit`, `tag`, `search` (record name/title or linked Company name), `card_limit` (cards returned per lane, default 30, max 100, lane `count`/`value` are always exact). Response: `{ period: { date_from, date_to, prev_date_from, prev_date_to }, summary: { new_prospects, new_leads, new_deals: { current, previous }, won: { current, previous, value, previous_value }, open_pipeline: { count, value, weighted_value } }, zones: [{ key: 'prospect'|'lead'|'deal', lanes: [{ name, kind: 'open'|'won'|'lost'|'converted'|'other', terminal, count, value, cards: [{ id, name, company_id, company_name, assigned_to, source, value, probability, lost_reason, from_prospect, stage_entered_at, created_at, stage }] }] }] }`. `previous` is the equal-length window immediately before the selected one. Lanes follow the configured stage lists (active `ProspectStage` rows + the reserved `Converted`; active `LeadStage` rows + the derived `Converted`; active `PipelineStage` rows), flagged terminal by `is_disqualified_stage` (Prospect and Lead)/`is_won_stage`/`is_lost_stage`. **Open lanes show every current record regardless of period** (longest-in-stage first); **terminal lanes show only records whose `stage_entered_at` falls inside the period** (most recent first). **Updated 2026-09-23:** a converted Lead (`converted_deal_id` set) sits in the Lead zone's own terminal `Converted` lane for the period it converted in (mirroring Prospect's `Converted` one stage earlier), instead of disappearing from the zone; its lane is derived (`CASE WHEN converted_deal_id IS NOT NULL THEN 'Converted' ELSE status END`) since conversion leaves `status` at Qualified, and conversion now always restamps `stage_entered_at` (existing converted Leads were backfilled to their Deal's `created_at`). Each zone also gets a trailing `kind: 'other'` lane (`name: ""`, never terminal, only present when non-empty) for records whose stage/status isn't one of the zone's lanes (blank, or a stage an Admin deactivated/renamed) so they stay visible instead of dropping off the board while still counting in the summary; each card's `stage` carries its raw value. `won` counts `deals.status = 'won'` with `stage_entered_at` in the window, so a renamed Won stage still counts; `weighted_value` = Σ `value × probability / 100` over open Deals. Not cached. Query shape: per zone, one grouped count/value query and one `ROW_NUMBER() OVER (PARTITION BY lane)` card query; the summary is one `COUNT(*) FILTER (...)` query per entity for current/previous plus one each for Won and open pipeline; about 13 queries per load however many stages are configured. **Updated 2026-09-24 (review accuracy):** the response adds `highlight: { stale, moved, slipped, stale_deals, stale_deal_value }`; exact counts over every open-lane record (open lanes plus `other`), not only the cards returned, so the page's highlight buttons and stale-Deals banner can't undercount a lane past `card_limit`; `stale` uses each lane's own threshold, `moved` = entered its lane inside the period and not merely created there, `slipped` = a move backward. Each open lane carries `stale_days` (its stage's `stale_days`, else 14; Lead statuses likewise from their `LeadStage`; 0 on terminal lanes). Each card carries `previous_stage` (the lane it left on its last move, "" if never moved) and `direction` (`forward`/`backward` in the zone's lane order; won/converted rank above every open lane, lost lanes have no rank, so leaving Lost or a retired stage gives ""). `summary.conversion: { prospect_to_lead, lead_to_deal, deal_to_won }` each `{ cohort, converted }`: of the records created in the period, how many have reached the next step so far (Prospect `converted_lead_id` set, Lead `converted_deal_id` set, Deal `status = won`); unlike comparing two `new_*` counts it can't exceed 100%. |
 | `GET` | `/dashboard/forecast-accuracy` | 🟢 | **Added 2026-09-10**, `FR-CRM-052`. Not role-gated at the route (same "frontend decides" convention). Param: `quarters` (int, default 8); how many most-recent `(year, quarter)` periods to return, oldest first. Backed by a new daily background job (`internal/notifier/forecast_snapshots.go`, `StartForecastSnapshots`) that writes one `ForecastSnapshot` row per day into a new `forecast_snapshots` table: that day's Commit/Best Case/Pipeline weighted-forecast split (same formula as `forecast_by_category` below, but scoped to Deals whose `expected_close_date` falls in that snapshot's `(year, quarter)`), that period's `SalesTarget`/`AppSettings` quota, and Won Deal value so far in that period (`actual_won_to_date`). This endpoint returns the *last* snapshot of each closed quarter (or the most recent one so far, for the still-open current quarter) with an `accuracy_ratio` (`actual_won_to_date ÷ weighted_forecast`, 0 if no snapshots yet): the history accrues over time; a fresh install has nothing to show here until the daily job has run for a while. Frontend: `pages/crm/reports/forecast-accuracy.vue` (Reports → Analytics). |
 

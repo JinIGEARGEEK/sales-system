@@ -4,6 +4,9 @@ const PUBLIC_URL = [
 
 const CHANGE_PASSWORD_URL = '/change-password'
 
+// Whether this is the first page of the visit (the app just loaded).
+let opening = true
+
 export default defineNuxtRouteMiddleware((to) => {
   const { isAuthenticated } = useAuth()
   const userStore = useUserStore()
@@ -22,7 +25,7 @@ export default defineNuxtRouteMiddleware((to) => {
   }
 
   if (authenticated && isPublicPage) {
-    return navigateTo('/')
+    return navigateTo(startPathFor(userStore.effectiveRole))
   }
 
   // Server-side already blocks every other endpoint until the password is
@@ -33,6 +36,15 @@ export default defineNuxtRouteMiddleware((to) => {
   }
 
   if (authenticated && !userStore.must_change_password && to.path === CHANGE_PASSWORD_URL) {
-    return navigateTo('/')
+    return navigateTo(startPathFor(userStore.effectiveRole))
+  }
+
+  // Marketing opening the app at its bare address starts on its overview.
+  // Only then: `/` stays the Sales dashboard for whoever goes to it.
+  const isOpening = opening
+  opening = false
+  if (authenticated && isOpening && to.fullPath === '/') {
+    const start = openingPathFor(userStore.effectiveRole)
+    if (start !== '/') return navigateTo(start, { replace: true })
   }
 })

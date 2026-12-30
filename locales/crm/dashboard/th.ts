@@ -29,8 +29,6 @@ export default {
   notStartedProjects: 'ยังไม่เริ่ม',
   projectsNeedingUpdate: 'Project ที่ต้องอัปเดตสถานะ',
   noOpenProjects: 'ไม่มี Project ที่เปิดอยู่ในขณะนี้',
-  tabSales: 'ฝ่ายขาย',
-  tabMarketing: 'การตลาด',
   viewFullReport: 'ดูรายงานฉบับเต็ม',
   totalProspects: 'Potential Customer ทั้งหมด',
   openProspects: 'Potential Customer ที่เปิดอยู่',

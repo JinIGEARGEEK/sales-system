@@ -29,8 +29,6 @@ export default {
   notStartedProjects: 'Not Started',
   projectsNeedingUpdate: 'Projects Needing a Status Update',
   noOpenProjects: 'No open projects right now.',
-  tabSales: 'Sales',
-  tabMarketing: 'Marketing',
   viewFullReport: 'View Full Report',
   totalProspects: 'Total Potential Customers',
   openProspects: 'Open Potential Customers',

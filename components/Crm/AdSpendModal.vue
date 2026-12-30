@@ -50,6 +50,21 @@
             data-cy="ad-spend-amount"
             @update:model-value="newAmount = typeof $event === 'number' ? $event : null"
           />
+          <!-- What the platform reports for the month: optional, for the
+          Marketing ads page's reach figures. -->
+          <div class="order-last grid grid-cols-1 gap-3 sm:col-span-3 sm:grid-cols-3">
+            <InputText
+              v-for="key in AD_DELIVERY_COLUMNS"
+              :key="key"
+              :model-value="newDelivery[key] ?? undefined"
+              thousands
+              :label="t(`crm.adCampaigns.delivery.${key}`)"
+              :placeholder="t('crm.adCampaigns.delivery.optional')"
+              :name="key"
+              :data-cy="`ad-spend-${key}`"
+              @update:model-value="newDelivery[key] = typeof $event === 'number' ? $event : null"
+            />
+          </div>
           <ButtonPrimary
             :label="t('crm.adCampaigns.spend.save')"
             icon="material-symbols:save-outline"
@@ -65,7 +80,10 @@
         </p>
         <ul v-else class="divide-y divide-(--color-light-gray-2) rounded-lg ring-1 ring-(--color-light-gray-2)" data-cy="ad-spend-list">
           <li v-for="row in months" :key="row.month" class="flex items-center justify-between gap-3 px-3 py-2 text-sm" :data-cy="`ad-spend-row-${row.month}`">
-            <span>{{ monthLabel(row.month) }}</span>
+            <span class="min-w-0">
+              {{ monthLabel(row.month) }}
+              <span v-if="deliveryText(row)" class="block text-xs text-(--color-gray)">{{ deliveryText(row) }}</span>
+            </span>
             <span class="flex items-center gap-2">
               <span class="font-medium">{{ currency(row.amount) }}</span>
               <UButton
@@ -96,7 +114,7 @@ import dayjs from 'dayjs'
 import { useI18n } from 'vue-i18n'
 
 const { t, locale } = useI18n()
-const { currency, toDateInputValue } = useFormatter()
+const { currency, numberFormat, toDateInputValue } = useFormatter()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
 const adCampaignsStore = useAdCampaignsStore()
@@ -119,6 +137,13 @@ const budget = computed(() => current.value?.budget ?? null)
 const thisMonth = () => toDateInputValue(new Date()).slice(0, 7)
 const newMonth = ref(thisMonth())
 const newAmount = ref<number | null>(null)
+const emptyDelivery = (): Record<AdDeliveryKey, number | null> => ({ impressions: null, reach: null, clicks: null })
+const newDelivery = ref(emptyDelivery())
+// "Impressions 12,000 · Clicks 300"; '' when none was recorded.
+const deliveryText = (row: AdSpend) => AD_DELIVERY_COLUMNS
+  .filter(key => typeof row[key] === 'number')
+  .map(key => `${t(`crm.adCampaigns.delivery.${key}`)} ${numberFormat(row[key]!)}`)
+  .join(' · ')
 
 const monthLabel = (month: string) => dayjs(`${month}-01`).locale(locale.value === 'th' ? 'th' : 'en').format('MMM BBBB')
 
@@ -136,14 +161,17 @@ watch(() => props.open, (open) => {
   if (!open || !props.campaign) return
   newMonth.value = thisMonth()
   newAmount.value = null
+  newDelivery.value = emptyDelivery()
   loadingSpend.value = true
   adCampaignsStore.fetchOne(props.campaign.id).catch(notifyApiError).finally(() => { loadingSpend.value = false })
 })
 
-// A month already listed starts from its amount, so it reads as an edit.
-watch(newMonth, (month) => {
+// A month already listed starts from its amount, so it reads as an edit; the
+// counts always follow the month, or one month's would be saved on another.
+watch([newMonth, months], ([month], [previousMonth]) => {
   const existing = months.value.find(row => row.month === month)
-  if (existing) newAmount.value = existing.amount
+  if (existing && (month !== previousMonth || newAmount.value === null)) newAmount.value = existing.amount
+  newDelivery.value = { impressions: existing?.impressions ?? null, reach: existing?.reach ?? null, clicks: existing?.clicks ?? null }
 })
 
 const saving = ref(false)
@@ -151,7 +179,7 @@ const onAdd = async () => {
   if (!props.campaign || saving.value || typeof newAmount.value !== 'number') return
   saving.value = true
   try {
-    await adCampaignsStore.setSpend(props.campaign.id, newMonth.value, newAmount.value)
+    await adCampaignsStore.setSpend(props.campaign.id, newMonth.value, newAmount.value, newDelivery.value)
     success(t('crm.adCampaigns.spend.saveSuccess'))
   } catch (err) {
     notifyApiError(err)

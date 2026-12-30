@@ -150,3 +150,43 @@ export const makeRegistry = (overrides: Partial<CompanyRegistry> = {}): CompanyR
   checked_at: '2026-12-03T03:00:00Z',
   ...overrides,
 })
+
+export const makeContentPost = (overrides: Partial<ContentPost> = {}): ContentPost => ({
+  id: 1,
+  card_id: 1,
+  channel: 'instagram',
+  post_date: '2026-12-31',
+  post_time: '07:30',
+  status: 'scheduled',
+  failure_reason: '',
+  post_url: '',
+  posted_at: null,
+  ...overrides,
+})
+
+export const makeContentCard = (overrides: Partial<ContentCard> = {}): ContentCard => ({
+  id: 1,
+  title: 'Three mistakes on a quote',
+  format: 'reel',
+  source: 'manual',
+  stage: 'idea',
+  idea_status: 'new',
+  hot_reason: '',
+  note: '',
+  hook_options: [],
+  selected_hook: 0,
+  script: '',
+  file_url: '',
+  file_public: false,
+  length: '',
+  captions: {},
+  due_date: null,
+  stage_entered_at: '2026-12-01T03:00:00Z',
+  approved_at: null,
+  assignee_ids: [],
+  posts: [],
+  created_by: 1,
+  created_at: '2026-12-01T03:00:00Z',
+  updated_at: '2026-12-01T03:00:00Z',
+  ...overrides,
+})

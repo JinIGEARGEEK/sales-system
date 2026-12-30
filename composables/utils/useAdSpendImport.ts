@@ -12,6 +12,12 @@ export type AdSpendColumn = typeof AD_SPEND_COLUMNS[number]
 // Column index per role; -1 = not picked.
 export type AdSpendColumnMap = Record<AdSpendColumn, number>
 
+// What the platform reports besides the cost (2026-12-30): optional, for the
+// reach figures of the Marketing ads page. Kept apart from AD_SPEND_COLUMNS,
+// which a file must have.
+export const AD_DELIVERY_COLUMNS: AdDeliveryKey[] = ['impressions', 'reach', 'clicks']
+export type AdDeliveryColumnMap = Record<AdDeliveryKey, number>
+
 // Why a row isn't sent: the API's own skip reasons plus an empty campaign.
 export type AdSpendRowProblem = AdSpendImportSkipReason | 'missing_campaign'
 
@@ -24,6 +30,14 @@ const HEADER_ALIASES: Record<AdSpendColumn, string[]> = {
   campaign: ['Campaign name', 'Campaign', 'utm_campaign', 'Ad campaign', 'Campaign Name', 'ชื่อแคมเปญ', 'แคมเปญ'],
   date: ['Day', 'Date', 'Month', 'Reporting starts', 'Reporting start', 'Week', 'วัน', 'วันที่', 'เดือน', 'การรายงานเริ่มต้น'],
   amount: ['Amount spent (THB)', 'Amount spent', 'Cost', 'Spend', 'Spent', 'Amount', 'Cost (THB)', 'ยอดใช้จ่าย', 'จำนวนเงินที่ใช้จ่ายไป (THB)', 'จำนวนเงินที่ใช้จ่ายไป', 'ค่าใช้จ่าย'],
+}
+
+// Meta's "Link clicks" before "Clicks (all)": clicks to the site are the ones
+// CTR and cost per click are about.
+const DELIVERY_ALIASES: Record<AdDeliveryKey, string[]> = {
+  impressions: ['Impressions', 'Impr.', 'Impr', 'อิมเพรสชัน', 'การแสดงผล', 'จำนวนการแสดงผล'],
+  reach: ['Reach', 'การเข้าถึง'],
+  clicks: ['Link clicks', 'Clicks', 'Clicks (all)', 'จำนวนคลิกลิงก์', 'คลิกลิงก์', 'การคลิกลิงก์', 'คลิก', 'จำนวนคลิก'],
 }
 
 const NORMALIZED_ALIASES = Object.fromEntries(
@@ -52,6 +66,24 @@ export function guessAdSpendColumns(headers: string[]): AdSpendColumnMap {
   return map
 }
 
+// Exact header names only, and never a column already used for the cost:
+// "Clicks (all) CTR" or "Reach cost" must not pass for a count.
+export function guessAdDeliveryColumns(headers: string[], used: AdSpendColumnMap): AdDeliveryColumnMap {
+  const normalized = headers.map(normalizeHeader)
+  const taken = new Set<number>(Object.values(used))
+  const map: AdDeliveryColumnMap = { impressions: -1, reach: -1, clicks: -1 }
+  for (const column of AD_DELIVERY_COLUMNS) {
+    for (const alias of DELIVERY_ALIASES[column].map(normalizeHeader)) {
+      const index = normalized.findIndex((header, i) => !taken.has(i) && header === alias)
+      if (index === -1) continue
+      map[column] = index
+      taken.add(index)
+      break
+    }
+  }
+  return map
+}
+
 const cellText = (value: unknown) => (value === undefined || value === null ? '' : String(value).trim())
 
 // Google Ads puts a report title and a date-range line above the header:
@@ -75,6 +107,14 @@ export function parseSpendAmount(text: string): number | null {
   const value = Number(cleaned)
   if (!Number.isFinite(value) || value < 0) return null
   return roundSatang(value)
+}
+
+// A count cell: "12,345" -> 12345; '' or a dash -> undefined (nothing
+// recorded, the stored number is kept); anything else -> null (unreadable).
+export function parseDeliveryCount(text: string): number | null | undefined {
+  const cleaned = text.trim().replace(/,/g, '')
+  if (cleaned === '' || /^-+$/.test(cleaned)) return undefined
+  return /^\d+(\.0+)?$/.test(cleaned) ? Math.round(Number(cleaned)) : null
 }
 
 const MONTH_NAMES: Record<string, number> = {
@@ -144,9 +184,12 @@ export interface AdSpendPreparedRow {
   month: string | null
   amount: number | null
   problem: AdSpendRowProblem | null
+  // The counts the file has for the row; only read when columns are picked.
+  delivery?: Partial<Record<AdDeliveryKey, number>>
 }
 
-export function prepareAdSpendRows(rows: AdSpendSheetRow[], columns: AdSpendColumnMap): AdSpendPreparedRow[] {
+export function prepareAdSpendRows(rows: AdSpendSheetRow[], columns: AdSpendColumnMap, deliveryColumns?: AdDeliveryColumnMap): AdSpendPreparedRow[] {
+  const picked = deliveryColumns ? AD_DELIVERY_COLUMNS.filter(column => deliveryColumns[column] !== -1) : []
   const cell = (row: AdSpendSheetRow, column: AdSpendColumn) => (columns[column] === -1 ? '' : row.cells[columns[column]] ?? '')
   return rows.map((row) => {
     const campaign = cell(row, 'campaign').trim()
@@ -157,7 +200,15 @@ export function prepareAdSpendRows(rows: AdSpendSheetRow[], columns: AdSpendColu
     if (!campaign) problem = 'missing_campaign'
     else if (!date) problem = 'invalid_date'
     else if (amount === null) problem = 'invalid_amount'
-    return { sheetRow: row.sheetRow, campaign, dateText, month: date ? date.slice(0, 7) : null, amount, problem }
+    const prepared: AdSpendPreparedRow = { sheetRow: row.sheetRow, campaign, dateText, month: date ? date.slice(0, 7) : null, amount, problem }
+    if (picked.length === 0) return prepared
+    const delivery: Partial<Record<AdDeliveryKey, number>> = {}
+    for (const column of picked) {
+      const value = parseDeliveryCount(row.cells[deliveryColumns![column]] ?? '')
+      if (value === null) prepared.problem ??= 'invalid_number'
+      else if (value !== undefined) delivery[column] = value
+    }
+    return { ...prepared, delivery }
   })
 }
 
@@ -166,7 +217,7 @@ export function prepareAdSpendRows(rows: AdSpendSheetRow[], columns: AdSpendColu
 export function adSpendPayload(prepared: AdSpendPreparedRow[]): { rows: AdSpendImportRow[], sheetRows: number[] } {
   const valid = prepared.filter(row => !row.problem)
   return {
-    rows: valid.map(row => ({ campaign: row.campaign, date: normalizeSpendDate(row.dateText)!, amount: row.amount! })),
+    rows: valid.map(row => ({ campaign: row.campaign, date: normalizeSpendDate(row.dateText)!, amount: row.amount!, ...row.delivery })),
     sheetRows: valid.map(row => row.sheetRow),
   }
 }

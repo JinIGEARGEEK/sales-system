@@ -5,13 +5,14 @@
     ("CRM System, Navigation menu") instead of an unnamed dialog. -->
     <USlideover v-model:open="drawer" side="left" class="md:hidden" :ui="{ title: 'font-normal' }">
       <template #title>
-        <NuxtLink to="/" class="flex items-center gap-2" @click="drawer = false">
+        <NuxtLink :to="homePath" class="flex items-center gap-2" @click="drawer = false">
           <UIcon name="material-symbols:hub-outline" class="size-5 text-yellow-400" />
           <span class="text-lg font-medium">CRM System</span>
         </NuxtLink>
         <span class="sr-only">, {{ t('layout.navigationMenu') }}</span>
       </template>
       <template #body>
+        <WorkspaceModeSwitch class="mx-2 mb-1" @navigate="drawer = false" />
         <nav class="flex flex-col gap-1 p-2">
           <template v-for="(menuItem, index) in menuList" :key="index">
             <p v-if="menuItem.heading" class="px-3 pb-0.5 text-[11px] tracking-wide text-(--color-gray) uppercase" :class="index > 0 ? 'pt-3' : 'pt-1'">
@@ -56,7 +57,8 @@
               @click="drawer = false"
             >
               <UIcon :name="menuItem.icon" class="size-5" />
-              <span>{{ menuItem.label }}</span>
+              <span class="min-w-0 flex-1">{{ menuItem.label }}</span>
+              <span v-if="menuItem.badge" class="nav-badge" :title="menuItem.badgeLabel" role="img" :aria-label="menuItem.badgeLabel">{{ menuItem.badge }}</span>
             </NuxtLink>
             <USeparator v-if="menuItem.separator" class="my-1" />
           </template>
@@ -84,12 +86,13 @@
     <aside class="dark-surface relative hidden overflow-hidden border-r border-white/15 bg-(--color-sidebar-bg)/90 text-white backdrop-blur-2xl md:flex md:w-44 md:flex-col">
       <div class="pointer-events-none absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent" />
 
-      <NuxtLink to="/" class="relative flex h-(--layout-header-height) items-center gap-2 px-4 border-b border-white/15">
+      <NuxtLink :to="homePath" class="relative flex h-(--layout-header-height) items-center gap-2 px-4 border-b border-white/15">
         <UIcon name="material-symbols:hub-outline" class="size-6 text-yellow-400" />
         <span class="text-lg font-medium">CRM System</span>
       </NuxtLink>
 
       <div class="relative z-10 flex-1 overflow-y-auto p-1.5 scrollbar-hide">
+        <WorkspaceModeSwitch dark class="mb-1.5" />
         <nav class="flex flex-col gap-0.5">
           <template v-for="(menuItem, index) in menuList" :key="index">
             <p v-if="menuItem.heading" class="px-3 pb-0.5 text-[10px] tracking-wide text-white/50 uppercase" :class="index > 0 ? 'pt-2' : 'pt-1'">
@@ -134,7 +137,8 @@
               <UIcon :name="menuItem.icon" class="size-5 shrink-0" />
               <!-- Wraps to a second line rather than cutting off a longer
               label ("Potential Customers"). -->
-              <span class="line-clamp-2 leading-tight">{{ menuItem.label }}</span>
+              <span class="line-clamp-2 min-w-0 flex-1 leading-tight">{{ menuItem.label }}</span>
+              <span v-if="menuItem.badge" class="nav-badge" :title="menuItem.badgeLabel" role="img" :aria-label="menuItem.badgeLabel">{{ menuItem.badge }}</span>
             </NuxtLink>
             <USeparator v-if="menuItem.separator" class="my-0.5 opacity-10" />
           </template>
@@ -249,6 +253,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { NavMenuGroup } from '~/composables/utils/useNavMenu'
+import { MARKETING_ROLES } from '~/constants/roles'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -264,7 +269,19 @@ const userInitials = computed(() => `${first_name.value[0] || ''}${last_name.val
 
 // The nav list (sections, role gating) lives in useNavMenu so the phone
 // bottom bar (MobileBottomNav) shows exactly what this sidebar does.
-const { menuList, isMenuGroup, isActive } = useNavMenu()
+const { menuList, isMenuGroup, isActive, homePath } = useNavMenu()
+
+// Which of the two menus: the page decides (a shared page keeps the current one).
+const { mode, followPath } = useWorkspaceMode()
+watch(() => route.path, followPath, { immediate: true })
+
+// Marketing mode's nav badges (scripts to approve, new ideas, ready to
+// schedule): counted on entering the mode, then after each content change.
+const { hasRole } = useRole()
+const marketingResultsStore = useMarketingResultsStore()
+watch(mode, (value) => {
+  if (value === 'marketing' && hasRole(...MARKETING_ROLES) && !marketingResultsStore.work) marketingResultsStore.loadWork()
+}, { immediate: true })
 
 const { isCollapsed: isGroupCollapsed, toggle: toggleGroup } = useCollapsedNavGroups()
 // A group whose currently-active route lives inside it always renders
@@ -343,3 +360,21 @@ onMounted(observePageTitle)
 watch(() => route.fullPath, observePageTitle)
 onUnmounted(() => titleObserver?.disconnect())
 </script>
+
+<style scoped>
+/* What waits for someone, beside a nav label. */
+.nav-badge {
+  display: inline-flex;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0 0.25rem;
+  background: var(--color-warning-toast);
+  color: var(--color-black);
+  font-size: 10px;
+  line-height: 1;
+}
+</style>

@@ -87,9 +87,11 @@ export const useAdCampaignsStore = defineStore('adCampaigns', {
       this.items = this.items.filter(c => c.id !== id)
     },
     // Sets (upserts) one month's spend; answers the campaign with `spend`.
-    async setSpend (id: number, month: string, amount: number): Promise<AdCampaign> {
+    // `delivery` is what the platform reports for the month (impressions,
+    // reach, clicks): one left out is kept, null clears it.
+    async setSpend (id: number, month: string, amount: number, delivery: AdDelivery = {}): Promise<AdCampaign> {
       const { $api } = useNuxtApp()
-      const response = await $api.put<ApiResponse<AdCampaign>>(`/ad-campaigns/${id}/spend`, { month, amount: roundSatang(amount) })
+      const response = await $api.put<ApiResponse<AdCampaign>>(`/ad-campaigns/${id}/spend`, { month, amount: roundSatang(amount), ...delivery })
       const updated = response.data.data
       this.items = upsert(this.items, updated)
       return updated
@@ -117,6 +119,12 @@ export const useAdCampaignsStore = defineStore('adCampaigns', {
     async fetchPerformance (params: AdPerformanceParams = {}): Promise<AdPerformanceReport> {
       const { $api } = useNuxtApp()
       const response = await $api.get<ApiResponse<AdPerformanceReport>>('/reports/ad-performance', { params })
+      return response.data.data
+    },
+    // Totals per calendar month, oldest first, this month included.
+    async fetchPerformanceMonthly (params: { months?: number, platform?: AdPlatform } = {}): Promise<AdPerformanceMonth[]> {
+      const { $api } = useNuxtApp()
+      const response = await $api.get<ApiResponse<AdPerformanceMonth[]>>('/reports/ad-performance/monthly', { params })
       return response.data.data
     },
   },

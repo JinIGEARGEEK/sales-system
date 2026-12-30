@@ -5,11 +5,15 @@
 // Potential Customers show both on their single detail page. A reminder
 // whose Task has no record falls back to the all-tasks list. Team Board
 // notifications (a card assigned to you, an @mention on one) open the board
-// with that card's dialog (`?card=<id>`, which the page removes again).
+// with that card's dialog (`?card=<id>`, which the page removes again), and a
+// content card assigned to you opens the content board the same way.
 export const inAppNotificationPath = (notification: Pick<InAppNotification, 'kind' | 'related_type' | 'related_id'>): string => {
   const id = notification.related_id
   if (notification.kind === 'team_card_assigned' || notification.kind === 'team_card_mention') {
     return id ? `/crm/team-board?card=${id}` : '/crm/team-board'
+  }
+  if (notification.kind === 'content_card_assigned') {
+    return id ? `/marketing/content?card=${id}` : '/marketing/content'
   }
   const isTask = notification.kind !== 'mention'
   switch (id ? notification.related_type : '') {
@@ -38,6 +42,7 @@ export const inAppNotificationIcon = (kind: InAppNotificationKind): string => {
     case 'team_card_mention':
       return 'material-symbols:alternate-email'
     case 'team_card_assigned':
+    case 'content_card_assigned':
       return 'material-symbols:assignment-ind-outline'
   }
 }

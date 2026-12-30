@@ -88,3 +88,14 @@ export const TEAM_BOARD_ROLES: Role[] = [...TASK_ASSIGNEE_ROLES]
 // performance report. Sales Rep only reads the list (the Ad campaign picker
 // on record forms). Mirrors the API's models.AdCampaignWriteRoles.
 export const AD_CAMPAIGN_ROLES: Role[] = ['Admin', 'Sales Manager', 'Marketing']
+
+// Marketing mode (2026-12-30, /marketing/*): who sees all of it (the
+// overview, results, research, ads and the whole content board). Mirrors the
+// API's models.MarketingRoles.
+export const MARKETING_ROLES: Role[] = ['Admin', 'Sales Manager', 'Marketing']
+
+// Who opens the content board and calendar: MARKETING_ROLES plus Operation,
+// which makes the videos and graphics. Operation reads every card and works
+// on its own ones (contentCardAccess, useContentWorkflow.ts). Mirrors the
+// API's models.MarketingContentRoles.
+export const MARKETING_CONTENT_ROLES: Role[] = [...MARKETING_ROLES, 'Operation']

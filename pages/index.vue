@@ -1,150 +1,103 @@
 <template>
   <div class="p-5">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <div class="min-w-0">
-        <h2 class="text-xl font-medium">{{ t('crm.dashboard.heading') }}</h2>
-        <p class="text-sm text-(--color-gray)">{{ t('crm.dashboard.subheading') }}</p>
-      </div>
-      <!-- Only rendered for a role that can see both tabs (every role in both
-      SALES_PIPELINE_ROLES and PROSPECT_ROLES: Admin/Sales Manager/Sales Rep/
-      Marketing since Marketing's 2026-09-23 pipeline access). A compact
-      switch sized to its labels, on the title row (below it on a phone),
-      not a full-width bar. -->
-      <UTabs
-        v-if="showDashboardTabs"
-        v-model="activeDashboardTab"
-        :items="dashboardTabItems"
-        :content="false"
-        size="sm"
-        :ui="{ root: 'w-auto', list: 'w-auto', trigger: 'px-4' }"
-        data-cy="dashboard-tabs"
-      />
+    <div class="mb-6">
+      <h2 class="text-xl font-medium">{{ t('crm.dashboard.heading') }}</h2>
+      <p class="text-sm text-(--color-gray)">{{ t('crm.dashboard.subheading') }}</p>
     </div>
 
-    <template v-if="activeDashboardTab === 'sales'">
-      <DashboardFilterBar
-        :date-range="dateRange"
-        :active-preset="activePreset"
-        :period-presets="PERIOD_PRESETS"
-        :business-unit-filter="businessUnitFilter"
-        :business-unit-options="businessUnitFilterOptions"
-        :channel-filter="channelFilter"
-        :channel-options="channelFilterOptions"
-        :sales-rep-filter="salesRepFilter"
-        :sales-rep-options="salesRepOptions"
-        :company-tag-filter="companyTagFilter"
-        :tag-options="tagOptions"
-        :filtered-count="summary?.deals_count ?? 0"
-        :total-count="summary?.total_deals_count ?? 0"
-        @update:date-range="dateRange = $event"
-        @apply-preset="applyPeriodPreset"
-        @update:business-unit-filter="businessUnitFilter = $event"
-        @update:channel-filter="channelFilter = $event"
-        @update:sales-rep-filter="salesRepFilter = $event"
-        @update:company-tag-filter="companyTagFilter = $event"
-        @clear-filters="clearFilters"
+    <DashboardFilterBar
+      :date-range="dateRange"
+      :active-preset="activePreset"
+      :period-presets="PERIOD_PRESETS"
+      :business-unit-filter="businessUnitFilter"
+      :business-unit-options="businessUnitFilterOptions"
+      :channel-filter="channelFilter"
+      :channel-options="channelFilterOptions"
+      :sales-rep-filter="salesRepFilter"
+      :sales-rep-options="salesRepOptions"
+      :company-tag-filter="companyTagFilter"
+      :tag-options="tagOptions"
+      :filtered-count="summary?.deals_count ?? 0"
+      :total-count="summary?.total_deals_count ?? 0"
+      @update:date-range="dateRange = $event"
+      @apply-preset="applyPeriodPreset"
+      @update:business-unit-filter="businessUnitFilter = $event"
+      @update:channel-filter="channelFilter = $event"
+      @update:sales-rep-filter="salesRepFilter = $event"
+      @update:company-tag-filter="companyTagFilter = $event"
+      @clear-filters="clearFilters"
+    />
+
+    <!-- 2026-12-05 order: what needs action first (attention checks), then
+    the headline KPIs, then the signed-in user's own day, then the rest. -->
+    <DashboardRiskAlerts v-if="canViewRiskAlerts" :counts="riskAlertCounts" :amounts="attentionCountsStore.amounts" />
+
+    <!-- Open pipeline value/forecast/win rate/quota, revenue trends, stage
+    breakdown, funnel, and outcome split are all Deal-derived numbers with no
+    meaning outside the sales pipeline: hidden from Marketing/Operation
+    (SALES_PIPELINE_ROLES), same restriction as the Leads/Deals/Companies/
+    Contacts nav items and GlobalSearch results. -->
+    <template v-if="canViewSalesPipelineWidgets">
+      <DashboardPipelineOverview
+        :loading="summaryPending && !summary"
+        :open-pipeline-value="openPipelineValue"
+        :forecasted-revenue="forecastedRevenue"
+        :forecast-by-category="forecastByCategory"
+        :win-rate="winRate"
+        :open-deals-count="openDealsCount"
+        :won-value="wonValue"
+        :avg-deal-size="avgDealSize"
+        :avg-sales-cycle-days="avgSalesCycleDays"
+        :pipeline-coverage-ratio="pipelineCoverageRatio"
+        :quarter-pipeline-value="summary?.quarter_pipeline_value ?? 0"
+        :overdue-pipeline-value="summary?.overdue_pipeline_value ?? 0"
+        :overdue-pipeline-count="summary?.overdue_pipeline_count ?? 0"
+        :undated-pipeline-value="summary?.undated_pipeline_value ?? 0"
+        :undated-pipeline-count="summary?.undated_pipeline_count ?? 0"
+        :is-pipeline-healthy="isPipelineHealthy"
+        :quarterly-sales-target="quarterlySalesTarget"
+        :goal-pace="goalPace"
+        :availability="kpiAvailability"
+        :annual-revenue-actual="annualRevenueActual"
+        :annual-revenue-goal="annualRevenueGoal"
+        :won-delta="wonDelta"
+        :win-rate-delta="winRateDelta"
       />
-
-      <!-- 2026-12-05 order: what needs action first (attention checks), then
-      the headline KPIs, then the signed-in user's own day, then the rest. -->
-      <DashboardRiskAlerts v-if="canViewRiskAlerts" :counts="riskAlertCounts" :amounts="attentionCountsStore.amounts" />
-
-      <!-- Open pipeline value/forecast/win rate/quota, revenue trends, stage
-      breakdown, funnel, and outcome split are all Deal-derived numbers with no
-      meaning outside the sales pipeline: hidden from Marketing/Operation
-      (SALES_PIPELINE_ROLES), same restriction as the Leads/Deals/Companies/
-      Contacts nav items and GlobalSearch results. -->
-      <template v-if="canViewSalesPipelineWidgets">
-        <DashboardPipelineOverview
-          :loading="summaryPending && !summary"
-          :open-pipeline-value="openPipelineValue"
-          :forecasted-revenue="forecastedRevenue"
-          :forecast-by-category="forecastByCategory"
-          :win-rate="winRate"
-          :open-deals-count="openDealsCount"
-          :won-value="wonValue"
-          :avg-deal-size="avgDealSize"
-          :avg-sales-cycle-days="avgSalesCycleDays"
-          :pipeline-coverage-ratio="pipelineCoverageRatio"
-          :quarter-pipeline-value="summary?.quarter_pipeline_value ?? 0"
-          :overdue-pipeline-value="summary?.overdue_pipeline_value ?? 0"
-          :overdue-pipeline-count="summary?.overdue_pipeline_count ?? 0"
-          :undated-pipeline-value="summary?.undated_pipeline_value ?? 0"
-          :undated-pipeline-count="summary?.undated_pipeline_count ?? 0"
-          :is-pipeline-healthy="isPipelineHealthy"
-          :quarterly-sales-target="quarterlySalesTarget"
-          :goal-pace="goalPace"
-          :availability="kpiAvailability"
-          :annual-revenue-actual="annualRevenueActual"
-          :annual-revenue-goal="annualRevenueGoal"
-          :won-delta="wonDelta"
-          :win-rate-delta="winRateDelta"
-        />
-      </template>
-
-      <DashboardMyDay
-        v-if="canViewMyDay"
-        :tasks="myDayTasks"
-        :overdue-total="myOverdueTotal"
-        :today-total="myTodayTotal"
-        :stale-deals="myStaleDeals"
-        :show-stale-deals="canViewSalesPipelineWidgets"
-        :up-next="myUpNextTasks"
-        :team-tasks="teamTasks"
-        :loading="myDayLoading"
-      />
-
-      <template v-if="canViewSalesPipelineWidgets">
-        <DashboardOverviewPipelineLink />
-
-        <DashboardLeadSummary :summary="leadSummary" />
-
-        <DashboardTrends
-          :revenue-trend="revenueTrend"
-          :forecast-trend="forecastTrend"
-          :annual-revenue-trend-chart="annualRevenueTrendChart"
-        />
-
-        <DashboardPipelineOpportunities
-          v-model:upsell-min-stale-days="upsellMinStaleDays"
-          :upsell-candidates="upsellCandidates"
-          :upsell-stale-days-options="UPSELL_STALE_DAYS_OPTIONS"
-          :funnel-stages="funnelStages"
-          :funnel-stages-preview="funnelStagesPreview"
-          :outcome-donut-segments="outcomeDonutSegments"
-          :outcome-donut-segments-preview="outcomeDonutSegmentsPreview"
-          :outcome-total="outcomeTotal"
-          :outcome-total-preview-label="outcomeTotalPreviewLabel"
-        />
-
-        <DashboardFollowUpsTeam
-          :can-view-sales-pipeline-widgets="canViewSalesPipelineWidgets"
-          :recent-alerts="recentAlerts"
-          :industry-breakdown="industryBreakdown"
-          :team-performance="teamPerformance"
-        />
-      </template>
     </template>
 
-    <!-- Marketing's own tab: Prospect funnel counts/status/source breakdown,
-    hidden from anyone outside PROSPECT_ROLES the same way the tab itself is
-    (canViewProspectSummary gate is still needed here even without the tab
-    switcher, since activeDashboardTab could still equal 'marketing' for a
-    role that only qualifies for one tab). The read-only Lead Funnel copy
-    that used to sit here for Marketing is gone: Marketing now sees the full,
-    clickable one on the Sales tab. -->
-    <template v-if="activeDashboardTab === 'marketing' && canViewProspectSummary">
-      <DashboardMyDay
-        v-if="canViewMyDay"
-        :tasks="myDayTasks"
-        :overdue-total="myOverdueTotal"
-        :today-total="myTodayTotal"
-        :stale-deals="myStaleDeals"
-        :show-stale-deals="false"
-        :up-next="myUpNextTasks"
-        :loading="myDayLoading"
+    <DashboardMyDay v-if="canViewMyDay" v-bind="myDay" :team-tasks="teamTasks" />
+
+    <template v-if="canViewSalesPipelineWidgets">
+      <DashboardOverviewPipelineLink />
+
+      <DashboardLeadSummary :summary="leadSummary" />
+
+      <DashboardProspectSummary v-if="showProspectSummary" :summary="prospectSummary" :loading="prospectSummaryLoading" :scope="t('crm.dashboard.scopeNoFilters')" />
+
+      <DashboardTrends
+        :revenue-trend="revenueTrend"
+        :forecast-trend="forecastTrend"
+        :annual-revenue-trend-chart="annualRevenueTrendChart"
       />
-      <DashboardMarketingSummary :summary="prospectSummary" />
+
+      <DashboardPipelineOpportunities
+        v-model:upsell-min-stale-days="upsellMinStaleDays"
+        :upsell-candidates="upsellCandidates"
+        :upsell-stale-days-options="UPSELL_STALE_DAYS_OPTIONS"
+        :funnel-stages="funnelStages"
+        :funnel-stages-preview="funnelStagesPreview"
+        :outcome-donut-segments="outcomeDonutSegments"
+        :outcome-donut-segments-preview="outcomeDonutSegmentsPreview"
+        :outcome-total="outcomeTotal"
+        :outcome-total-preview-label="outcomeTotalPreviewLabel"
+      />
+
+      <DashboardFollowUpsTeam
+        :can-view-sales-pipeline-widgets="canViewSalesPipelineWidgets"
+        :recent-alerts="recentAlerts"
+        :industry-breakdown="industryBreakdown"
+        :team-performance="teamPerformance"
+      />
     </template>
 
     <!-- Operation's own section: Projects still awaiting a status update.
@@ -157,10 +110,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { CHART_CATEGORICAL_COLORS, CHART_FALLBACK_COLOR } from '~/constants/ui'
-import { SALES_PIPELINE_ROLES, PROSPECT_ROLES, MANAGER_ROLES, PROJECT_FIELD_LIMITED_ROLES, TASK_ASSIGNEE_ROLES } from '~/constants/roles'
-import { taskGroupQuery } from '~/composables/utils/useTaskGroups'
+import { SALES_PIPELINE_ROLES, PROSPECT_ROLES, MANAGER_ROLES, MARKETING_ROLES, PROJECT_FIELD_LIMITED_ROLES } from '~/constants/roles'
 import { annualGoalPace, closedDealCounts, dashboardKpiAvailability } from '~/composables/utils/useDashboardKpis'
-import { OVERVIEW_STALE_DAYS, daysInStage, isStaleCard } from '~/composables/utils/usePipelineOverview'
 
 const { t } = useI18n()
 const { hasRole } = useRole()
@@ -169,9 +120,10 @@ const { hasRole } = useRole()
 // SALES_PIPELINE_ROLES exclusion as the sidebar nav and GlobalSearch); this
 // dashboard was the one remaining place that restriction wasn't mirrored.
 const canViewSalesPipelineWidgets = computed(() => hasRole(...SALES_PIPELINE_ROLES))
-// Marketing's own tab: Prospect funnel data. Sales Rep now also works
-// Prospects (PROSPECT_ROLES), so a Sales Rep sees both tabs, not just Sales.
-const canViewProspectSummary = computed(() => hasRole(...PROSPECT_ROLES))
+// Potential Customers' numbers are on the Marketing overview (2026-12-30). A
+// Sales Rep works Potential Customers too but has no Marketing mode, so they
+// get that section here, under the Lead funnel.
+const showProspectSummary = computed(() => hasRole(...PROSPECT_ROLES) && !hasRole(...MARKETING_ROLES))
 // Operation is in neither SALES_PIPELINE_ROLES nor PROSPECT_ROLES, so
 // without this the entire Dashboard renders nothing for them except the
 // (irrelevant, Deal-oriented) filter bar and an empty team-tasks widget;
@@ -186,25 +138,9 @@ const canViewRiskAlerts = computed(() => hasRole(...MANAGER_ROLES))
 const attentionCountsStore = useAttentionCountsStore()
 const riskAlertCounts = computed(() => attentionCountsStore.counts)
 // Role resolution can land after mount (hydrate-auth.client.ts); same
-// `watch` + `immediate` reasoning as the dashboard-tab default above, rather
-// than a plain onMounted that could fire before hasRole is trustworthy.
+// why this is a `watch` with `immediate`,
+// not a plain onMounted that could fire before hasRole is trustworthy.
 watch(canViewRiskAlerts, (canView) => { if (canView) attentionCountsStore.fetchCounts() }, { immediate: true })
-// Admin/Sales Manager/Sales Rep/Marketing are in both role lists; anyone
-// else has at most one tab's worth of content, so no switcher is shown.
-const showDashboardTabs = computed(() => canViewSalesPipelineWidgets.value && canViewProspectSummary.value)
-const dashboardTabItems = computed(() => [
-  { label: t('crm.dashboard.tabSales'), value: 'sales' },
-  { label: t('crm.dashboard.tabMarketing'), value: 'marketing' },
-])
-const activeDashboardTab = ref<'sales' | 'marketing'>('sales')
-// Marketing lands on its own tab by default (it can open the Sales tab too
-// since 2026-09-23), as does any role that can't see the Sales tab at all.
-// Role resolution can land after mount (hydrate-auth.client.ts), hence
-// `watch` with `immediate` rather than a one-shot computed at setup time.
-const isMarketing = computed(() => hasRole('Marketing'))
-watch([canViewSalesPipelineWidgets, isMarketing], ([canViewSales, marketing]) => {
-  if ((!canViewSales || marketing) && canViewProspectSummary.value) activeDashboardTab.value = 'marketing'
-}, { immediate: true })
 const { error } = useNotify()
 // Every fire-and-forget fetch below is a bare `if (...) store.fetchAll()` (no
 // `await`, no caller-side try/catch); this dashboard has none of the loading
@@ -378,35 +314,15 @@ const fetchSummary = async () => {
 onMounted(fetchSummary)
 watch([dateRange, businessUnitFilter, channelFilter, salesRepFilter, companyTagFilter, upsellMinStaleDays], fetchSummary)
 
-// Marketing's own tab: deliberately its own fetch/params, not folded into
-// fetchSummary above: this dashboard's date range/business-unit/channel/
-// company-tag filter bar is Deal-specific (only shown on the "sales" tab),
-// so the Prospect summary just refetches once on mount rather than reacting
-// to filters that don't apply to it.
-const prospectSummary = ref<ProspectDashboardSummary | null>(null)
-const fetchProspectSummary = async () => {
-  if (!canViewProspectSummary.value) return
-  try {
-    const response = await $api.get<ApiResponse<ProspectDashboardSummary>>('/dashboard/prospect-summary')
-    prospectSummary.value = response.data.data
-  } catch (err) {
-    notifyFetchError(err)
-  }
-}
-watch(canViewProspectSummary, (canView) => {
-  if (canView && !prospectSummary.value) fetchProspectSummary()
-}, { immediate: true })
+const { prospectSummary, prospectSummaryLoading } = useProspectSummary(showProspectSummary)
 
-// Lead stats: shown on the Sales tab (full, clickable). GET /dashboard/lead-summary itself isn't role-gated
-// (same "frontend decides which tab" convention as prospect-summary/summary
-// above), so either role can fetch it; deliberately its own fetch/params
-// rather than folded into fetchSummary above, same reasoning as
-// fetchProspectSummary: refetches once on mount rather than reacting to the
-// Deal-specific filter bar above it.
-const canViewLeadSummary = computed(() => canViewSalesPipelineWidgets.value || canViewProspectSummary.value)
+// Lead stats: GET /dashboard/lead-summary isn't role-gated (the frontend
+// decides who sees it, like the summaries above). Its own fetch, not folded
+// into fetchSummary: it loads once instead of reacting to the Deal-specific
+// filter bar.
 const leadSummary = ref<LeadDashboardSummary | null>(null)
 const fetchLeadSummary = async () => {
-  if (!canViewLeadSummary.value) return
+  if (!canViewSalesPipelineWidgets.value) return
   try {
     const response = await $api.get<ApiResponse<LeadDashboardSummary>>('/dashboard/lead-summary')
     leadSummary.value = response.data.data
@@ -414,7 +330,7 @@ const fetchLeadSummary = async () => {
     notifyFetchError(err)
   }
 }
-watch(canViewLeadSummary, (canView) => {
+watch(canViewSalesPipelineWidgets, (canView) => {
   if (canView && !leadSummary.value) fetchLeadSummary()
 }, { immediate: true })
 
@@ -481,75 +397,7 @@ const teamTasks = computed(() => (canViewRiskAlerts.value
     }))
   : null))
 
-// ── My day (2026-09-25) ─────────────────────────────────────────
-// The signed-in user's own overdue + due-today tasks (two exact server
-// queries on the same due-date boundaries as the Tasks page's groups) and
-// their stale open deals (same per-stage stale rule as the Overview
-// Pipeline's "Stale" highlight). Independent of the Deal filter bar above:
-// it's "what do I need to do today", not a pipeline metric.
-const userStore = useUserStore()
-const canViewMyDay = computed(() => hasRole(...TASK_ASSIGNEE_ROLES) && userStore.id > 0)
-const MY_DAY_TASK_LIMIT = 6
-// "Up next" in My Day: the user's next pending tasks after today. Replaces
-// the team-wide "Upcoming follow-ups" card, which repeated My Day's list.
-const MY_UP_NEXT_LIMIT = 3
-const myOverdue = ref<Task[]>([])
-const myToday = ref<Task[]>([])
-const myOverdueTotal = ref(0)
-const myTodayTotal = ref(0)
-const myOpenDeals = ref<Deal[]>([])
-const myUpNext = ref<Task[]>([])
-const myDayLoading = ref(false)
-
-const fetchMyDay = async () => {
-  myDayLoading.value = true
-  const me = String(userStore.id)
-  try {
-    const [overdue, today, upNext, deals] = await Promise.all([
-      tasksStore.fetchList({ ...taskGroupQuery('overdue'), assigned_to: me, per_page: MY_DAY_TASK_LIMIT }),
-      tasksStore.fetchList({ ...taskGroupQuery('today'), assigned_to: me, per_page: MY_DAY_TASK_LIMIT }),
-      tasksStore.fetchList({ ...taskGroupQuery('upcoming'), assigned_to: me, per_page: MY_UP_NEXT_LIMIT }),
-      canViewSalesPipelineWidgets.value
-        ? dealsStore.fetchList({ assigned_to: me, status: 'open', per_page: 200 })
-        : Promise.resolve(null),
-    ])
-    myOverdue.value = overdue.items
-    myOverdueTotal.value = overdue.total
-    myToday.value = today.items
-    myTodayTotal.value = today.total
-    myUpNext.value = upNext.items
-    myOpenDeals.value = deals?.items ?? []
-  } catch (err) {
-    notifyFetchError(err)
-  } finally {
-    myDayLoading.value = false
-  }
-}
-// Role/user resolution can land after mount (hydrate-auth.client.ts).
-watch(canViewMyDay, (canView) => { if (canView) fetchMyDay() }, { immediate: true })
-
-const myDayTasks = computed(() => [...myOverdue.value, ...myToday.value]
-  .slice(0, MY_DAY_TASK_LIMIT)
-  .map(task => ({
-    ...task,
-    ...resolveRelated(task.related_type, task.related_id),
-  })))
-
-const myUpNextTasks = computed(() => myUpNext.value.map(task => ({
-  ...task,
-  ...resolveRelated(task.related_type, task.related_id),
-})))
-
-const myStaleDeals = computed(() => myOpenDeals.value
-  .map((deal) => {
-    const stage = pipelineStagesStore.byName(deal.stage)
-    if (stage?.is_won_stage || stage?.is_lost_stage) return null
-    const timing = { stage_entered_at: deal.stage_entered_at ?? null, created_at: deal.created_at.toISOString() }
-    if (!isStaleCard(timing, stage?.stale_days ?? OVERVIEW_STALE_DAYS)) return null
-    return { id: deal.id, title: deal.title, stage: deal.stage, days: daysInStage(timing) }
-  })
-  .filter((deal): deal is NonNullable<typeof deal> => deal !== null)
-  .sort((a, b) => b.days - a.days))
+const { canViewMyDay, myDay } = useMyDay({ staleDeals: canViewSalesPipelineWidgets })
 
 // GET /dashboard/summary's upsell_opportunities (dormant-company/upsell
 // targeting, added 2026-09-04). **Updated 2026-09-09**: was always 3 fixed

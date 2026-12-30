@@ -135,6 +135,12 @@ const headline = (item: InAppNotification) => {
         ? t(`layout.notifications.${key}`, { actor, title: item.title })
         : t(`layout.notifications.${key}NoTitle`, { actor })
     }
+    case 'content_card_assigned': {
+      const actor = item.actor_name || t('layout.notifications.someone')
+      return item.title?.trim()
+        ? t('layout.notifications.contentCardAssigned', { actor, title: item.title })
+        : t('layout.notifications.contentCardAssignedNoTitle', { actor })
+    }
   }
 }
 

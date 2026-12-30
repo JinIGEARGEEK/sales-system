@@ -104,6 +104,10 @@ const lang = {
     noResults: 'No matches found',
   },
   apiFieldError: {
+    in_past: 'This time has already passed.',
+    in_future: 'This day hasn\'t come yet.',
+    already_posted: 'This channel is already posted.',
+    out_of_range: 'This number is out of range.',
     invalid: 'This value is not valid.',
     required: 'This field is required.',
     duplicate: 'A record with this value already exists.',

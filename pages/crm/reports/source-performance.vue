@@ -41,7 +41,7 @@
         <CrmStatCard :label="t('crm.reports.sourcePerformance.summary.leads')" icon="material-symbols:group-outline">
           {{ numberFormat(totals.leads) }}
         </CrmStatCard>
-        <CrmStatCard :label="t('crm.reports.sourcePerformance.summary.dealsWon')" icon="material-symbols:emoji-events-outline">
+        <CrmStatCard :label="t('crm.reports.sourcePerformance.summary.dealsWon')" icon="material-symbols:trophy-outline">
           {{ numberFormat(totals.dealsWon + totals.directDealsWon) }}
           <template #hint>{{ t('crm.reports.sourcePerformance.summary.dealsWonHint', { fromLeads: totals.dealsWon, direct: totals.directDealsWon }) }}</template>
         </CrmStatCard>

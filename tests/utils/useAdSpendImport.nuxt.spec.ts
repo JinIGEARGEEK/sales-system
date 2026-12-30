@@ -78,3 +78,19 @@ describe('useAdSpendImport', () => {
     ])
   })
 })
+
+describe('impressions, reach and clicks', () => {
+  const columns = { campaign: 0, date: 1, amount: 2 }
+
+  it('guesses only exact count headers, never one already used', () => {
+    expect(guessAdDeliveryColumns(['Campaign', 'Day', 'Cost', 'Impr.', 'Clicks', 'Cost per reach'], columns)).toEqual({ impressions: 3, reach: -1, clicks: 4 })
+    expect(guessAdDeliveryColumns(['Campaign', 'Day', 'Cost', 'Clicks (all)', 'Link clicks'], columns).clicks).toBe(4)
+  })
+
+  it('sends a count when there is one and leaves an empty cell out', () => {
+    const rows = [{ sheetRow: 2, cells: ['a', '2026-12-01', '10', '1,200', ''] }, { sheetRow: 3, cells: ['a', '2026-12-02', '10', 'many', '3'] }]
+    const prepared = prepareAdSpendRows(rows, columns, { impressions: 3, reach: -1, clicks: 4 })
+    expect(adSpendPayload(prepared).rows).toEqual([{ campaign: 'a', date: '2026-12-01', amount: 10, impressions: 1200 }])
+    expect(prepared[1]!.problem).toBe('invalid_number')
+  })
+})

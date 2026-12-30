@@ -17,4 +17,11 @@ describe('locale messages', () => {
     const bare = strings(messages).filter(([, text]) => text.replaceAll('{\'@\'}', '').includes('@'))
     expect(bare).toEqual([])
   })
+
+  // A key missing in one language shows its raw path on screen; a parameter
+  // missing in one silently drops the number.
+  it('Marketing mode has the same keys and parameters in both languages', () => {
+    const shape = (messages: unknown) => Object.fromEntries(strings(messages).map(([key, text]) => [key, [...new Set(text.match(/\{\w+\}/g) ?? [])].sort()]))
+    expect(shape(th.marketing)).toEqual(shape(en.marketing))
+  })
 })

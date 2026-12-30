@@ -68,8 +68,10 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   max?: number
   size?: 'xs' | 'sm' | 'md' | 'lg'
+  // Who is offered instead of everyone a Task can go to (the content board).
+  roles?: Role[]
   dataCy?: string
-}>(), { name: '', label: undefined, placeholder: undefined, max: TEAM_BOARD_MAX_ASSIGNEES, size: 'md', dataCy: 'team-member-multi' })
+}>(), { name: '', label: undefined, placeholder: undefined, max: TEAM_BOARD_MAX_ASSIGNEES, size: 'md', roles: undefined, dataCy: 'team-member-multi' })
 const emit = defineEmits<{ 'update:modelValue': [value: number[]] }>()
 
 const { t } = useI18n()
@@ -86,7 +88,8 @@ const nameOf = (id: number) => teamMembersStore.nameOrBlank(id) || `#${id}`
 // Eligible members plus whoever is already picked (a since-ineligible one
 // stays listed and removable); past the cap the unpicked ones are disabled.
 const items = computed(() => {
-  const eligible = teamMembersStore.taskAssigneeOptions.map(option => ({ label: option.label, value: Number(option.value) }))
+  const options = props.roles ? teamMembersStore.optionsForRoles(props.roles) : teamMembersStore.taskAssigneeOptions
+  const eligible = options.map(option => ({ label: option.label, value: Number(option.value) }))
   const extra = props.modelValue
     .filter(id => !eligible.some(option => option.value === id))
     .map(id => ({ label: nameOf(id), value: id }))
