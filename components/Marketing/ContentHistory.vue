@@ -51,7 +51,7 @@ const describe = (entry: ContentHistoryEntry) => {
   const details = entry.details ?? {}
   switch (entry.action) {
     case 'moved':
-      return t('marketing.history.moved', { user, from: details.from ? stageLabel(details.from) : '-', to: details.to ? stageLabel(details.to) : '-' })
+      return [t('marketing.history.moved', { user, from: details.from ? stageLabel(details.from) : '-', to: details.to ? stageLabel(details.to) : '-' }), details.reason].filter(Boolean).join(': ')
     case 'reassigned': {
       const [added, removed] = [names(details.added), names(details.removed)]
       if (added && removed) return t('marketing.history.swapped', { user, added, removed })

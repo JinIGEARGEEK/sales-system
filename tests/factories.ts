@@ -173,6 +173,8 @@ export const makeContentCard = (overrides: Partial<ContentCard> = {}): ContentCa
   source: 'manual',
   stage: 'idea',
   idea_status: 'new',
+  drop_reason: '',
+  repeat: 'none',
   hot_reason: '',
   note: '',
   hook_options: [],

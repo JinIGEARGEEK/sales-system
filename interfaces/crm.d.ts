@@ -1068,6 +1068,11 @@ interface ActivityFormSubmit {
 type InAppNotificationKind = 'task_due' | 'task_overdue' | 'mention' | 'team_card_assigned' | 'team_card_mention' | 'content_card_assigned'
   // Sales and Marketing: the idea you sent in is live, a Lead is now yours.
   | 'content_request_posted' | 'lead_assigned'
+  // Marketing (api-system-spec.md §7.10 "Alerts"): an idea came in, yours was
+  // dropped (`body` = why), a file was handed in, it is time to post (`body` =
+  // the channels and times), a card is late, results are waiting (`body` = the
+  // titles).
+  | 'content_idea_received' | 'content_request_dropped' | 'content_card_ready' | 'content_post_due' | 'content_card_overdue' | 'content_results_due'
 
 interface InAppNotification {
   id: number

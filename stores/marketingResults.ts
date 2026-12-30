@@ -11,6 +11,8 @@ export const useMarketingResultsStore = defineStore('marketingResults', {
     // Goes up with every number saved, from any dialog: an open Overview or
     // Analytics reloads (useMarketingInsights).
     changes: 0,
+    // While several writes run as one (saveEach): what to read again after.
+    batch: null as { work: boolean, numbers: boolean } | null,
   }),
   actions: {
     async fetchInsights (channel?: SocialChannel): Promise<MarketingInsights> {
@@ -25,25 +27,53 @@ export const useMarketingResultsStore = defineStore('marketingResults', {
     },
     // After a write that can change the counts, once they are on screen.
     refreshWork () {
-      if (this.work) this.loadWork()
+      if (this.batch) this.batch.work = true
+      else if (this.work) this.loadWork()
+    },
+    numbersSaved () {
+      if (this.batch) this.batch.numbers = true
+      else this.changes++
+    },
+    // One write per item, in order, up to the first that fails: a round of
+    // results or approvals. The badges and an open overview are read again
+    // once at the end, not after each.
+    async saveEach<T> (items: readonly T[], write: (item: T) => Promise<unknown>): Promise<{ done: number, error: unknown }> {
+      const batch = { work: false, numbers: false }
+      this.batch = batch
+      let done = 0
+      let error: unknown = null
+      try {
+        for (const item of items) {
+          await write(item)
+          done++
+        }
+      } catch (err) {
+        error = err
+      }
+      const after = this.batch ?? batch
+      this.batch = null
+      // Reloading the overview's numbers brings the counts too.
+      if (after.numbers) this.numbersSaved()
+      if (after.work) this.refreshWork()
+      return { done, error }
     },
 
     async addPost (payload: SocialPostPayload): Promise<SocialPost> {
       const { $api } = useNuxtApp()
       const post = (await $api.post<ApiResponse<SocialPost>>('/marketing/social-posts', payload)).data.data
-      this.changes++
+      this.numbersSaved()
       return post
     },
     async patchPost (id: number, changes: Partial<SocialPostPayload>): Promise<SocialPost> {
       const { $api } = useNuxtApp()
       const post = (await $api.patch<ApiResponse<SocialPost>>(`/marketing/social-posts/${id}`, changes)).data.data
-      this.changes++
+      this.numbersSaved()
       return post
     },
     async removePost (id: number): Promise<void> {
       const { $api } = useNuxtApp()
       await $api.delete(`/marketing/social-posts/${id}`)
-      this.changes++
+      this.numbersSaved()
     },
 
     // The newest recorded days of one channel.
@@ -56,20 +86,20 @@ export const useMarketingResultsStore = defineStore('marketingResults', {
     async saveStat (payload: Pick<SocialDailyStat, 'channel' | 'day'> & Partial<SocialDailyStatPayload>): Promise<SocialDailyStat> {
       const { $api } = useNuxtApp()
       const stat = (await $api.put<ApiResponse<SocialDailyStat>>('/marketing/social-stats', payload)).data.data
-      this.changes++
+      this.numbersSaved()
       return stat
     },
     async removeStat (id: number): Promise<void> {
       const { $api } = useNuxtApp()
       await $api.delete(`/marketing/social-stats/${id}`)
-      this.changes++
+      this.numbersSaved()
     },
 
     async importRows (kind: 'posts' | 'stats', channel: SocialChannel, rows: Record<string, string | number>[]): Promise<SocialImportResult> {
       const { $api } = useNuxtApp()
       const path = kind === 'posts' ? '/marketing/social-posts/import' : '/marketing/social-stats/import'
       const result = (await $api.post<ApiResponse<SocialImportResult>>(path, { channel, rows })).data.data
-      this.changes++
+      this.numbersSaved()
       return result
     },
   },

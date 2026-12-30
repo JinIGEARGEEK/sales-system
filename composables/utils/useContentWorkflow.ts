@@ -8,6 +8,7 @@ export const SOCIAL_CHANNELS: SocialChannel[] = ['instagram', 'tiktok', 'youtube
 export const CONTENT_FORMATS: ContentFormat[] = ['reel', 'video', 'carousel', 'photo']
 export const CONTENT_SOURCES: ContentSource[] = ['manual', 'own_results', 'competitor', 'trend', 'market_gap', 'customer_question', 'hook']
 export const CONTENT_STAGES: ContentStage[] = ['idea', 'script', 'production', 'ready', 'scheduled', 'posted', 'dropped']
+export const CONTENT_REPEATS: ContentRepeat[] = ['none', 'weekly', 'biweekly', 'monthly']
 // The board's columns: everything but dropped (the Ideas page lists those).
 export const CONTENT_BOARD_STAGES: ContentStage[] = CONTENT_STAGES.filter(stage => stage !== 'dropped')
 
@@ -35,6 +36,8 @@ export const CONTENT_LIMITS = {
   min_stage_days: 1,
   max_stage_days: 60,
   max_days_ahead: 60,
+  max_reason_length: 300,
+  max_caption_ending_length: 1000,
 } as const
 
 // Several lines on purpose, like every object constant followed by another
@@ -50,10 +53,10 @@ export const DEFAULT_CONTENT_STAGE_DAYS: Record<ContentStageDaysKey, number> = {
   ready: 1,
 }
 export const DEFAULT_CONTENT_CHANNELS: ContentChannelSetting[] = [
-  { channel: 'instagram', enabled: true, days_ahead: 1, time: '07:30' },
-  { channel: 'tiktok', enabled: true, days_ahead: 1, time: '19:00' },
-  { channel: 'youtube', enabled: true, days_ahead: 2, time: '12:00' },
-  { channel: 'facebook', enabled: false, days_ahead: 2, time: '20:00' },
+  { channel: 'instagram', enabled: true, days_ahead: 1, time: '07:30', caption_ending: '' },
+  { channel: 'tiktok', enabled: true, days_ahead: 1, time: '19:00', caption_ending: '' },
+  { channel: 'youtube', enabled: true, days_ahead: 2, time: '12:00', caption_ending: '' },
+  { channel: 'facebook', enabled: false, days_ahead: 2, time: '20:00', caption_ending: '' },
 ]
 
 // Posted cards older than this leave the board (GET posted_within_days).
@@ -225,14 +228,76 @@ export const contentChanges = (payload: ContentCardPatch, card: ContentCard): Co
 const pad = (value: number) => String(value).padStart(2, '0')
 const toDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
-// The settings' suggested time for a channel; a day later when today's has
-// already passed (days_ahead 0).
-export const suggestedSlot = (setting: ContentChannelSetting, now: Date = new Date()): ContentScheduleSlot => {
-  const slot = (days: number) => ({ channel: setting.channel, post_date: toDay(addDays(now, days)), post_time: setting.time })
-  const first = slot(setting.days_ahead)
-  return postMoment(first) > now ? first : slot(setting.days_ahead + 1)
-}
 export const isSlotInPast = (slot: Pick<ContentScheduleSlot, 'post_date' | 'post_time'>, now: Date = new Date()) => postMoment(slot) <= now
+const dayAfter = (day: string, by = 1) => toDay(addDays(dateOnlyToLocalNoon(day), by))
+
+// The days each channel already has something planned or posted, so a
+// suggestion never puts two pieces on one day.
+export type TakenDays = Record<SocialChannel, Set<string>>
+export const takenDays = (cards: readonly ContentCard[], exceptCardId?: number): TakenDays => {
+  const days = Object.fromEntries(SOCIAL_CHANNELS.map(channel => [channel, new Set<string>()])) as TakenDays
+  for (const card of cards) {
+    if (card.id === exceptCardId) continue
+    for (const post of livePosts(card)) days[post.channel].add(post.post_date)
+  }
+  return days
+}
+// The channel's first free day from `day` on, at its usual time.
+const freeSlot = (setting: ContentChannelSetting, day: string, now: Date, taken?: TakenDays): ContentScheduleSlot => {
+  const slot = { channel: setting.channel, post_date: day, post_time: setting.time }
+  while (isSlotInPast(slot, now) || taken?.[setting.channel].has(slot.post_date)) slot.post_date = dayAfter(slot.post_date)
+  return slot
+}
+// The settings' suggested time for a channel: later when that moment has
+// passed (days_ahead 0) or the day already has a post.
+export const suggestedSlot = (setting: ContentChannelSetting, now: Date = new Date(), taken?: TakenDays): ContentScheduleSlot =>
+  freeSlot(setting, toDay(addDays(now, setting.days_ahead)), now, taken)
+
+// Slots for several pieces at once: one every `every` days from `start`, on
+// each channel at its usual time, past the days already taken.
+export const bulkSlots = (
+  count: number,
+  settings: readonly ContentChannelSetting[],
+  { start, every, taken, now = new Date() }: { start: string, every: number, taken?: TakenDays, now?: Date },
+): ContentScheduleSlot[][] => {
+  const from = new Map<SocialChannel, string>()
+  return Array.from({ length: count }, () => settings.map((setting) => {
+    const slot = freeSlot(setting, from.get(setting.channel) ?? start, now, taken)
+    from.set(setting.channel, dayAfter(slot.post_date, every))
+    return slot
+  }))
+}
+
+// What a caption starts from: the chosen hook, then the channel's usual
+// ending with this post's tracked link in it. A line asking for the link is
+// left out while no website is set.
+export const CAPTION_LINK = '{link}'
+export const captionStart = (
+  card: Pick<ContentCard, 'id' | 'hook_options' | 'selected_hook'>,
+  setting: Pick<ContentChannelSetting, 'channel' | 'caption_ending'>,
+  website = '',
+): string => {
+  const link = trackedLink(website, contentLinkTags(card.id, setting.channel))
+  const ending = (setting.caption_ending ?? '').split('\n')
+    .filter(line => link || !line.includes(CAPTION_LINK))
+    .map(line => line.replaceAll(CAPTION_LINK, link ?? ''))
+    .join('\n')
+  return [card.hook_options[card.selected_hook] ?? '', ending].map(part => part.trim()).filter(Boolean).join('\n\n').slice(0, CONTENT_LIMITS.max_caption_length)
+}
+
+// ── Making it again ────────────────────────────────────────────────────
+
+// A new card that starts from one already made: same text, straight at
+// Script, since nobody has to decide on the idea again.
+export const anotherLike = (card: Pick<ContentCard, 'title' | 'format' | 'source' | 'stage' | 'hook_options' | 'selected_hook' | 'script'>): Partial<ContentCardCreate> => ({
+  title: card.title,
+  format: card.format,
+  source: card.stage === 'posted' ? 'own_results' : card.source,
+  stage: 'script',
+  hook_options: [...card.hook_options],
+  selected_hook: card.selected_hook,
+  script: card.script,
+})
 
 // ── Calendar ───────────────────────────────────────────────────────────
 

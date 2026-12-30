@@ -110,6 +110,7 @@
 
     <template #modals>
       <MarketingResultsDialogs ref="dialogs" :channel="channel" />
+      <MarketingContentDialogs ref="contentDialogs" />
     </template>
   </CrmListPage>
 </template>
@@ -127,8 +128,9 @@ useHead({ title: t('marketing.overview.pageTitle') })
 
 const { canAccess, guardMounted } = usePageAccess(...MARKETING_ROLES)
 const { channelLabel, formatLabel, count, shortDay, weekdayName } = useMarketingLabels()
-const { channel, channelOptions, insights, posts, loading, load, delta, action } = useMarketingInsights()
+const { channel, channelOptions, insights, posts, loading, load, delta, action, winnerDraft } = useMarketingInsights()
 const dialogs = useTemplateRef('dialogs')
+const contentDialogs = useTemplateRef('contentDialogs')
 const { canViewMyDay, myDay } = useMyDay({ staleDeals: false })
 const { prospectSummary, prospectSummaryLoading } = useProspectSummary(canAccess)
 
@@ -149,7 +151,8 @@ const workRows = computed(() => {
   const work = insights.value?.work
   if (!work) return []
   return [
-    { key: 'failed', value: work.failed_posts, to: '/marketing/content', bad: true },
+    { key: 'failed', value: work.failed_posts, to: '/marketing/to-post', bad: true },
+    { key: 'toPost', value: work.posts_due ?? 0, to: '/marketing/to-post', bad: true },
     { key: 'overdue', value: work.overdue, to: '/marketing/content', bad: true },
     { key: 'scripts', value: work.scripts_to_approve, to: '/marketing/content', bad: false },
     { key: 'ideas', value: work.new_ideas, to: '/marketing/ideas', bad: false },
@@ -160,6 +163,7 @@ const workRows = computed(() => {
 
 const onAction = () => {
   if (action.value?.code === 'add_numbers') dialogs.value?.openImport()
+  else if (winnerDraft.value) contentDialogs.value?.openAdd(winnerDraft.value)
 }
 
 const headerActions = computed<CrmHeaderAction[]>(() => [

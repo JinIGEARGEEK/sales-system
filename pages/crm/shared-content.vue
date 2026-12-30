@@ -93,7 +93,7 @@ const postRow = (post: SharedContent): SharedRow => ({
 const ideaRow = (idea: IdeaRequest): SharedRow => ({
   key: `idea-${idea.id}`,
   title: idea.title,
-  text: '',
+  text: idea.stage === 'dropped' && idea.drop_reason ? t('marketing.drop.because', { reason: idea.drop_reason }) : '',
   meta: t('marketing.shared.sentOn', { date: shortDay(toDateInputValue(new Date(idea.created_at))) }),
   links: idea.links,
   status: {

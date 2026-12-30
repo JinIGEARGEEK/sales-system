@@ -1,6 +1,6 @@
 <template>
-  <!-- The pages behind one Marketing menu entry (Board and Ideas, Calendar and
-  Post scheduler ...), as tabs at the top of each. Nothing when the viewer
+  <!-- The pages behind one Marketing menu entry (Board and Ideas; Calendar,
+  To post and Post scheduler ...), as tabs at the top of each. Nothing when the viewer
   can open only one of them. -->
   <TabStrip
     v-if="tabs.length > 1"

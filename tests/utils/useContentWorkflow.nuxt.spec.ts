@@ -92,6 +92,46 @@ describe('content workflow', () => {
     expect(suggestedSlot({ ...setting, time: '19:00' }, NOW).post_date).toBe('2026-12-30')
   })
 
+  it('suggests the first day the channel has nothing else', () => {
+    const setting: ContentChannelSetting = { channel: 'instagram', enabled: true, days_ahead: 1, time: '07:30' }
+    const other = makeContentCard({ id: 2, posts: [
+      makeContentPost({ id: 1, post_date: '2026-12-31' }),
+      makeContentPost({ id: 2, post_date: '2027-01-01', status: 'posted' }),
+      makeContentPost({ id: 3, post_date: '2027-01-02', status: 'cancelled' }),
+      makeContentPost({ id: 4, channel: 'tiktok', post_date: '2027-01-02' }),
+    ] })
+    expect(suggestedSlot(setting, NOW, takenDays([other])).post_date).toBe('2027-01-02')
+    // Its own posts don't push a card away.
+    expect(suggestedSlot(setting, NOW, takenDays([other], 2)).post_date).toBe('2026-12-31')
+  })
+
+  it('spreads several pieces out, past taken and passed days', () => {
+    const settings: ContentChannelSetting[] = [
+      { channel: 'instagram', enabled: true, days_ahead: 1, time: '07:30' },
+      { channel: 'tiktok', enabled: true, days_ahead: 1, time: '19:00' },
+    ]
+    const taken = takenDays([makeContentCard({ posts: [makeContentPost({ channel: 'tiktok', post_date: '2027-01-01' })] })])
+    const days = bulkSlots(3, settings, { start: '2026-12-30', every: 2, taken, now: NOW }).map(slots => slots.map(slot => slot.post_date))
+    // 07:30 today has passed; TikTok's second piece would be on the taken day.
+    expect(days).toEqual([['2026-12-31', '2026-12-30'], ['2027-01-02', '2027-01-02'], ['2027-01-04', '2027-01-04']])
+    expect(bulkSlots(0, settings, { start: '2026-12-31', every: 1, now: NOW })).toEqual([])
+  })
+
+  it('starts a caption from the hook and the channel\'s ending, with the post\'s own link', () => {
+    const card = makeContentCard({ id: 12, hook_options: ['One', 'Two'], selected_hook: 1 })
+    const setting = { channel: 'tiktok' as const, caption_ending: 'Read more: {link}\n#website' }
+    expect(captionStart(card, setting, 'example.com')).toBe('Two\n\nRead more: https://example.com/?utm_source=tiktok&utm_medium=social&utm_campaign=post-12\n#website')
+    // Without a website the line asking for the link goes, not the rest.
+    expect(captionStart(card, setting)).toBe('Two\n\n#website')
+    expect(captionStart(makeContentCard(), { channel: 'tiktok' })).toBe('')
+  })
+
+  it('makes another from a posted card, at Script and without its file or schedule', () => {
+    const card = makeContentCard({ stage: 'posted', source: 'trend', hook_options: ['One'], script: 'Text', file_url: 'https://a.example', repeat: 'weekly', posts: [makeContentPost()] })
+    expect(anotherLike(card)).toEqual({ title: card.title, format: 'reel', source: 'own_results', stage: 'script', hook_options: ['One'], selected_hook: 0, script: 'Text' })
+    expect(anotherLike({ ...card, stage: 'ready' }).source).toBe('trend')
+  })
+
   it('groups a card\'s posts of one time, a failed one deciding the status', () => {
     const card = makeContentCard({ posts: [
       makeContentPost({ id: 1, status: 'posted' }),

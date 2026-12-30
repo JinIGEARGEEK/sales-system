@@ -85,7 +85,7 @@ const { notifyApiError } = useApiErrorNotifier()
 const showFormErrors = useApiFormErrors()
 const contentStore = useMarketingContentStore()
 const settingsStore = useMarketingSettingsStore()
-const { cancelSchedule } = useContentActions()
+const { cancelSchedule, announcePosted } = useContentActions()
 
 const posts = computed(() => livePosts(props.card))
 const linkOpen = ref(false)
@@ -127,8 +127,10 @@ const save: SubmissionHandler = async (values, { setErrors }) => {
       ? { status: 'failed', failure_reason: form.failure_reason.trim() }
       : { status: 'scheduled', post_date: form.post_date, post_time: form.post_time }
   try {
-    await contentStore.patchPost(open.value.id, changes)
-    success(t(`marketing.posts.saved.${mode.value}`))
+    const before = props.card
+    const saved = await contentStore.patchPost(open.value.id, changes)
+    if (mode.value === 'posted') announcePosted(before, saved)
+    else success(t(`marketing.posts.saved.${mode.value}`))
     open.value = null
   } catch (err) {
     showFormErrors(err, setErrors, values)

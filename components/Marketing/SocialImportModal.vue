@@ -1,7 +1,7 @@
 <template>
-  <!-- Social results from a platform's export: pick what the file holds and
-  the channel, confirm the columns (guessed from the headers), check the
-  first rows, import. The same shape as CrmAdSpendImportModal. -->
+  <!-- Social results from a platform's export: what the file holds and its
+  channel are read from it, the columns are last time's (else guessed from the
+  headers); check the first rows, import. The same shape as CrmAdSpendImportModal. -->
   <UModal
     :open="open"
     :title="t('marketing.import.title')"
@@ -15,7 +15,7 @@
       <div class="flex flex-col gap-4" data-cy="social-import-body">
         <div v-if="step !== 'result'" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InputSelect :model-value="kind" :options="kindOptions" :label="t('marketing.import.kind')" name="kind" :disable="importing" data-cy="social-import-kind" @update:model-value="onKind" />
-          <InputSelect v-model="channel" :options="channelOptions" :label="t('marketing.fields.channel')" name="import_channel" :disable="importing" data-cy="social-import-channel" />
+          <InputSelect :model-value="channel" :options="channelOptions" :label="t('marketing.fields.channel')" name="import_channel" :disable="importing" data-cy="social-import-channel" @update:model-value="onChannel" />
         </div>
 
         <template v-if="step === 'upload'">
@@ -30,6 +30,9 @@
         </template>
 
         <template v-else-if="step === 'map'">
+          <p v-if="detected" class="flex items-center gap-1.5 text-xs text-(--color-dark-gray)" data-cy="social-import-detected">
+            <UIcon name="material-symbols:info-outline" class="size-4 shrink-0" aria-hidden="true" />{{ t('marketing.import.detected', { channel: channelLabel(channel as SocialChannel), kind: t(`marketing.import.detectedKinds.${kind}`) }) }}
+          </p>
           <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span class="flex items-center gap-2">
               <UIcon name="material-symbols:description-outline" class="size-5 text-(--color-gray)" />
@@ -142,7 +145,7 @@ const { t } = useI18n()
 const { dateFormat } = useFormatter()
 const { success } = useNotify()
 const { notifyApiError } = useApiErrorNotifier()
-const { channelOptions } = useMarketingLabels()
+const { channelLabel, channelOptions } = useMarketingLabels()
 const resultsStore = useMarketingResultsStore()
 
 const step = ref<'upload' | 'map' | 'result'>('upload')
@@ -157,6 +160,8 @@ const sheetRows = shallowRef<ImportSheetRow[]>([])
 const mapping = ref<SocialImportMapping>({})
 const pickedOrder = ref<DateOrder | null>(null)
 const importing = ref(false)
+// The file itself said which channel it is from.
+const detected = ref(false)
 const result = ref<SocialImportResult | null>(null)
 const skipped = ref<{ sheetRow: number, reason: SocialImportSkipReason }[]>([])
 
@@ -169,6 +174,7 @@ const reset = () => {
   sheetRows.value = []
   mapping.value = {}
   pickedOrder.value = null
+  detected.value = false
   result.value = null
   skipped.value = []
 }
@@ -213,12 +219,25 @@ const readSheet = () => {
   }
   headers.value = parsed.headers
   sheetRows.value = parsed.rows
-  mapping.value = guessSocialColumns(parsed.headers, kind.value)
+  pickColumns()
   step.value = 'map'
+}
+// The columns used last time for this channel, else a guess.
+const pickColumns = () => {
+  const remembered = recallImportColumns(kind.value, channel.value as SocialChannel, headers.value)
+  mapping.value = remembered?.mapping ?? guessSocialColumns(headers.value, kind.value)
+  pickedOrder.value = remembered?.order ?? null
+}
+const onChannel = (value: string | number | null) => {
+  if (value === null || value === channel.value) return
+  channel.value = String(value)
+  detected.value = false
+  if (step.value === 'map' && recallImportColumns(kind.value, channel.value as SocialChannel, headers.value)) pickColumns()
 }
 const onKind = (value: string | number | null) => {
   if (value !== 'posts' && value !== 'stats') return
   kind.value = value
+  detected.value = false
   if (step.value === 'map') readSheet()
 }
 
@@ -236,6 +255,10 @@ const onFileChange = async (event: Event) => {
     const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: true })
     const sheet = workbook.SheetNames[0] ? workbook.Sheets[workbook.SheetNames[0]] : undefined
     rawRows.value = sheet ? XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: '', dateNF: 'yyyy-mm-dd' }) : []
+    const from = detectImportChannel(file.name, rawRows.value)
+    if (from) channel.value = from
+    kind.value = detectImportKind(rawRows.value) ?? kind.value
+    detected.value = !!from
     readSheet()
   } catch {
     fileError.value = t('marketing.import.errors.parseFailed')
@@ -254,6 +277,7 @@ const onImport = async () => {
     ].sort((a, b) => a.sheetRow - b.sheetRow)
     result.value = response
     step.value = 'result'
+    rememberImportColumns(kind.value, channel.value as SocialChannel, headers.value, mapping.value, pickedOrder.value)
     success(t('marketing.import.imported'))
   } catch (err) {
     // Nothing was written (one transaction): the columns stay for a retry.

@@ -149,12 +149,76 @@ export default {
         },
       ],
     },
+    contentForSales: {
+      title: 'Work with Marketing on content',
+      description: 'Turn what customers ask into posts, and use the posts to follow up.',
+      flow: ['Idea', 'Post', 'Lead'],
+      steps: [
+        {
+          nav: 'leads',
+          text: 'When a customer asks something others may ask too, press Send idea on the Lead, Deal or company (or the + button anywhere). Marketing gets an alert, linked to that record.',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'sharedContent',
+          text: 'Under Ideas I sent you see how far each idea is. You get an alert when its post is live, or the reason if it won\'t be made.',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'sharedContent',
+          text: 'Search the posts that are live, copy a link and send it to the customer in LINE or email.',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'leads',
+          text: 'When someone says they came from a post, pick that post on the Lead. Marketing then sees which content brings in customers.',
+          restriction: 'Sales Rep, Marketing, Sales Manager, Admin',
+        },
+      ],
+    },
+    contentWork: {
+      title: 'Content from idea to results',
+      description: 'One card per piece of content. The button on the card is always its next step, and the system reminds you when something is waiting.',
+      flow: ['Idea', 'Script', 'To post', 'Results'],
+      steps: [
+        {
+          nav: 'marketingIdeas',
+          text: 'Tick the ideas worth making and approve them together. Each moves to Script with a template to fill in. An idea from Sales asks for a reason when you drop it, and the sender is told.',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingContent',
+          text: 'Write the hook and script, then approve it. Whoever films or designs gets the card, and hands in the file link when it is done.',
+          restriction: 'Marketing, Sales Manager, Admin, and Operation (Operation hands in the file on cards assigned to it)',
+        },
+        {
+          nav: 'marketingContent',
+          text: 'For content you make regularly, set Repeat on the card. Once one is posted, the next is added to Script by itself.',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingScheduler',
+          text: 'Schedule one piece, or everything that is ready in one go. Free days are picked for you and captions start from the hook and the ending set in Board settings.',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingToPost',
+          text: 'You get an alert when it is time. Copy the caption, post it on the platform, then mark it as posted. The CRM doesn\'t publish by itself.',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+        {
+          nav: 'marketingAnalytics',
+          text: 'A week after posting, fill in the results of all waiting posts in one table, or import the platform\'s file. A reminder comes once a week.',
+          restriction: 'Marketing, Sales Manager, Admin',
+        },
+      ],
+    },
   },
   roleFocus: {
     salesRep: 'Own the Leads, Deals, Subscriptions, and Projects assigned to you. This is your day-to-day workflow.',
     salesManager: 'Everything Sales Reps do, plus team-wide Pipeline visibility, reassigning Deals, and reviewing renewal/upsell coverage.',
     admin: 'Full visibility into every workflow, plus configuring Pipeline stages, fields, and product catalog that the workflows below depend on.',
-    marketing: 'Own the pre-Lead Potential Customer funnel: work Potential Customers through to sales-ready, then convert to a Lead. No access to Leads/Deals/Quotes/Contracts/Payments.',
-    operation: 'The delivery-Milestone step below: update status and reference on the Projects assigned to you and close them when done. Tasks given to you are on the Tasks page.',
+    marketing: 'Plan, make and post the content, and own the pre-Lead Potential Customer funnel: work Potential Customers through to sales-ready, then convert to a Lead.',
+    operation: 'The delivery-Milestone step below: update status and reference on the Projects assigned to you and close them when done. Content cards given to you are on the content board, and Tasks on the Tasks page.',
   },
 }

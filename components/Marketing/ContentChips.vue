@@ -1,6 +1,6 @@
 <template>
   <!-- A content card's facts as chips: format, why it is worth doing, a
-  failed post, the due date. -->
+  failed post, how often it repeats, the due date. -->
   <div class="flex flex-wrap items-center gap-1.5">
     <UBadge color="neutral" variant="subtle" size="sm" class="gap-1">
       <UIcon :name="CONTENT_FORMAT_ICONS[card.format]" class="size-3.5" aria-hidden="true" />{{ formatLabel(card.format) }}
@@ -10,6 +10,9 @@
     </UBadge>
     <UBadge v-if="failed" color="error" variant="subtle" size="sm" class="gap-1">
       <UIcon name="material-symbols:error-outline" class="size-3.5" aria-hidden="true" />{{ t('marketing.content.postFailed') }}
+    </UBadge>
+    <UBadge v-if="card.repeat !== 'none'" color="neutral" variant="subtle" size="sm" class="gap-1" :data-cy="`content-repeat-${card.id}`">
+      <UIcon name="material-symbols:repeat" class="size-3.5" aria-hidden="true" />{{ t(`marketing.repeats.${card.repeat}`) }}
     </UBadge>
     <UBadge v-if="tone && card.due_date" :color="tone === 'overdue' ? 'error' : tone === 'soon' ? 'warning' : 'neutral'" variant="subtle" size="sm" class="gap-1" :title="dateFormat(card.due_date)" :data-tone="tone" :data-cy="`content-due-${card.id}`">
       <UIcon :name="tone === 'overdue' ? 'material-symbols:warning-outline' : 'material-symbols:event-outline'" class="size-3.5" aria-hidden="true" />{{ dueText }}

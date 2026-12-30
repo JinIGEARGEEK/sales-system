@@ -1,7 +1,7 @@
 <template>
   <!-- How the content board works for this team: who gets a card entering
-  production, how long each stage takes, the suggested post times, and the
-  page tracked links open. -->
+  production, how long each stage takes, the suggested post times and how
+  captions end, and the page tracked links open. -->
   <UModal
     :open="open"
     :title="t('marketing.settings.title')"
@@ -38,12 +38,13 @@
           </section>
           <section>
             <h3 class="text-sm font-medium">{{ t('marketing.settings.times') }}</h3>
-            <p class="mb-2 text-xs text-(--color-gray)">{{ t('marketing.settings.timesHint') }}</p>
+            <p class="mb-2 text-xs text-(--color-gray)">{{ t('marketing.settings.timesHint') }} {{ t('marketing.settings.captionEndingHint', { link: CAPTION_LINK }) }}</p>
             <ul class="flex flex-col gap-3">
               <li v-for="channel in form.channels" :key="channel.channel" class="grid grid-cols-2 items-end gap-3 rounded-lg bg-(--color-light-gray-1) p-3 sm:grid-cols-[1fr_8rem_8rem]">
                 <USwitch v-model="channel.enabled" class="col-span-2 self-center sm:col-span-1" :label="channelLabel(channel.channel)" />
                 <InputText v-model="channel.days_ahead" thousands :label="t('marketing.settings.daysAhead')" :name="`channels.${channel.channel}.days_ahead`" :rules="`required|min_value:0|max_value:${CONTENT_LIMITS.max_days_ahead}`" />
                 <InputText v-model="channel.time" type="time" :label="t('marketing.fields.time')" :name="`channels.${channel.channel}.time`" rules="required" />
+                <InputTextarea v-model="channel.caption_ending" class="col-span-2 sm:col-span-3" :label="t('marketing.settings.captionEnding')" :placeholder="t('marketing.settings.captionEndingPlaceholder')" :name="`caption_ending.${channel.channel}`" rows="2" autoresize maxrows="6" :rules="`max:${CONTENT_LIMITS.max_caption_ending_length}`" :data-cy="`marketing-caption-ending-${channel.channel}`" />
               </li>
             </ul>
           </section>
@@ -86,7 +87,7 @@ const emptyForm = () => {
     video_maker_id: settings.video_maker_id === null ? NOBODY : String(settings.video_maker_id),
     graphics_maker_id: settings.graphics_maker_id === null ? NOBODY : String(settings.graphics_maker_id),
     stage_days: { ...settings.stage_days },
-    channels: settings.channels.map(channel => ({ ...channel })),
+    channels: settings.channels.map(channel => ({ ...channel, caption_ending: channel.caption_ending ?? '' })),
     website_url: settings.website_url ?? '',
   }
 }
@@ -131,7 +132,7 @@ const onSubmit = guard(async () => {
       video_maker_id: maker(form.video_maker_id),
       graphics_maker_id: maker(form.graphics_maker_id),
       stage_days: Object.fromEntries(STAGE_DAY_KEYS.map(key => [key, Number(form.stage_days[key])])) as MarketingSettings['stage_days'],
-      channels: form.channels.map(channel => ({ ...channel, days_ahead: Number(channel.days_ahead) })),
+      channels: form.channels.map(channel => ({ ...channel, days_ahead: Number(channel.days_ahead), caption_ending: channel.caption_ending.trim() })),
       website_url: form.website_url.trim(),
     })
     success(t('marketing.settings.saved'))

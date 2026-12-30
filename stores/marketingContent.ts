@@ -6,6 +6,8 @@
 const parseCard = (card: ContentCard): ContentCard => ({
   ...card,
   due_date: toDateOnly(card.due_date),
+  drop_reason: card.drop_reason ?? '',
+  repeat: card.repeat ?? 'none',
   hook_options: card.hook_options ?? [],
   captions: card.captions ?? {},
   assignee_ids: card.assignee_ids ?? [],
@@ -26,6 +28,8 @@ export interface ContentListParams {
   post_to?: string
   // Posted cards with a post that still needs its numbers.
   results_due?: boolean
+  // Cards with a post still to go out or failed, however old.
+  open_posts?: boolean
 }
 
 export const useMarketingContentStore = defineStore('marketingContent', {
@@ -87,7 +91,7 @@ export const useMarketingContentStore = defineStore('marketingContent', {
     async saveResults (postId: number, results: ContentResultsPayload): Promise<ContentCard> {
       const { $api } = useNuxtApp()
       const response = await $api.put<ApiResponse<ContentCard>>(`/marketing/posts/${postId}/results`, results)
-      useMarketingResultsStore().changes++
+      useMarketingResultsStore().numbersSaved()
       return this.replace(parseCard(response.data.data))
     },
     // Newest first.

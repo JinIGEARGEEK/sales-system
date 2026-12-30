@@ -271,6 +271,7 @@ describe('API rules contract', () => {
       expect(CONTENT_SOURCES).toEqual(marketing.sources)
       expect(CONTENT_STAGES).toEqual(marketing.stages)
       expect(CONTENT_STAGE_MOVES).toEqual(marketing.stage_moves)
+      expect(CONTENT_REPEATS).toEqual(marketing.repeats)
       expect(CONTENT_LIMITS).toEqual(marketing.limits)
       expect(TREND_DECISIONS).toEqual(marketing.trend_decisions)
     })
@@ -290,7 +291,7 @@ describe('API rules contract', () => {
     it('labels every code in both languages', () => {
       for (const locale of [enMarketing, thMarketing]) {
         const labels = locale as unknown as Record<string, Record<string, string>>
-        for (const [group, codes] of [['channels', marketing.channels], ['formats', marketing.formats], ['sources', marketing.sources], ['stages', marketing.stages], ['postStatus', marketing.post_statuses]] as const) {
+        for (const [group, codes] of [['channels', marketing.channels], ['formats', marketing.formats], ['sources', marketing.sources], ['stages', marketing.stages], ['postStatus', marketing.post_statuses], ['repeats', marketing.repeats]] as const) {
           for (const code of codes) expect(labels[group]![code], `${group}.${code}`).toBeTruthy()
         }
         for (const decision of marketing.trend_decisions) expect((locale.trends.decisions as Record<string, string>)[decision], decision).toBeTruthy()
