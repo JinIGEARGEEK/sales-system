@@ -119,6 +119,7 @@ export const useNavMenu = () => {
     ...grouped({ section: 'content', icon: 'material-symbols:view-kanban-outline', label: t('layout.nav.marketingContent') }, [
       { label: t('layout.nav.marketingBoard'), path: '/marketing/content', roles: MARKETING_CONTENT_ROLES, ...waiting({ scripts: work.value?.scripts_to_approve }) },
       { label: t('layout.nav.marketingIdeas'), path: '/marketing/ideas', roles: MARKETING_ROLES, ...waiting({ ideas: work.value?.new_ideas }) },
+      { label: t('scoping.caseStudies.nav'), path: '/marketing/case-studies', roles: MARKETING_ROLES },
     ]),
     ...grouped({ section: 'content', icon: 'material-symbols:calendar-month-outline', label: t('layout.nav.marketingCalendar') }, [
       { label: t('layout.nav.marketingCalendar'), path: '/marketing/calendar', roles: MARKETING_CONTENT_ROLES },

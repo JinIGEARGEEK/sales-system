@@ -411,6 +411,17 @@ One action per sales step, with the follow-up work done for the rep. Closing a D
 | FR-CRM-150 | **Check back on a loss over timing or budget.** The outcome review offers a reminder task for the Deal's owner, on by default, 3 months out. | S | ✅ `CrmOutcomeReviewModal`, `useOutcomePrompt().addCheckBackTask`. |
 | FR-CRM-151 | **Renewal deal.** An Active customer product has "Create renewal deal", which opens Create Deal with the company, product, price, renewal date, and the owner and contact of the deal that sold it. | S | ✅ `useRenewalDealPrefill` (`/crm/deals/create?company_id=&renew_product=`). |
 
+### 3.9c From brief to quote, and changes after Won (added 2027-01-02)
+
+For selling software projects: write down what the customer needs once, and let the estimate, the quote and the proof to show follow from it.
+
+| ID | Requirement | Priority | Status |
+|---|---|---|---|
+| FR-CRM-152 | **Project brief.** A Lead and a Deal have a short form: problem, must-have features, users, type of work, platforms, systems to connect to, budget, deadline and who decides. Nothing is required. The Lead's brief is the Deal's after converting, so the customer isn't asked twice. | S | ✅ `CrmProjectBriefCard` (Lead tab Project brief, Deal tab Brief & estimate). |
+| FR-CRM-153 | **Estimate to quote.** Days per role for each part of the work, plus a buffer. It can start from the brief's features. Create quote makes one line per part and a scope of work from the brief; the customer never sees days, rates, budget or who decides. An Admin sets the day rates; a saved estimate keeps its rates until someone asks for the new ones. Admins and Sales Managers also see the margin, on the estimate and live on the quote while a discount is typed. | S | ✅ `CrmEstimateCard`, `CrmMarginCard`, `/crm/quotes/create?from=estimate`, CRM Settings → Day rates. |
+| FR-CRM-154 | **Change requests.** Extra work on a Won Deal is written down, priced, copied as a message, and approved with who said yes and when. An approved one adds its payment to the schedule and to what the customer owes; the Deal's value stays what was sold. Only a manager can cancel an approved one, with a reason, and not once it is paid. | S | ✅ `CrmChangeRequestsCard` (Deal → Payments). |
+| FR-CRM-155 | **Case studies that fit.** Marketing keeps finished work (client, industry, types of work, result, link). A Deal suggests up to 5 from the same industry or type of work, each ready to copy into a chat. | S | ✅ `pages/marketing/case-studies.vue`, `CrmDealCaseStudiesCard`. |
+
 ### 3.9 Document Attachments
 
 A generic attachment mechanism for the working documents Sales/Production actually pass around (quotations, proposals, estimations, plans, and other supporting material) as distinct from the two narrower, already-specified file fields that exist for a specific lifecycle purpose: the Quote PDF export (FR-CRM-042) and the Contract signed document (FR-CRM-044). Those two stay as-is; this section covers everything else, attachable to a Lead, Deal, Company, or Project.

@@ -14,6 +14,7 @@ export default {
     customFields: 'ฟิลด์เพิ่มเติม',
     documents: 'เอกสารใบเสนอราคา',
     teamBoard: 'บอร์ดทีม',
+    estimateRates: 'ค่าแรงต่อวัน',
   },
   relatedConfig: {
     heading: 'การตั้งค่าที่เกี่ยวข้อง',
@@ -47,6 +48,7 @@ export default {
       data: 'ข้อมูล',
       automation: 'ระบบอัตโนมัติ',
       documents: 'เอกสาร',
+      estimates: 'ประเมินราคา',
       team: 'ทีม',
     },
   },

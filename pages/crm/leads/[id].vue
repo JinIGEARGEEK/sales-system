@@ -164,6 +164,10 @@
         <TabStrip v-model="activeTab" class="mb-4" :items="tabItems" data-cy="lead-tabs" />
       </template>
 
+      <!-- The project brief the Deal will share. Kept once opened, so a
+           half-written one survives a look at another tab. -->
+      <CrmProjectBriefCard v-if="briefOpened" v-show="activeTab === 'brief'" entity="lead" :record-id="leadId" :can-edit="canEditBrief" />
+
       <!-- Overview: what to do now (log it, then the record), beside the rail. -->
       <div v-if="activeTab === 'overview'" id="lead-tab-overview">
         <CrmLeadConvertedBanner v-if="lead.converted_deal_id" :deal-id="lead.converted_deal_id" />
@@ -494,15 +498,22 @@ const { tasks: leadTasks, overdueCount: leadOverdueTaskCount, addTaskOpen, editi
 
 // Tabs (?tab=, so a refresh or a shared link keeps it), like Company detail.
 // The rail sits beside the Overview only (design-system §5.6.1).
-const LEAD_TABS = ['overview', 'activity', 'tasks', 'files', 'outcome']
+const LEAD_TABS = ['overview', 'brief', 'activity', 'tasks', 'files', 'outcome']
 const activeTab = useQuerySyncedRef('tab', 'overview', 0, LEAD_TABS)
 const tabItems = computed(() => [
   { label: t('crm.leads.detail.tabs.overview'), value: 'overview' },
+  { label: t('scoping.brief.tab'), value: 'brief' },
   { label: t('crm.leads.detail.tabs.activity'), value: 'activity' },
   { label: leadOverdueTaskCount.value > 0 ? `${t('crm.leads.detail.tabs.tasks')} (${leadOverdueTaskCount.value})` : t('crm.leads.detail.tabs.tasks'), value: 'tasks' },
   { label: leadAttachments.value.length > 0 ? `${t('crm.leads.detail.tabs.files')} (${leadAttachments.value.length})` : t('crm.leads.detail.tabs.files'), value: 'files' },
   { label: leadOutcomeNeedsReview.value ? `${t('crm.outcome.tab')} (!)` : t('crm.outcome.tab'), value: 'outcome' },
 ])
+
+const briefOpened = ref(activeTab.value === 'brief')
+watch(activeTab, (tab) => {
+  if (tab === 'brief') briefOpened.value = true
+})
+const canEditBrief = useCanEditRecord(() => lead.value?.assigned_to)
 
 // Deal Outcome Factors: the Lead's outcome is its status's meaning
 // (Qualified-/Disqualified-flagged), null otherwise. The tab says "(!)"

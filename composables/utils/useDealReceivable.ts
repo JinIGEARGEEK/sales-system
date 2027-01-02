@@ -18,12 +18,14 @@ export interface DealReceivable {
 export const latestAcceptedQuote = <Q extends Pick<Quote, 'id' | 'status'>>(quotes: Q[]): Q | undefined =>
   quotes.filter(q => q.status === 'accepted').sort((a, b) => b.id - a.id)[0]
 
-export const dealReceivable = (quotes: ReceivableQuote[], dealValue: number): DealReceivable => {
+// `approvedChanges`: the Deal's approved change requests incl. VAT
+// (approvedChangeTotal), owed on top of either.
+export const dealReceivable = (quotes: ReceivableQuote[], dealValue: number, approvedChanges = 0): DealReceivable => {
   const accepted = latestAcceptedQuote(quotes)
   if (accepted) {
     // taxable + VAT; for a tax-inclusive quote that's its prices as entered.
     const { subtotal, taxableAmount, vat } = quoteTotalsOf(accepted)
-    if (subtotal > 0) return { amount: roundSatang(taxableAmount + vat), fromQuote: true }
+    if (subtotal > 0) return { amount: roundSatang(taxableAmount + vat + approvedChanges), fromQuote: true }
   }
-  return { amount: dealValue, fromQuote: false }
+  return { amount: roundSatang(dealValue + approvedChanges), fromQuote: false }
 }

@@ -233,6 +233,9 @@
             {{ currency(totals.grandTotal) }}
           </CrmStatCard>
 
+          <!-- Against the Deal's estimate, live as a discount is typed. -->
+          <CrmMarginCard v-if="estimatePrice > 0" class="mt-4 bg-white" :cost="estimateCost" :rows="[{ key: 'quote', label: t('scoping.margin.ofThisQuote'), revenue: totals.taxableAmount }, { key: 'estimate', label: t('scoping.margin.ofEstimate'), revenue: estimatePrice }]" />
+
           <UCard class="mt-4">
             <template #header>
               <div class="flex items-center justify-between">
@@ -261,6 +264,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { MANAGER_ROLES } from '~/constants/roles'
 import type { QuoteSendSubmit } from '~/composables/utils/useQuoteSend'
 import type { QuoteUpdatePayload } from '~/stores/quotes'
 
@@ -420,6 +424,19 @@ watch(quote, (value) => {
 }, { immediate: true })
 
 const totals = computed(() => useQuoteTotals(items.value, form.discount_total, form.price_type, form.vat_enabled, form.wht_enabled, form.wht_rate))
+// The Deal's estimate, for the managers' margin. Nobody waits for it: with
+// no estimate (or no answer) the card just isn't there.
+const { hasRole: viewerHasRole } = useRole()
+const scopingStore = useScopingStore()
+const estimatePrice = ref(0)
+const estimateCost = ref<number | null>(null)
+watch(() => quote.value?.deal_id, async (dealId) => {
+  if (!dealId || !viewerHasRole(...MANAGER_ROLES)) return
+  const estimate = await scopingStore.fetchEstimate(dealId).catch(() => null)
+  const sums = estimate && estimateTotals(estimate.modules, estimate.rates, estimate.buffer_percent)
+  estimatePrice.value = sums?.price ?? 0
+  estimateCost.value = sums?.cost ?? null
+}, { immediate: true })
 // Tax-inclusive prices with VAT on: VAT is backed out of them, so the
 // breakdown shows the pre-VAT amount and the VAT it contains.
 const vatIncluded = computed(() => form.vat_enabled && form.price_type === 'incl_tax')

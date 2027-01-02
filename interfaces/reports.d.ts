@@ -103,6 +103,8 @@ interface OutstandingBalanceRow {
   deal_value: number
   receivable_amount: number
   receivable_source: 'quote' | 'deal_value'
+  // Approved change requests incl. VAT, already part of receivable_amount.
+  change_request_amount?: number
   paid_amount: number
   wht_amount: number
   // receivable_amount − paid_amount − wht_amount (> 0.005 to appear at all).
