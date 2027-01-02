@@ -41,8 +41,8 @@ test('a Lead name is a real link and the row shows no-company and no-owner wordi
     page.context().waitForEvent('page'),
     link.click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] }),
   ])
-  await newTab.waitForLoadState()
-  expect(new URL(newTab.url()).pathname).toBe('/crm/leads/41')
+  // Waits: the tab can still be at about:blank when it is announced.
+  await expect(newTab).toHaveURL(/\/crm\/leads\/41$/)
   await expect(page).toHaveURL(/\/crm\/leads$/)
   await newTab.close()
 

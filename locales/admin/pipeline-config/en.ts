@@ -14,6 +14,7 @@ export default {
     customFields: 'Custom Fields',
     documents: 'Quote Document',
     teamBoard: 'Team Board',
+    estimateRates: 'Day Rates',
   },
   relatedConfig: {
     heading: 'Related Configuration',
@@ -47,6 +48,7 @@ export default {
       data: 'Data',
       automation: 'Automation',
       documents: 'Documents',
+      estimates: 'Estimates',
       team: 'Team',
     },
   },

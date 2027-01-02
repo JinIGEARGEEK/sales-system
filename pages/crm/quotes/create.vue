@@ -13,6 +13,16 @@
     PageHeader (pulled up into its bottom margin) so it reads as part of it. -->
     <p v-if="deal" class="-mt-3 mb-4 text-xs font-medium text-(--color-primary)">{{ t('crm.quotes.create.stepLabel') }}</p>
 
+    <UAlert
+      v-if="deal && estimateNotice"
+      class="mb-4"
+      :color="estimateNotice === 'fromEstimate' ? 'info' : 'warning'"
+      variant="subtle"
+      icon="material-symbols:calculate-outline"
+      :title="t(`scoping.estimate.${estimateNotice}`)"
+      data-cy="quote-from-estimate"
+    />
+
     <div v-if="!deal" class="py-12 text-center text-(--color-gray)">
       {{ t('crm.quotes.create.missingDeal') }}
     </div>
@@ -54,6 +64,8 @@
           :placeholder="t('crm.quotes.editor.scopeOfWorkPlaceholder')"
           name="scope_of_work"
           rows="4"
+          autoresize
+          maxrows="16"
           class="mt-3"
         />
 
@@ -199,6 +211,31 @@ const { markClean } = useUnsavedChangesGuard(() => [form, items.value])
 // blank form; description starts blank since its narrative now lives in
 // Scope of Work above. Both fire once, as soon as `deal` resolves (fetchAll
 // above may still be in flight on first render).
+// `?from=estimate` (the Deal's Brief & estimate tab): one line per estimated
+// part, and a scope of work from the brief. Without a usable estimate the
+// Deal's own pre-fill below stands, and the page says so.
+const fromEstimate = route.query.from === 'estimate'
+const estimateNotice = ref<'fromEstimate' | 'loadFailed' | 'nothingPriced' | null>(null)
+const scopingStore = useScopingStore()
+const { scopeLabels } = useScopingLabels()
+const fillFromEstimate = async (id: number) => {
+  if (estimateNotice.value) return
+  try {
+    const [estimate, brief] = await Promise.all([scopingStore.fetchEstimate(id), scopingStore.fetchBrief('deal', id)])
+    const lines = estimate ? estimateQuoteItems(estimate) : []
+    if (!lines.length) {
+      estimateNotice.value = 'nothingPriced'
+      return
+    }
+    items.value = lines.map(line => ({ key: nextItemKey++, ...line, product_id: null, kind: 'scope', discount_percent: 0 }))
+    form.scope_of_work = scopeOfWorkFrom(brief, estimate, scopeLabels())
+    estimateNotice.value = 'fromEstimate'
+    markClean()
+  } catch {
+    estimateNotice.value = 'loadFailed'
+  }
+}
+
 watch(deal, (value) => {
   if (!value) return
   form.scope_of_work = value.title
@@ -206,6 +243,7 @@ watch(deal, (value) => {
     items.value = [{ key: nextItemKey++, description: '', qty: 1, price: value.value, product_id: null, kind: 'scope', discount_percent: 0 }]
   }
   markClean()
+  if (fromEstimate) fillFromEstimate(value.id)
 }, { immediate: true })
 
 // Keyed by dealId: a quote's line items/pricing/scope_of_work are specific
@@ -213,7 +251,7 @@ watch(deal, (value) => {
 // for a *different* Deal must never be offered here; restoring it would
 // silently attach that other Deal's pricing/items to this one.
 const { discardDraft, offerRestoreIfFound } = useDraftAutosave(
-  `crm-quote-create:${dealId.value}`,
+  `crm-quote-create:${dealId.value}${fromEstimate ? ':estimate' : ''}`,
   () => ({ form, items: items.value }),
   (saved) => {
     Object.assign(form, saved.form)

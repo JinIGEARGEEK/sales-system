@@ -49,6 +49,8 @@ import { MARKETING_RESULT_RULES, TREND_DECISIONS } from '~/composables/utils/use
 import { CONTENT_LINK } from '~/composables/utils/useTrackedLink'
 import enMarketing from '~/locales/marketing/en'
 import thMarketing from '~/locales/marketing/th'
+import enScoping from '~/locales/scoping/en'
+import thScoping from '~/locales/scoping/th'
 import {
   DEFAULT_LEAD_SCORING_MODEL,
   LEAD_EVENT_TYPES,
@@ -295,6 +297,26 @@ describe('API rules contract', () => {
           for (const code of codes) expect(labels[group]![code], `${group}.${code}`).toBeTruthy()
         }
         for (const decision of marketing.trend_decisions) expect((locale.trends.decisions as Record<string, string>)[decision], decision).toBeTruthy()
+      }
+    })
+  })
+
+  describe('brief, estimate, change requests and case studies', () => {
+    const { scoping } = rules
+
+    it('has the API\'s lists and limits', () => {
+      expect(WORK_TYPES).toEqual(scoping.work_types)
+      expect(BRIEF_PLATFORMS).toEqual(scoping.platforms)
+      expect(CHANGE_REQUEST_STATUSES).toEqual(scoping.change_request_statuses)
+      expect(CHANGE_REQUEST_EDITABLE_STATUSES).toEqual(scoping.change_request_editable_statuses)
+      expect(SCOPING_LIMITS).toEqual(scoping.limits)
+    })
+
+    it('has a label for every value in both languages', () => {
+      for (const locale of [enScoping, thScoping]) {
+        expect(Object.keys(locale.workTypes)).toEqual(scoping.work_types)
+        expect(Object.keys(locale.platforms)).toEqual(scoping.platforms)
+        expect(Object.keys(locale.changeRequests.statuses)).toEqual(scoping.change_request_statuses)
       }
     })
   })

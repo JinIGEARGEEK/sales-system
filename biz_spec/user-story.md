@@ -117,6 +117,10 @@ Each story references the Feature Requirement ID(s) it satisfies from `feature-s
 | S-23 | As a Sales rep, I want sending a quote to also save the PDF, write the message, log it, and remind me to follow up, so that I do it once and nothing is forgotten. | FR-CRM-145 | ✅ **2026-12-30** |
 | S-24 | As a Sales rep, I want reminders to disappear once I have dealt with them, so that my task list shows only what is left to do. | FR-CRM-146, FR-CRM-147 | ✅ **2026-12-30** |
 | S-25 | As a Sales rep, I want a won deal to lead into its payment schedule and a renewal to start as a filled-in deal, so that I don't type the same figures again. | FR-CRM-149, FR-CRM-151 | ✅ **2026-12-30** |
+| S-26 | As a Sales rep, I want to write down what the customer needs during the first call and have it reach the quote, so that nobody asks them twice. | FR-CRM-152, FR-CRM-153 | ✅ **2027-01-02** |
+| S-27 | As a Sales Manager, I want to see the margin while a discount is typed, so that we don't sell below cost without knowing. | FR-CRM-153 | ✅ **2027-01-02** |
+| S-28 | As a Sales rep, I want extra work on a won project approved and added to the payment schedule, so that we get paid for it. | FR-CRM-154 | ✅ **2027-01-02** |
+| S-29 | As a Sales rep, I want the deal to suggest finished work like it, so that I can send proof in one click. | FR-CRM-155 | ✅ **2027-01-02** |
 
 ---
 

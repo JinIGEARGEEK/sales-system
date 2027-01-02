@@ -71,7 +71,7 @@ describe('workspace mode', () => {
     const entry = (path: string) => useNavMenu().menuList.value.find(item => 'path' in item && item.path === path) as NavMenuItem
     const board = () => entry('/marketing/content')
     expect(board().badge).toBe(5)
-    expect(board().tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/content', 2], ['/marketing/ideas', 3]])
+    expect(board().tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/content', 2], ['/marketing/ideas', 3], ['/marketing/case-studies', undefined]])
     // A failed post waits on To post, with the ones to go out now.
     expect(entry('/marketing/calendar').tabs!.map(tab => [tab.path, tab.badge])).toEqual([['/marketing/calendar', undefined], ['/marketing/to-post', 3], ['/marketing/scheduler', 4]])
     // Operation has no Ideas page, so its ideas don't count there either.

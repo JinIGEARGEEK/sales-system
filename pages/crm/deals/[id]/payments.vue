@@ -48,7 +48,7 @@
           <template #hint>
             <span data-cy="payments-receivable-source">
               {{ currency(receivable.amount) }} ·
-              {{ receivable.fromQuote ? t('crm.reports.outstandingBalance.receivableSource.quote') : t('crm.reports.outstandingBalance.receivableSource.dealValue') }}
+              {{ receivable.fromQuote ? t('crm.reports.outstandingBalance.receivableSource.quote') : t('crm.reports.outstandingBalance.receivableSource.dealValue') }}<template v-if="approvedChanges > 0">, {{ t('scoping.changeRequests.inReceivable', { total: currency(approvedChanges) }) }}</template>
             </span>
           </template>
         </CrmStatCard>
@@ -130,9 +130,9 @@
     </ContainerTemplate>
 
     <ContainerTemplate class="mt-4">
-      <div class="mb-4 flex items-center justify-between">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <CardTitle>{{ t('crm.deals.detail.paymentScheduleTitle') }}</CardTitle>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <ButtonPrimary
             :label="t('crm.deals.detail.generateSchedule')"
             icon="material-symbols:auto-awesome-outline"
@@ -193,6 +193,10 @@
       </div>
     </ContainerTemplate>
 
+    <!-- Work added after the Deal was Won; kept in view on a reopened Deal
+         that already has some. -->
+    <CrmChangeRequestsCard v-if="deal && (deal.status === 'won' || changeRequests.length > 0)" class="mt-4" :deal-id="dealId" :can-edit="canEdit" :won="deal.status === 'won'" @schedule-changed="onScheduleChanged" />
+
     <CrmAddPaymentModal
       v-model:open="addPaymentOpen"
       :record="editingPayment"
@@ -239,8 +243,10 @@ const { notifyApiError } = useApiErrorNotifier()
 const paymentsStore = usePaymentsStore()
 const paymentInstallmentsStore = usePaymentInstallmentsStore()
 const quotesStore = useQuotesStore()
+const scopingStore = useScopingStore()
 
 const { dealId, deal } = useCurrentDeal()
+const canEdit = useCanEditRecord(() => deal.value?.assigned_to)
 const dealIsLost = computed(() => deal.value?.status === 'lost')
 
 const { hasRole } = useRole()
@@ -263,6 +269,7 @@ onMounted(() => {
   paymentsStore.fetchForDeal(dealId).catch(notifyApiError).finally(() => { paymentsLoading.value = false })
   paymentInstallmentsStore.fetchForDeal(dealId).catch(notifyApiError).finally(() => { installmentsLoading.value = false })
   quotesStore.fetchForDeal(dealId).catch(notifyApiError)
+  scopingStore.fetchChangeRequests(dealId).catch(notifyApiError)
 })
 
 const addPaymentOpen = ref(false)
@@ -272,7 +279,10 @@ const totalPaid = computed(() => paymentsStore.totalForDeal(dealId))
 const totalWht = computed(() => paymentsStore.whtForDeal(dealId))
 const totalSettled = computed(() => paymentsStore.settledForDeal(dealId))
 // What the customer owes: the Outstanding Balance report's rule (dealReceivable).
-const receivable = computed(() => dealReceivable(quotesStore.forDeal(dealId), deal.value?.value ?? 0))
+// Approved change requests are owed on top.
+const changeRequests = computed(() => scopingStore.changeRequestsFor(dealId))
+const approvedChanges = computed(() => approvedChangeTotal(changeRequests.value))
+const receivable = computed(() => dealReceivable(quotesStore.forDeal(dealId), deal.value?.value ?? 0, approvedChanges.value))
 // WHT counts as settled, so it comes off the balance like cash does.
 const remainingBalance = computed(() => roundSatang(receivable.value.amount - totalSettled.value))
 // "Fill WHT" uses the latest Accepted Quote's WHT/VAT settings.
@@ -291,6 +301,11 @@ const openEditPayment = (payment: Payment) => {
 // Installment statuses depend on payments (a linked payment settles its own
 // installment first), so they're re-read after every payment change.
 const refreshInstallments = () => paymentInstallmentsStore.fetchForDeal(dealId).catch(notifyApiError)
+// Cancelling a change can also unlink a payment server-side.
+const onScheduleChanged = () => {
+  refreshInstallments()
+  paymentsStore.fetchForDeal(dealId).catch(notifyApiError)
+}
 
 // `report` (from CrmAddPaymentModal) shows a 422/409 on the form itself:
 // e.g. the overpayment warning with "Record anyway"; so the dialog stays

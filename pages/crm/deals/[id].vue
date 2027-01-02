@@ -183,6 +183,7 @@ function onTabChange (value: string | number) {
 const { overdueCount: dealOverdueTaskCount } = useTaskList('deal', dealId, 'crm.deals.detail.addTaskSuccess', 'crm.deals.detail.editTaskSuccess')
 const tabItems = computed(() => [
   { label: t('crm.deals.detail.tabs.overview'), value: 'overview' },
+  { label: t('scoping.tab'), value: 'scope' },
   { label: t('crm.deals.detail.tabs.quotes'), value: 'quotes' },
   { label: t('crm.deals.detail.tabs.contracts'), value: 'contracts' },
   { label: t('crm.deals.detail.tabs.payments'), value: 'payments' },
